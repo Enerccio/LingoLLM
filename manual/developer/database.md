@@ -250,7 +250,7 @@ new enum value doesn't need a table rebuild.
 **Encrypted columns.** Secrets are stored encrypted, see [Encrypted columns](#encrypted-columns).
 
 **Hibernate's temporary tables.** The `HT_*` / `HTE_*` tables Hibernate uses for bulk HQL statements on entities with
-joined inheritance come with the platform's part of `V1`.
+joined inheritance are not in `V1`: Hibernate creates them itself when it needs them.
 
 ## Indexes
 
