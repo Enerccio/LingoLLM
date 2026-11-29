@@ -1,32 +1,36 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.TestType;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.lingollm.domain.service.AIService;
-import com.github.enerccio.lingollm.domain.service.CancellationToken;
-import com.github.enerccio.lingollm.domain.service.InferenceErrors;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.lingollm.ui.components.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.lingollm.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.lingollm.ui.dialogs.ListSelectDialog;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import org.springframework.web.context.request.RequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.ListSelectDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestGenerationDialog;
-import com.github.enerccio.lingollm.ui.widgets.Notification;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
@@ -98,47 +102,47 @@ public class GradeUIComponent implements LanguageUIComponent {
 
     @Override
     public String getName() {
-        return loc.getValue(L.LABEL_LEVEL);
+        return loc.getValue(LL_L.LABEL_LEVEL);
     }
 
     @Override
     public Component create() {
         VerticalLayout form = new VerticalLayout();
-        form.addClassName(CssStyles.GRADE_FORM);
+        form.addClassName(LingoLLMCssStyles.GRADE_FORM);
         form.setPadding(true);
         form.setSpacing(true);
 
-        Div recommendation = new Div(loc.getValue(L.MSG_GRADE_TEST_RECOMMENDED));
+        Div recommendation = new Div(loc.getValue(LL_L.MSG_GRADE_TEST_RECOMMENDED));
         recommendation.addClassNames(CssStyles.NOTICE_WARNING, CssStyles.WHITE_SPACE_NORMAL);
 
         requiredHint = new Span(owner.getGradeRequiredText());
         requiredHint.addClassNames(CssStyles.HINT_TEXT, CssStyles.WHITE_SPACE_NORMAL);
 
-        gradeCombo = new ComboBox<>(loc.getValue(L.LABEL_LEVEL));
-        gradeCombo.addClassName(CssStyles.GRADE_COMBO);
+        gradeCombo = new ComboBox<>(loc.getValue(LL_L.LABEL_LEVEL));
+        gradeCombo.addClassName(LingoLLMCssStyles.GRADE_COMBO);
         gradeCombo.setItems(CEFR.values());
-        gradeCombo.setItemLabelGenerator(level -> loc.getValue(loc.getCefrLevel(level)));
+        gradeCombo.setItemLabelGenerator(level -> loc.getValue(level.getLabel()));
         gradeCombo.setAllowCustomValue(false);
 
-        takeTestButton = new Button(loc.getValue(L.LABEL_TAKE_GRADE_TEST), Solid.ROBOT.create(),
+        takeTestButton = new Button(loc.getValue(LL_L.LABEL_TAKE_GRADE_TEST), Solid.ROBOT.create(),
                 event -> takeGradeTest());
         takeTestButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         takeTestButton.addClassName(CssStyles.FLEX_SHRINK_0);
 
         // an unfinished grade test is continued or thrown away, the button that starts a new one is not there then
-        continueTestButton = new Button(loc.getValue(L.LABEL_CONTINUE_GRADE_TEST), Solid.PLAY.create(),
+        continueTestButton = new Button(loc.getValue(LL_L.LABEL_CONTINUE_GRADE_TEST), Solid.PLAY.create(),
                 event -> continueGradeTest());
         continueTestButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         continueTestButton.addClassName(CssStyles.FLEX_SHRINK_0);
-        discardTestButton = new Button(loc.getValue(L.LABEL_DISCARD_GRADE_TEST), Solid.TRASH.create(),
-                event -> ConfirmDialog.show(loc.getValue(L.MSG_CONFIRM_DISCARD_GRADE_TEST), this::discardUnfinished));
+        discardTestButton = new Button(loc.getValue(LL_L.LABEL_DISCARD_GRADE_TEST), Solid.TRASH.create(),
+                event -> ConfirmDialog.show(loc.getValue(LL_L.MSG_CONFIRM_DISCARD_GRADE_TEST), this::discardUnfinished));
         discardTestButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
         discardTestButton.addClassName(CssStyles.FLEX_SHRINK_0);
 
         Div gradeRow = new Div(gradeCombo, takeTestButton, continueTestButton, discardTestButton);
-        gradeRow.addClassName(CssStyles.GRADE_ROW);
+        gradeRow.addClassName(LingoLLMCssStyles.GRADE_ROW);
 
-        impressionsField = new TextArea(loc.getValue(L.LABEL_YOUR_IMPRESSIONS));
+        impressionsField = new TextArea(loc.getValue(LL_L.LABEL_YOUR_IMPRESSIONS));
         impressionsField.setWidthFull();
         impressionsField.setMinRows(5);
 
@@ -205,7 +209,7 @@ public class GradeUIComponent implements LanguageUIComponent {
         try {
             List<AI> models = aiService.findAllForUser();
             if (models.isEmpty()) {
-                Notification.warning(loc.getValue(L.MSG_GRADE_TEST_NO_MODEL));
+                Notification.warning(loc.getValue(LL_L.MSG_GRADE_TEST_NO_MODEL));
                 return;
             }
             AI preferred = findDefaultModel(models);
@@ -214,8 +218,8 @@ public class GradeUIComponent implements LanguageUIComponent {
             } else if (models.size() == 1) {
                 generate(models.getFirst());
             } else {
-                ListSelectDialog<AI> dialog = new ListSelectDialog<>(loc.getValue(L.LABEL_TAKE_GRADE_TEST),
-                        loc.getValue(L.LABEL_MODELS), AI::getName, this::generate);
+                ListSelectDialog<AI> dialog = new ListSelectDialog<>(loc.getValue(LL_L.LABEL_TAKE_GRADE_TEST),
+                        loc.getValue(LL_L.LABEL_MODELS), AI::getName, this::generate);
                 dialog.create();
                 dialog.setItems(models);
                 dialog.open();
@@ -235,7 +239,7 @@ public class GradeUIComponent implements LanguageUIComponent {
 
     private void generate(AI ai) {
         UI ui = UI.getCurrent();
-        ThreadCopyRequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         int number = ++generationNumber;
         log.info("Generation {} of the grade test for {} started with the model {}", number, owner.getLanguage().getUuid(), ai.getName());
         try {
@@ -278,7 +282,7 @@ public class GradeUIComponent implements LanguageUIComponent {
                         }
                         stopGenerating();
                         // stays until the user closes it: it says what the model got wrong
-                        Notification.error(String.format(loc.getValue(L.MSG_GRADE_TEST_FAILED),
+                        Notification.error(String.format(loc.getValue(LL_L.MSG_GRADE_TEST_FAILED),
                                 InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
                     });
                 }
@@ -366,7 +370,7 @@ public class GradeUIComponent implements LanguageUIComponent {
      */
     private void openTest(Test test, TestResult result) throws Exception {
         TestDialog dialog = new TestDialog(test, result);
-        dialog.setOnFinish(answers -> Notification.warning(loc.getValue(L.MSG_GRADE_TEST_NOT_AVAILABLE)));
+        dialog.setOnFinish(answers -> Notification.warning(loc.getValue(LL_L.MSG_GRADE_TEST_NOT_AVAILABLE)));
         // closed unfinished: the buttons offer to continue it
         dialog.setOnClose(this::refreshTestButtons);
         dialog.create();
@@ -388,7 +392,7 @@ public class GradeUIComponent implements LanguageUIComponent {
     /**
      * Runs the change of the UI from the thread of the inference, in the session of the user.
      */
-    private void access(UI ui, ThreadCopyRequestAttributes attributes, Runnable change) {
+    private void access(UI ui, RequestAttributes attributes, Runnable change) {
         try {
             ui.access(() -> {
                 try (InRequestScope _ = new InRequestScope(attributes)) {
@@ -418,7 +422,7 @@ public class GradeUIComponent implements LanguageUIComponent {
 
             owner.gradeSaved(saved);
             refresh();
-            Notification.success(loc.getValue(L.MSG_GRADE_SAVED));
+            Notification.success(loc.getValue(LL_L.MSG_GRADE_SAVED));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

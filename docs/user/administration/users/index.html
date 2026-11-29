@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -233,10 +233,12 @@ the password only when the user can log in right away.</p>
 </div>
 <p>The last administrator can&#x27;t lose the administrator flag: <em>The last administrator cannot be deleted or demoted.</em></p>
 <h2 id="users-and-providers">Users and providers</h2>
-<p>By default every user adds their own <a href="../../inference-providers/">inference providers</a>. Uncheck <strong>Users can create
-their own models</strong> above the user list to stop that: users can then only use the providers the administrators
-<a href="../../inference-providers/#shared-providers">share</a>. The providers a user already has keep working and can still be
-edited; administrators can always add providers.</p>
+<p>Administrators can always add <a href="../../inference-providers/">inference providers</a>. Other users add their own only
+when they have the permission for it: click the <strong>Permissions</strong> button of the user and add <strong>Create AI</strong>. Without it a
+user can only use the providers the administrators <a href="../../inference-providers/#shared-providers">share</a>. Taking the
+permission away doesn&#x27;t remove the providers the user already has; they keep working and can still be edited.</p>
+<p>The <strong>Permissions</strong> dialog offers every permission of the platform LingoLLM is built on. Only <strong>Create AI</strong> changes
+anything in LingoLLM; the others are for features LingoLLM doesn&#x27;t have.</p>
 <h2 id="deleting-a-user">Deleting a user</h2>
 <p>The trash button deletes the account after confirming. You can&#x27;t delete your own account or the last administrator.</p>
 <p>The user can no longer log in, saved logins on their devices stop working, and the user name becomes free for a new

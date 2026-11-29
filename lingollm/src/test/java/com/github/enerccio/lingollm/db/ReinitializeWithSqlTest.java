@@ -1,6 +1,6 @@
 package com.github.enerccio.lingollm.db;
 
-import com.github.enerccio.lingollm.Configuration;
+import com.github.enerccio.lingollm.LingoLLMConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,7 +24,7 @@ class ReinitializeWithSqlTest {
     Path tempDir;
 
     private Path app;
-    private Configuration configuration;
+    private LingoLLMConfiguration configuration;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -35,7 +35,7 @@ class ReinitializeWithSqlTest {
         Files.writeString(app.resolve("lingollm.sqlite"), "not even a database");
         Files.createDirectories(app.resolve("desktop"));
         Files.writeString(app.resolve("desktop").resolve("launcher-file"), "launcher");
-        configuration = new Configuration();
+        configuration = new LingoLLMConfiguration();
         configuration.setFolder(app.toFile());
     }
 

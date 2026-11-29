@@ -10,19 +10,19 @@
     <loc>https://enerccio.github.io/LingoLLM/developer/</loc>
   </url>
   <url>
+    <loc>https://enerccio.github.io/LingoLLM/user/inference-providers/</loc>
+  </url>
+  <url>
     <loc>https://enerccio.github.io/LingoLLM/user/phone/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/administration/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/user/inference-providers/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/user/extensions/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/getting-started/</loc>
-  </url>
-  <url>
-    <loc>https://enerccio.github.io/LingoLLM/user/extensions/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/getting-started/docker-server/</loc>
@@ -37,12 +37,6 @@
     <loc>https://enerccio.github.io/LingoLLM/user/resources/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/architecture/</loc>
-  </url>
-  <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/</loc>
-  </url>
-  <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/building/</loc>
   </url>
   <url>
@@ -52,7 +46,7 @@
     <loc>https://enerccio.github.io/LingoLLM/user/getting-started/desktop-app/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/services/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/contributing/</loc>
@@ -64,34 +58,40 @@
     <loc>https://enerccio.github.io/LingoLLM/user/language-profiles/</loc>
   </url>
   <url>
+    <loc>https://enerccio.github.io/LingoLLM/developer/services/</loc>
+  </url>
+  <url>
     <loc>https://enerccio.github.io/LingoLLM/user/getting-started/quick-start/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/project-structure/</loc>
-  </url>
-  <url>
-    <loc>https://enerccio.github.io/LingoLLM/user/administration/database-backups/</loc>
-  </url>
-  <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/database/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/architecture/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/ui/</loc>
   </url>
   <url>
+    <loc>https://enerccio.github.io/LingoLLM/user/administration/database-backups/</loc>
+  </url>
+  <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/domain-model/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/testing/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/database/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/packaging/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/project-structure/</loc>
+  </url>
+  <url>
+    <loc>https://enerccio.github.io/LingoLLM/developer/testing/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/administration/users/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/administration/extensions/</loc>
+  </url>
+  <url>
+    <loc>https://enerccio.github.io/LingoLLM/developer/packaging/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/credits/</loc>
@@ -109,10 +109,10 @@
     <loc>https://enerccio.github.io/LingoLLM/developer/plugins/extendable/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/ui-extensions/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/example/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/example/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/ui-extensions/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/plugins/extended-attributes/</loc>

@@ -6,6 +6,11 @@ listed below; how to write one is described in the [developer manual](../../deve
 | Extension | What it does |
 |---|---|
 | [Gemma 4 tools fix](gemma-4-tools-fix.md) | Function calls work with Gemma 4 models whose API expects the role `tool_responses`. |
+| Anthropic, Google Gemini, xAI Grok | More types of [inference providers](../inference-providers.md): the APIs of these companies. |
+| Chinese localization | Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM's own texts stay English). |
+
+They come from [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) (the folder
+of the same name in the repository), which describes each of them.
 
 ## Installing
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,13 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.845401330371" defer></script>
-    <script id="mermaid-js" data-cfasync="false" src="../../../resources/js/mermaid.js?v=4.6.0" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849283593879" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -172,53 +171,26 @@ before and after a method of an application class. Any method of a class annotat
 private ones included, and the decorator can read the method&#x27;s arguments and local variables and change what
 the method returns. This page explains how that works and how to use it. The signature of every such method is declared in the source with
 <doc-anchor-trigger to="#the-public-api"><code translate="no" v-pre>@PublicAPI</code></doc-anchor-trigger>, which is what plugins can rely on.</p>
-<h2 id="instrumentation">Instrumentation</h2>
-<div class="overflow-hidden mb-6 py-4 dark:px-5 dark:bg-white rounded-md"><pre translate="no" class="mermaid w-full">flowchart LR
-    Init[&quot;RuntimeInstrumentationInitializer&lt;br/&gt;(Spring bean, at startup)&quot;] --&gt;|ByteBuddyAgent.install| Agent[&quot;agent&quot;]
-    Agent --&gt;|&quot;classes annotated @Extendable&lt;br/&gt;in com.github.enerccio.*&quot;| Vis[&quot;ExtendableMethodVisitor&lt;br/&gt;rewrites each method&quot;]
-    Vis --&gt; Code[&quot;instrumented method&quot;]
-    Code --&gt;|enter / leave| Holder[&quot;ExtensionServiceHolder&quot;] --&gt; ES[&quot;ExtensionServiceImpl&lt;br/&gt;decorators by class + method name&quot;]</pre></div>
-<p><code translate="no" v-pre>RuntimeInstrumentationInitializer</code> installs a ByteBuddy agent into the running JVM when the Spring context starts.
-The agent transforms every class annotated <code translate="no" v-pre>@Extendable</code> whose name starts with <code translate="no" v-pre>com.github.enerccio</code> - classes
-loaded later when they are loaded, classes already loaded by retransformation. Only method bodies change; the class
-keeps its fields and methods (<code translate="no" v-pre>disableClassFormatChanges</code>), which is what makes retransformation possible.</p>
-<p><code translate="no" v-pre>ExtendableMethodVisitor</code> rewrites every method that is not a constructor, not static and not synthetic (lambda
-bodies are synthetic). In pseudo-code, an instrumented method looks like this:</p>
-<div id="instrumentation-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-java"><code v-pre class="language-java">ReturnType method(A a, B b) {
-    ExtensionService service = ExtensionServiceHolder.getInstance();
-    ExtendableMethodContext context = service.createContextHolder(this);
-    context.registerMethodArgument(&quot;a&quot;, a, A.class);           // declared parameter types
-    context.registerMethodArgument(&quot;b&quot;, b, B.class);
-    service.onExtendableMethodEnter(DeclaringClass.class, this, context, &quot;method&quot;);
-    a = (A) &lt;argument &quot;a&quot; from context&gt;;                        // decorators may have replaced it
-    b = (B) &lt;argument &quot;b&quot; from context&gt;;
-    try {
-        ... original body; after every store into an object local variable:
-        context.registerLocalVariable(&quot;name&quot;, value, value.getClass());
-        ... at every return of a value (not in a void method):
-        context.registerReturnValue(result, ReturnType.class);      // declared return type, the original value
-        service.onExtendableMethodLeave(DeclaringClass.class, this, context, &quot;method&quot;, null);
-        return (ReturnType) context.resolveReturnValue();           // decorators may have replaced it
-        ... at a return in a void method:
-        service.onExtendableMethodLeave(DeclaringClass.class, this, context, &quot;method&quot;, null);
-        return;
-    } catch (Throwable t) {
-        service.onExtendableMethodLeave(DeclaringClass.class, this, context, &quot;method&quot;, t);
-        throw t;
-    }
-}</code></pre>
-</doc-codeblock></div>
+<h2 id="weaving">Weaving</h2>
+<p>The hooks are woven into the classes <strong>at build time</strong>: the platform&#x27;s <code translate="no" v-pre>BuildTimeWeaver</code> runs in <code translate="no" v-pre>process-classes</code>
+(execution <code translate="no" v-pre>weave-extendable</code> in <code translate="no" v-pre>lingollm/pom.xml</code>) over <code translate="no" v-pre>target/classes</code> and rewrites every method of every class
+annotated <code translate="no" v-pre>@Extendable</code> that is not a constructor, not static and not synthetic (lambda bodies are synthetic). The
+platform&#x27;s classes are woven in the platform&#x27;s build the same way. There is no agent at runtime. The platform&#x27;s
+<a href="https://enerccio.github.io/llm-vaadin-commons/extensions/extendable/">@Extendable hooks</a> page shows the woven code;
+in short, a woven method registers its arguments in an <code translate="no" v-pre>ExtendableMethodContext</code>, calls the decorators&#x27; <code translate="no" v-pre>onMethodEnter</code>,
+records every object local as it is stored, and calls <code translate="no" v-pre>onMethodLeave</code> on every return and throw (where a decorator can
+replace the return value).</p>
 <p>This runs on <strong>every</strong> call, whether a decorator is registered or not. That&#x27;s why <code translate="no" v-pre>@Extendable</code> is on UI classes,
-which run at human speed, and not on services or entities.</p>
+which run at human speed, and not on services or entities. A class compiled outside Maven (an IDE build without
+<code translate="no" v-pre>mvn process-classes</code>) is not woven and has no hooks.</p>
 <p>Names come from the class file: parameter names from the <code translate="no" v-pre>MethodParameters</code> attribute (the application is compiled
 with <code translate="no" v-pre>-parameters</code>), local variable names from the local variable table (<code translate="no" v-pre>preserveAllLocals</code>). If either is
 missing, arguments are called <code translate="no" v-pre>arg0</code>, <code translate="no" v-pre>arg1</code>... and locals <code translate="no" v-pre>var&lt;slot&gt;</code>.</p>
 <h2 id="the-public-api">The public API</h2>
 <p>Everything a decorator can name - the class, the method, its arguments, its local variables - is a promise the
-application makes to the plugins. Every instrumented method of an <code translate="no" v-pre>@Extendable</code> class (not a constructor, not static,
+application makes to the plugins. Every woven method of an <code translate="no" v-pre>@Extendable</code> class (not a constructor, not static,
 not synthetic, with a body - the methods that can be decorated) therefore declares its signature with <code translate="no" v-pre>@PublicAPI</code>
-(<code translate="no" v-pre>domain.traits</code>):</p>
+(the platform&#x27;s <code translate="no" v-pre>domain.traits</code>):</p>
 <div id="the-public-api-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-java"><code v-pre class="language-java">@PublicAPI(from = &quot;1.1.0&quot;,
         returns = @APIReturn(type = MenuItem.class),
@@ -268,13 +240,20 @@ the return type, renaming or removing the method, or moving it to another class 
 class and name is never called) can break a plugin. Adding a method does not, and neither does changing the body in a
 way that keeps the arguments, the locals and what they hold. For each change that can be seen:</p>
 <ol>
-<li>update the annotation (see below) and set <code translate="no" v-pre>from</code> to the current version of the project (<code translate="no" v-pre>pom.xml</code>);</li>
-<li>search <code translate="no" v-pre>lingollm/plugins/</code> for the class, method and variable names and fix the plugins;</li>
-<li>mention it in the release notes.</li>
+<li>
+<p>update the annotation (see below) and set <code translate="no" v-pre>from</code> to the current version of the project (<code translate="no" v-pre>pom.xml</code>);</p>
+</li>
+<li>
+<p>search the plugins you know of for the class, method and variable names and fix them (the extensions of
+<code translate="no" v-pre>llm-vaadin-commons-extensions</code> use only the platform, not LingoLLM&#x27;s classes);</p>
+</li>
+<li>
+<p>mention it in the release notes.</p>
+</li>
 </ol>
-<p>A new method starts with the current version in <code translate="no" v-pre>from</code>. The methods that existed in 1.1.0 (the same class, name and
-argument names) were given <code translate="no" v-pre>&quot;1.1.0&quot;</code> when the annotation was introduced; the local variables were not compared with 1.1.0.</p>
-<p><strong>It is tested.</strong> <code translate="no" v-pre>PublicAPISignatureTest</code> (<code translate="no" v-pre>instruct</code> package) reads the compiled <code translate="no" v-pre>@Extendable</code> classes with
+<p>A new method starts with the current version in <code translate="no" v-pre>from</code>; LingoLLM&#x27;s methods start at <code translate="no" v-pre>&quot;1.0.0&quot;</code>.</p>
+<p><strong>It is tested.</strong> <code translate="no" v-pre>PublicAPISignatureTest</code> (<code translate="no" v-pre>instruct</code> package, the platform&#x27;s <code translate="no" v-pre>PublicAPISignatureContract</code> over the
+classes of LingoLLM&#x27;s <code translate="no" v-pre>ui</code> packages) reads the compiled <code translate="no" v-pre>@Extendable</code> classes with
 ByteBuddy - the type pool, so nothing is loaded - and the local variable table, and fails when</p>
 <ul>
 <li>
@@ -309,8 +288,8 @@ AspectJ adds to the <code translate="no" v-pre>@Configurable</code> classes (<co
         </div>
         <div class="pr-5 ml-3 w-full">
 <p><code translate="no" v-pre>@PublicAPI</code> describes methods only. The fields a plugin reads with <code translate="no" v-pre>getReflectiveFieldValue</code> (such as <code translate="no" v-pre>languageCombo</code>
-or <code translate="no" v-pre>this$0</code>) are not declared, so check <code translate="no" v-pre>lingollm/plugins/</code> before renaming or retyping a field of an <code translate="no" v-pre>@Extendable</code>
-class.</p>
+or <code translate="no" v-pre>this$0</code>) are not declared, so check the plugins you know of before renaming or retyping a field of an
+<code translate="no" v-pre>@Extendable</code> class.</p>
         </div>
     </div>
 </div>
@@ -583,8 +562,8 @@ stores them.</p>
 | `LanguagePart` | `selectLanguage(language, remember)` | arguments `language`, `remember`; field `selectedLanguage` | React to the language profile the user picks (also when the first one is selected after login). |
 | `LanguagePart` | `showLanguage(language)` | argument `language`; locals `ui`, `component`; field `languageUI` | Wrap or extend the screen of a language after it was built. |
 | `UserPart` | `refresh()` / `save()` | fields `extensionSettings`, `userSetting` | Add a settings panel; save its values. |
-| `AIDialog` | `create()` and the methods it calls | fields of the dialog | Add a field to the dialog of an inference provider (keep your data in the AI's `attributes`). |
-| `LoginCheckRoute` / `Main` | `proceedWithLogin(username)` | argument `username`; local `workspace` | Do something once per login, after the workspace was built. |">
+| `AIDialog` (platform) | `create()` and the methods it calls | fields of the dialog | Add a field to the dialog of an inference provider (keep your data in the AI's `attributes`). |
+| `Main` | `proceedWithLogin(username)` | argument `username`; locals `setting`, `workspace` | Do something once per login, after the workspace was built. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -627,15 +606,15 @@ stores them.</p>
 <td>Add a settings panel; save its values.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>AIDialog</code></td>
+<td><code translate="no" v-pre>AIDialog</code> (platform)</td>
 <td><code translate="no" v-pre>create()</code> and the methods it calls</td>
 <td>fields of the dialog</td>
 <td>Add a field to the dialog of an inference provider (keep your data in the AI&#x27;s <code translate="no" v-pre>attributes</code>).</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>LoginCheckRoute</code> / <code translate="no" v-pre>Main</code></td>
+<td><code translate="no" v-pre>Main</code></td>
 <td><code translate="no" v-pre>proceedWithLogin(username)</code></td>
-<td>argument <code translate="no" v-pre>username</code>; local <code translate="no" v-pre>workspace</code></td>
+<td>argument <code translate="no" v-pre>username</code>; locals <code translate="no" v-pre>setting</code>, <code translate="no" v-pre>workspace</code></td>
 <td>Do something once per login, after the workspace was built.</td>
 </tr>
 </tbody>
@@ -652,7 +631,7 @@ workspace registers the decorator a second time under the other class name. The 
 under the superclass). <code translate="no" v-pre>PhoneAIPart</code> and <code translate="no" v-pre>PhoneTrashPart</code> are separate classes from <code translate="no" v-pre>AIPart</code> and <code translate="no" v-pre>TrashPart</code>.</p>
 <h2 id="verification-before-loading">Verification before loading</h2>
 <p>Every name a decorator uses is unchecked at compile time, so LingoLLM checks them before it starts an extension:
-<code translate="no" v-pre>ExtensionService.verifyExtension(Bundle bundle, File jar)</code> (<code translate="no" v-pre>ExtensionVerifier</code> in <code translate="no" v-pre>instruct.verify</code>). It doesn&#x27;t run
+<code translate="no" v-pre>ExtensionService.verifyExtension(Bundle bundle, File jar)</code> (the platform&#x27;s <code translate="no" v-pre>ExtensionVerifier</code> in <code translate="no" v-pre>instruct.verify</code>). It doesn&#x27;t run
 the extension, it reads its bytecode. The classes are listed by the JAR file and read from the installed bundle
 (<code translate="no" v-pre>Bundle.getEntry</code>), and everything they ask for is compared with the real classes of the running application.</p>
 <p><strong>What is followed.</strong> An ASM data-flow analysis (<code translate="no" v-pre>ContextInterpreter</code>) walks every method of every class of the
@@ -903,6 +882,6 @@ enough) and to mention the change in the release notes. Do not make the test pas
 
     <div id="retype-overlay-target"></div>
 
-        <script data-cfasync="false">window.__DOCS__ = { "title": "@Extendable hooks", level: 3, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: true, hasMath: false, tocDepth: 23, "md": "/developer/plugins/extendable.md" }</script>
+        <script data-cfasync="false">window.__DOCS__ = { "title": "@Extendable hooks", level: 3, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/developer/plugins/extendable.md" }</script>
 </body>
 </html>

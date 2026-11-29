@@ -7,7 +7,7 @@ import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class TestServiceImpl extends LanguageBoundServiceImpl<Test, TestRepository> implements TestService {

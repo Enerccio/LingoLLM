@@ -1,12 +1,14 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.loc.LL_L;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
@@ -177,7 +179,7 @@ public abstract class LanguageUIBase implements LanguageUI {
      * Gives the hint shown on the grade tab that the other tabs wait for the level.
      */
     protected String getGradeRequiredText() {
-        return loc.getValue(L.MSG_GRADE_REQUIRED);
+        return loc.getValue(LL_L.MSG_GRADE_REQUIRED);
     }
 
 }

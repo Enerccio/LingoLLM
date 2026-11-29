@@ -1,11 +1,13 @@
 package com.github.enerccio.lingollm.crud;
 
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
 import com.github.enerccio.lingollm.domain.service.TestService;
 import org.springframework.beans.factory.annotation.Autowired;
 

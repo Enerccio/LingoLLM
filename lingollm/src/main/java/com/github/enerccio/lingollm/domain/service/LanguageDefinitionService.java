@@ -1,8 +1,10 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.Languages;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.service.dto.TestQuestionRequest;

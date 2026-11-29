@@ -1,23 +1,26 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.UIConstants;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
-import com.github.enerccio.lingollm.domain.model.impl.Usage;
-import com.github.enerccio.lingollm.domain.security.model.User;
-import com.github.enerccio.lingollm.domain.service.AIService;
-import com.github.enerccio.lingollm.domain.service.UsageService;
-import com.github.enerccio.lingollm.domain.traits.APILocals;
-import com.github.enerccio.lingollm.domain.traits.APIReturn;
-import com.github.enerccio.lingollm.domain.traits.Extendable;
-import com.github.enerccio.lingollm.domain.traits.PublicAPI;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.UIConstants;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Usage;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.UsageService;
+import com.github.enerccio.llm.commons.domain.traits.APILocals;
+import com.github.enerccio.llm.commons.domain.traits.APIReturn;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.dialogs.*;
+import com.github.enerccio.llm.commons.ui.dialogs.*;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
@@ -64,7 +67,7 @@ public class AIPart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     public String getName() {
-        return loc.getValue(L.LABEL_MODELS);
+        return loc.getValue(LL_L.LABEL_MODELS);
     }
 
     @PublicAPI(from = "1.0.0",
@@ -84,10 +87,10 @@ public class AIPart implements WorkspaceComponent {
         headerLayout.setWidthFull();
         headerLayout.setAlignItems(FlexComponent.Alignment.CENTER);
 
-        Span titleSpan = new Span(loc.getValue(L.LABEL_MODELS));
+        Span titleSpan = new Span(loc.getValue(LL_L.LABEL_MODELS));
         titleSpan.addClassName(CssStyles.SECTION_TITLE);
 
-        Button addModelButton = new Button(loc.getValue(L.LABEL_ADD_MODEL), event -> {
+        Button addModelButton = new Button(loc.getValue(LL_L.LABEL_ADD_MODEL), event -> {
             AIDialog dialog = new AIDialog();
             dialog.setOnSave(this::refreshGrid);
             dialog.create();
@@ -117,7 +120,7 @@ public class AIPart implements WorkspaceComponent {
                 .setFlexGrow(1);
 
         grid.addColumn(ai -> loc.getValue(ai.isShared() ? L.LABEL_YES : L.LABEL_NO))
-                .setHeader(loc.getValue(L.LABEL_SHARED))
+                .setHeader(loc.getValue(LL_L.LABEL_SHARED))
                 .setFlexGrow(0)
                 .setWidth(UIConstants.TOOL_COLUMN_SIZE_LARGE);
 

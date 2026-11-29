@@ -126,23 +126,24 @@ What plugins can't do:
 - **Add frontend resources.** The browser side of LingoLLM is one bundle built with the WAR. A plugin can use every
   Vaadin component and add-on the application already uses (Vaadin core components, the FontAwesome icons,
   Viritin's `VTabSheet`...), but `@CssImport`, `@JsModule`, `@NpmPackage` and add-ons with their own web
-  components don't work from a plugin. Style with the classes of `CssStyles`
-  (`addClassName(CssStyles.TEXT_SECONDARY)`), which the application's `shared-styles.css` defines. A style only your
+  components don't work from a plugin. Style with the classes of the platform's `CssStyles`
+  (`addClassName(CssStyles.TEXT_SECONDARY)`, defined by `platform-styles.css`, which LingoLLM's stylesheet imports) or of
+  `LingoLLMCssStyles`. A style only your
   plugin uses goes into a CSS file in the bundle's `src/main/resources` that the application puts into the page for
   you ([Styles of a plugin](#styles-of-a-plugin)), with its class names as constants in the plugin. Use `getStyle()` only for a value known at runtime.
-- **Add localization keys.** `Localization` knows only the application's `L` keys. The bundled plugins use English
-  strings; a plugin that wants translations of its own texts has to bring its own (a `ResourceBundle` in the bundle,
-  chosen by `Localization.getCurrentLanguage()`). A plugin can add a *language* for the application's texts with
-  `ExtensionHasLocalization`, see [Plugin basics](overview.md#extension-events).
+- **Add localization keys.** A plugin can't add keys to `L` or `LL_L`. Its own texts are English sentences translated
+  in a `PluginLocalizationBundle` of the plugin (see the platform's
+  [Localization](https://enerccio.github.io/llm-vaadin-commons/localization/)). A plugin can add a *language* for the
+  application's texts with `ExtensionHasLocalization`, see [Plugin basics](overview.md#extension-events).
 - **Add routes.** Routes are registered when the servlet starts. Use dialogs and tabs instead.
 
 ## Styles of a plugin
 
 A plugin can't add to the application's stylesheet, but it can ship its own CSS. Implement `ExtensionHasCss` on the
-class that implements `LingoLLMExtension`:
+class that implements `ApplicationExtension`:
 
 ```java
-public class MyExtension implements LingoLLMExtension, ExtensionHasCss {
+public class MyExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Override
     public String getCss(ApplicationEntryPoint entryPoint) {
@@ -205,7 +206,7 @@ need the current user in the request scope.
 
 `InferenceServices.forAI(ai)` returns the client for a provider: `stream(...)` and `infer(...)` send a list of messages
 and call back on another thread, with the limits and the usage of the user applied
-([Services → Inference](../services.md#inference)). A plugin asks for a whole answer like this:
+([Models and inference](https://enerccio.github.io/llm-vaadin-commons/models/)). A plugin asks for a whole answer like this:
 
 ```java
 UI ui = UI.getCurrent();

@@ -1,6 +1,12 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.fasterxml.jackson.databind.JsonNode;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
@@ -14,32 +20,35 @@ import com.github.enerccio.lingollm.domain.factories.impl.ReadingComprehensionWi
 import com.github.enerccio.lingollm.domain.factories.impl.SingleChoiceFactory;
 import com.github.enerccio.lingollm.domain.factories.impl.WordOrderQuestionFactory;
 import com.github.enerccio.lingollm.domain.factories.impl.WritingQuestionFactory;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestionGroup;
-import com.github.enerccio.lingollm.domain.service.CancellationToken;
-import com.github.enerccio.lingollm.domain.service.InferenceService;
-import com.github.enerccio.lingollm.domain.service.InferenceService.InferenceResultCallback;
-import com.github.enerccio.lingollm.domain.service.InferenceServices;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.ChunkType;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncCallback;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncController;
+import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.domain.service.TemplateService;
+import com.github.enerccio.llm.commons.domain.service.TemplateService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestService;
-import com.github.enerccio.lingollm.domain.service.dto.LLMChatMessage;
-import com.github.enerccio.lingollm.domain.service.dto.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.lingollm.domain.service.dto.TestQuestionRequest;
-import com.github.enerccio.lingollm.domain.service.structured.SchemaCheck;
-import com.github.enerccio.lingollm.domain.service.structured.StructuredOutputException;
-import com.github.enerccio.lingollm.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputException;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.lingollm.domain.service.structured.TestDefinitionSchemaGenerator;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.lingollm.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import org.springframework.web.context.request.RequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStrings;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionHandler;
@@ -81,6 +90,8 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
 
     private static final Logger log = LoggerFactory.getLogger(BaseLanguageDefinitionService.class);
     private static final ObjectMapper JSON = new ObjectMapper();
+    // the validator of the platform's StructuredOutputs, for the places of the problems in the answer
+    private static final SchemaRegistry VALIDATORS = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
 
     public static final String SECTION_READING = "reading";
     public static final String SECTION_OTHER = "other";
@@ -190,7 +201,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
 
     @Override
     public CancellationToken createGaugeTest(Language language, AI ai, TestCallback callback) throws Exception {
-        return createTest(language, ai, loc.getValue(L.LABEL_LEVEL_TEST), TestType.GRADE, gaugeQuestionRequests(), callback);
+        return createTest(language, ai, loc.getValue(LL_L.LABEL_LEVEL_TEST), TestType.GRADE, gaugeQuestionRequests(), callback);
     }
 
     @Override
@@ -236,7 +247,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         final Map<String, TestQuestionFactory> kinds;
         final TestCallback callback;
         // the answer is handled on a thread of the inference, which does not know who started it
-        final ThreadCopyRequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        final RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         final List<List<TestQuestionRequest>> batches = new ArrayList<>();
         final CancellationToken token = new CancellationToken();
         // the accepted questions at the place of their requests, null for the ones not written yet
@@ -283,15 +294,15 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         void sendBatch() throws Exception {
             List<TestQuestionRequest> asked = batches.get(batch);
             String prompt = templateService.processTemplate(languageService.getCreateTestPrompt(profile),
-                    "createTestPrompt", promptVariables(asked, kindsOf(asked), previousQuestions(), problems));
+                    "createTestPrompt", new PromptData(promptVariables(asked, kindsOf(asked), previousQuestions(), problems)));
             if (StringUtils.isBlank(prompt)) {
                 throw new IllegalStateException("There is no prompt for the tests of " + language);
             }
             JsonNode schema = batchSchema(asked);
             log.debug("Asking for the questions {} of {} (attempt {})", numbers(asked), requests.size(), attempt + 1);
 
-            current = inferenceServices.forAI(ai).infer(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), schema,
-                    new BatchCallback(asked));
+            current = inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null, schema,
+                    null, new BatchCallback(asked, schema));
             if (token.isCancelled()) {
                 current.cancel();
             }
@@ -384,7 +395,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             variables.put("texts", numbered);
             variables.put("wholeWords", wholeWords(written));
             variables.put("problems", annotationProblems);
-            String prompt = templateService.processTemplate(template, "annotateTextsPrompt", variables);
+            String prompt = templateService.processTemplate(template, "annotateTextsPrompt", new PromptData(variables));
 
             ObjectNode list = JSON.createObjectNode();
             list.put("type", "array").put("minItems", numbered.size()).put("maxItems", numbered.size());
@@ -397,8 +408,8 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
 
             log.debug("Asking for the second pass over {} texts of the questions {} (attempt {})", numbered.size(),
                     numbers(asked), annotationAttempt + 1);
-            current = inferenceServices.forAI(ai).infer(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), schema,
-                    new AnnotationCallback(asked, written, batchReasoning, texts));
+            current = inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null, schema,
+                    null, new AnnotationCallback(asked, written, batchReasoning, texts, schema));
             if (token.isCancelled()) {
                 current.cancel();
             }
@@ -453,21 +464,84 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             sendBatch();
         }
 
-        private final class BatchCallback implements InferenceResultCallback {
+        /**
+         * The whole answer of a streamed request with its reasoning: the platform's {@code infer} drops the reasoning, the
+         * stream reports it in chunks. The text is checked against the schema it was asked for.
+         */
+        /**
+         * The platform's check of the answer, with the place in the answer in front of each problem
+         * ({@code /questions/0/type: ...}): the problems are sent back to the model, which has to know which question
+         * they are about.
+         */
+        private static SchemaCheck check(JsonNode schema, String text) {
+            SchemaCheck check = StructuredOutputs.validate(schema, text);
+            if (check.valid()) {
+                return check;
+            }
+            try {
+                JsonNode answer = JSON.readTree(StructuredOutputs.cleanJson(text));
+                Schema compiled = VALIDATORS.getSchema(schema.toString(), InputFormat.JSON);
+                List<String> errors = compiled.validate(answer.toString(), InputFormat.JSON).stream()
+                        .map(error -> error.getInstanceLocation() + ": " + error.getMessage()).sorted().toList();
+                return errors.isEmpty() ? check : SchemaCheck.invalid(errors);
+            } catch (Exception e) {
+                // not JSON: the platform's problem says so
+                return check;
+            }
+        }
+
+        private abstract class StructuredAnswer implements InferenceAsyncCallback {
+            private final JsonNode schema;
+            private final StringBuilder text = new StringBuilder();
+            private final StringBuilder thought = new StringBuilder();
+
+            StructuredAnswer(JsonNode schema) {
+                this.schema = schema;
+            }
+
+            @Override
+            public void onChunk(InferenceAsyncController controller, ChunkType chunkType, String chunk) {
+                (chunkType == ChunkType.REASONING ? thought : text).append(chunk);
+                // the stream is pulled: the next chunk (or the completion) comes when asked for
+                controller.continueInference();
+            }
+
+            @Override
+            public void onCompletion() {
+                if (!thought.isEmpty()) {
+                    onReasoning(thought.toString());
+                }
+                String answer = text.toString();
+                onResult(answer, check(schema, answer));
+            }
+
+            @Override
+            public boolean isDead() {
+                return false;
+            }
+
+            void onReasoning(String reasoning) {
+            }
+
+            abstract void onResult(String text, SchemaCheck check);
+        }
+
+        private final class BatchCallback extends StructuredAnswer {
             private final List<TestQuestionRequest> asked;
             private String batchReasoning;
 
-            BatchCallback(List<TestQuestionRequest> asked) {
+            BatchCallback(List<TestQuestionRequest> asked, JsonNode schema) {
+                super(schema);
                 this.asked = asked;
             }
 
             @Override
-            public void onReasoning(String reasoning) {
+            void onReasoning(String reasoning) {
                 this.batchReasoning = reasoning;
             }
 
             @Override
-            public void onResult(String text, SchemaCheck check) {
+            void onResult(String text, SchemaCheck check) {
                 if (token.isCancelled()) {
                     onCancelled();
                     return;
@@ -508,14 +582,15 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         }
 
         /** The answer of the second pass: the texts with what the language adds to them. */
-        private final class AnnotationCallback implements InferenceResultCallback {
+        private final class AnnotationCallback extends StructuredAnswer {
             private final List<TestQuestionRequest> asked;
             private final JsonArray written;
             private final String batchReasoning;
             private final Map<String, List<JsonObject>> texts;
 
             AnnotationCallback(List<TestQuestionRequest> asked, JsonArray written, String batchReasoning,
-                               Map<String, List<JsonObject>> texts) {
+                               Map<String, List<JsonObject>> texts, JsonNode schema) {
+                super(schema);
                 this.asked = asked;
                 this.written = written;
                 this.batchReasoning = batchReasoning;
@@ -523,7 +598,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             }
 
             @Override
-            public void onResult(String text, SchemaCheck check) {
+            void onResult(String text, SchemaCheck check) {
                 if (token.isCancelled()) {
                     onCancelled();
                     return;

@@ -1,11 +1,14 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionHandler;
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.loc.L;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -133,11 +136,11 @@ public class WordOrderQuestionHandler extends TestQuestionHandler<WordOrderQuest
         placed = new ArrayList<>();
 
         poolArea = new Div();
-        poolArea.addClassName(CssStyles.WORD_ORDER_AREA);
+        poolArea.addClassName(LingoLLMCssStyles.WORD_ORDER_AREA);
         answerArea = new Div();
-        answerArea.addClassNames(CssStyles.WORD_ORDER_AREA, CssStyles.WORD_ORDER_ANSWER);
+        answerArea.addClassNames(LingoLLMCssStyles.WORD_ORDER_AREA, LingoLLMCssStyles.WORD_ORDER_ANSWER);
 
-        Span hint = new Span(loc.getValue(L.MSG_WORD_ORDER_HINT));
+        Span hint = new Span(loc.getValue(LL_L.MSG_WORD_ORDER_HINT));
         hint.addClassNames(CssStyles.HINT_TEXT, CssStyles.WHITE_SPACE_NORMAL);
 
         redraw();

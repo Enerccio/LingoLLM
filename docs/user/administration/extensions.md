@@ -27,7 +27,8 @@ UI; they are loaded on the next start. This is also how the Docker setup can be 
 
 !!!warning Use extensions built for this version
 Extensions change parts of the user interface of one LingoLLM version. Use the extensions built from the same source
-as the application (see the [plugins README](https://github.com/Enerccio/LingoLLM/blob/master/lingollm/plugins/README.md)).
+as the application (the folder `llm-vaadin-commons-extensions` of the repository, see the
+[extensions README](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/README.md)).
 An incompatible extension may fail to load or break parts of the application. The extension API is not frozen in
 1.0, so expect to update extensions together with LingoLLM.
 !!!

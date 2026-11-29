@@ -1,6 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
-import com.github.enerccio.lingollm.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 
 public class ReadingMultipleChoiceData extends MultipleChoiceData {

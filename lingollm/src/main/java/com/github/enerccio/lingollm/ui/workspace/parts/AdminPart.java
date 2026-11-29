@@ -1,30 +1,32 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.UIConstants;
-import com.github.enerccio.lingollm.domain.security.model.User;
-import com.github.enerccio.lingollm.domain.security.service.UserService;
-import com.github.enerccio.lingollm.domain.service.AIService;
-import com.github.enerccio.lingollm.domain.service.ExtensionVerificationException;
-import com.github.enerccio.lingollm.domain.service.OsgiService;
-import com.github.enerccio.lingollm.domain.service.OsgiService.ExtensionReport;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.JavascriptLibrary;
-import com.github.enerccio.lingollm.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.lingollm.ui.dialogs.ExtensionLogDialog;
-import com.github.enerccio.lingollm.ui.dialogs.UserDialog;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.UIConstants;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionVerificationException;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionReport;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.ExtensionLogDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionsDialog;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
-import com.github.enerccio.lingollm.ui.workspace.parts.admin.CleanupPanel;
-import com.github.enerccio.lingollm.ui.workspace.parts.admin.DatabaseBackupPanel;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.CleanupPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.DatabaseBackupPanel;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
@@ -95,17 +97,17 @@ public class AdminPart implements WorkspaceComponent {
         TabSheet tabSheet = new TabSheet();
         tabSheet.setSizeFull();
 
-        Tab usersTab = new Tab(loc.getValue(L.LABEL_USERS));
+        Tab usersTab = new Tab(loc.getValue(LL_L.LABEL_USERS));
         Component usersContent = createUsersTab();
         tabSheet.add(usersTab, usersContent);
 
-        Tab databaseTab = new Tab(loc.getValue(L.LABEL_DATABASE_BACKUPS));
+        Tab databaseTab = new Tab(loc.getValue(LL_L.LABEL_DATABASE_BACKUPS));
         tabSheet.add(databaseTab, databaseBackupPanel.create());
 
-        Tab cleanupTab = new Tab(loc.getValue(L.LABEL_CLEANUP));
+        Tab cleanupTab = new Tab(loc.getValue(LL_L.LABEL_CLEANUP));
         tabSheet.add(cleanupTab, cleanupPanel.create());
 
-        Tab extensionsTab = new Tab(loc.getValue(L.LABEL_EXTENSIONS));
+        Tab extensionsTab = new Tab(loc.getValue(LL_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();
         tabSheet.add(extensionsTab, extensionsContent);
 
@@ -118,8 +120,7 @@ public class AdminPart implements WorkspaceComponent {
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "toolbar", type = HorizontalLayout.class),
-                    @APILocals(name = "addUserButton", type = Button.class),
-                    @APILocals(name = "userAisCheckbox", type = Checkbox.class)})
+                    @APILocals(name = "addUserButton", type = Button.class)})
     private Component createUsersTab() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         layout.setSizeFull();
@@ -128,24 +129,10 @@ public class AdminPart implements WorkspaceComponent {
         toolbar.setWidthFull();
         toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
 
-        Button addUserButton = new Button(loc.getValue(L.LABEL_ADD_USER), Solid.PLUS_CIRCLE.create(), e -> openUserDialog(new User()));
+        Button addUserButton = new Button(loc.getValue(LL_L.LABEL_ADD_USER), Solid.PLUS_CIRCLE.create(), e -> openUserDialog(new User()));
         addUserButton.setThemeName("primary");
         toolbar.add(addUserButton);
 
-        // when off, users can only use the AIs the administrators share (the ones they already have keep working)
-        Checkbox userAisCheckbox = new Checkbox(loc.getValue(L.LABEL_USERS_CAN_CREATE_AIS), aiService.isUserCreationAllowed());
-        userAisCheckbox.addValueChangeListener(e -> {
-            if (!e.isFromClient()) {
-                return;
-            }
-            try {
-                aiService.setUserCreationAllowed(e.getValue());
-            } catch (Exception ex) {
-                userAisCheckbox.setValue(e.getOldValue());
-                UIUtils.internalServerError(loc, ex);
-            }
-        });
-        toolbar.add(userAisCheckbox);
 
         usersGrid = new Grid<>(User.class, false);
         usersGrid.setSizeFull();
@@ -168,17 +155,26 @@ public class AdminPart implements WorkspaceComponent {
                     actions.setSpacing(true);
 
                     Button editButton = new Button(Solid.PEN.create(), e -> openUserDialog(user));
+                    editButton.setTooltipText(loc.getValue(L.LABEL_EDIT));
+
+                    // what the user may do (create their own models, ...), the platform's permissions
+                    Button permissionsButton = new Button(Solid.KEY.create(), e -> {
+                        PermissionsDialog dialog = new PermissionsDialog(user);
+                        dialog.create();
+                        dialog.open();
+                    });
+                    permissionsButton.setTooltipText(loc.getValue(L.LABEL_PERMISSIONS));
 
                     Button deleteButton = new Button(Solid.TRASH.create(), e -> deleteUser(user));
                     deleteButton.setThemeName("error tertiary");
                     deleteButton.setEnabled(!user.getId().equals(currentUser.getId()));
 
-                    actions.add(editButton, deleteButton);
+                    actions.add(editButton, permissionsButton, deleteButton);
                     return actions;
                 })
                 .setHeader("")
                 .setFlexGrow(0)
-                .setWidth(UIConstants.TOOL_COLUMN_SIZE_HUGE);
+                .setWidth(UIConstants.TOOL_COLUMN_SIZE_GIANT);
 
         layout.add(toolbar, usersGrid);
         layout.setFlexGrow(1, usersGrid);
@@ -205,11 +201,11 @@ public class AdminPart implements WorkspaceComponent {
     private void deleteUser(User user) {
         try {
             if (user.getId().equals(currentUser.getId())) {
-                com.github.enerccio.lingollm.ui.widgets.Notification.warning(loc.getValue(L.MSG_CANNOT_DELETE_SELF));
+                com.github.enerccio.llm.commons.ui.widgets.Notification.warning(loc.getValue(LL_L.MSG_CANNOT_DELETE_SELF));
                 return;
             }
             if (userService.isLastAdmin(user)) {
-                com.github.enerccio.lingollm.ui.widgets.Notification.warning(loc.getValue(L.MSG_CANNOT_DELETE_LAST_ADMIN));
+                com.github.enerccio.llm.commons.ui.widgets.Notification.warning(loc.getValue(L.MSG_CANNOT_DELETE_LAST_ADMIN));
                 return;
             }
         } catch (Exception e) {
@@ -262,19 +258,19 @@ public class AdminPart implements WorkspaceComponent {
             try {
                 osgiService.installPackage(metadata.fileName(), data);
 
-                Notification.show(loc.getValue(L.MSG_EXTENSION_INSTALLED_SUCCESS));
+                Notification.show(loc.getValue(LL_L.MSG_EXTENSION_INSTALLED_SUCCESS));
                 refreshGrid();
             } catch (ExtensionVerificationException e) {
                 log.error("Extension {} was rejected:\n{}", e.getExtension(), e.getReport());
                 refreshGrid();
-                Notification.show(String.format(loc.getValue(L.ERROR_EXTENSION_INCOMPATIBLE), e.getExtension()),
+                Notification.show(String.format(loc.getValue(LL_L.ERROR_EXTENSION_INCOMPATIBLE), e.getExtension()),
                         5000, Notification.Position.MIDDLE);
                 showReport(e.getReport());
             } catch (Exception e) {
                 log.error("Failed to load extension bundle", e);
                 refreshGrid();
                 Notification.show(
-                        String.format(loc.getValue(L.ERROR_EXTENSION_INSTALL_FAILED), e.getMessage()),
+                        String.format(loc.getValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED), e.getMessage()),
                         5000,
                         Notification.Position.MIDDLE
                 );
@@ -284,8 +280,8 @@ public class AdminPart implements WorkspaceComponent {
         Upload upload = new Upload(handler);
         upload.setAcceptedFileExtensions(".jar");
         upload.setAcceptedMimeTypes("application/zip", "application/jar", "application/java-archive", "application/x-java-archive");
-        upload.setUploadButton(new Button(loc.getValue(L.LABEL_UPLOAD_EXTENSION), VaadinIcon.UPLOAD.create()));
-        upload.setDropLabel(new Div(new Button(loc.getValue(L.LABEL_UPLOAD_EXTENSION))));
+        upload.setUploadButton(new Button(loc.getValue(LL_L.LABEL_UPLOAD_EXTENSION), VaadinIcon.UPLOAD.create()));
+        upload.setDropLabel(new Div(new Button(loc.getValue(LL_L.LABEL_UPLOAD_EXTENSION))));
 
         Button refreshButton = new Button(loc.getValue(L.LABEL_REFRESH), VaadinIcon.REFRESH.create());
         refreshButton.addClickListener(e -> refreshGrid());
@@ -296,7 +292,7 @@ public class AdminPart implements WorkspaceComponent {
         extensionsGrid.setSizeFull();
 
         extensionsGrid.addColumn(Bundle::getBundleId)
-                .setHeader(loc.getValue(L.LABEL_BUNDLE_ID))
+                .setHeader(loc.getValue(LL_L.LABEL_BUNDLE_ID))
                 .setFlexGrow(0)
                 .setWidth("80px");
 
@@ -304,7 +300,7 @@ public class AdminPart implements WorkspaceComponent {
                     String name = bundle.getHeaders().get("Bundle-Name");
                     return (name != null && !name.isBlank()) ? name : bundle.getSymbolicName();
                 })
-                .setHeader(loc.getValue(L.LABEL_BUNDLE_NAME))
+                .setHeader(loc.getValue(LL_L.LABEL_BUNDLE_NAME))
                 .setFlexGrow(1);
 
         extensionsGrid.addComponentColumn(bundle -> {
@@ -316,10 +312,10 @@ public class AdminPart implements WorkspaceComponent {
                         String sha256 = osgiService.getSha256(bundle);
                         Button hashButton = new Button("#");
                         hashButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
-                        UIUtils.addTooltip(hashButton, loc.getValue(L.LABEL_SHA256) + ": " + sha256);
+                        UIUtils.addTooltip(hashButton, loc.getValue(LL_L.LABEL_SHA256) + ": " + sha256);
                         hashButton.addClickListener(e -> {
                             JavascriptLibrary.copyToClipboard(e.getSource().getUI().orElseThrow().getPage(), sha256);
-                            Notification.show(loc.getValue(L.MSG_COPIED_TO_CLIPBOARD));
+                            Notification.show(loc.getValue(LL_L.MSG_COPIED_TO_CLIPBOARD));
                         });
                         version.add(hashButton);
                     } catch (IOException e) {
@@ -327,14 +323,14 @@ public class AdminPart implements WorkspaceComponent {
                     }
                     return version;
                 })
-                .setHeader(loc.getValue(L.LABEL_BUNDLE_VERSION))
+                .setHeader(loc.getValue(LL_L.LABEL_BUNDLE_VERSION))
                 .setFlexGrow(0)
                 .setWidth("150px");
 
         extensionsGrid.addColumn(bundle -> osgiService.isStopped(bundle)
-                        ? loc.getValue(L.ENUM_BUNDLE_STATE_STOPPED)
+                        ? loc.getValue(LL_L.ENUM_BUNDLE_STATE_STOPPED)
                         : formatBundleState(bundle.getState()))
-                .setHeader(loc.getValue(L.LABEL_BUNDLE_STATE))
+                .setHeader(loc.getValue(L.LABEL_STATE))
                 .setFlexGrow(0)
                 .setWidth("140px");
 
@@ -343,7 +339,7 @@ public class AdminPart implements WorkspaceComponent {
                     if (report == null) {
                         return new Div();
                     }
-                    Button reportButton = new Button(loc.getValue(report.valid() ? L.LABEL_VALID : L.LABEL_INVALID));
+                    Button reportButton = new Button(loc.getValue(report.valid() ? LL_L.LABEL_VALID : LL_L.LABEL_INVALID));
                     reportButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
                     if (!report.valid()) {
                         reportButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
@@ -351,14 +347,14 @@ public class AdminPart implements WorkspaceComponent {
                     reportButton.addClickListener(e -> showReport(report.text()));
                     return reportButton;
                 })
-                .setHeader(loc.getValue(L.LABEL_BUNDLE_VERIFICATION))
+                .setHeader(loc.getValue(LL_L.LABEL_BUNDLE_VERIFICATION))
                 .setFlexGrow(0)
                 .setWidth("140px");
 
         extensionsGrid.addComponentColumn(bundle -> {
                     boolean stopped = osgiService.isStopped(bundle);
                     Button toggleButton = stopped
-                            ? new Button(loc.getValue(L.LABEL_START), VaadinIcon.PLAY.create())
+                            ? new Button(loc.getValue(LL_L.LABEL_START), VaadinIcon.PLAY.create())
                             : new Button(loc.getValue(L.LABEL_STOP), VaadinIcon.STOP.create());
                     toggleButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
                     toggleButton.addClickListener(e -> toggleExtension(bundle, stopped));
@@ -367,12 +363,12 @@ public class AdminPart implements WorkspaceComponent {
                     logButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
                     logButton.addClickListener(e -> ExtensionLogDialog.show(bundle, extensionName(bundle)));
 
-                    Button unloadButton = new Button(loc.getValue(L.LABEL_UNLOAD_EXTENSION), VaadinIcon.TRASH.create());
+                    Button unloadButton = new Button(loc.getValue(LL_L.LABEL_UNLOAD_EXTENSION), VaadinIcon.TRASH.create());
                     unloadButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
                     unloadButton.addClickListener(e -> unloadExtension(bundle));
                     return new HorizontalLayout(toggleButton, logButton, unloadButton);
                 })
-                .setHeader(loc.getValue(L.LABEL_ACTIONS))
+                .setHeader(loc.getValue(LL_L.LABEL_ACTIONS))
                 .setFlexGrow(0)
                 .setWidth("400px");
 
@@ -390,7 +386,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "close", type = Button.class)})
     private void showReport(String report) {
         Dialog dialog = new Dialog();
-        dialog.setHeaderTitle(loc.getValue(L.LABEL_VERIFICATION_REPORT));
+        dialog.setHeaderTitle(loc.getValue(LL_L.LABEL_VERIFICATION_REPORT));
         dialog.setWidth("900px");
 
         TextArea text = new TextArea();
@@ -421,20 +417,20 @@ public class AdminPart implements WorkspaceComponent {
         try {
             if (stopped) {
                 osgiService.startExtension(bundle);
-                Notification.show(loc.getValue(L.MSG_EXTENSION_STARTED));
+                Notification.show(loc.getValue(LL_L.MSG_EXTENSION_STARTED));
             } else {
                 osgiService.stopExtension(bundle);
-                Notification.show(loc.getValue(L.MSG_EXTENSION_STOPPED));
+                Notification.show(loc.getValue(LL_L.MSG_EXTENSION_STOPPED));
             }
         } catch (ExtensionVerificationException e) {
             log.error("Extension {} was rejected:\n{}", e.getExtension(), e.getReport());
-            Notification.show(String.format(loc.getValue(L.ERROR_EXTENSION_INCOMPATIBLE), e.getExtension()),
+            Notification.show(String.format(loc.getValue(LL_L.ERROR_EXTENSION_INCOMPATIBLE), e.getExtension()),
                     5000, Notification.Position.MIDDLE);
             showReport(e.getReport());
         } catch (Exception e) {
             log.error("Failed to {} extension", stopped ? "start" : "stop", e);
             Notification.show(
-                    String.format(loc.getValue(stopped ? L.ERROR_EXTENSION_START_FAILED : L.ERROR_EXTENSION_STOP_FAILED), e.getMessage()),
+                    String.format(loc.getValue(stopped ? LL_L.ERROR_EXTENSION_START_FAILED : LL_L.ERROR_EXTENSION_STOP_FAILED), e.getMessage()),
                     5000,
                     Notification.Position.MIDDLE
             );
@@ -446,14 +442,14 @@ public class AdminPart implements WorkspaceComponent {
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "bundle", type = Bundle.class)})
     private void unloadExtension(Bundle bundle) {
-        ConfirmDialog.show(String.format(loc.getValue(L.MSG_CONFIRM_UNLOAD_EXTENSION), extensionName(bundle)), () -> {
+        ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_UNLOAD_EXTENSION), extensionName(bundle)), () -> {
             try {
                 osgiService.uninstallPackage(bundle);
-                Notification.show(loc.getValue(L.MSG_EXTENSION_UNINSTALLED_SUCCESS));
+                Notification.show(loc.getValue(LL_L.MSG_EXTENSION_UNINSTALLED_SUCCESS));
             } catch (Exception e) {
                 log.error("Failed to unload extension", e);
                 Notification.show(
-                        String.format(loc.getValue(L.ERROR_EXTENSION_UNINSTALL_FAILED), e.getMessage()),
+                        String.format(loc.getValue(LL_L.ERROR_EXTENSION_UNINSTALL_FAILED), e.getMessage()),
                         5000,
                         Notification.Position.MIDDLE
                 );
@@ -477,13 +473,13 @@ public class AdminPart implements WorkspaceComponent {
             parameters = {@APIParameter(name = "state", type = int.class)})
     private String formatBundleState(int state) {
         return switch (state) {
-            case Bundle.UNINSTALLED -> loc.getValue(L.ENUM_BUNDLE_STATE_UNINSTALLED);
-            case Bundle.INSTALLED -> loc.getValue(L.ENUM_BUNDLE_STATE_INSTALLED);
-            case Bundle.RESOLVED -> loc.getValue(L.ENUM_BUNDLE_STATE_RESOLVED);
-            case Bundle.STARTING -> loc.getValue(L.ENUM_BUNDLE_STATE_STARTING);
-            case Bundle.STOPPING -> loc.getValue(L.ENUM_BUNDLE_STATE_STOPPING);
-            case Bundle.ACTIVE -> loc.getValue(L.ENUM_BUNDLE_STATE_ACTIVE);
-            default -> loc.getValue(L.ENUM_BUNDLE_STATE_UNKNOWN).formatted(state);
+            case Bundle.UNINSTALLED -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_UNINSTALLED);
+            case Bundle.INSTALLED -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_INSTALLED);
+            case Bundle.RESOLVED -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_RESOLVED);
+            case Bundle.STARTING -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_STARTING);
+            case Bundle.STOPPING -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_STOPPING);
+            case Bundle.ACTIVE -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_ACTIVE);
+            default -> loc.getValue(LL_L.ENUM_BUNDLE_STATE_UNKNOWN).formatted(state);
         };
     }
 

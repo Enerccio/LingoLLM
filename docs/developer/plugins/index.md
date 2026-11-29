@@ -9,8 +9,10 @@ This part of the developer guide explains how plugins work and how to write one.
 from source ([Building from source](../building.md)) and know a little Vaadin Flow ([User interface](../ui.md)).
 
 !!!
-One plugin comes with LingoLLM, `lingollm/plugins/gemma4toolsfix`, the smallest example (a tool role resolver). The mechanism is the one of [Marginalia](https://github.com/Enerccio/Marginalia),
-which has eleven plugins; their code is a good source of patterns, but they hook into Marginalia's classes.
+The mechanism is the one of the platform, [llm-vaadin-commons](https://enerccio.github.io/llm-vaadin-commons/extensions/).
+The extensions that come with LingoLLM are those of the submodule `llm-vaadin-commons-extensions` (the Gemma 4 tools
+fix is the smallest example, a tool role resolver; Anthropic, Gemini and Grok add inference providers). They use only
+the platform, so they work in every application on it; a plugin that uses LingoLLM's classes is tied to LingoLLM.
 !!!
 
 ## How a plugin plugs in
@@ -18,13 +20,13 @@ which has eleven plugins; their code is a good source of patterns, but they hook
 ```mermaid
 flowchart LR
     subgraph Bundle["Plugin JAR (OSGi bundle)"]
-        Act["BundleActivator"] -->|registers| Ext["LingoLLMExtension"]
+        Act["BundleActivator"] -->|registers| Ext["ApplicationExtension"]
         Ext --> Dec["ExtensionDecorators"]
     end
     subgraph App["LingoLLM"]
         Osgi["OsgiService<br/>(Apache Felix)"]
         ES["ExtensionService"]
-        UI["@Extendable UI classes<br/>(instrumented)"]
+        UI["@Extendable UI classes<br/>(woven at build time)"]
         Ent["entities<br/>attributes JSON"]
     end
     Osgi -->|onExtensionLoad| Ext
@@ -39,8 +41,8 @@ gets general mechanisms and the whole application to use them on:
 
 | Mechanism | What it gives you | Page |
 |---|---|---|
-| **Bundles** | Loading, unloading, the `LingoLLMExtension` lifecycle, access to every Spring service through `@Configurable`. | [Plugin basics](overview.md) |
-| **`@Extendable` hooks** | Code that runs before and after *any* method of an instrumented UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value. | [@Extendable hooks](extendable.md) |
+| **Bundles** | Loading, unloading, the `ApplicationExtension` lifecycle, access to every Spring service through `@Configurable`. | [Plugin basics](overview.md) |
+| **`@Extendable` hooks** | Code that runs before and after *any* method of a woven UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value. | [@Extendable hooks](extendable.md) |
 | **Extended attributes** | A JSON object on every data entity where a plugin keeps its data - saved with the entity, included in backups, no schema change. | [Extended attributes](extended-attributes.md) |
 | **Languages and styles** | `ExtensionHasLocalization` adds languages of the interface, `ExtensionHasCss` adds CSS to the pages. | [Plugin basics](overview.md#extension-events), [Extending the UI](ui-extensions.md#styles-of-a-plugin) |
 

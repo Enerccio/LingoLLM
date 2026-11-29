@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <!-- Parent of the application and of all plugins: the one place that holds the version (the children inherit it).
+  <!-- Parent of the application: the one place that holds the version (the children inherit it).
        To release, run `mvn versions:set -DnewVersion=<version> -DgenerateBackupPoms=false` in this folder. -->
   <groupId>io.github.enerccio</groupId>
   <artifactId>lingollm-parent</artifactId>
@@ -13,7 +13,12 @@
   <name>lingollm-parent</name>
 
   <modules>
+    <!-- the submodule llm-vaadin-commons: the platform (users, models and limits, prompts, extensions, the generic UI);
+         no parent POM, its own version -->
+    <module>llm-vaadin-commons</module>
     <module>lingollm</module>
-    <module>lingollm/plugins/gemma4toolsfix</module>
+    <!-- the submodule llm-vaadin-commons-extensions: the extensions that need only the platform (model providers, the
+         Gemma 4 tools fix, ...); its own parent POM and version -->
+    <module>llm-vaadin-commons-extensions</module>
   </modules>
 </project>

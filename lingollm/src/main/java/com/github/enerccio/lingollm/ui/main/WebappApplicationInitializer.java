@@ -1,6 +1,8 @@
 package com.github.enerccio.lingollm.ui.main;
 
-import com.github.enerccio.lingollm.bound.SessionTrackingListener;
+import com.github.enerccio.llm.commons.bound.SessionCookie;
+import com.github.enerccio.llm.commons.bound.SessionTrackingListener;
+import com.github.enerccio.llm.commons.ui.main.HealthServlet;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import org.jspecify.annotations.NonNull;
@@ -14,7 +16,10 @@ public class WebappApplicationInitializer implements WebApplicationInitializer {
     @Override
     public void onStartup(@NonNull ServletContext servletContext) throws ServletException {
         System.setProperty("vaadin.copilot.enable", "false");
+        // JSESSIONID unless LINGOLLM_SESSION_COOKIE names another one (two applications on one host)
+        SessionCookie.configure(servletContext, null);
         initRootApplicationContext(servletContext);
+        servletContext.addServlet("HealthServlet", new HealthServlet()).addMapping(HealthServlet.PATH);
     }
 
     @SuppressWarnings("UnusedReturnValue")

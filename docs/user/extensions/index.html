@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -169,7 +169,9 @@
 listed below; how to write one is described in the <a href="../../developer/plugins/">developer manual</a>.</p>
 <retype-table copy-text="| Extension | What it does |
 |---|---|
-| [Gemma 4 tools fix](gemma-4-tools-fix.md) | Function calls work with Gemma 4 models whose API expects the role `tool_responses`. |">
+| [Gemma 4 tools fix](gemma-4-tools-fix.md) | Function calls work with Gemma 4 models whose API expects the role `tool_responses`. |
+| Anthropic, Google Gemini, xAI Grok | More types of [inference providers](../inference-providers.md): the APIs of these companies. |
+| Chinese localization | Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM's own texts stay English). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -183,10 +185,20 @@ listed below; how to write one is described in the <a href="../../developer/plug
 <td><a href="gemma-4-tools-fix/">Gemma 4 tools fix</a></td>
 <td>Function calls work with Gemma 4 models whose API expects the role <code translate="no" v-pre>tool_responses</code>.</td>
 </tr>
+<tr>
+<td>Anthropic, Google Gemini, xAI Grok</td>
+<td>More types of <a href="../inference-providers/">inference providers</a>: the APIs of these companies.</td>
+</tr>
+<tr>
+<td>Chinese localization</td>
+<td>Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM&#x27;s own texts stay English).</td>
+</tr>
 </tbody>
 </table>
 </div>
 </retype-table>
+<p>They come from <a href="https://github.com/Enerccio/llm-vaadin-commons-extensions">llm-vaadin-commons-extensions</a> (the folder
+of the same name in the repository), which describes each of them.</p>
 <h2 id="installing">Installing</h2>
 <p>Extensions are installed by an <strong>administrator</strong> for the whole LingoLLM installation, in <em>Admin → Extensions</em>:
 they are JAR files, uploaded with <strong>Load Extension (.jar)</strong>. See <a href="../administration/extensions/">Managing extensions</a>

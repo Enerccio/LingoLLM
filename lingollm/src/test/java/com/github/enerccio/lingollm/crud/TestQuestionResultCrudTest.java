@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.crud;
 
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.GradedBy;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
@@ -9,7 +11,7 @@ import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestionResult;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;

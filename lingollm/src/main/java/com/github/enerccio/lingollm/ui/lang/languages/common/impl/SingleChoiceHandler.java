@@ -1,10 +1,12 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionHandler;
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
@@ -82,7 +84,7 @@ public class SingleChoiceHandler<D extends SingleChoiceData> extends TestQuestio
         List<LanguageString> choices = data.getChoices() == null ? List.of() : data.getChoices();
 
         choicesGroup = new RadioButtonGroup<>();
-        choicesGroup.addClassName(CssStyles.TEST_CHOICES);
+        choicesGroup.addClassName(LingoLLMCssStyles.TEST_CHOICES);
         choicesGroup.addThemeVariants(RadioGroupVariant.LUMO_VERTICAL);
         choicesGroup.setItems(IntStream.range(0, choices.size()).boxed().toList());
         choicesGroup.setRenderer(new ComponentRenderer<>(index -> new LanguageStringComponent(choices.get(index))));

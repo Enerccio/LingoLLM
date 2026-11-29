@@ -1,17 +1,19 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
+import com.github.enerccio.lingollm.loc.LL_L;
+
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.lingollm.domain.service.AIService;
-import com.github.enerccio.lingollm.domain.service.SettingService;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
@@ -73,7 +75,7 @@ public class UserPart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     public String getName() {
-        return loc.getValue(L.LABEL_SETTINGS);
+        return loc.getValue(LL_L.LABEL_SETTINGS);
     }
 
     @PublicAPI(from = "1.0.0",
@@ -103,7 +105,7 @@ public class UserPart implements WorkspaceComponent {
 
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();
-        tabSheet.add(loc.getValue(L.LABEL_EXTENSION_SETTINGS), extensionSettings);
+        tabSheet.add(loc.getValue(LL_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
 
         mainLayout.add(headerLayout, tabSheet);
         mainLayout.setFlexGrow(1, tabSheet);
@@ -143,7 +145,7 @@ public class UserPart implements WorkspaceComponent {
             returns = @APIReturn(type = Span.class),
             locals = {@APILocals(name = "titleSpan", type = Span.class)})
     protected Span createTitle() {
-        Span titleSpan = new Span(loc.getValue(L.LABEL_SETTINGS));
+        Span titleSpan = new Span(loc.getValue(LL_L.LABEL_SETTINGS));
         titleSpan.addClassName(CssStyles.SECTION_TITLE);
         return titleSpan;
     }
@@ -152,7 +154,7 @@ public class UserPart implements WorkspaceComponent {
             returns = @APIReturn(type = Span.class),
             locals = {@APILocals(name = "span", type = Span.class)})
     protected Span createUnsavedChangesSpan() {
-        Span span = new Span(loc.getValue(L.MSG_UNSAVED_SETTINGS));
+        Span span = new Span(loc.getValue(LL_L.MSG_UNSAVED_SETTINGS));
         span.addClassName(CssStyles.TEXT_ERROR);
         span.setVisible(false);
         return span;
@@ -162,7 +164,7 @@ public class UserPart implements WorkspaceComponent {
             returns = @APIReturn(type = Button.class),
             locals = {@APILocals(name = "button", type = Button.class)})
     protected Button createDiscardButton() {
-        Button button = new Button(loc.getValue(L.LABEL_DISCARD_CHANGES), event -> discard());
+        Button button = new Button(loc.getValue(LL_L.LABEL_DISCARD_CHANGES), event -> discard());
         button.setEnabled(false);
         return button;
     }
@@ -179,7 +181,7 @@ public class UserPart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void createFields() {
-        defaultModelCombo = new ComboBox<>(loc.getValue(L.LABEL_DEFAULT_MODEL));
+        defaultModelCombo = new ComboBox<>(loc.getValue(LL_L.LABEL_DEFAULT_MODEL));
         defaultModelCombo.setWidthFull();
         defaultModelCombo.setItemLabelGenerator(AI::getName);
         defaultModelCombo.setClearButtonVisible(true);

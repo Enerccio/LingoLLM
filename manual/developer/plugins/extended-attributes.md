@@ -2,8 +2,6 @@
 label: Extended attributes
 order: 80
 covers:
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/traits
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/listener
   - lingollm/src/main/java/com/github/enerccio/lingollm/domain/model
 ---
 
@@ -21,7 +19,7 @@ All data entities extend `ExtendableEntity` ([Domain model](../domain-model.md))
 |---|---|
 | `Language` (language profile) | Per-profile state and settings - the [example plugin](example.md) keeps notes here. |
 | `FreeChat`, `FreeChatMessage` | Data about one chat or message - an analysis of a message, a translation. |
-| `AI` (inference provider) | Per-provider options. (LingoLLM itself keeps the per-user limits of a shared AI in the `@ExtendedAttribute` field `AI.limits`, see [Domain model](../domain-model.md#limits-of-the-users-of-a-shared-ai).) |
+| `AI` (inference provider) | Per-provider options. (LingoLLM itself keeps the per-user limits of a shared AI in the `@ExtendedAttribute` field `AI.limits`, see [Domain model](https://enerccio.github.io/llm-vaadin-commons/models/).) |
 | `UserSetting` | Per-user plugin settings. |
 | `AppSettings` | Settings for the whole installation (administrators). |
 

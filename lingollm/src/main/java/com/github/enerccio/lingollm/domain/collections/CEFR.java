@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.collections;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 /**
  * The levels of the Common European Framework of Reference for Languages. The {@link #getDescription() description} is
  * written for the model (to tell it what a learner of this level can and cannot do), not for the screen.
@@ -40,5 +42,17 @@ public enum CEFR {
     /** A short description of the level for the model. */
     public String getDescription() {
         return description;
+    }
+
+    /** The key of the name of the level on the screen. */
+    public LL_L getLabel() {
+        return switch (this) {
+            case A1 -> LL_L.ENUM_CEFR_A1;
+            case A2 -> LL_L.ENUM_CEFR_A2;
+            case B1 -> LL_L.ENUM_CEFR_B1;
+            case B2 -> LL_L.ENUM_CEFR_B2;
+            case C1 -> LL_L.ENUM_CEFR_C1;
+            case C2 -> LL_L.ENUM_CEFR_C2;
+        };
     }
 }

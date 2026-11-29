@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.crud;
 
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.ImageAttachment;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
@@ -8,7 +10,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

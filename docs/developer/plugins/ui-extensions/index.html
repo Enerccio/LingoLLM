@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.845401330371" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849283593879" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -273,16 +273,17 @@ services. Follow the application&#x27;s conventions (<a href="../../ui/#conventi
 <p><strong>Add frontend resources.</strong> The browser side of LingoLLM is one bundle built with the WAR. A plugin can use every
 Vaadin component and add-on the application already uses (Vaadin core components, the FontAwesome icons,
 Viritin&#x27;s <code translate="no" v-pre>VTabSheet</code>...), but <code translate="no" v-pre>@CssImport</code>, <code translate="no" v-pre>@JsModule</code>, <code translate="no" v-pre>@NpmPackage</code> and add-ons with their own web
-components don&#x27;t work from a plugin. Style with the classes of <code translate="no" v-pre>CssStyles</code>
-(<code translate="no" v-pre>addClassName(CssStyles.TEXT_SECONDARY)</code>), which the application&#x27;s <code translate="no" v-pre>shared-styles.css</code> defines. A style only your
+components don&#x27;t work from a plugin. Style with the classes of the platform&#x27;s <code translate="no" v-pre>CssStyles</code>
+(<code translate="no" v-pre>addClassName(CssStyles.TEXT_SECONDARY)</code>, defined by <code translate="no" v-pre>platform-styles.css</code>, which LingoLLM&#x27;s stylesheet imports) or of
+<code translate="no" v-pre>LingoLLMCssStyles</code>. A style only your
 plugin uses goes into a CSS file in the bundle&#x27;s <code translate="no" v-pre>src/main/resources</code> that the application puts into the page for
 you (<doc-anchor-trigger to="#styles-of-a-plugin">Styles of a plugin</doc-anchor-trigger>), with its class names as constants in the plugin. Use <code translate="no" v-pre>getStyle()</code> only for a value known at runtime.</p>
 </li>
 <li>
-<p><strong>Add localization keys.</strong> <code translate="no" v-pre>Localization</code> knows only the application&#x27;s <code translate="no" v-pre>L</code> keys. The bundled plugins use English
-strings; a plugin that wants translations of its own texts has to bring its own (a <code translate="no" v-pre>ResourceBundle</code> in the bundle,
-chosen by <code translate="no" v-pre>Localization.getCurrentLanguage()</code>). A plugin can add a <em>language</em> for the application&#x27;s texts with
-<code translate="no" v-pre>ExtensionHasLocalization</code>, see <a href="../overview/#extension-events">Plugin basics</a>.</p>
+<p><strong>Add localization keys.</strong> A plugin can&#x27;t add keys to <code translate="no" v-pre>L</code> or <code translate="no" v-pre>LL_L</code>. Its own texts are English sentences translated
+in a <code translate="no" v-pre>PluginLocalizationBundle</code> of the plugin (see the platform&#x27;s
+<a href="https://enerccio.github.io/llm-vaadin-commons/localization/">Localization</a>). A plugin can add a <em>language</em> for the
+application&#x27;s texts with <code translate="no" v-pre>ExtensionHasLocalization</code>, see <a href="../overview/#extension-events">Plugin basics</a>.</p>
 </li>
 <li>
 <p><strong>Add routes.</strong> Routes are registered when the servlet starts. Use dialogs and tabs instead.</p>
@@ -290,9 +291,9 @@ chosen by <code translate="no" v-pre>Localization.getCurrentLanguage()</code>). 
 </ul>
 <h2 id="styles-of-a-plugin">Styles of a plugin</h2>
 <p>A plugin can&#x27;t add to the application&#x27;s stylesheet, but it can ship its own CSS. Implement <code translate="no" v-pre>ExtensionHasCss</code> on the
-class that implements <code translate="no" v-pre>LingoLLMExtension</code>:</p>
+class that implements <code translate="no" v-pre>ApplicationExtension</code>:</p>
 <div id="styles-of-a-plugin-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-java"><code v-pre class="language-java">public class MyExtension implements LingoLLMExtension, ExtensionHasCss {
+<pre translate="no" class="language-java"><code v-pre class="language-java">public class MyExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Override
     public String getCss(ApplicationEntryPoint entryPoint) {
@@ -363,7 +364,7 @@ need the current user in the request scope.</p>
 <h3 id="calling-the-model">Calling the model</h3>
 <p><code translate="no" v-pre>InferenceServices.forAI(ai)</code> returns the client for a provider: <code translate="no" v-pre>stream(...)</code> and <code translate="no" v-pre>infer(...)</code> send a list of messages
 and call back on another thread, with the limits and the usage of the user applied
-(<a href="../../services/#inference">Services → Inference</a>). A plugin asks for a whole answer like this:</p>
+(<a href="https://enerccio.github.io/llm-vaadin-commons/models/">Models and inference</a>). A plugin asks for a whole answer like this:</p>
 <div id="calling-the-model-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-java"><code v-pre class="language-java">UI ui = UI.getCurrent();
 InferenceService service = inferenceServices.forAI(ai);

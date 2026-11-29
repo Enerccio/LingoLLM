@@ -1,8 +1,10 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.lingollm.loc.LL_L;
+
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -39,7 +41,7 @@ public class TestGenerationDialog extends Dialog {
     }
 
     public void create() {
-        setHeaderTitle(loc.getValue(L.LABEL_GENERATING_TEST));
+        setHeaderTitle(loc.getValue(LL_L.LABEL_GENERATING_TEST));
         setModality(ModalityMode.STRICT);
         setCloseOnEsc(false);
         setCloseOnOutsideClick(false);
@@ -61,7 +63,7 @@ public class TestGenerationDialog extends Dialog {
         content.setAlignItems(Alignment.STRETCH);
         add(content);
 
-        stopButton = new Button(loc.getValue(L.LABEL_STOP_GENERATION), event -> {
+        stopButton = new Button(loc.getValue(LL_L.LABEL_STOP_GENERATION), event -> {
             stopButton.setEnabled(false);
             onStop.run();
         });
@@ -78,6 +80,6 @@ public class TestGenerationDialog extends Dialog {
         progress.setMin(0);
         progress.setMax(Math.max(1, total));
         progress.setValue(done);
-        counts.setText(String.format(loc.getValue(L.MSG_QUESTIONS_PROGRESS), done, total, Math.max(0, total - done)));
+        counts.setText(String.format(loc.getValue(LL_L.MSG_QUESTIONS_PROGRESS), done, total, Math.max(0, total - done)));
     }
 }

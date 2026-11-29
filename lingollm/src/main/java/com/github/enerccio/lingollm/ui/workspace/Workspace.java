@@ -1,32 +1,30 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
-import com.vaadin.flow.component.Component;
+import com.github.enerccio.llm.commons.ui.workspace.BaseWorkspace;
+import com.google.gson.JsonObject;
 
 /**
- * The top-level layout shown after login. It hosts the parts (learning, settings, models, ...) and the
- * account actions (admin, change password, logout).
+ * The top-level layout shown after login, the platform's {@link BaseWorkspace}. It hosts the parts (learning, settings,
+ * models, ...) and the account actions (admin, change password, logout). LingoLLM keeps no state of the workspace
+ * between visits yet (the last language profile is remembered by {@code LanguagePart}), so the autosave does nothing.
  */
-public interface Workspace {
+public interface Workspace extends BaseWorkspace {
 
-    Component create() throws Exception;
+    @Override
+    default JsonObject storeState() {
+        return new JsonObject();
+    }
 
-    /**
-     * Refreshes all parts of the workspace.
-     */
-    void refresh() throws Exception;
+    @Override
+    default void restoreState(JsonObject self) {
+    }
 
-    /**
-     * Locks the navigation (other tabs, admin and logout) while the active part has unsaved changes.
-     */
-    void setNavigationLocked(boolean locked);
+    @Override
+    default void autosave() {
+    }
 
-    boolean isNavigationLocked();
-
-    Runnable getOnLogout();
-
-    /**
-     * Sets the logout action; the logout button is only shown when it is set before {@link #create()}.
-     */
-    void setOnLogout(Runnable onLogout);
+    @Override
+    default void restoreAutosaved() {
+    }
 
 }

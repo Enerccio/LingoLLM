@@ -24,8 +24,8 @@ languagenotes/
     └── NotesService.java
 ```
 
-The `pom.xml` is the one described in [Plugin basics](overview.md#pomxml): `bundle` packaging, the classes of the
-application as a `provided` dependency, AspectJ for `@Configurable`, and the bundle plugin with
+The `pom.xml` is the one described in [Plugin basics](overview.md#pomxml): `bundle` packaging, the platform and the
+classes of the application as `provided` dependencies, AspectJ for `@Configurable`, and the bundle plugin with
 
 - `Bundle-Activator` `com.example.lingollm.languagenotes.LanguageNotesActivator`,
 - `Import-Package` `!com.example.lingollm.languagenotes.*` and `Export-Package` `com.example.lingollm.languagenotes.*`.
@@ -35,18 +35,18 @@ application as a `provided` dependency, AspectJ for `@Configurable`, and the bun
 Registers the extension as an OSGi service - nothing else:
 
 ```java
-import com.github.enerccio.lingollm.extensions.LingoLLMExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 public class LanguageNotesActivator implements BundleActivator {
 
-    private ServiceRegistration<LingoLLMExtension> registration;
+    private ServiceRegistration<ApplicationExtension> registration;
 
     @Override
     public void start(BundleContext context) {
-        registration = context.registerService(LingoLLMExtension.class, new LanguageNotesExtension(), null);
+        registration = context.registerService(ApplicationExtension.class, new LanguageNotesExtension(), null);
     }
 
     @Override
@@ -107,18 +107,18 @@ may be stale, and the attributes are written only by `save` of the service.
 
 ```java
 import com.github.enerccio.lingollm.domain.model.impl.Language;
-import com.github.enerccio.lingollm.domain.service.ExtensionService;
-import com.github.enerccio.lingollm.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.lingollm.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.lingollm.domain.service.OsgiService;
-import com.github.enerccio.lingollm.extensions.LingoLLMExtension;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.TextArea;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 
-public class LanguageNotesExtension implements LingoLLMExtension {
+public class LanguageNotesExtension implements ApplicationExtension {
 
     private static final String LANGUAGE_PART = "com.github.enerccio.lingollm.ui.workspace.parts.LanguagePart";
     private static final String MARKER = "com.example.lingollm.languagenotes.notes";
@@ -195,8 +195,7 @@ public class LanguageNotesExtension implements LingoLLMExtension {
 ## Build and load
 
 ```sh
-mvn -N install                    # once, in the repository root
-cd lingollm && mvn install -DskipTests -Dvaadin.skip=true
+mvn install -DskipTests -Dvaadin.skip=true -pl llm-vaadin-commons,lingollm   # in the repository root: the platform and the classes JAR
 cd /path/to/languagenotes && mvn package
 ```
 

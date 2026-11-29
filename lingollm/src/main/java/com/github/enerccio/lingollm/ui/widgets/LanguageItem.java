@@ -1,9 +1,11 @@
 package com.github.enerccio.lingollm.ui.widgets;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
@@ -24,7 +26,7 @@ public final class LanguageItem {
      */
     public static Component create(Localization loc, Languages template) {
         HorizontalLayout layout = row();
-        layout.add(flag(template), new Span(loc.getValue(loc.getLanguageName(template))));
+        layout.add(flag(template), new Span(loc.getValue(template.getLabel())));
         return layout;
     }
 
@@ -43,7 +45,7 @@ public final class LanguageItem {
         text.add(new Span(label(loc, profile)));
         if (StringUtils.isNotBlank(profile.getNote())) {
             Span note = new Span(profile.getNote());
-            note.addClassName(CssStyles.LANGUAGE_NOTE);
+            note.addClassName(LingoLLMCssStyles.LANGUAGE_NOTE);
             text.add(note);
         }
         layout.add(text);
@@ -54,14 +56,14 @@ public final class LanguageItem {
         if (StringUtils.isNotBlank(profile.getNameOverride())) {
             return profile.getNameOverride();
         }
-        return profile.getLanguage() != null ? loc.getValue(loc.getLanguageName(profile.getLanguage())) : "";
+        return profile.getLanguage() != null ? loc.getValue(profile.getLanguage().getLabel()) : "";
     }
 
     public static Span flag(Languages template) {
         Span flag = new Span();
         if (template != null && StringUtils.isNotBlank(template.icon)) {
             flag.getElement().setProperty("innerHTML", template.icon);
-            flag.addClassName(CssStyles.LANGUAGE_FLAG);
+            flag.addClassName(LingoLLMCssStyles.LANGUAGE_FLAG);
         }
         return flag;
     }

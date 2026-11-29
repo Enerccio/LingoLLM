@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageRepository;
 

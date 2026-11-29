@@ -1,7 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
-import com.github.enerccio.lingollm.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;

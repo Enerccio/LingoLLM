@@ -4,8 +4,8 @@ import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
 import com.github.enerccio.lingollm.domain.repository.FreeChatMessageRepository;
 import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
-import com.github.enerccio.lingollm.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 
 import java.util.List;
 

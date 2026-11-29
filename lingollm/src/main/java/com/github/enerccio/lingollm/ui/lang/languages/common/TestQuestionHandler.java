@@ -1,13 +1,15 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common;
 
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestService;
-import com.github.enerccio.lingollm.domain.service.structured.StructuredOutputs;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -153,7 +155,7 @@ public abstract class TestQuestionHandler<DATA_CLASS extends TestQuestionData> {
      */
     protected Component renderQuestion(Component... parts) {
         Div question = new Div();
-        question.addClassName(CssStyles.TEST_QUESTION);
+        question.addClassName(LingoLLMCssStyles.TEST_QUESTION);
         LanguageString instructions = getTestData(getType()).getInstructions();
         if (instructions != null) {
             question.add(new LanguageStringComponent(instructions));
@@ -175,7 +177,7 @@ public abstract class TestQuestionHandler<DATA_CLASS extends TestQuestionData> {
 
     protected Component passage(Component content) {
         Div passage = new Div(content);
-        passage.addClassName(CssStyles.TEST_PASSAGE);
+        passage.addClassName(LingoLLMCssStyles.TEST_PASSAGE);
         return passage;
     }
 

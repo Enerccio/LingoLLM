@@ -2,11 +2,13 @@ package com.github.enerccio.lingollm.cleanup;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.*;
-import com.github.enerccio.lingollm.domain.service.CleanupService.EntityKey;
-import com.github.enerccio.lingollm.domain.service.TrashService.DeleteResult;
-import com.github.enerccio.lingollm.domain.service.TrashService.RestoreResult;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.TrashService.DeleteResult;
+import com.github.enerccio.llm.commons.domain.service.TrashService.RestoreResult;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,7 +73,7 @@ class CleanupTrashTest extends LingoLLMTestBase {
         return messageService.save(message);
     }
 
-    private static EntityKey key(Class<?> type, com.github.enerccio.lingollm.domain.model.BaseEntity entity) {
+    private static EntityKey key(Class<?> type, com.github.enerccio.llm.commons.domain.model.BaseEntity entity) {
         return new EntityKey(type, entity.getId());
     }
 

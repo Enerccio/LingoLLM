@@ -4,7 +4,7 @@ import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.repository.FreeChatRepository;
 import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, FreeChatRepository> implements FreeChatService {

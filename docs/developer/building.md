@@ -8,9 +8,9 @@ this manual. Packaging for release (the Docker image, the desktop app, CI) is co
 
 | Tool | Version | Notes |
 |---|---|---|
-| JDK | 25 or newer | A full JDK, not a JRE: the extension mechanism attaches a Java agent at runtime (`jdk.attach`), and the desktop build uses `jlink` / `jpackage`. |
+| JDK | 25 or newer | A full JDK, not a JRE: the desktop build uses `jlink` / `jpackage`. |
 | Maven | 3.9 or newer | |
-| Git | any | The build reads the commit id and closest tag (`git-commit-id-plugin`), so build from a clone, not from a source archive. |
+| Git | any | The build reads the commit id and closest tag (`git-commit-id-plugin`), so build from a clone, not from a source archive. The platform and the extensions are submodules: clone with `--recurse-submodules` or run `git submodule update --init`. |
 | Node.js | - | Not needed: the Vaadin Maven plugin downloads its own Node.js into `~/.vaadin` on the first build. |
 | Servlet container | Tomcat 11 or Jetty 12 | Only for running the WAR outside Docker. Must support Servlet 6.1 (Jakarta EE 11). |
 | Docker | optional | For `docker compose`. |
@@ -21,17 +21,18 @@ are faster.
 
 ## Building the application
 
-The repository root holds the parent POM (`pom.xml`): it carries the version, which the application and any plugin
-inherit, and lists them as modules, so `mvn package` there builds the application and every plugin in the repository. The
-application is the Maven project in `lingollm/`:
+The repository root holds the parent POM (`pom.xml`). It carries the application's version and aggregates three
+projects: the platform (submodule `llm-vaadin-commons`, its own version), the application (`lingollm/`) and the
+extensions (submodule `llm-vaadin-commons-extensions`, its own parent and version). `mvn package` in the root builds
+the platform, then the application, then every extension:
 
 ```sh
-cd lingollm
-mvn package                  # builds and tests, WAR in target/lingollm-1.0.0.war
-mvn package -DskipTests      # the same without tests
-mvn install -DskipTests      # also installs the WAR and the classes JAR into ~/.m2 (needed by plugins)
-mvn -N install                                # (repository root, once) installs the parent POM, the installed POMs refer to it
-mvn install -DskipTests -Dvaadin.skip=true   # plugins only need the classes JAR: no frontend build, not a deployable WAR
+git clone --recurse-submodules https://github.com/Enerccio/LingoLLM.git   # or: git submodule update --init
+mvn package                                   # root: platform, application (with tests), extensions
+mvn package -DskipTests                       # the same without tests
+mvn package -DskipTests -pl lingollm -am      # only the application and the platform it needs
+mvn install -DskipTests -pl llm-vaadin-commons   # installs the platform into ~/.m2, so lingollm/ builds on its own
+cd lingollm && mvn package                    # the application alone (needs the platform in ~/.m2)
 ```
 
 What a build does, in order:
@@ -40,20 +41,22 @@ What a build does, in order:
 2. `vaadin-maven-plugin` prepares the frontend (`prepare-frontend`): it generates `package.json`, `vite` config and
    the files in `src/main/frontend/generated/` (ignored by Git) and downloads Node.js if needed.
 3. `maven-compiler-plugin` compiles the sources, then `aspectj-maven-plugin` compiles them again with the AspectJ
-   compiler and weaves the Spring aspects in (see [AspectJ weaving](#aspectj-weaving) below). The woven classes in
-   `target/classes` are the ones that get packaged.
-4. Tests run (`maven-surefire-plugin`), see [Running the tests](#running-the-tests).
-5. `vaadin-maven-plugin` builds the frontend bundle (`build-frontend`).
-6. `maven-war-plugin` packages `target/lingollm-1.2.0.war` (about 185 MB) and, because of `attachClasses`, also
-   `target/lingollm-1.2.0-classes.jar` - the application classes that plugins compile against.
+   compiler and weaves the Spring aspects in (see [AspectJ weaving](#aspectj-weaving) below).
+4. The platform's `BuildTimeWeaver` (execution `weave-extendable` of `exec-maven-plugin`, `process-classes`) weaves
+   the extension hooks into the `@Extendable` classes. The woven classes in `target/classes` are the ones that get
+   packaged.
+5. Tests run (`maven-surefire-plugin`), see [Running the tests](#running-the-tests).
+6. `vaadin-maven-plugin` builds the frontend bundle (`build-frontend`).
+7. `maven-war-plugin` packages `target/lingollm-1.0.0.war` (about 190 MB) and, because of `attachClasses`, also
+   `target/lingollm-1.0.0-classes.jar`.
 
 Outputs in `lingollm/target/`:
 
 | Path | |
 |---|---|
-| `lingollm-1.2.0.war` | The web application. |
-| `lingollm-1.2.0/` | The same WAR, exploded (production mode). |
-| `lingollm-1.2.0-classes.jar` | Application classes, the compile dependency of plugins. |
+| `lingollm-1.0.0.war` | The web application. |
+| `lingollm-1.0.0/` | The same WAR, exploded (production mode). |
+| `lingollm-1.0.0-classes.jar` | Application classes (extensions of the platform don't need them). |
 | `surefire-reports/` | Test reports. |
 | `test-home/` | Data folders created by tests (safe to delete). |
 
@@ -85,12 +88,13 @@ the classpath or the working directory.
 To check a WAR:
 
 ```sh
-unzip -p target/lingollm-1.2.0.war WEB-INF/classes/META-INF/VAADIN/config/flow-build-info.json   # "productionMode" : true
+unzip -p target/lingollm-1.0.0.war WEB-INF/classes/META-INF/VAADIN/config/flow-build-info.json   # "productionMode" : true
 ```
 
 ### AspectJ weaving
 
-LingoLLM relies on **compile-time** AspectJ weaving with the `spring-aspects` library: Vaadin components are
+LingoLLM relies on **compile-time** AspectJ weaving with the `spring-aspects` library (the platform weaves its own
+classes, LingoLLM's build only its own): Vaadin components are
 created with `new`, not by Spring, so classes annotated `@Configurable` (all routes, the workspace, dialogs, parts...)
 get their `@Autowired` fields injected by the woven `AnnotationBeanConfigurerAspect`.
 
@@ -102,7 +106,8 @@ UI class is `null` and the first screen fails with a `NullPointerException`. Mav
 make sure the AspectJ compiler is used too (see [IntelliJ IDEA](#intellij-idea)).
 
 The compiler also keeps parameter names (`-parameters`) and all local variables (`preserveAllLocals`): extensions
-read method arguments and local variables of `@Extendable` methods by name, so don't remove these options.
+read method arguments and local variables of `@Extendable` methods by name, so don't remove these options. A class
+compiled outside Maven is not woven by `BuildTimeWeaver` either, so its `@Extendable` methods have no hooks.
 
 ## Running locally
 
@@ -123,24 +128,20 @@ installation (you'll be asked to create the administrator again).
 
 ### JVM options
 
-The extension mechanism installs a ByteBuddy agent into the running JVM when the application starts. On a JDK this
-works without options, but recent JDKs print a warning about dynamically loaded agents. To silence it and allow the
-agent to attach to its own process, add:
-
-```
--XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true
-```
-
-These are the options the desktop app and the tests use.
+The application needs no special JVM options: the extension hooks are woven at build time. The tests and the desktop
+app still pass `-XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true` (harmless, and what the platform's
+tests use).
 
 ### IntelliJ IDEA
 
 1. Open the repository root; IntelliJ imports `lingollm/pom.xml` (and the plugin POMs, if you add them as Maven
    projects).
 2. **Settings → Build, Execution, Deployment → Compiler → Java Compiler**: set *Use compiler* to **Ajc**, with the
-   path to `aspectjtools-1.9.25.1.jar` from your Maven repository, and *Delegate to Javac* checked (javac is then
+   path to `aspectjtools-1.9.27.jar` from your Maven repository, and *Delegate to Javac* checked (javac is then
    used only for modules without aspects). `spring-aspects` must be on the aspect path of the `lingollm` module
-   (its AspectJ facet). Add `-parameters` to the additional command line parameters of the module.
+   (its AspectJ facet). Add `-parameters` to the additional command line parameters of the module. Run
+   `mvn process-classes` after a change to an `@Extendable` class, or its hooks are missing (IntelliJ doesn't run
+   `BuildTimeWeaver`).
 3. Add a **Tomcat Server → Local** run configuration (Tomcat 11), deploy the artifact `lingollm:war exploded`,
    and add the [JVM options](#jvm-options) and `-Duser.home=...` to *VM options*.
 4. Run it and open the URL shown in the run configuration, e.g. `http://localhost:8080/lingollm/` when the
@@ -154,7 +155,7 @@ IntelliJ builds the exploded WAR itself, without the Vaadin plugin, so the appli
   `target/classes/META-INF/VAADIN/config/flow-build-info.json` to the same path under `src/main/resources/`
   (ignored by Git and never packaged into the WAR, but IntelliJ copies it into the exploded WAR on every build).
 
-Don't deploy `target/lingollm-1.2.0/` (the exploded WAR from `mvn package`) from the IDE - it is a production build.
+Don't deploy `target/lingollm-1.0.0/` (the exploded WAR from `mvn package`) from the IDE - it is a production build.
 
 !!!
 LingoLLM works under any context path. Login cookies are named after the context, so a login saved under
@@ -169,13 +170,12 @@ To run the built WAR the way the Docker image does, download [Jetty 12](https://
 (`jetty-home`), create a Jetty base with the same modules and drop the WAR in:
 
 ```sh
-export JETTY_HOME=/path/to/jetty-home-12.1.10
+export JETTY_HOME=/path/to/jetty-home-12.1.15
 mkdir -p ~/jetty-lingollm && cd ~/jetty-lingollm
 java -jar $JETTY_HOME/start.jar --create-startd \
      --add-modules=server,http,ee11-deploy,ee11-websocket-jakarta,ee11-webapp,ee11-jsp
-cp /path/to/LingoLLM/lingollm/target/lingollm-1.2.0.war webapps/ROOT.war
-java -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true -Duser.home=/path/to/dev-home \
-     -jar $JETTY_HOME/start.jar jetty.http.port=8080
+cp /path/to/LingoLLM/lingollm/target/lingollm-1.0.0.war webapps/ROOT.war
+java -Duser.home=/path/to/dev-home -jar $JETTY_HOME/start.jar jetty.http.port=8080
 ```
 
 LingoLLM is then at `http://localhost:8080/`. `ee11-websocket-jakarta` is required: the UI is updated through a
@@ -184,12 +184,11 @@ push WebSocket.
 ### `mvn jetty:run`
 
 The quickest way to run from the sources, without an IDE or a server installation. The Jetty 12 Maven plugin
-(`jetty-ee11-maven-plugin`) runs the application from `target/classes` and `src/main/webapp` inside the Maven JVM, so
-the [JVM options](#jvm-options) go into `MAVEN_OPTS`:
+(`jetty-ee11-maven-plugin`) runs the application from `target/classes` and `src/main/webapp` inside the Maven JVM
+(the platform must be installed in `~/.m2`, see [Building the application](#building-the-application)):
 
 ```sh
 cd lingollm
-export MAVEN_OPTS="-XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true"
 mvn -DskipTests jetty:run                       # http://localhost:8080/
 mvn -DskipTests -Djetty.http.port=9090 jetty:run   # another port
 ```
@@ -211,17 +210,17 @@ From the repository root:
 docker compose up --build
 ```
 
-The image is built from the sources in `lingollm/` (tests skipped) and the data is kept in `./data` in the
+The image is built from the sources in `lingollm/` and the platform submodule (tests skipped) and the data is kept in `./data` in the
 repository. See [Server (Docker)](../user/getting-started/docker-server.md) for the configuration and
 [Packaging & releases](packaging.md) for how the image is built.
 
 ### Logs
 
-LingoLLM logs to standard output with log4j 1.x (reload4j). There are two configurations:
+LingoLLM logs to standard output with logback (through SLF4J). There are two configurations:
 
-- `src/main/resources/log4j.properties` - **development**, used from `target/classes` by IDE runs and
+- `src/main/resources/logback.xml` - **development**, used from `target/classes` by IDE runs and
   `mvn jetty:run`. The `com.github.enerccio` loggers are at `DEBUG`.
-- `src/main/resources-release/log4j.properties` - **release**, everything at `INFO`. `mvn package` puts it into the
+- `src/main/resources-release/logback.xml` - **release**, everything at `INFO`. `mvn package` puts it into the
   WAR in place of the development one, so the Docker image, the desktop app and any other deployed WAR log no chat
   content (see [Packaging & releases](packaging.md#the-war)).
 
@@ -236,36 +235,35 @@ mvn test -Dtest='*CrudTest'                  # a pattern
 mvn test -Dtest='LocalizationTest#name'      # one method
 ```
 
-The tests start the real Spring XML configuration (without OSGi and the instrumentation agent) against a SQLite
-database in `target/test-home/ctx-*`, and talk to a fake OpenAI-compatible server, so no network, model or API key is
-needed. `RuntimeInstrumentationTest` installs the ByteBuddy agent into the test JVM; Surefire passes the needed JVM
-options. [Testing](testing.md) describes the test base and how to write tests.
+The tests start the real Spring XML configuration (profile `test`: without OSGi) against a SQLite database in
+`target/test-home/ctx-*`, and talk to the platform's fake OpenAI-compatible server, so no network, model or API key is
+needed. `mvn test -Dvaadin.skip=true` skips the frontend preparation. [Testing](testing.md) describes the test base and
+how to write tests.
 
-## Building a plugin
+## Building the extensions
 
-The only plugin in this repository is `lingollm/plugins/gemma4toolsfix` (a module of the root POM). A plugin is a separate Maven project (OSGi bundle) that compiles against the
-classes JAR of the application, so install the parent POM and the application first:
+The extensions that come with LingoLLM are those of the submodule `llm-vaadin-commons-extensions` (the Gemma 4 tools
+fix, Anthropic, Google Gemini, xAI Grok, Chinese texts of the platform...). They use only the platform, never
+LingoLLM's classes, so the same JARs work in every application on the same version of the platform. The root build
+builds them after the application:
 
 ```sh
-mvn -N install                    # in the repository root
-cd lingollm
-mvn install -DskipTests -Dvaadin.skip=true   # the classes JAR only: no frontend build, not a deployable WAR
-
-cd /path/to/your/plugin
-mvn package                       # target/<plugin>-1.0.0.jar
+mvn package -DskipTests                                    # everything, JARs in llm-vaadin-commons-extensions/*/target/
+mvn package -DskipTests -pl llm-vaadin-commons-extensions/gemma4toolsfix -am   # one, with the platform
 ```
 
-`-Dvaadin.skip=true` turns off every goal of `vaadin-maven-plugin`, so the frontend (Node.js download, npm, Vite
-bundle) is not built; a plugin needs only the classes JAR. The WAR of such a build has no frontend bundle and must not
-be deployed.
+An extension of your own that uses LingoLLM's classes (language profiles, chats, tests, its `@Extendable` UI) compiles
+against the platform and the classes JAR of the application: `mvn install -DskipTests -pl llm-vaadin-commons,lingollm
+-Dvaadin.skip=true` in the root installs both (`-Dvaadin.skip=true` turns off the frontend build; the WAR of such a build
+must not be deployed).
 
 Load the JAR in *Admin → Extensions* of your running instance, or copy it into `.lingollm/extensions` of your
-development home before starting. Rebuild the plugin whenever you change classes it uses - it is built for one exact
-version of the application. See [Plugin development](plugins/index.md).
+development home before starting. Rebuild an extension whenever you change classes it uses. See
+[Plugin development](plugins/index.md).
 
 ## Database schema changes
 
-The schema is created and upgraded by Flyway from `src/main/resources/migration/V<n>__<name>.sql`; Hibernate only
+The schema (the platform's tables and LingoLLM's) is created by Flyway from `src/main/resources/migration/V1__initial.sql`; Hibernate only
 validates it (`hibernate.hbm2ddl.auto=validate`), so an entity change without a migration makes the application fail
 on start.
 
@@ -297,5 +295,6 @@ Commit `docs/` together with the changed sources. Images go into `manual/images/
 | `couldn't find aspectjrt.jar on classpath` warning | Printed by the AspectJ plugin on every build; harmless. |
 | `Schema-validation: missing column ...` on start | An entity was changed without a Flyway migration. Add one ([Database schema changes](#database-schema-changes)). |
 | The frontend build fails downloading Node.js or npm packages | It needs internet access on the first build. Behind a proxy, configure it for Maven and npm, or delete `~/.vaadin` and `node_modules` and try again. |
-| A plugin fails with `NoSuchMethodError` / `ClassNotFoundException` | It was built against another version of the application. Run `mvn install` in `lingollm/` (and `mvn -N install` in the root) and rebuild the plugin. |
-| `WARNING: A Java agent has been loaded dynamically` | Add the [JVM options](#jvm-options). |
+| A plugin fails with `NoSuchMethodError` / `ClassNotFoundException` | It was built against another version of the platform or the application. Rebuild it from the same source tree. |
+| `Could not find artifact io.github.enerccio:llm-vaadin-commons` | The platform is not in `~/.m2` and not in the reactor: build from the root, or install it first ([Building the application](#building-the-application)). |
+| The `llm-vaadin-commons` folder is empty | The submodules are not checked out: `git submodule update --init`. |

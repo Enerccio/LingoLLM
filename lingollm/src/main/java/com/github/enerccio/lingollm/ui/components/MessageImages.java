@@ -1,10 +1,12 @@
 package com.github.enerccio.lingollm.ui.components;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.model.ImageAttachment;
-import com.github.enerccio.lingollm.domain.model.impl.Resource;
-import com.github.enerccio.lingollm.domain.service.ResourceService;
-import com.github.enerccio.lingollm.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
@@ -32,7 +34,7 @@ public class MessageImages extends Div {
 
     public MessageImages(List<ImageAttachment> images) {
         setWidthFull();
-        addClassName(CssStyles.MESSAGE_IMAGES);
+        addClassName(LingoLLMCssStyles.MESSAGE_IMAGES);
         setImages(images);
     }
 
@@ -84,7 +86,7 @@ public class MessageImages extends Div {
 
         Image image = new Image(stream, StringUtils.defaultString(caption));
         image.setMaxWidth(maxWidth);
-        image.addClassName(CssStyles.MESSAGE_IMAGE);
+        image.addClassName(LingoLLMCssStyles.MESSAGE_IMAGE);
 
         Div figure = new Div(image);
         figure.addClassName(CssStyles.MAX_WIDTH_FULL);

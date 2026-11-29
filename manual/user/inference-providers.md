@@ -45,7 +45,8 @@ With the [Docker version](getting-started/docker-server.md), `localhost` means t
 ## Adding a provider
 
 Open the **Inference Providers** tab and click **Add Inference Provider**. Existing providers are edited with the pen
-button and deleted with the trash button.
+button and deleted with the trash button. The add button is only there for administrators and for users an
+administrator gave the [permission](administration/users.md#users-and-providers) to create providers.
 
 At the top of the dialog:
 

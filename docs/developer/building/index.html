@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.845401330371" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849283593879" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -172,9 +172,9 @@ this manual. Packaging for release (the Docker image, the desktop app, CI) is co
 <h2 id="requirements">Requirements</h2>
 <retype-table copy-text="| Tool | Version | Notes |
 |---|---|---|
-| JDK | 25 or newer | A full JDK, not a JRE: the extension mechanism attaches a Java agent at runtime (`jdk.attach`), and the desktop build uses `jlink` / `jpackage`. |
+| JDK | 25 or newer | A full JDK, not a JRE: the desktop build uses `jlink` / `jpackage`. |
 | Maven | 3.9 or newer | |
-| Git | any | The build reads the commit id and closest tag (`git-commit-id-plugin`), so build from a clone, not from a source archive. |
+| Git | any | The build reads the commit id and closest tag (`git-commit-id-plugin`), so build from a clone, not from a source archive. The platform and the extensions are submodules: clone with `--recurse-submodules` or run `git submodule update --init`. |
 | Node.js | - | Not needed: the Vaadin Maven plugin downloads its own Node.js into `~/.vaadin` on the first build. |
 | Servlet container | Tomcat 11 or Jetty 12 | Only for running the WAR outside Docker. Must support Servlet 6.1 (Jakarta EE 11). |
 | Docker | optional | For `docker compose`. |
@@ -192,7 +192,7 @@ this manual. Packaging for release (the Docker image, the desktop app, CI) is co
 <tr>
 <td>JDK</td>
 <td>25 or newer</td>
-<td>A full JDK, not a JRE: the extension mechanism attaches a Java agent at runtime (<code translate="no" v-pre>jdk.attach</code>), and the desktop build uses <code translate="no" v-pre>jlink</code> / <code translate="no" v-pre>jpackage</code>.</td>
+<td>A full JDK, not a JRE: the desktop build uses <code translate="no" v-pre>jlink</code> / <code translate="no" v-pre>jpackage</code>.</td>
 </tr>
 <tr>
 <td>Maven</td>
@@ -202,7 +202,7 @@ this manual. Packaging for release (the Docker image, the desktop app, CI) is co
 <tr>
 <td>Git</td>
 <td>any</td>
-<td>The build reads the commit id and closest tag (<code translate="no" v-pre>git-commit-id-plugin</code>), so build from a clone, not from a source archive.</td>
+<td>The build reads the commit id and closest tag (<code translate="no" v-pre>git-commit-id-plugin</code>), so build from a clone, not from a source archive. The platform and the extensions are submodules: clone with <code translate="no" v-pre>--recurse-submodules</code> or run <code translate="no" v-pre>git submodule update --init</code>.</td>
 </tr>
 <tr>
 <td>Node.js</td>
@@ -231,16 +231,17 @@ this manual. Packaging for release (the Docker image, the desktop app, CI) is co
 <p>The first build downloads a lot (Maven dependencies, Node.js, npm packages) and takes several minutes. Later builds
 are faster.</p>
 <h2 id="building-the-application">Building the application</h2>
-<p>The repository root holds the parent POM (<code translate="no" v-pre>pom.xml</code>): it carries the version, which the application and any plugin
-inherit, and lists them as modules, so <code translate="no" v-pre>mvn package</code> there builds the application and every plugin in the repository. The
-application is the Maven project in <code translate="no" v-pre>lingollm/</code>:</p>
+<p>The repository root holds the parent POM (<code translate="no" v-pre>pom.xml</code>). It carries the application&#x27;s version and aggregates three
+projects: the platform (submodule <code translate="no" v-pre>llm-vaadin-commons</code>, its own version), the application (<code translate="no" v-pre>lingollm/</code>) and the
+extensions (submodule <code translate="no" v-pre>llm-vaadin-commons-extensions</code>, its own parent and version). <code translate="no" v-pre>mvn package</code> in the root builds
+the platform, then the application, then every extension:</p>
 <div id="building-the-application-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">cd lingollm
-mvn package                  # builds and tests, WAR in target/lingollm-1.0.0.war
-mvn package -DskipTests      # the same without tests
-mvn install -DskipTests      # also installs the WAR and the classes JAR into ~/.m2 (needed by plugins)
-mvn -N install                                # (repository root, once) installs the parent POM, the installed POMs refer to it
-mvn install -DskipTests -Dvaadin.skip=true   # plugins only need the classes JAR: no frontend build, not a deployable WAR</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">git clone --recurse-submodules https://github.com/Enerccio/LingoLLM.git   # or: git submodule update --init
+mvn package                                   # root: platform, application (with tests), extensions
+mvn package -DskipTests                       # the same without tests
+mvn package -DskipTests -pl lingollm -am      # only the application and the platform it needs
+mvn install -DskipTests -pl llm-vaadin-commons   # installs the platform into ~/.m2, so lingollm/ builds on its own
+cd lingollm &amp;&amp; mvn package                    # the application alone (needs the platform in ~/.m2)</code></pre>
 </doc-codeblock></div>
 <p>What a build does, in order:</p>
 <ol>
@@ -253,8 +254,12 @@ the files in <code translate="no" v-pre>src/main/frontend/generated/</code> (ign
 </li>
 <li>
 <p><code translate="no" v-pre>maven-compiler-plugin</code> compiles the sources, then <code translate="no" v-pre>aspectj-maven-plugin</code> compiles them again with the AspectJ
-compiler and weaves the Spring aspects in (see <doc-anchor-trigger to="#aspectj-weaving">AspectJ weaving</doc-anchor-trigger> below). The woven classes in
-<code translate="no" v-pre>target/classes</code> are the ones that get packaged.</p>
+compiler and weaves the Spring aspects in (see <doc-anchor-trigger to="#aspectj-weaving">AspectJ weaving</doc-anchor-trigger> below).</p>
+</li>
+<li>
+<p>The platform&#x27;s <code translate="no" v-pre>BuildTimeWeaver</code> (execution <code translate="no" v-pre>weave-extendable</code> of <code translate="no" v-pre>exec-maven-plugin</code>, <code translate="no" v-pre>process-classes</code>) weaves
+the extension hooks into the <code translate="no" v-pre>@Extendable</code> classes. The woven classes in <code translate="no" v-pre>target/classes</code> are the ones that get
+packaged.</p>
 </li>
 <li>
 <p>Tests run (<code translate="no" v-pre>maven-surefire-plugin</code>), see <doc-anchor-trigger to="#running-the-tests">Running the tests</doc-anchor-trigger>.</p>
@@ -263,16 +268,16 @@ compiler and weaves the Spring aspects in (see <doc-anchor-trigger to="#aspectj-
 <p><code translate="no" v-pre>vaadin-maven-plugin</code> builds the frontend bundle (<code translate="no" v-pre>build-frontend</code>).</p>
 </li>
 <li>
-<p><code translate="no" v-pre>maven-war-plugin</code> packages <code translate="no" v-pre>target/lingollm-1.2.0.war</code> (about 185 MB) and, because of <code translate="no" v-pre>attachClasses</code>, also
-<code translate="no" v-pre>target/lingollm-1.2.0-classes.jar</code> - the application classes that plugins compile against.</p>
+<p><code translate="no" v-pre>maven-war-plugin</code> packages <code translate="no" v-pre>target/lingollm-1.0.0.war</code> (about 190 MB) and, because of <code translate="no" v-pre>attachClasses</code>, also
+<code translate="no" v-pre>target/lingollm-1.0.0-classes.jar</code>.</p>
 </li>
 </ol>
 <p>Outputs in <code translate="no" v-pre>lingollm/target/</code>:</p>
 <retype-table copy-text="| Path | |
 |---|---|
-| `lingollm-1.2.0.war` | The web application. |
-| `lingollm-1.2.0/` | The same WAR, exploded (production mode). |
-| `lingollm-1.2.0-classes.jar` | Application classes, the compile dependency of plugins. |
+| `lingollm-1.0.0.war` | The web application. |
+| `lingollm-1.0.0/` | The same WAR, exploded (production mode). |
+| `lingollm-1.0.0-classes.jar` | Application classes (extensions of the platform don't need them). |
 | `surefire-reports/` | Test reports. |
 | `test-home/` | Data folders created by tests (safe to delete). |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -285,16 +290,16 @@ compiler and weaves the Spring aspects in (see <doc-anchor-trigger to="#aspectj-
 </thead>
 <tbody>
 <tr>
-<td><code translate="no" v-pre>lingollm-1.2.0.war</code></td>
+<td><code translate="no" v-pre>lingollm-1.0.0.war</code></td>
 <td>The web application.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>lingollm-1.2.0/</code></td>
+<td><code translate="no" v-pre>lingollm-1.0.0/</code></td>
 <td>The same WAR, exploded (production mode).</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>lingollm-1.2.0-classes.jar</code></td>
-<td>Application classes, the compile dependency of plugins.</td>
+<td><code translate="no" v-pre>lingollm-1.0.0-classes.jar</code></td>
+<td>Application classes (extensions of the platform don&#x27;t need them).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>surefire-reports/</code></td>
@@ -335,10 +340,11 @@ info Vaadin also starts in development mode and finds the project by the <code t
 the classpath or the working directory.</p>
 <p>To check a WAR:</p>
 <div id="development-and-production-mode-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">unzip -p target/lingollm-1.2.0.war WEB-INF/classes/META-INF/VAADIN/config/flow-build-info.json   # &quot;productionMode&quot; : true</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">unzip -p target/lingollm-1.0.0.war WEB-INF/classes/META-INF/VAADIN/config/flow-build-info.json   # &quot;productionMode&quot; : true</code></pre>
 </doc-codeblock></div>
 <h3 id="aspectj-weaving">AspectJ weaving</h3>
-<p>LingoLLM relies on <strong>compile-time</strong> AspectJ weaving with the <code translate="no" v-pre>spring-aspects</code> library: Vaadin components are
+<p>LingoLLM relies on <strong>compile-time</strong> AspectJ weaving with the <code translate="no" v-pre>spring-aspects</code> library (the platform weaves its own
+classes, LingoLLM&#x27;s build only its own): Vaadin components are
 created with <code translate="no" v-pre>new</code>, not by Spring, so classes annotated <code translate="no" v-pre>@Configurable</code> (all routes, the workspace, dialogs, parts...)
 get their <code translate="no" v-pre>@Autowired</code> fields injected by the woven <code translate="no" v-pre>AnnotationBeanConfigurerAspect</code>.</p>
 <p>Transactions are <em>not</em> woven: <code translate="no" v-pre>@CommonTx</code>, <code translate="no" v-pre>@CommonTxReadOnly</code> and <code translate="no" v-pre>@NoTx</code> are applied by Spring&#x27;s class-based
@@ -347,7 +353,8 @@ proxies around the service beans (see <a href="../services/#transactions">Servic
 UI class is <code translate="no" v-pre>null</code> and the first screen fails with a <code translate="no" v-pre>NullPointerException</code>. Maven always uses <code translate="no" v-pre>ajc</code>; in your IDE,
 make sure the AspectJ compiler is used too (see <doc-anchor-trigger to="#intellij-idea">IntelliJ IDEA</doc-anchor-trigger>).</p>
 <p>The compiler also keeps parameter names (<code translate="no" v-pre>-parameters</code>) and all local variables (<code translate="no" v-pre>preserveAllLocals</code>): extensions
-read method arguments and local variables of <code translate="no" v-pre>@Extendable</code> methods by name, so don&#x27;t remove these options.</p>
+read method arguments and local variables of <code translate="no" v-pre>@Extendable</code> methods by name, so don&#x27;t remove these options. A class
+compiled outside Maven is not woven by <code translate="no" v-pre>BuildTimeWeaver</code> either, so its <code translate="no" v-pre>@Extendable</code> methods have no hooks.</p>
 <h2 id="running-locally">Running locally</h2>
 <p>LingoLLM is a plain WAR without an embedded server, so you run it in a servlet container: from the IDE, with
 <code translate="no" v-pre>mvn jetty:run</code>, in a local Jetty, or in Docker.</p>
@@ -360,13 +367,9 @@ the desktop app uses. To keep test data away from your real data, start the cont
 <p>The folder <code translate="no" v-pre>/path/to/dev-home/.lingollm</code> is created on the first start. Delete it to start over with an empty
 installation (you&#x27;ll be asked to create the administrator again).</p>
 <h3 id="jvm-options">JVM options</h3>
-<p>The extension mechanism installs a ByteBuddy agent into the running JVM when the application starts. On a JDK this
-works without options, but recent JDKs print a warning about dynamically loaded agents. To silence it and allow the
-agent to attach to its own process, add:</p>
-<div id="jvm-options-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-none"><code v-pre class="language-none">-XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true</code></pre>
-</doc-codeblock></div>
-<p>These are the options the desktop app and the tests use.</p>
+<p>The application needs no special JVM options: the extension hooks are woven at build time. The tests and the desktop
+app still pass <code translate="no" v-pre>-XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true</code> (harmless, and what the platform&#x27;s
+tests use).</p>
 <h3 id="intellij-idea">IntelliJ IDEA</h3>
 <ol>
 <li>
@@ -375,9 +378,11 @@ projects).</p>
 </li>
 <li>
 <p><strong>Settings → Build, Execution, Deployment → Compiler → Java Compiler</strong>: set <em>Use compiler</em> to <strong>Ajc</strong>, with the
-path to <code translate="no" v-pre>aspectjtools-1.9.25.1.jar</code> from your Maven repository, and <em>Delegate to Javac</em> checked (javac is then
+path to <code translate="no" v-pre>aspectjtools-1.9.27.jar</code> from your Maven repository, and <em>Delegate to Javac</em> checked (javac is then
 used only for modules without aspects). <code translate="no" v-pre>spring-aspects</code> must be on the aspect path of the <code translate="no" v-pre>lingollm</code> module
-(its AspectJ facet). Add <code translate="no" v-pre>-parameters</code> to the additional command line parameters of the module.</p>
+(its AspectJ facet). Add <code translate="no" v-pre>-parameters</code> to the additional command line parameters of the module. Run
+<code translate="no" v-pre>mvn process-classes</code> after a change to an <code translate="no" v-pre>@Extendable</code> class, or its hooks are missing (IntelliJ doesn&#x27;t run
+<code translate="no" v-pre>BuildTimeWeaver</code>).</p>
 </li>
 <li>
 <p>Add a <strong>Tomcat Server → Local</strong> run configuration (Tomcat 11), deploy the artifact <code translate="no" v-pre>lingollm:war exploded</code>,
@@ -396,7 +401,7 @@ application context is <code translate="no" v-pre>/lingollm</code>.</p>
 <code translate="no" v-pre>target/classes/META-INF/VAADIN/config/flow-build-info.json</code> to the same path under <code translate="no" v-pre>src/main/resources/</code>
 (ignored by Git and never packaged into the WAR, but IntelliJ copies it into the exploded WAR on every build).</li>
 </ul>
-<p>Don&#x27;t deploy <code translate="no" v-pre>target/lingollm-1.2.0/</code> (the exploded WAR from <code translate="no" v-pre>mvn package</code>) from the IDE - it is a production build.</p>
+<p>Don&#x27;t deploy <code translate="no" v-pre>target/lingollm-1.0.0/</code> (the exploded WAR from <code translate="no" v-pre>mvn package</code>) from the IDE - it is a production build.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -420,23 +425,21 @@ application context is <code translate="no" v-pre>/lingollm</code>.</p>
 <p>To run the built WAR the way the Docker image does, download <a href="https://jetty.org/download.html">Jetty 12</a>
 (<code translate="no" v-pre>jetty-home</code>), create a Jetty base with the same modules and drop the WAR in:</p>
 <div id="local-jetty-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">export JETTY_HOME=/path/to/jetty-home-12.1.10
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">export JETTY_HOME=/path/to/jetty-home-12.1.15
 mkdir -p ~/jetty-lingollm &amp;&amp; cd ~/jetty-lingollm
 java -jar $JETTY_HOME/start.jar --create-startd \
      --add-modules=server,http,ee11-deploy,ee11-websocket-jakarta,ee11-webapp,ee11-jsp
-cp /path/to/LingoLLM/lingollm/target/lingollm-1.2.0.war webapps/ROOT.war
-java -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true -Duser.home=/path/to/dev-home \
-     -jar $JETTY_HOME/start.jar jetty.http.port=8080</code></pre>
+cp /path/to/LingoLLM/lingollm/target/lingollm-1.0.0.war webapps/ROOT.war
+java -Duser.home=/path/to/dev-home -jar $JETTY_HOME/start.jar jetty.http.port=8080</code></pre>
 </doc-codeblock></div>
 <p>LingoLLM is then at <code translate="no" v-pre>http://localhost:8080/</code>. <code translate="no" v-pre>ee11-websocket-jakarta</code> is required: the UI is updated through a
 push WebSocket.</p>
 <h3 id="mvn-jettyrun"><code translate="no" v-pre>mvn jetty:run</code></h3>
 <p>The quickest way to run from the sources, without an IDE or a server installation. The Jetty 12 Maven plugin
-(<code translate="no" v-pre>jetty-ee11-maven-plugin</code>) runs the application from <code translate="no" v-pre>target/classes</code> and <code translate="no" v-pre>src/main/webapp</code> inside the Maven JVM, so
-the <doc-anchor-trigger to="#jvm-options">JVM options</doc-anchor-trigger> go into <code translate="no" v-pre>MAVEN_OPTS</code>:</p>
+(<code translate="no" v-pre>jetty-ee11-maven-plugin</code>) runs the application from <code translate="no" v-pre>target/classes</code> and <code translate="no" v-pre>src/main/webapp</code> inside the Maven JVM
+(the platform must be installed in <code translate="no" v-pre>~/.m2</code>, see <doc-anchor-trigger to="#building-the-application">Building the application</doc-anchor-trigger>):</p>
 <div id="mvn-jettyrun-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">cd lingollm
-export MAVEN_OPTS=&quot;-XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true&quot;
 mvn -DskipTests jetty:run                       # http://localhost:8080/
 mvn -DskipTests -Djetty.http.port=9090 jetty:run   # another port</code></pre>
 </doc-codeblock></div>
@@ -466,18 +469,18 @@ repository, which would otherwise be downloaded again into the development home.
 <div id="docker-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">docker compose up --build</code></pre>
 </doc-codeblock></div>
-<p>The image is built from the sources in <code translate="no" v-pre>lingollm/</code> (tests skipped) and the data is kept in <code translate="no" v-pre>./data</code> in the
+<p>The image is built from the sources in <code translate="no" v-pre>lingollm/</code> and the platform submodule (tests skipped) and the data is kept in <code translate="no" v-pre>./data</code> in the
 repository. See <a href="../../user/getting-started/docker-server/">Server (Docker)</a> for the configuration and
 <a href="../packaging/">Packaging &amp; releases</a> for how the image is built.</p>
 <h3 id="logs">Logs</h3>
-<p>LingoLLM logs to standard output with log4j 1.x (reload4j). There are two configurations:</p>
+<p>LingoLLM logs to standard output with logback (through SLF4J). There are two configurations:</p>
 <ul>
 <li>
-<p><code translate="no" v-pre>src/main/resources/log4j.properties</code> - <strong>development</strong>, used from <code translate="no" v-pre>target/classes</code> by IDE runs and
+<p><code translate="no" v-pre>src/main/resources/logback.xml</code> - <strong>development</strong>, used from <code translate="no" v-pre>target/classes</code> by IDE runs and
 <code translate="no" v-pre>mvn jetty:run</code>. The <code translate="no" v-pre>com.github.enerccio</code> loggers are at <code translate="no" v-pre>DEBUG</code>.</p>
 </li>
 <li>
-<p><code translate="no" v-pre>src/main/resources-release/log4j.properties</code> - <strong>release</strong>, everything at <code translate="no" v-pre>INFO</code>. <code translate="no" v-pre>mvn package</code> puts it into the
+<p><code translate="no" v-pre>src/main/resources-release/logback.xml</code> - <strong>release</strong>, everything at <code translate="no" v-pre>INFO</code>. <code translate="no" v-pre>mvn package</code> puts it into the
 WAR in place of the development one, so the Docker image, the desktop app and any other deployed WAR log no chat
 content (see <a href="../packaging/#the-war">Packaging &amp; releases</a>).</p>
 </li>
@@ -490,29 +493,27 @@ mvn test -Dtest=LanguageCrudTest             # one class
 mvn test -Dtest='*CrudTest'                  # a pattern
 mvn test -Dtest='LocalizationTest#name'      # one method</code></pre>
 </doc-codeblock></div>
-<p>The tests start the real Spring XML configuration (without OSGi and the instrumentation agent) against a SQLite
-database in <code translate="no" v-pre>target/test-home/ctx-*</code>, and talk to a fake OpenAI-compatible server, so no network, model or API key is
-needed. <code translate="no" v-pre>RuntimeInstrumentationTest</code> installs the ByteBuddy agent into the test JVM; Surefire passes the needed JVM
-options. <a href="../testing/">Testing</a> describes the test base and how to write tests.</p>
-<h2 id="building-a-plugin">Building a plugin</h2>
-<p>The only plugin in this repository is <code translate="no" v-pre>lingollm/plugins/gemma4toolsfix</code> (a module of the root POM). A plugin is a separate Maven project (OSGi bundle) that compiles against the
-classes JAR of the application, so install the parent POM and the application first:</p>
-<div id="building-a-plugin-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">mvn -N install                    # in the repository root
-cd lingollm
-mvn install -DskipTests -Dvaadin.skip=true   # the classes JAR only: no frontend build, not a deployable WAR
-
-cd /path/to/your/plugin
-mvn package                       # target/&lt;plugin&gt;-1.0.0.jar</code></pre>
+<p>The tests start the real Spring XML configuration (profile <code translate="no" v-pre>test</code>: without OSGi) against a SQLite database in
+<code translate="no" v-pre>target/test-home/ctx-*</code>, and talk to the platform&#x27;s fake OpenAI-compatible server, so no network, model or API key is
+needed. <code translate="no" v-pre>mvn test -Dvaadin.skip=true</code> skips the frontend preparation. <a href="../testing/">Testing</a> describes the test base and
+how to write tests.</p>
+<h2 id="building-the-extensions">Building the extensions</h2>
+<p>The extensions that come with LingoLLM are those of the submodule <code translate="no" v-pre>llm-vaadin-commons-extensions</code> (the Gemma 4 tools
+fix, Anthropic, Google Gemini, xAI Grok, Chinese texts of the platform...). They use only the platform, never
+LingoLLM&#x27;s classes, so the same JARs work in every application on the same version of the platform. The root build
+builds them after the application:</p>
+<div id="building-the-extensions-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">mvn package -DskipTests                                    # everything, JARs in llm-vaadin-commons-extensions/*/target/
+mvn package -DskipTests -pl llm-vaadin-commons-extensions/gemma4toolsfix -am   # one, with the platform</code></pre>
 </doc-codeblock></div>
-<p><code translate="no" v-pre>-Dvaadin.skip=true</code> turns off every goal of <code translate="no" v-pre>vaadin-maven-plugin</code>, so the frontend (Node.js download, npm, Vite
-bundle) is not built; a plugin needs only the classes JAR. The WAR of such a build has no frontend bundle and must not
-be deployed.</p>
+<p>An extension of your own that uses LingoLLM&#x27;s classes (language profiles, chats, tests, its <code translate="no" v-pre>@Extendable</code> UI) compiles
+against the platform and the classes JAR of the application: <code translate="no" v-pre>mvn install -DskipTests -pl llm-vaadin-commons,lingollm -Dvaadin.skip=true</code> in the root installs both (<code translate="no" v-pre>-Dvaadin.skip=true</code> turns off the frontend build; the WAR of such a build
+must not be deployed).</p>
 <p>Load the JAR in <em>Admin → Extensions</em> of your running instance, or copy it into <code translate="no" v-pre>.lingollm/extensions</code> of your
-development home before starting. Rebuild the plugin whenever you change classes it uses - it is built for one exact
-version of the application. See <a href="../plugins/">Plugin development</a>.</p>
+development home before starting. Rebuild an extension whenever you change classes it uses. See
+<a href="../plugins/">Plugin development</a>.</p>
 <h2 id="database-schema-changes">Database schema changes</h2>
-<p>The schema is created and upgraded by Flyway from <code translate="no" v-pre>src/main/resources/migration/V&lt;n&gt;__&lt;name&gt;.sql</code>; Hibernate only
+<p>The schema (the platform&#x27;s tables and LingoLLM&#x27;s) is created by Flyway from <code translate="no" v-pre>src/main/resources/migration/V1__initial.sql</code>; Hibernate only
 validates it (<code translate="no" v-pre>hibernate.hbm2ddl.auto=validate</code>), so an entity change without a migration makes the application fail
 on start.</p>
 <p><code translate="no" v-pre>com.github.enerccio.tools.GenerateFlywayDiff</code> (in <code translate="no" v-pre>src/main/java/com/github/enerccio/tools/</code>) helps write the
@@ -537,8 +538,9 @@ retype build                       # writes docs/</code></pre>
 | `couldn't find aspectjrt.jar on classpath` warning | Printed by the AspectJ plugin on every build; harmless. |
 | `Schema-validation: missing column ...` on start | An entity was changed without a Flyway migration. Add one ([Database schema changes](#database-schema-changes)). |
 | The frontend build fails downloading Node.js or npm packages | It needs internet access on the first build. Behind a proxy, configure it for Maven and npm, or delete `~/.vaadin` and `node_modules` and try again. |
-| A plugin fails with `NoSuchMethodError` / `ClassNotFoundException` | It was built against another version of the application. Run `mvn install` in `lingollm/` (and `mvn -N install` in the root) and rebuild the plugin. |
-| `WARNING: A Java agent has been loaded dynamically` | Add the [JVM options](#jvm-options). |">
+| A plugin fails with `NoSuchMethodError` / `ClassNotFoundException` | It was built against another version of the platform or the application. Rebuild it from the same source tree. |
+| `Could not find artifact io.github.enerccio:llm-vaadin-commons` | The platform is not in `~/.m2` and not in the reactor: build from the root, or install it first ([Building the application](#building-the-application)). |
+| The `llm-vaadin-commons` folder is empty | The submodules are not checked out: `git submodule update --init`. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -566,11 +568,15 @@ retype build                       # writes docs/</code></pre>
 </tr>
 <tr>
 <td>A plugin fails with <code translate="no" v-pre>NoSuchMethodError</code> / <code translate="no" v-pre>ClassNotFoundException</code></td>
-<td>It was built against another version of the application. Run <code translate="no" v-pre>mvn install</code> in <code translate="no" v-pre>lingollm/</code> (and <code translate="no" v-pre>mvn -N install</code> in the root) and rebuild the plugin.</td>
+<td>It was built against another version of the platform or the application. Rebuild it from the same source tree.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>WARNING: A Java agent has been loaded dynamically</code></td>
-<td>Add the <doc-anchor-trigger to="#jvm-options">JVM options</doc-anchor-trigger>.</td>
+<td><code translate="no" v-pre>Could not find artifact io.github.enerccio:llm-vaadin-commons</code></td>
+<td>The platform is not in <code translate="no" v-pre>~/.m2</code> and not in the reactor: build from the root, or install it first (<doc-anchor-trigger to="#building-the-application">Building the application</doc-anchor-trigger>).</td>
+</tr>
+<tr>
+<td>The <code translate="no" v-pre>llm-vaadin-commons</code> folder is empty</td>
+<td>The submodules are not checked out: <code translate="no" v-pre>git submodule update --init</code>.</td>
 </tr>
 </tbody>
 </table>

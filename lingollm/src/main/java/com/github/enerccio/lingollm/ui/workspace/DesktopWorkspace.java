@@ -1,16 +1,18 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.domain.security.model.User;
-import com.github.enerccio.lingollm.domain.security.service.UserService;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.dialogs.UserDialog;
-import com.github.enerccio.lingollm.ui.widgets.HTabSheet;
-import com.github.enerccio.lingollm.ui.widgets.LanguageSelector;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
+import com.github.enerccio.llm.commons.ui.widgets.HTabSheet;
+import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
 import com.github.enerccio.lingollm.ui.workspace.parts.*;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
@@ -108,7 +110,7 @@ public class DesktopWorkspace implements Workspace {
         HorizontalLayout languageTabHeader = new HorizontalLayout();
         languageTabHeader.setAlignItems(Alignment.CENTER);
         languageTabHeader.setSpacing(true);
-        Span languageNameSpan = new Span(loc.getValue(L.LABEL_LEARNING));
+        Span languageNameSpan = new Span(loc.getValue(LL_L.LABEL_LEARNING));
         languageTabHeader.add(languageNameSpan);
 
         Tab languageTab = tabs.add(languageTabHeader, languagePartComponent);
@@ -117,7 +119,7 @@ public class DesktopWorkspace implements Workspace {
         HorizontalLayout userTabHeader = new HorizontalLayout();
         userTabHeader.setAlignItems(Alignment.CENTER);
         userTabHeader.setSpacing(true);
-        Span userNameSpan = new Span(loc.getValue(L.LABEL_SETTINGS));
+        Span userNameSpan = new Span(loc.getValue(LL_L.LABEL_SETTINGS));
         userTabHeader.add(userNameSpan);
 
         Tab userTab = tabs.add(userTabHeader, userPartComponent);
@@ -126,7 +128,7 @@ public class DesktopWorkspace implements Workspace {
         HorizontalLayout aiTabHeader = new HorizontalLayout();
         aiTabHeader.setAlignItems(Alignment.CENTER);
         aiTabHeader.setSpacing(true);
-        Span connNameSpan = new Span(loc.getValue(L.LABEL_MODELS));
+        Span connNameSpan = new Span(loc.getValue(LL_L.LABEL_MODELS));
         aiTabHeader.add(connNameSpan);
 
         Tab aiTab = tabs.add(aiTabHeader, aiPartComponent);
@@ -135,7 +137,7 @@ public class DesktopWorkspace implements Workspace {
         HorizontalLayout resourcesTabHeader = new HorizontalLayout();
         resourcesTabHeader.setAlignItems(Alignment.CENTER);
         resourcesTabHeader.setSpacing(true);
-        resourcesTabHeader.add(new Span(loc.getValue(L.LABEL_RESOURCES)));
+        resourcesTabHeader.add(new Span(loc.getValue(LL_L.LABEL_RESOURCES)));
 
         Tab resourcesTab = tabs.add(resourcesTabHeader, resourcesPartComponent);
         tabToComponent.put(resourcesTab, resourcesPart);
@@ -210,7 +212,7 @@ public class DesktopWorkspace implements Workspace {
         footer.add(changePasswordButton);
 
         if (onLogout != null) {
-            logoutButton = new Button(loc.getValue(L.LABEL_LOGOUT), Solid.SIGN_OUT_ALT.create());
+            logoutButton = new Button(loc.getValue(LL_L.LABEL_LOGOUT), Solid.SIGN_OUT_ALT.create());
             logoutButton.setWidthFull();
             logoutButton.addClickListener(e -> onLogout.run());
             footer.add(logoutButton);
@@ -222,7 +224,7 @@ public class DesktopWorkspace implements Workspace {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class))
     private Component createAdminFooter() {
-        adminButton = new Button(loc.getValue(L.LABEL_ADMIN), Solid.USER_TIE.create());
+        adminButton = new Button(loc.getValue(LL_L.LABEL_ADMIN), Solid.USER_TIE.create());
         adminButton.setWidthFull();
         adminButton.addClickListener(e -> {
             if (activeComponent != null) {

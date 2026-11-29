@@ -33,6 +33,8 @@ docker compose down
 
 # Pull the new code
 git pull || { echo "Git pull failed"; exit 1; }
+# the platform and the extensions are submodules, the image is built from them
+git submodule update --init || { echo "Git submodule update failed"; exit 1; }
 
 # Rebuild and start containers in detached mode
 docker compose up -d --build

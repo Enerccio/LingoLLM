@@ -37,6 +37,8 @@ docker compose down
 
 rem Pull the new code
 git pull || goto :fail_pull
+rem the platform and the extensions are submodules, the image is built from them
+git submodule update --init || goto :fail_pull
 
 rem Rebuild and start containers in detached mode
 docker compose up -d --build

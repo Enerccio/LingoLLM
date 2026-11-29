@@ -2,9 +2,8 @@
 label: "@Extendable hooks"
 order: 90
 covers:
-  - lingollm/src/main/java/com/github/enerccio/lingollm/instruct
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/ExtensionService.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/traits
+  - lingollm/pom.xml
+  - lingollm/src/main/java/com/github/enerccio/lingollm/ui/main
   - lingollm/src/main/java/com/github/enerccio/lingollm/ui/workspace
   - lingollm/src/main/java/com/github/enerccio/lingollm/ui/dialogs
   - lingollm/src/test/java/com/github/enerccio/lingollm/instruct
@@ -18,52 +17,20 @@ private ones included, and the decorator can read the method's arguments and loc
 the method returns. This page explains how that works and how to use it. The signature of every such method is declared in the source with
 [`@PublicAPI`](#the-public-api), which is what plugins can rely on.
 
-## Instrumentation
+## Weaving
 
-```mermaid
-flowchart LR
-    Init["RuntimeInstrumentationInitializer<br/>(Spring bean, at startup)"] -->|ByteBuddyAgent.install| Agent["agent"]
-    Agent -->|"classes annotated @Extendable<br/>in com.github.enerccio.*"| Vis["ExtendableMethodVisitor<br/>rewrites each method"]
-    Vis --> Code["instrumented method"]
-    Code -->|enter / leave| Holder["ExtensionServiceHolder"] --> ES["ExtensionServiceImpl<br/>decorators by class + method name"]
-```
-
-`RuntimeInstrumentationInitializer` installs a ByteBuddy agent into the running JVM when the Spring context starts.
-The agent transforms every class annotated `@Extendable` whose name starts with `com.github.enerccio` - classes
-loaded later when they are loaded, classes already loaded by retransformation. Only method bodies change; the class
-keeps its fields and methods (`disableClassFormatChanges`), which is what makes retransformation possible.
-
-`ExtendableMethodVisitor` rewrites every method that is not a constructor, not static and not synthetic (lambda
-bodies are synthetic). In pseudo-code, an instrumented method looks like this:
-
-```java
-ReturnType method(A a, B b) {
-    ExtensionService service = ExtensionServiceHolder.getInstance();
-    ExtendableMethodContext context = service.createContextHolder(this);
-    context.registerMethodArgument("a", a, A.class);           // declared parameter types
-    context.registerMethodArgument("b", b, B.class);
-    service.onExtendableMethodEnter(DeclaringClass.class, this, context, "method");
-    a = (A) <argument "a" from context>;                        // decorators may have replaced it
-    b = (B) <argument "b" from context>;
-    try {
-        ... original body; after every store into an object local variable:
-        context.registerLocalVariable("name", value, value.getClass());
-        ... at every return of a value (not in a void method):
-        context.registerReturnValue(result, ReturnType.class);      // declared return type, the original value
-        service.onExtendableMethodLeave(DeclaringClass.class, this, context, "method", null);
-        return (ReturnType) context.resolveReturnValue();           // decorators may have replaced it
-        ... at a return in a void method:
-        service.onExtendableMethodLeave(DeclaringClass.class, this, context, "method", null);
-        return;
-    } catch (Throwable t) {
-        service.onExtendableMethodLeave(DeclaringClass.class, this, context, "method", t);
-        throw t;
-    }
-}
-```
+The hooks are woven into the classes **at build time**: the platform's `BuildTimeWeaver` runs in `process-classes`
+(execution `weave-extendable` in `lingollm/pom.xml`) over `target/classes` and rewrites every method of every class
+annotated `@Extendable` that is not a constructor, not static and not synthetic (lambda bodies are synthetic). The
+platform's classes are woven in the platform's build the same way. There is no agent at runtime. The platform's
+[@Extendable hooks](https://enerccio.github.io/llm-vaadin-commons/extensions/extendable/) page shows the woven code;
+in short, a woven method registers its arguments in an `ExtendableMethodContext`, calls the decorators' `onMethodEnter`,
+records every object local as it is stored, and calls `onMethodLeave` on every return and throw (where a decorator can
+replace the return value).
 
 This runs on **every** call, whether a decorator is registered or not. That's why `@Extendable` is on UI classes,
-which run at human speed, and not on services or entities.
+which run at human speed, and not on services or entities. A class compiled outside Maven (an IDE build without
+`mvn process-classes`) is not woven and has no hooks.
 
 Names come from the class file: parameter names from the `MethodParameters` attribute (the application is compiled
 with `-parameters`), local variable names from the local variable table (`preserveAllLocals`). If either is
@@ -72,9 +39,9 @@ missing, arguments are called `arg0`, `arg1`... and locals `var<slot>`.
 ## The public API
 
 Everything a decorator can name - the class, the method, its arguments, its local variables - is a promise the
-application makes to the plugins. Every instrumented method of an `@Extendable` class (not a constructor, not static,
+application makes to the plugins. Every woven method of an `@Extendable` class (not a constructor, not static,
 not synthetic, with a body - the methods that can be decorated) therefore declares its signature with `@PublicAPI`
-(`domain.traits`):
+(the platform's `domain.traits`):
 
 ```java
 @PublicAPI(from = "1.1.0",
@@ -100,13 +67,14 @@ class and name is never called) can break a plugin. Adding a method does not, an
 way that keeps the arguments, the locals and what they hold. For each change that can be seen:
 
 1. update the annotation (see below) and set `from` to the current version of the project (`pom.xml`);
-2. search `lingollm/plugins/` for the class, method and variable names and fix the plugins;
+2. search the plugins you know of for the class, method and variable names and fix them (the extensions of
+   `llm-vaadin-commons-extensions` use only the platform, not LingoLLM's classes);
 3. mention it in the release notes.
 
-A new method starts with the current version in `from`. The methods that existed in 1.1.0 (the same class, name and
-argument names) were given `"1.1.0"` when the annotation was introduced; the local variables were not compared with 1.1.0.
+A new method starts with the current version in `from`; LingoLLM's methods start at `"1.0.0"`.
 
-**It is tested.** `PublicAPISignatureTest` (`instruct` package) reads the compiled `@Extendable` classes with
+**It is tested.** `PublicAPISignatureTest` (`instruct` package, the platform's `PublicAPISignatureContract` over the
+classes of LingoLLM's `ui` packages) reads the compiled `@Extendable` classes with
 ByteBuddy - the type pool, so nothing is loaded - and the local variable table, and fails when
 
 - an instrumented method has no `@PublicAPI`;
@@ -122,8 +90,8 @@ AspectJ adds to the `@Configurable` classes (`readResolve()`) have no source and
 
 !!!
 `@PublicAPI` describes methods only. The fields a plugin reads with `getReflectiveFieldValue` (such as `languageCombo`
-or `this$0`) are not declared, so check `lingollm/plugins/` before renaming or retyping a field of an `@Extendable`
-class.
+or `this$0`) are not declared, so check the plugins you know of before renaming or retyping a field of an
+`@Extendable` class.
 !!!
 
 ## Registering a decorator
@@ -280,8 +248,8 @@ Methods to start from:
 | `LanguagePart` | `selectLanguage(language, remember)` | arguments `language`, `remember`; field `selectedLanguage` | React to the language profile the user picks (also when the first one is selected after login). |
 | `LanguagePart` | `showLanguage(language)` | argument `language`; locals `ui`, `component`; field `languageUI` | Wrap or extend the screen of a language after it was built. |
 | `UserPart` | `refresh()` / `save()` | fields `extensionSettings`, `userSetting` | Add a settings panel; save its values. |
-| `AIDialog` | `create()` and the methods it calls | fields of the dialog | Add a field to the dialog of an inference provider (keep your data in the AI's `attributes`). |
-| `LoginCheckRoute` / `Main` | `proceedWithLogin(username)` | argument `username`; local `workspace` | Do something once per login, after the workspace was built. |
+| `AIDialog` (platform) | `create()` and the methods it calls | fields of the dialog | Add a field to the dialog of an inference provider (keep your data in the AI's `attributes`). |
+| `Main` | `proceedWithLogin(username)` | argument `username`; locals `setting`, `workspace` | Do something once per login, after the workspace was built. |
 
 Inner classes reach their outer instance through the synthetic field `this$0`.
 
@@ -297,7 +265,7 @@ under the superclass). `PhoneAIPart` and `PhoneTrashPart` are separate classes f
 ## Verification before loading
 
 Every name a decorator uses is unchecked at compile time, so LingoLLM checks them before it starts an extension:
-`ExtensionService.verifyExtension(Bundle bundle, File jar)` (`ExtensionVerifier` in `instruct.verify`). It doesn't run
+`ExtensionService.verifyExtension(Bundle bundle, File jar)` (the platform's `ExtensionVerifier` in `instruct.verify`). It doesn't run
 the extension, it reads its bytecode. The classes are listed by the JAR file and read from the installed bundle
 (`Bundle.getEntry`), and everything they ask for is compared with the real classes of the running application.
 

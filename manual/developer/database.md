@@ -3,10 +3,8 @@ label: Database & migrations
 order: 950
 covers:
   - lingollm/src/main/resources/migration
-  - lingollm/src/main/java/com/github/enerccio/lingollm/Configuration.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/DatabaseCheck.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/SaneSQLiteDialect.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/impl/DatabaseBackupServiceImpl.java
+  - lingollm/src/main/java/com/github/enerccio/lingollm/LingoLLMConfiguration.java
+  - lingollm/src/main/java/com/github/enerccio/lingollm/LingoLLMDatabase.java
   - lingollm/src/main/resources/META-INF/spring/datasources-config.xml
   - lingollm/src/main/webapp/config/persistence.xml
   - lingollm/src/main/java/com/github/enerccio/tools
@@ -17,16 +15,18 @@ covers:
 
 LingoLLM keeps all its data in one SQLite file. The schema is created and upgraded by Flyway migrations, and
 Hibernate maps the entities onto it but never changes it. This page explains the setup, the conventions of the schema
-and how to write a migration. What the tables contain is described in [Domain model](domain-model.md).
+and how to write a migration. What the tables contain is described in [Domain model](domain-model.md). The data source,
+the checks of a database, encryption, backups and restores are the platform's: see its
+[Configuration](https://enerccio.github.io/llm-vaadin-commons/configuration/) page.
 
 ## The database file
 
 | | |
 |---|---|
 | File | `<user.home>/.lingollm/lingollm.sqlite`, with `lingollm.sqlite-wal` and `-shm` while it runs |
-| JDBC URL | `jdbc:sqlite:<file>?busy_timeout=10000&journal_mode=WAL` (built by `Configuration.resolveDb`) |
+| JDBC URL | `jdbc:sqlite:<file>?busy_timeout=10000&journal_mode=WAL` (built by the platform's `Configuration.resolveDb`) |
 | Driver | `org.sqlite.JDBC` (`sqlite-jdbc`) |
-| Pool | commons-dbcp `BasicDataSource`, 10-20 connections, validated with `SELECT 1` |
+| Pool | the platform's `ReadWriteRoutingDataSource` (read-only transactions get a connection of their own) |
 | Journal | WAL - readers don't block the writer; writers wait up to 10 s (`busy_timeout`) for each other |
 | Foreign keys | Not enforced (`PRAGMA foreign_keys` is off), see [Conventions](#schema-conventions) |
 
@@ -68,25 +68,12 @@ sqlite> select id, nameOverride, cast(extendedContent as text) from languages;
 
 ## Startup: migrate, then validate
 
-0. **Reinitialization**, a development aid for the time before 1.0.0, when `V1__initial.sql` is edited instead of adding migrations: after changing `V1`, start with a SQL file that reloads your test data (only with the VM argument `-Dreinitialize-with-sql=/path/to/file.sql`, or the desktop launcher
-   option `--reinitialize-with-sql <file>`): `Configuration.afterPropertiesSet` reads the script into memory, then wipes
-   the content of the application folder (`~/.lingollm`) before anything is created in it. The folder itself, `secret.key`
-   (so encrypted values in the script stay readable) and the launcher's own `desktop/` subfolder (the Jetty base of the
-   running desktop app) stay. Nothing is deleted when the script is not a readable file or the folder is a filesystem root or the home folder.
-   Then `resolveDb` has Flyway create and migrate the database (the Flyway of step 2 has nothing left to do) and runs
-   the script on it in one transaction (lines with only `BEGIN`, `COMMIT` or `END` are dropped first, so a `sqlite3 .dump` can be used; Spring `ScriptUtils`: statements end with `;`, so a trigger body with `;` inside
-   does not work). A script that fails is rolled back and stops the startup. **The argument wipes the data at every start
-   it is present for**, so it has to be removed after the start.
-1. Before the data source is created, `Configuration.resolveDb` swaps in a staged database restore, if there is one
-   (see [Database backups and restores](#database-backups-and-restores)). Then `Configuration.backupBeforeMigration`
-   asks `DatabaseCheck.pendingMigrationFrom` whether the existing file is behind the newest bundled `V<n>` migration
-   (or has no history table, which Flyway baselines at V1). If so it saves a `VACUUM INTO` copy as
-   `db-backups/pre-migration-<time>-V<from>-lingollm.sqlite` and keeps the newest three. A new installation (no file
-   or an empty one) and a current database are left alone, and a copy that fails is logged, not fatal. The check
-   looks at the Flyway history only, so a Java `Migration` bean without a `V<n>` file does not trigger a copy.
+0. **Reinitialization** (`LingoLLMConfiguration`), a development aid for the time before 1.0.0, when
+   `V1__initial.sql` is edited instead of adding migrations. See [below](#reinitializing-for-development).
+1. The platform's `Configuration.resolveDb` swaps in a staged database restore, if there is one, and saves a copy of
+   an existing database that is behind the bundled migrations (`db-backups/pre-migration-*`).
 2. Flyway runs every pending migration from `classpath:migration` (`src/main/resources/migration/`) and records it in
-   `flyway_schema_history`. `baselineOnMigrate=true` with baseline version `1` makes databases created before Flyway
-   was introduced (V1 schema without a history table) start at V1 and get V2 onwards.
+   `flyway_schema_history`.
 3. Hibernate builds the `EntityManagerFactory` and **validates** the schema against the entities: every mapped table
    and column must exist with a compatible type. It never creates or alters anything.
 
@@ -97,29 +84,40 @@ log. Typical messages:
 |---|---|
 | `Schema-validation: missing column [x] in table [y]` | An entity field was mapped as a column without a migration. |
 | `Schema-validation: missing table [x]` | A new entity without a migration, or the migration names the table differently. |
-| `Validate failed: Migrations have failed validation ... checksum mismatch` | An already applied migration file was edited. |
-| `Migration V<n>__... failed` | The SQL of a migration failed; Flyway rolls that migration back (SQLite DDL is transactional, each file is its own transaction, earlier files of the same run stay applied) and startup stops. Flyway Community has no undo, so a migration that succeeded is only reversible from the `pre-migration-*` copy. |
+| `Validate failed: Migrations have failed validation ... checksum mismatch` | An already applied migration file was edited (before 1.0.0: delete the development database, or reinitialize). |
+| `Migration V<n>__... failed` | The SQL of a migration failed; startup stops. |
 
-There is also a second, Java-level version check: `ApplicationInitializer` compares `AppSettings.dbVersion` /
-`appVersion` with the versions set in `container-config.xml` and runs registered `Migration` beans for data changes
-that are easier in Java than in SQL. It runs after Hibernate is up, so a migration can use `jdbcTemplate` or services.
-Each migration gets the current version and returns the new one (or the same one when it has nothing to do), so a
-migration is written for one version step and ignores the others.
+`LingoLLMDatabase.SCHEMA` (`DatabaseCheck.Schema`) tells the platform where the migrations are and which tables a
+database must have to be accepted (on a restore or an upload): the platform's core tables and `languages`.
 
-No data migration exists yet (the list in `applicationInitializer` is empty and `appVersion` is 1).
+### Reinitializing for development
 
-To add one: implement `Migration`, register the bean in the `migrations` list of `applicationInitializer` and raise
-`appVersion` (or `dbVersion`). A fresh database starts at version 1, so it goes through all migrations too. Marginalia has examples (an encryption of plain text API keys, the refill of `_fulltext`) in its `bound/migration` package.
+Start with `-Dreinitialize-with-sql=/path/to/file.sql` (the desktop launcher: `--reinitialize-with-sql <file>`) after
+changing `V1` to get a database of the new schema with your test data:
+
+- `LingoLLMConfiguration.afterPropertiesSet` reads the script into memory, then wipes the content of the application
+  folder (`~/.lingollm`) before the platform creates anything in it. The folder itself, `secret.key` (so encrypted
+  values in the script stay readable) and the launcher's `desktop/` subfolder stay. Nothing is deleted when the script
+  is not a readable file or the folder is a filesystem root or the home folder.
+- `resolveDb` has Flyway create and migrate the database (the Flyway bean has nothing left to do) and runs the script
+  on it in one transaction. Lines with only `BEGIN`, `COMMIT` or `END` are dropped first, so a `sqlite3 .dump` can be
+  used; statements end with `;` (Spring `ScriptUtils`), so a trigger body with `;` inside does not work. A script that
+  fails is rolled back and stops the startup.
+- **The argument wipes the data at every start it is present for**, so remove it after the start.
 
 ## Migrations
 
 | Version | File | Change |
 |---|---|---|
-| V1 | `V1__initial.sql` | The initial schema: `users`, `settings`, `ais` (+ `ais_openaicompat`), `usages`, `resources`, `languages`, `free_chats` and `free_chat_messages`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
+| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages` and the tables of the tests, each with its `<table>_SEQ` id table and the indexes of the lookups. |
 
-LingoLLM has no released database yet, so until the first release `V1__initial.sql` may be edited when the model
+The platform ships no migrations of its own to the application: its schema is copied into LingoLLM's `V1`. When the
+platform adds a migration, copy its SQL into `V1__initial.sql` (before 1.0.0) or into a new `V<n>` file of LingoLLM.
+
+LingoLLM has no released database yet, so until the first release `V1__initial.sql` is edited when the model
 changes (after editing it, `rm -rf lingollm/target/classes/migration` - stale scripts stay in `target/classes` - and
-delete your development database). After the first release, every change is a new `V<n>` file, see the rules below.
+delete your development database or [reinitialize](#reinitializing-for-development)). After the first release, every
+change is a new `V<n>` file, see the rules below.
 
 ### Rules
 
@@ -237,12 +235,13 @@ which is `userId`, and the soft delete flag, `is_deleted`. Indexes exist only in
 
 **No foreign key constraints.** The tables have no `REFERENCES` clauses (SQLite wouldn't enforce them: `PRAGMA foreign_keys` is off). Integrity is kept by the application: rows are soft
 deleted, so references stay valid, and the admin *Cleanup* follows the
-[cleanup references](domain-model.md#cleanup-references) to decide what may be purged. Code that hard deletes must
-clear or move references itself (see `CleanupServiceImpl.moveChildrenOfMessages`). Because cleanup nulls references
+[cleanup references](https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references) to decide what may be purged. Code that hard deletes must
+clear or move references itself (see `ChatTrashPolicy.beforePermanentDelete`, which moves the replies of a message
+that is deleted for good to its parent). Because cleanup nulls references
 before it purges, a column that holds one must be nullable in the table (`free_chat_messages.parentChat_id`, `usages.ai_id`).
 
-**Enums.** `AI.aiType` is stored as an ordinal (`tinyint`), all other enums by name.
-`SaneSQLiteDialect` turns off the `CHECK` constraints that Hibernate would otherwise generate for enum columns, so a
+**Enums.** Stored by name, except a few of the platform's.
+The platform's `SaneSQLiteDialect` turns off the `CHECK` constraints that Hibernate would otherwise generate for enum columns, so a
 new enum value doesn't need a table rebuild.
 
 **Large values.** Text that can be long (`name`, `uri`, `apiKey`...) is `@Lob` → `clob`; `extendedContent` is a
@@ -250,11 +249,8 @@ new enum value doesn't need a table rebuild.
 
 **Encrypted columns.** Secrets are stored encrypted, see [Encrypted columns](#encrypted-columns).
 
-**Hibernate's temporary tables.** Marginalia's `V1__initial.sql` contains `HT_*` and `HTE_*` tables that Hibernate uses
-for bulk HQL updates and deletes (and inserts) on entities with joined inheritance (`AI`). LingoLLM's V1 does not have
-them, because no code runs such a statement on `AI` (the cleanup removes entities one by one, and the bulk updates
-touch `FreeChatMessage`, `Usage` and `Language` only, which have no subclasses). If you add a bulk `UPDATE` or
-`DELETE` of `AI`, let `GenerateFlywayDiff` print the tables and add them in a new migration.
+**Hibernate's temporary tables.** The `HT_*` / `HTE_*` tables Hibernate uses for bulk HQL statements on entities with
+joined inheritance come with the platform's part of `V1`.
 
 ## Indexes
 
@@ -282,18 +278,9 @@ means the index is used.
 
 ## Encrypted columns
 
-`OpenAICompatible.apiKey` is mapped with `@Convert(converter = EncryptedStringConverter.class)`. The converter calls
-`Configuration.encrypt` / `decrypt`:
-
-- On the first start `Configuration` writes a random UUID to `<data folder>/secret.key`; the AES-256 key is the
-  SHA-256 of that UUID. The file is outside the database, so a database backup alone doesn't reveal the secrets.
-- A stored value is `enc:` + Base64 of a random 12-byte IV and the AES/GCM ciphertext. Values without the prefix are
-  read as they are (plain values from before the migration); a value that can't be decrypted (a database from another
-  installation, a different `secret.key`) is logged and read as `null` - the user enters the key again.
-- The converter is a Spring bean: `emf` sets `hibernate.resource.beans.container` to a `SpringBeanContainer`, so
-  Hibernate asks Spring for converters (and entity listeners) and `@Autowired` fields are injected. Use the same
-  converter for any new secret column.
-- Code outside JPA (`jdbcTemplate`, migrations) sees the encrypted value and must use `Configuration` itself, (a Java migration that encrypts existing values would do that).
+API keys are stored encrypted with the key in `<data folder>/secret.key` (the platform's `EncryptedStringConverter`,
+see its [Configuration](https://enerccio.github.io/llm-vaadin-commons/configuration/) page). Use the same converter
+for any new secret column.
 
 ## SQLite limitations
 
@@ -307,48 +294,11 @@ means the index is used.
 
 ## Database backups and restores
 
-`DatabaseBackupServiceImpl` backs up the live database with SQLite's `VACUUM INTO '<file>'`, which writes a
-consistent, compacted copy without stopping the application. Backups go to `<data folder>/db-backups/` as
-`lingollm-<time>.sqlite` (manual) or `lingollm-scheduled-<time>.sqlite`; scheduled ones are rotated (keep last N). `Configuration` writes two more kinds into the same folder, `pre-restore-*` (the database a restore replaced) and `pre-migration-*` (see [Startup](#startup-migrate-then-validate)); the service lists every `.sqlite` file there, and only `lingollm-scheduled-*` counts as scheduled. The methods the UI calls (create, list, download, upload, delete, restore, schedule) call `AdminGuard.requireAdmin()`; the scheduled run (`createScheduledBackup`) and the rotation need no logged-in user.
-
-A database can't be replaced while it's open, so restoring is done in two steps:
-
-```mermaid
-sequenceDiagram
-    participant A as Admin UI
-    participant B as DatabaseBackupService
-    participant C as Configuration (next start)
-    A->>B: scheduleRestore(backup)
-    B->>B: DatabaseCheck.check(backup)
-    B->>B: copy backup → lingollm.sqlite.restore (tmp file + atomic move)
-    Note over A,C: restart
-    C->>C: DatabaseCheck.check(lingollm.sqlite.restore)
-    C->>C: move lingollm.sqlite (+ -wal, -shm) → db-backups/pre-restore-<time>-lingollm.sqlite
-    C->>C: move lingollm.sqlite.restore → lingollm.sqlite
-    C->>C: Flyway migrates the restored database
-    Note over C: datasource, Flyway bean (nothing left to migrate), Hibernate validates
-```
-
-`DatabaseCheck.check(File)` is run on *Upload Backup* (`importBackup`), on `scheduleRestore` and on start. It opens the
-file read-only and refuses it (`InvalidDatabaseException`, an `IllegalArgumentException` with the reason) when:
-
-- it doesn't start with the SQLite header,
-- `PRAGMA integrity_check` reports problems,
-- core tables (`users`, `settings`, `ais`, `languages`, `free_chats`,
-  `free_chat_messages`) are missing - another application's database,
-- `flyway_schema_history` has a failed migration or a version newer than the newest bundled `migration/V*__*.sql` -
-  a database of a newer LingoLLM version. A database without the history table predates Flyway and is baselined at
-  V1 as usual.
-
-`Configuration.applyPendingRestore()` migrates the restored database itself, before the datasource is created, with
-the same Flyway configuration as the `flyway` bean (`DatabaseCheck.flywayConfiguration(DataSource)`, used by
-`datasources-config.xml` too). If the check fails, the staged file is moved to
-`db-backups/rejected-restore-<time>-lingollm.sqlite` and the current database stays. If the migration fails, the
-restored file is moved there as well and the `pre-restore-*` database is moved back. Either way the reason is logged
-as an error and LingoLLM starts with the previous database. A backup from an older version is upgraded on start.
-
-API keys in a backup are encrypted with the installation's `secret.key` (see [Encrypted columns](#encrypted-columns)).
-A backup restored on another installation loses them unless `secret.key` is copied along.
+Backups (`VACUUM INTO` copies in `db-backups/`, manual and scheduled) and restores (staged as
+`lingollm.sqlite.restore`, checked and applied on the next start) are the platform's `DatabaseBackupService` and
+`Configuration`. The check of a backup uses `LingoLLMDatabase.SCHEMA`: a database without `languages` is another
+application's and is refused. API keys in a backup are encrypted with the installation's `secret.key`; a backup
+restored on another installation loses them unless `secret.key` is copied along.
 
 ## Tests and the database
 

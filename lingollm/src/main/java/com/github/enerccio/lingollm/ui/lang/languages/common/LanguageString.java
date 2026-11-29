@@ -1,6 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common;
 
-import com.github.enerccio.lingollm.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;

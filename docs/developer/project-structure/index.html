@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -170,25 +170,30 @@ something. <a href="../architecture/">Architecture</a> explains how the parts wo
 <h2 id="repository-root">Repository root</h2>
 <div id="repository-root-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-none"><code v-pre class="language-none">LingoLLM/
-├── lingollm/              the application - a Maven project (see below)
+├── llm-vaadin-commons/      git submodule: the platform (users, AIs, inference, settings, trash, extensions, generic UI)
+├── lingollm/                the application - a Maven project (see below)
+├── llm-vaadin-commons-extensions/  git submodule: the extensions that need only the platform (Gemma 4 tools fix,
+│                            model providers, ...)
 ├── manual/                  sources of this manual (Retype, Markdown)
 ├── docs/                    generated manual, served by GitHub Pages - don't edit by hand
 ├── tools/                   check_dev_docs.py (stale developer pages)
 ├── .github/workflows/
 │   ├── desktop.yml          CI: tests, desktop builds for 5 platforms, release upload
 │   └── server.yml           CI: WAR, Docker image (ghcr.io), release upload
-├── pom.xml                  parent POM: the version of the application and of the plugins, lists them as modules
+├── pom.xml                  parent POM: the version of the application; aggregates the platform, the application and
+│                            the extensions
 ├── Dockerfile               two-stage build: Maven builder → Jetty 12 image
 ├── docker-compose.yml       the server setup (port 8080, ./data volume, JVM options)
-├── rebuild.sh, rebuild.bat  update a Docker server: pull, rebuild the image, restart
+├── rebuild.sh, rebuild.bat  update a Docker server: pull, update the submodules, rebuild the image, restart
 ├── retype.yml               manual configuration (input manual/, output docs/)
 ├── README.md, CLAUDE.md, CONTRIBUTING.md, CHANGELOG.MD, TODO.md, LICENSE</code></pre>
 </doc-codeblock></div>
 <retype-table copy-text="| Path | Notes |
 |---|---|
+| `.gitmodules` | The two submodules, with URLs relative to this repository's. Clone with `--recurse-submodules` or run `git submodule update --init`. |
 | `data/` | Created by `docker compose`: the data folder of the Docker server. Ignored by Git. |
 | `.gitattributes` | Keeps line endings of the desktop launch scripts and of `rebuild.sh` / `rebuild.bat` (`LF` for the shell scripts, `CRLF` for the batch files). |
-| `.dockerignore` | Excludes `lingollm/target/`, `lingollm/node_modules/` and `.idea/` from the Docker build context. |">
+| `.dockerignore` | Excludes the `target/` folders, `lingollm/node_modules/` and `.idea/` from the Docker build context. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -199,6 +204,10 @@ something. <a href="../architecture/">Architecture</a> explains how the parts wo
 </thead>
 <tbody>
 <tr>
+<td><code translate="no" v-pre>.gitmodules</code></td>
+<td>The two submodules, with URLs relative to this repository&#x27;s. Clone with <code translate="no" v-pre>--recurse-submodules</code> or run <code translate="no" v-pre>git submodule update --init</code>.</td>
+</tr>
+<tr>
 <td><code translate="no" v-pre>data/</code></td>
 <td>Created by <code translate="no" v-pre>docker compose</code>: the data folder of the Docker server. Ignored by Git.</td>
 </tr>
@@ -208,21 +217,22 @@ something. <a href="../architecture/">Architecture</a> explains how the parts wo
 </tr>
 <tr>
 <td><code translate="no" v-pre>.dockerignore</code></td>
-<td>Excludes <code translate="no" v-pre>lingollm/target/</code>, <code translate="no" v-pre>lingollm/node_modules/</code> and <code translate="no" v-pre>.idea/</code> from the Docker build context.</td>
+<td>Excludes the <code translate="no" v-pre>target/</code> folders, <code translate="no" v-pre>lingollm/node_modules/</code> and <code translate="no" v-pre>.idea/</code> from the Docker build context.</td>
 </tr>
 </tbody>
 </table>
 </div>
 </retype-table>
-<p>There is no <code translate="no" v-pre>lingollm/plugins/</code> folder yet. A plugin is its own Maven project (see <a href="../plugins/">Plugin development</a>);
-add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it lives in this repository.</p>
+<p>The platform has its own <a href="https://enerccio.github.io/llm-vaadin-commons/">manual</a> and
+<a href="https://enerccio.github.io/llm-vaadin-commons/api/">Javadoc</a>; the extensions are described in the README of their
+repository.</p>
 <h2 id="the-application-lingollm">The application (<code translate="no" v-pre>lingollm/</code>)</h2>
 <div id="the-application-lingollm-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-none"><code v-pre class="language-none">lingollm/
-├── pom.xml                       dependencies, build plugins, the desktop profile
+├── pom.xml                       dependencies (the platform and its test-jar), build plugins, the desktop profile
 ├── src/main/java/                application code
-├── src/main/resources/           Spring XML, the Flyway migration, log4j, Vaadin build info
-├── src/main/resources-release/   WAR-only resources: the release log4j.properties
+├── src/main/resources/           Spring XML, the Flyway migration, logback.xml, build info
+├── src/main/resources-release/   WAR-only resources: the release logback.xml
 ├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`)
 ├── src/main/webapp/config/       configuration.properties, persistence.xml
 ├── src/main/frontend/            CSS for the Vaadin frontend
@@ -231,15 +241,15 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 </doc-codeblock></div>
 <h2 id="java-packages">Java packages</h2>
 <p>Application code lives in <code translate="no" v-pre>com.github.enerccio.lingollm</code> (paths below are relative to
-<code translate="no" v-pre>src/main/java/com/github/enerccio/lingollm/</code>), plus a helper tool in <code translate="no" v-pre>com.github.enerccio.tools</code>.</p>
+<code translate="no" v-pre>src/main/java/com/github/enerccio/lingollm/</code>), plus a helper tool in <code translate="no" v-pre>com.github.enerccio.tools</code>. Everything not
+listed here (users, AIs, inference, settings, resources, trash, backups, extensions, the generic dialogs and widgets,
+<code translate="no" v-pre>CssStyles</code>, <code translate="no" v-pre>UIUtils</code>...) is the platform&#x27;s, in <code translate="no" v-pre>com.github.enerccio.llm.commons</code>.</p>
 <h3 id="top-level">Top level</h3>
 <retype-table copy-text="| File | |
 |---|---|
-| `Configuration.java` | The `configuration` bean: data folder (`~/.lingollm`) and its subfolders, database URL, staged database restore, the copy saved before a migration, saved login settings. |
-| `Constants.java` | Application constants: `DEAD_SESSION_CHECK_TIMEOUT` (seconds without a heartbeat before `SessionManager` closes a UI, default 120). |
-| `UIConstants.java`, `CssStyles.java` | Column widths and dialog offsets; CSS class names defined in `shared-styles.css`. |
-| `DatabaseCheck.java` | Checks a database file before it is used or restored (core tables, Flyway history, version). |
-| `SaneSQLiteDialect.java` | Hibernate's community SQLite dialect without generated `CHECK` constraints. |">
+| `LingoLLMConfiguration.java` | The `configuration` bean: the platform's `Configuration` with `-Dreinitialize-with-sql` and `-Dlingollm-autologin`. |
+| `LingoLLMDatabase.java` | `SCHEMA`: the migrations and the tables a database must have (the platform's core tables and `languages`). |
+| `com.github.enerccio.tools` | `GenerateFlywayDiff` (development tool, see [Database schema changes](building.md#database-schema-changes)). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -250,70 +260,16 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 </thead>
 <tbody>
 <tr>
-<td><code translate="no" v-pre>Configuration.java</code></td>
-<td>The <code translate="no" v-pre>configuration</code> bean: data folder (<code translate="no" v-pre>~/.lingollm</code>) and its subfolders, database URL, staged database restore, the copy saved before a migration, saved login settings.</td>
+<td><code translate="no" v-pre>LingoLLMConfiguration.java</code></td>
+<td>The <code translate="no" v-pre>configuration</code> bean: the platform&#x27;s <code translate="no" v-pre>Configuration</code> with <code translate="no" v-pre>-Dreinitialize-with-sql</code> and <code translate="no" v-pre>-Dlingollm-autologin</code>.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>Constants.java</code></td>
-<td>Application constants: <code translate="no" v-pre>DEAD_SESSION_CHECK_TIMEOUT</code> (seconds without a heartbeat before <code translate="no" v-pre>SessionManager</code> closes a UI, default 120).</td>
+<td><code translate="no" v-pre>LingoLLMDatabase.java</code></td>
+<td><code translate="no" v-pre>SCHEMA</code>: the migrations and the tables a database must have (the platform&#x27;s core tables and <code translate="no" v-pre>languages</code>).</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>UIConstants.java</code>, <code translate="no" v-pre>CssStyles.java</code></td>
-<td>Column widths and dialog offsets; CSS class names defined in <code translate="no" v-pre>shared-styles.css</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>DatabaseCheck.java</code></td>
-<td>Checks a database file before it is used or restored (core tables, Flyway history, version).</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>SaneSQLiteDialect.java</code></td>
-<td>Hibernate&#x27;s community SQLite dialect without generated <code translate="no" v-pre>CHECK</code> constraints.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<h3 id="bound---startup-and-sessions"><code translate="no" v-pre>bound</code> - startup and sessions</h3>
-<retype-table copy-text="| File | |
-|---|---|
-| `ApplicationInitializer.java`, `Migration.java` | Runs registered `Migration`s (data migrations in Java) when the stored `AppSettings` versions are behind. None are registered yet; schema migrations are Flyway SQL. |
-| `SessionManager.java` | The `sessionManager` bean: registry of all HTTP sessions, binds the logged-in user to them, runs code in other users' sessions (`runForUsers`) and closes dead UIs and sessions on its watcher thread. See [Sessions](architecture.md#sessions). |
-| `SessionTrackingListener.java` | `HttpSessionListener` registered by `WebappApplicationInitializer`; forwards session creation and destruction to `SessionManager`. |
-| `SessionInformation.java`, `SessionCloseListener.java`, `RunInSession.java` | What `SessionManager` knows about one session; callbacks. |
-| `ApplicationPoint.java` | The `applicationPoint` bean: application-wide maps of open UIs to their `Workspace` and to a copy of their logged-in user. |
-| `SessionPoint.java` | Session-scoped bean; holds the `loc.Language` of the session's UI (set from the user's settings when the workspace opens, read by `LocalizationImpl`). |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>File</th>
-<th> </th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code translate="no" v-pre>ApplicationInitializer.java</code>, <code translate="no" v-pre>Migration.java</code></td>
-<td>Runs registered <code translate="no" v-pre>Migration</code>s (data migrations in Java) when the stored <code translate="no" v-pre>AppSettings</code> versions are behind. None are registered yet; schema migrations are Flyway SQL.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>SessionManager.java</code></td>
-<td>The <code translate="no" v-pre>sessionManager</code> bean: registry of all HTTP sessions, binds the logged-in user to them, runs code in other users&#x27; sessions (<code translate="no" v-pre>runForUsers</code>) and closes dead UIs and sessions on its watcher thread. See <a href="../architecture/#sessions">Sessions</a>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>SessionTrackingListener.java</code></td>
-<td><code translate="no" v-pre>HttpSessionListener</code> registered by <code translate="no" v-pre>WebappApplicationInitializer</code>; forwards session creation and destruction to <code translate="no" v-pre>SessionManager</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>SessionInformation.java</code>, <code translate="no" v-pre>SessionCloseListener.java</code>, <code translate="no" v-pre>RunInSession.java</code></td>
-<td>What <code translate="no" v-pre>SessionManager</code> knows about one session; callbacks.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>ApplicationPoint.java</code></td>
-<td>The <code translate="no" v-pre>applicationPoint</code> bean: application-wide maps of open UIs to their <code translate="no" v-pre>Workspace</code> and to a copy of their logged-in user.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>SessionPoint.java</code></td>
-<td>Session-scoped bean; holds the <code translate="no" v-pre>loc.Language</code> of the session&#x27;s UI (set from the user&#x27;s settings when the workspace opens, read by <code translate="no" v-pre>LocalizationImpl</code>).</td>
+<td><code translate="no" v-pre>com.github.enerccio.tools</code></td>
+<td><code translate="no" v-pre>GenerateFlywayDiff</code> (development tool, see <a href="../building/#database-schema-changes">Database schema changes</a>).</td>
 </tr>
 </tbody>
 </table>
@@ -322,16 +278,17 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 <h3 id="ui---user-interface"><code translate="no" v-pre>ui</code> - user interface</h3>
 <retype-table copy-text="| Package | Files |
 |---|---|
-| `ui.main` | `WebappApplicationInitializer` (creates the Spring context, registers the session listener), `LingoLLMServlet` (the `VaadinServlet`), `AppShellConfig` (push, theme, global CSS), `LoginCheckRoute` (login overlay, saved logins, first-start dialog), `Main` (route `/`), `CssRegistry` (CSS of extensions). |
-| `ui.workspace` | `Workspace` (interface of the workspace shown after login), `DesktopWorkspace` (its tabbed implementation with footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `GradeUIComponent` and `FreeChatComponent`). |
-| `ui.workspace.phone`, `ui.workspace.phone.parts` | `PhoneWorkspace` (an `AppLayout` with a drawer instead of the left-hand tabs), `PhoneAIPart`, `PhoneSettingsPart` (`UserPart` with a stacked header), `PhoneTrashPart` (trash with `PhoneTrashGrid`). |
-| `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart`. |
-| `ui.workspace.parts.admin` | Admin panels with their own logic: `DatabaseBackupPanel`, `CleanupPanel`. |
+| `ui.main` | `WebappApplicationInitializer` (creates the Spring context, the session cookie, `/health`), `LingoLLMServlet` (the `VaadinServlet`), `AppShellConfig` (push, theme, global CSS), `Main` (route `/`, a `LoginCheckRoute` of the platform: login, autologin, the workspace). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace` for LingoLLM's workspaces), `DesktopWorkspace` (tabbed, with the footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `GradeUIComponent` and `FreeChatComponent`). |
+| `ui.workspace.phone`, `ui.workspace.phone.parts` | `PhoneWorkspace` (an `AppLayout` with a drawer instead of the left-hand tabs), `PhoneAIPart`, `PhoneSettingsPart`, `PhoneTrashPart`. |
+| `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`). |
-| `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), entity dialogs (`AIDialog`, `UserDialog`), the limits of a shared AI (`AILimitsDialog`, `AILimitEditDialog`; `AILimitInfoDialog` is the user's own view), `UsageDialog`, `ExtensionLogDialog` and generic dialogs: `ConfirmDialog`, `TextInputDialog`, `ListSelectDialog`, `ErrorDialog`, plus the threading helper `UIPushGuard`. |
-| `ui.components` | `MessageImages` (images of attachments, read when the browser asks for them) and `ThreadCopyRequestAttributes` (carries the session to worker threads). |
-| `ui.widgets` | `LanguageItem` (flag + name of a language or profile), `LanguageSelector` (language of the interface), `HTabSheet` (tab sheet with the tabs on the left and room for custom content), `BackendTableProvider*` / `BackendTableItem` (lazy grids backed by a repository query), `TrashGrid` / `PhoneTrashGrid`, `TextAreaPopoverComponent` / `TextFieldPopOverComponent`, `HtmlText`, `ScrollPanel`, `ResizableTextArea`, `Notification`, `PermissiveLoginOverlay` (allows empty passwords). |
-| `ui` | `JavascriptLibrary` - every script the app runs in the browser. |">
+| `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
+| `ui.lang.languages.japanese` | `Furigana`, the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the kanji reading question. |
+| `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`. |
+| `ui.components` | `MessageImages` (images of attachments), `LanguageStringComponent`. |
+| `ui.widgets` | `LanguageItem` (flag + name of a language or profile). |
+| `ui` | `LingoLLMCssStyles` - LingoLLM's CSS class names (the platform's are `CssStyles`). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -343,43 +300,47 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 <tbody>
 <tr>
 <td><code translate="no" v-pre>ui.main</code></td>
-<td><code translate="no" v-pre>WebappApplicationInitializer</code> (creates the Spring context, registers the session listener), <code translate="no" v-pre>LingoLLMServlet</code> (the <code translate="no" v-pre>VaadinServlet</code>), <code translate="no" v-pre>AppShellConfig</code> (push, theme, global CSS), <code translate="no" v-pre>LoginCheckRoute</code> (login overlay, saved logins, first-start dialog), <code translate="no" v-pre>Main</code> (route <code translate="no" v-pre>/</code>), <code translate="no" v-pre>CssRegistry</code> (CSS of extensions).</td>
+<td><code translate="no" v-pre>WebappApplicationInitializer</code> (creates the Spring context, the session cookie, <code translate="no" v-pre>/health</code>), <code translate="no" v-pre>LingoLLMServlet</code> (the <code translate="no" v-pre>VaadinServlet</code>), <code translate="no" v-pre>AppShellConfig</code> (push, theme, global CSS), <code translate="no" v-pre>Main</code> (route <code translate="no" v-pre>/</code>, a <code translate="no" v-pre>LoginCheckRoute</code> of the platform: login, autologin, the workspace).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (interface of the workspace shown after login), <code translate="no" v-pre>DesktopWorkspace</code> (its tabbed implementation with footer buttons), <code translate="no" v-pre>WorkspaceComponent</code> (interface of its tabs), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (what the workspace shows for a language profile: a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s such as <code translate="no" v-pre>GradeUIComponent</code> and <code translate="no" v-pre>FreeChatComponent</code>).</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code> for LingoLLM&#x27;s workspaces), <code translate="no" v-pre>DesktopWorkspace</code> (tabbed, with the footer buttons), <code translate="no" v-pre>WorkspaceComponent</code> (interface of its tabs), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (what the workspace shows for a language profile: a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s such as <code translate="no" v-pre>GradeUIComponent</code> and <code translate="no" v-pre>FreeChatComponent</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.phone</code>, <code translate="no" v-pre>ui.workspace.phone.parts</code></td>
-<td><code translate="no" v-pre>PhoneWorkspace</code> (an <code translate="no" v-pre>AppLayout</code> with a drawer instead of the left-hand tabs), <code translate="no" v-pre>PhoneAIPart</code>, <code translate="no" v-pre>PhoneSettingsPart</code> (<code translate="no" v-pre>UserPart</code> with a stacked header), <code translate="no" v-pre>PhoneTrashPart</code> (trash with <code translate="no" v-pre>PhoneTrashGrid</code>).</td>
+<td><code translate="no" v-pre>PhoneWorkspace</code> (an <code translate="no" v-pre>AppLayout</code> with a drawer instead of the left-hand tabs), <code translate="no" v-pre>PhoneAIPart</code>, <code translate="no" v-pre>PhoneSettingsPart</code>, <code translate="no" v-pre>PhoneTrashPart</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
-<td>One class per workspace tab: <code translate="no" v-pre>LanguagePart</code> (Learning: the language selector and the <code translate="no" v-pre>LanguageUI</code>), <code translate="no" v-pre>UserPart</code> (Settings), <code translate="no" v-pre>AIPart</code> (Inference Providers), <code translate="no" v-pre>ResourcesPart</code>, <code translate="no" v-pre>TrashPart</code>, <code translate="no" v-pre>AdminPart</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>ui.workspace.parts.admin</code></td>
-<td>Admin panels with their own logic: <code translate="no" v-pre>DatabaseBackupPanel</code>, <code translate="no" v-pre>CleanupPanel</code>.</td>
+<td>One class per workspace tab: <code translate="no" v-pre>LanguagePart</code> (Learning: the language selector and the <code translate="no" v-pre>LanguageUI</code>), <code translate="no" v-pre>UserPart</code> (Settings), <code translate="no" v-pre>AIPart</code> (Inference Providers), <code translate="no" v-pre>ResourcesPart</code>, <code translate="no" v-pre>TrashPart</code>, <code translate="no" v-pre>AdminPart</code> (users with their permissions, backups, cleanup, extensions - the platform&#x27;s panels).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.lang</code>, <code translate="no" v-pre>ui.lang.languages</code></td>
 <td>The learnable languages: <code translate="no" v-pre>LanguageDefaults</code> (what a new profile starts with), <code translate="no" v-pre>LanguageIcons</code> (flags as SVG) and one <code translate="no" v-pre>LanguageUI</code> per language (<code translate="no" v-pre>Japanese</code>, <code translate="no" v-pre>German</code>).</td>
 </tr>
 <tr>
+<td><code translate="no" v-pre>ui.lang.languages.common</code></td>
+<td><code translate="no" v-pre>LanguageString</code> and its metadata, the data and handlers of test questions and groups (<code translate="no" v-pre>TestQuestionHandler</code>, <code translate="no" v-pre>TestQuestionGroupHandler</code>, implementations in <code translate="no" v-pre>impl</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>ui.lang.languages.japanese</code></td>
+<td><code translate="no" v-pre>Furigana</code>, the Jōyō kanji list (<code translate="no" v-pre>Joyo</code>, <code translate="no" v-pre>KanjiDef</code>, <code translate="no" v-pre>JlptLevel</code>, <code translate="no" v-pre>SchoolGrade</code>), the kanji reading question.</td>
+</tr>
+<tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code> (a new language profile; the first-start flow), entity dialogs (<code translate="no" v-pre>AIDialog</code>, <code translate="no" v-pre>UserDialog</code>), the limits of a shared AI (<code translate="no" v-pre>AILimitsDialog</code>, <code translate="no" v-pre>AILimitEditDialog</code>; <code translate="no" v-pre>AILimitInfoDialog</code> is the user&#x27;s own view), <code translate="no" v-pre>UsageDialog</code>, <code translate="no" v-pre>ExtensionLogDialog</code> and generic dialogs: <code translate="no" v-pre>ConfirmDialog</code>, <code translate="no" v-pre>TextInputDialog</code>, <code translate="no" v-pre>ListSelectDialog</code>, <code translate="no" v-pre>ErrorDialog</code>, plus the threading helper <code translate="no" v-pre>UIPushGuard</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code> (a new language profile; the first-start flow), <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
-<td><code translate="no" v-pre>MessageImages</code> (images of attachments, read when the browser asks for them) and <code translate="no" v-pre>ThreadCopyRequestAttributes</code> (carries the session to worker threads).</td>
+<td><code translate="no" v-pre>MessageImages</code> (images of attachments), <code translate="no" v-pre>LanguageStringComponent</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.widgets</code></td>
-<td><code translate="no" v-pre>LanguageItem</code> (flag + name of a language or profile), <code translate="no" v-pre>LanguageSelector</code> (language of the interface), <code translate="no" v-pre>HTabSheet</code> (tab sheet with the tabs on the left and room for custom content), <code translate="no" v-pre>BackendTableProvider*</code> / <code translate="no" v-pre>BackendTableItem</code> (lazy grids backed by a repository query), <code translate="no" v-pre>TrashGrid</code> / <code translate="no" v-pre>PhoneTrashGrid</code>, <code translate="no" v-pre>TextAreaPopoverComponent</code> / <code translate="no" v-pre>TextFieldPopOverComponent</code>, <code translate="no" v-pre>HtmlText</code>, <code translate="no" v-pre>ScrollPanel</code>, <code translate="no" v-pre>ResizableTextArea</code>, <code translate="no" v-pre>Notification</code>, <code translate="no" v-pre>PermissiveLoginOverlay</code> (allows empty passwords).</td>
+<td><code translate="no" v-pre>LanguageItem</code> (flag + name of a language or profile).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui</code></td>
-<td><code translate="no" v-pre>JavascriptLibrary</code> - every script the app runs in the browser.</td>
+<td><code translate="no" v-pre>LingoLLMCssStyles</code> - LingoLLM&#x27;s CSS class names (the platform&#x27;s are <code translate="no" v-pre>CssStyles</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -388,17 +349,12 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 <h3 id="domainmodel---entities"><code translate="no" v-pre>domain.model</code> - entities</h3>
 <retype-table copy-text="| File | |
 |---|---|
-| `BaseEntity`, `OwnedEntity`, `ExtendableEntity` | Mapped superclasses: id, uuid, soft delete, timestamps; owner; JSON `attributes` for extensions. |
 | `LanguageBoundEntity` | Mapped superclass of everything that belongs to a language profile (`language`). |
 | `ImageAttachment` | Record of a loose attachment: resource uuid and caption. |
-| `Setting` | Base of settings, single table `settings` with a `DTYPE` discriminator. |
 | `impl/Language` | A language profile of a user. |
 | `impl/FreeChat`, `impl/FreeChatMessage` | A free conversation and its messages (a tree through `parent`). |
 | `impl/Test`, `impl/TestQuestionGroup`, `impl/TestQuestion`, `impl/TestResult`, `impl/TestQuestionResult` | A test, its questions, an attempt at it and the answers of the attempt. |
-| `impl/AI`, `impl/OpenAICompatible` | Inference providers (`AI` is the base, `OpenAICompatible` the only type). |
-| `impl/Resource` | Uploaded files stored by hash; `clazz` + `objectId` loosely note what uses it. Listed in the Resources tab. |
-| `impl/Usage` | What a user used of an AI (tokens, requests, tokens since the last reset of their limit). |
-| `impl/settings/AppSettings`, `impl/settings/UserSetting` | Installation-wide settings (versions, database backup schedule) and per-user settings. |">
+| `impl/settings/UserSetting` | The per-user settings: the platform's `BaseUserSetting` plus `lastLanguage`. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -409,20 +365,12 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 </thead>
 <tbody>
 <tr>
-<td><code translate="no" v-pre>BaseEntity</code>, <code translate="no" v-pre>OwnedEntity</code>, <code translate="no" v-pre>ExtendableEntity</code></td>
-<td>Mapped superclasses: id, uuid, soft delete, timestamps; owner; JSON <code translate="no" v-pre>attributes</code> for extensions.</td>
-</tr>
-<tr>
 <td><code translate="no" v-pre>LanguageBoundEntity</code></td>
 <td>Mapped superclass of everything that belongs to a language profile (<code translate="no" v-pre>language</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ImageAttachment</code></td>
 <td>Record of a loose attachment: resource uuid and caption.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>Setting</code></td>
-<td>Base of settings, single table <code translate="no" v-pre>settings</code> with a <code translate="no" v-pre>DTYPE</code> discriminator.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>impl/Language</code></td>
@@ -437,74 +385,30 @@ add it as a module of the root <code translate="no" v-pre>pom.xml</code> when it
 <td>A test, its questions, an attempt at it and the answers of the attempt.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>impl/AI</code>, <code translate="no" v-pre>impl/OpenAICompatible</code></td>
-<td>Inference providers (<code translate="no" v-pre>AI</code> is the base, <code translate="no" v-pre>OpenAICompatible</code> the only type).</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>impl/Resource</code></td>
-<td>Uploaded files stored by hash; <code translate="no" v-pre>clazz</code> + <code translate="no" v-pre>objectId</code> loosely note what uses it. Listed in the Resources tab.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>impl/Usage</code></td>
-<td>What a user used of an AI (tokens, requests, tokens since the last reset of their limit).</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>impl/settings/AppSettings</code>, <code translate="no" v-pre>impl/settings/UserSetting</code></td>
-<td>Installation-wide settings (versions, database backup schedule) and per-user settings.</td>
+<td><code translate="no" v-pre>impl/settings/UserSetting</code></td>
+<td>The per-user settings: the platform&#x27;s <code translate="no" v-pre>BaseUserSetting</code> plus <code translate="no" v-pre>lastLanguage</code>.</td>
 </tr>
 </tbody>
 </table>
 </div>
 </retype-table>
-<p><code translate="no" v-pre>User</code> is in <code translate="no" v-pre>domain.security.model</code>. Every entity must also be listed in <code translate="no" v-pre>src/main/webapp/config/persistence.xml</code>.
-See <a href="../domain-model/">Domain model</a>.</p>
+<p>The base classes (<code translate="no" v-pre>BaseEntity</code>, <code translate="no" v-pre>OwnedEntity</code>, <code translate="no" v-pre>ExtendableEntity</code>, <code translate="no" v-pre>Setting</code>) and the platform&#x27;s entities (<code translate="no" v-pre>User</code>, <code translate="no" v-pre>AI</code>,
+<code translate="no" v-pre>Resource</code>, <code translate="no" v-pre>Usage</code>, <code translate="no" v-pre>AppSettings</code>...) are the platform&#x27;s. Every entity, the platform&#x27;s too, is listed in
+<code translate="no" v-pre>src/main/webapp/config/persistence.xml</code>. See <a href="../domain-model/">Domain model</a>.</p>
 <h3 id="domainrepository---data-access"><code translate="no" v-pre>domain.repository</code> - data access</h3>
-<p>One interface and one JPA implementation (<code translate="no" v-pre>impl/Jpa*Repository</code>) per entity, built on <code translate="no" v-pre>BaseRepository</code> →
-<code translate="no" v-pre>OwnedRepository</code> → <code translate="no" v-pre>ExtendableRepository</code> (→ <code translate="no" v-pre>LanguageBoundRepository</code> for language bound entities). The beans are
-defined in <code translate="no" v-pre>services-config.xml</code> with the shared <code translate="no" v-pre>EntityManager</code>.</p>
-<h3 id="domaincomponents---plain-data-and-helpers"><code translate="no" v-pre>domain.components</code> - plain data and helpers</h3>
-<retype-table copy-text="| Class | |
-|---|---|
-| `AILimit`, `AILimits`, `LimitStatus` | The limit of one user on a shared AI, the JSON in `AI.limits` that holds them by user uuid, and where a user stands. See [Limits](domain-model.md#limits-of-the-users-of-a-shared-ai). |
-| `CronSchedule` | Cron expression parsing and next-run computation, used by the database backup schedule. |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Class</th>
-<th> </th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code translate="no" v-pre>AILimit</code>, <code translate="no" v-pre>AILimits</code>, <code translate="no" v-pre>LimitStatus</code></td>
-<td>The limit of one user on a shared AI, the JSON in <code translate="no" v-pre>AI.limits</code> that holds them by user uuid, and where a user stands. See <a href="../domain-model/#limits-of-the-users-of-a-shared-ai">Limits</a>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>CronSchedule</code></td>
-<td>Cron expression parsing and next-run computation, used by the database backup schedule.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
+<p>One interface and one JPA implementation (<code translate="no" v-pre>impl/Jpa*Repository</code>) per entity, built on the platform&#x27;s <code translate="no" v-pre>ExtendableRepository</code>
+(→ <code translate="no" v-pre>LanguageBoundRepository</code> for language bound entities). The beans are defined in <code translate="no" v-pre>services-config.xml</code>.</p>
 <h3 id="domainservice---business-logic"><code translate="no" v-pre>domain.service</code> - business logic</h3>
-<p>Interfaces in <code translate="no" v-pre>domain.service</code>, implementations in <code translate="no" v-pre>domain.service.impl</code>:</p>
 <retype-table copy-text="| Service | Responsible for |
 |---|---|
-| `BaseService`, `OwnedService`, `ExtendableService`, `LanguageBoundService` | Generic CRUD, soft delete, lookups restricted to the current user (and to a language profile). |
-| `TemplateService` | Renders and validates Handlebars prompt templates (``, nothing escaped, compiled templates cached); `isValidTemplate` can report names that are not among the known variables. Marginalia's macros are not part of it. |
+| `LanguageBoundService` | CRUD of language bound entities, lookups restricted to the current user and a language profile. |
 | `LanguageService`, `FreeChatService`, `FreeChatMessageService` | Language profiles, free chats and their messages. |
-| `LanguageDefinitionService` | What the application knows about one learnable language (`getLanguage()`, language string schema, `createTest` / `createGaugeTest`). `BaseLanguageDefinitionService` is the base, one implementation per language in `impl/languages` (`JapaneseLanguageDefinitionServiceImpl`, `GermanLanguageDefinitionServiceImpl`, beans `japaneseLanguageDefinitionService` / `germanLanguageDefinitionService`); the `Japanese` / `German` UI autowires its own by `@Qualifier`. |
-| `TestQuestionFactoryRegistry`, `TestQuestionGroupFactoryRegistry` | The `TestQuestionFactory`s and `TestQuestionGroupFactory`s by class name (built-in ones are loaded and cached on first use, extensions register theirs). |
+| `LanguageDefinitionService` | What the application knows about one learnable language (`getLanguage()`, language string schema, `createTest` / `createGaugeTest`). `BaseLanguageDefinitionService` is the base, one implementation per language in `impl/languages`; the `Japanese` / `German` UI autowires its own by `@Qualifier`. |
+| `TestQuestionFactoryRegistry`, `TestQuestionGroupFactoryRegistry` | The `TestQuestionFactory`s and `TestQuestionGroupFactory`s (`domain.factories`) by class name. |
 | `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers (deleting a test deletes the rest). |
-| `AIService`, `SettingService`, `ResourceService` | Inference providers, settings, files. |
-| `AILimitService` | The per-user limits of a shared AI: the owning administrator sets them, `check` refuses a request of a user who is over their limit, `getStatus` is for the user's own view. |
-| `UsageService` | Tokens a user used with an AI (`Usage`, one per AI and user); `findAllUsages()` lists everybody's for administrators. |
-| `InferenceServices`, `InferenceService`, `InferenceException`, `InferenceErrors` | Choosing and calling the model API (list models, test a connection); classified failures and their localized texts. |
-| `DatabaseBackupService` | Database backups and their schedule. |
-| `CleanupService`, `TrashService` | Purging soft-deleted data that is no longer referenced; listing, restoring and (messages) permanently deleting it (one bean, `CleanupServiceImpl`, shares the reference model). |
-| `OsgiService`, `ExtensionService` | Loading, stopping and starting extensions (the `.STOPPED` flag), the logger of an extension and its log file; `@Extendable` decorators. |">
+| `impl/ChatTrashPolicy` | The platform's `TrashPolicy` for free chat messages: they can be deleted for good, their replies move to the parent. |
+| `impl/PromptData` | The values of a prompt template (`TemplateData` over a map). |
+| `structured/TestDefinitionSchemaGenerator` | The JSON schema of the questions a test asks the model for. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -515,12 +419,8 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 </thead>
 <tbody>
 <tr>
-<td><code translate="no" v-pre>BaseService</code>, <code translate="no" v-pre>OwnedService</code>, <code translate="no" v-pre>ExtendableService</code>, <code translate="no" v-pre>LanguageBoundService</code></td>
-<td>Generic CRUD, soft delete, lookups restricted to the current user (and to a language profile).</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>TemplateService</code></td>
-<td>Renders and validates Handlebars prompt templates (&#x60;&#x60;, nothing escaped, compiled templates cached); <code translate="no" v-pre>isValidTemplate</code> can report names that are not among the known variables. Marginalia&#x27;s macros are not part of it.</td>
+<td><code translate="no" v-pre>LanguageBoundService</code></td>
+<td>CRUD of language bound entities, lookups restricted to the current user and a language profile.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>LanguageService</code>, <code translate="no" v-pre>FreeChatService</code>, <code translate="no" v-pre>FreeChatMessageService</code></td>
@@ -528,60 +428,37 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 </tr>
 <tr>
 <td><code translate="no" v-pre>LanguageDefinitionService</code></td>
-<td>What the application knows about one learnable language (<code translate="no" v-pre>getLanguage()</code>, language string schema, <code translate="no" v-pre>createTest</code> / <code translate="no" v-pre>createGaugeTest</code>). <code translate="no" v-pre>BaseLanguageDefinitionService</code> is the base, one implementation per language in <code translate="no" v-pre>impl/languages</code> (<code translate="no" v-pre>JapaneseLanguageDefinitionServiceImpl</code>, <code translate="no" v-pre>GermanLanguageDefinitionServiceImpl</code>, beans <code translate="no" v-pre>japaneseLanguageDefinitionService</code> / <code translate="no" v-pre>germanLanguageDefinitionService</code>); the <code translate="no" v-pre>Japanese</code> / <code translate="no" v-pre>German</code> UI autowires its own by <code translate="no" v-pre>@Qualifier</code>.</td>
+<td>What the application knows about one learnable language (<code translate="no" v-pre>getLanguage()</code>, language string schema, <code translate="no" v-pre>createTest</code> / <code translate="no" v-pre>createGaugeTest</code>). <code translate="no" v-pre>BaseLanguageDefinitionService</code> is the base, one implementation per language in <code translate="no" v-pre>impl/languages</code>; the <code translate="no" v-pre>Japanese</code> / <code translate="no" v-pre>German</code> UI autowires its own by <code translate="no" v-pre>@Qualifier</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestQuestionFactoryRegistry</code>, <code translate="no" v-pre>TestQuestionGroupFactoryRegistry</code></td>
-<td>The <code translate="no" v-pre>TestQuestionFactory</code>s and <code translate="no" v-pre>TestQuestionGroupFactory</code>s by class name (built-in ones are loaded and cached on first use, extensions register theirs).</td>
+<td>The <code translate="no" v-pre>TestQuestionFactory</code>s and <code translate="no" v-pre>TestQuestionGroupFactory</code>s (<code translate="no" v-pre>domain.factories</code>) by class name.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestService</code>, <code translate="no" v-pre>TestQuestionGroupService</code>, <code translate="no" v-pre>TestQuestionService</code>, <code translate="no" v-pre>TestResultService</code>, <code translate="no" v-pre>TestQuestionResultService</code></td>
 <td>Tests, their questions, attempts and answers (deleting a test deletes the rest).</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>AIService</code>, <code translate="no" v-pre>SettingService</code>, <code translate="no" v-pre>ResourceService</code></td>
-<td>Inference providers, settings, files.</td>
+<td><code translate="no" v-pre>impl/ChatTrashPolicy</code></td>
+<td>The platform&#x27;s <code translate="no" v-pre>TrashPolicy</code> for free chat messages: they can be deleted for good, their replies move to the parent.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>AILimitService</code></td>
-<td>The per-user limits of a shared AI: the owning administrator sets them, <code translate="no" v-pre>check</code> refuses a request of a user who is over their limit, <code translate="no" v-pre>getStatus</code> is for the user&#x27;s own view.</td>
+<td><code translate="no" v-pre>impl/PromptData</code></td>
+<td>The values of a prompt template (<code translate="no" v-pre>TemplateData</code> over a map).</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>UsageService</code></td>
-<td>Tokens a user used with an AI (<code translate="no" v-pre>Usage</code>, one per AI and user); <code translate="no" v-pre>findAllUsages()</code> lists everybody&#x27;s for administrators.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>InferenceServices</code>, <code translate="no" v-pre>InferenceService</code>, <code translate="no" v-pre>InferenceException</code>, <code translate="no" v-pre>InferenceErrors</code></td>
-<td>Choosing and calling the model API (list models, test a connection); classified failures and their localized texts.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>DatabaseBackupService</code></td>
-<td>Database backups and their schedule.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>CleanupService</code>, <code translate="no" v-pre>TrashService</code></td>
-<td>Purging soft-deleted data that is no longer referenced; listing, restoring and (messages) permanently deleting it (one bean, <code translate="no" v-pre>CleanupServiceImpl</code>, shares the reference model).</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>OsgiService</code>, <code translate="no" v-pre>ExtensionService</code></td>
-<td>Loading, stopping and starting extensions (the <code translate="no" v-pre>.STOPPED</code> flag), the logger of an extension and its log file; <code translate="no" v-pre>@Extendable</code> decorators.</td>
+<td><code translate="no" v-pre>structured/TestDefinitionSchemaGenerator</code></td>
+<td>The JSON schema of the questions a test asks the model for.</td>
 </tr>
 </tbody>
 </table>
 </div>
 </retype-table>
-<p><code translate="no" v-pre>service.impl.inference.OpenAICompatibleInferenceService</code> is the openai-java client with the mapping of API failures to
-<code translate="no" v-pre>InferenceException</code>.</p>
-<h3 id="domainsecurity"><code translate="no" v-pre>domain.security</code></h3>
-<p><code translate="no" v-pre>model/User</code>, <code translate="no" v-pre>repository/UserRepository</code> (+ <code translate="no" v-pre>impl/JpaUserRepository</code>), <code translate="no" v-pre>service/UserService</code> (+
-<code translate="no" v-pre>impl/UserServiceImpl</code>: authentication, password hashes, saved logins, protection of the last administrator),
-<code translate="no" v-pre>AdminGuard</code> (<code translate="no" v-pre>requireAdmin()</code>, used by the administrator-only services) and <code translate="no" v-pre>PersistedLoginInfo</code> (a saved login).</p>
-<h3 id="domaintraits-domaincollections-domainlistener"><code translate="no" v-pre>domain.traits</code>, <code translate="no" v-pre>domain.collections</code>, <code translate="no" v-pre>domain.listener</code></h3>
+<h3 id="domaincollections-loc"><code translate="no" v-pre>domain.collections</code>, <code translate="no" v-pre>loc</code></h3>
 <retype-table copy-text="| Package | |
 |---|---|
-| `domain.traits` | Annotations: `@CommonTx`, `@CommonTxReadOnly`, `@NoTx` (transactions), `@LLMFunction`, `@LLMParam`, `@LLMSchema`, `@LLMField` (what the model calls and answers with), `@Extendable` (instrumented UI classes) with `@PublicAPI`, `@APIReturn`, `@APIParameter`, `@APILocals`, `@ExtendedAttribute` (fields stored in the extended content), `@Fulltextable`, `@CleanupReference(s)` (how references behave during cleanup), `@SupportedAI` (provider type of an inference service). |
-| `domain.collections` | Enums: `Languages` (the learnable languages), `AIType`, `ReasoningEffort`, `LimitStrategy`, `ResetStrategy`. |
-| `domain.listener` | `ExtendableEntityListener` - serializes `attributes` and `@ExtendedAttribute` fields to `extendedContent` and back, and collects the `@Fulltextable` fields into `_fulltext`. |">
+| `domain.collections` | Enums: `Languages` (the learnable languages), `CEFR`, `TestType`, `TestVerdict`, `GradedBy`. |
+| `loc` | `LL_L` (LingoLLM's text keys), `LingoLLMLocalizationBundleEN` (their English texts), `LingoLLMLocalizationImpl` (the `localization` bean; names LingoLLM's entities). The platform's keys are `L`. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -591,63 +468,13 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code translate="no" v-pre>domain.traits</code></td>
-<td>Annotations: <code translate="no" v-pre>@CommonTx</code>, <code translate="no" v-pre>@CommonTxReadOnly</code>, <code translate="no" v-pre>@NoTx</code> (transactions), <code translate="no" v-pre>@LLMFunction</code>, <code translate="no" v-pre>@LLMParam</code>, <code translate="no" v-pre>@LLMSchema</code>, <code translate="no" v-pre>@LLMField</code> (what the model calls and answers with), <code translate="no" v-pre>@Extendable</code> (instrumented UI classes) with <code translate="no" v-pre>@PublicAPI</code>, <code translate="no" v-pre>@APIReturn</code>, <code translate="no" v-pre>@APIParameter</code>, <code translate="no" v-pre>@APILocals</code>, <code translate="no" v-pre>@ExtendedAttribute</code> (fields stored in the extended content), <code translate="no" v-pre>@Fulltextable</code>, <code translate="no" v-pre>@CleanupReference(s)</code> (how references behave during cleanup), <code translate="no" v-pre>@SupportedAI</code> (provider type of an inference service).</td>
-</tr>
 <tr>
 <td><code translate="no" v-pre>domain.collections</code></td>
-<td>Enums: <code translate="no" v-pre>Languages</code> (the learnable languages), <code translate="no" v-pre>AIType</code>, <code translate="no" v-pre>ReasoningEffort</code>, <code translate="no" v-pre>LimitStrategy</code>, <code translate="no" v-pre>ResetStrategy</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>domain.listener</code></td>
-<td><code translate="no" v-pre>ExtendableEntityListener</code> - serializes <code translate="no" v-pre>attributes</code> and <code translate="no" v-pre>@ExtendedAttribute</code> fields to <code translate="no" v-pre>extendedContent</code> and back, and collects the <code translate="no" v-pre>@Fulltextable</code> fields into <code translate="no" v-pre>_fulltext</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</retype-table>
-<h3 id="extensions-localization-helpers">Extensions, localization, helpers</h3>
-<retype-table copy-text="| Package | |
-|---|---|
-| `extensions` | `LingoLLMExtension` - the service interface every extension bundle registers; `ExtensionHasCss` and `ExtensionHasLocalization` - optional interfaces of an extension. |
-| `instruct` | `RuntimeInstrumentationInitializer`, `ExtendableMethodVisitor`, `ExtensionServiceHolder`; `instruct.verify`: `ExtensionVerifier` and its helpers, which check an extension's decorators against the application before it is started. |
-| `loc` | `L` (all text keys), `Localization` / `LocalizationImpl` (picks the bundle of the session's language), `Language` (a language of the interface), `LocalizationBundle` / `LocalizationBundleBase` / `LocalizationBundleEN`, `NaturalOrderComparator`. |
-| `concurrent` | `AsyncRunnableWrapper`, `ThrowingRunnable`. |
-| `utils` | `UIUtils`, `ClientAddressResolver`, `ReflectUtils`, `ThreadUtils`. |
-| `com.github.enerccio.tools` | `Pair`, `Pointer` and `GenerateFlywayDiff` (development tool, see [Database schema changes](building.md#database-schema-changes)). |">
-<div class="table-wrapper scrollbar overflow-hidden">
-<table class="comfortable">
-<thead>
-<tr>
-<th>Package</th>
-<th> </th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code translate="no" v-pre>extensions</code></td>
-<td><code translate="no" v-pre>LingoLLMExtension</code> - the service interface every extension bundle registers; <code translate="no" v-pre>ExtensionHasCss</code> and <code translate="no" v-pre>ExtensionHasLocalization</code> - optional interfaces of an extension.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>instruct</code></td>
-<td><code translate="no" v-pre>RuntimeInstrumentationInitializer</code>, <code translate="no" v-pre>ExtendableMethodVisitor</code>, <code translate="no" v-pre>ExtensionServiceHolder</code>; <code translate="no" v-pre>instruct.verify</code>: <code translate="no" v-pre>ExtensionVerifier</code> and its helpers, which check an extension&#x27;s decorators against the application before it is started.</td>
+<td>Enums: <code translate="no" v-pre>Languages</code> (the learnable languages), <code translate="no" v-pre>CEFR</code>, <code translate="no" v-pre>TestType</code>, <code translate="no" v-pre>TestVerdict</code>, <code translate="no" v-pre>GradedBy</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>loc</code></td>
-<td><code translate="no" v-pre>L</code> (all text keys), <code translate="no" v-pre>Localization</code> / <code translate="no" v-pre>LocalizationImpl</code> (picks the bundle of the session&#x27;s language), <code translate="no" v-pre>Language</code> (a language of the interface), <code translate="no" v-pre>LocalizationBundle</code> / <code translate="no" v-pre>LocalizationBundleBase</code> / <code translate="no" v-pre>LocalizationBundleEN</code>, <code translate="no" v-pre>NaturalOrderComparator</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>concurrent</code></td>
-<td><code translate="no" v-pre>AsyncRunnableWrapper</code>, <code translate="no" v-pre>ThrowingRunnable</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>utils</code></td>
-<td><code translate="no" v-pre>UIUtils</code>, <code translate="no" v-pre>ClientAddressResolver</code>, <code translate="no" v-pre>ReflectUtils</code>, <code translate="no" v-pre>ThreadUtils</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>com.github.enerccio.tools</code></td>
-<td><code translate="no" v-pre>Pair</code>, <code translate="no" v-pre>Pointer</code> and <code translate="no" v-pre>GenerateFlywayDiff</code> (development tool, see <a href="../building/#database-schema-changes">Database schema changes</a>).</td>
+<td><code translate="no" v-pre>LL_L</code> (LingoLLM&#x27;s text keys), <code translate="no" v-pre>LingoLLMLocalizationBundleEN</code> (their English texts), <code translate="no" v-pre>LingoLLMLocalizationImpl</code> (the <code translate="no" v-pre>localization</code> bean; names LingoLLM&#x27;s entities). The platform&#x27;s keys are <code translate="no" v-pre>L</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -656,13 +483,15 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 <h2 id="resources-and-configuration">Resources and configuration</h2>
 <retype-table copy-text="| Path | |
 |---|---|
-| `src/main/resources/META-INF/spring/application-config.xml` | Root of the Spring configuration; imports the three files below. |
-| `.../spring/container-config.xml` | Localization, configuration, `applicationPoint`, `sessionManager`, the session beans `sessionPoint`, `user` and `language`, application initializer. |
+| `src/main/resources/META-INF/spring/application-config.xml` | Root of the Spring configuration; imports the files below. |
+| `.../spring/container-config.xml` | Localization, configuration, the session beans `sessionPoint`, `user` and `language`, application initializer. |
 | `.../spring/datasources-config.xml` | Data source, Flyway, JPA, transaction manager. |
-| `.../spring/services-config.xml` | Repositories, services, extensions. |
-| `src/main/resources/migration/V&lt;n&gt;__&lt;name&gt;.sql` | Flyway migrations - currently `V1__initial`. |
-| `src/main/resources/log4j.properties` | Logging for development (IDE, `mvn jetty:run`) - `DEBUG`. |
-| `src/main/resources-release/log4j.properties` | Logging packaged into the WAR instead - `INFO` (see [Packaging &amp; releases](packaging.md#the-war)). |
+| `.../spring/services-config.xml` | The platform's repositories and services, then LingoLLM's. |
+| `.../spring/extensions-config.xml` | OSGi and the extension service (not in the `test` profile). |
+| `src/main/resources/META-INF/build-info/build-info.properties` | Name, id (`lingollm`), manual link and version of the application, read by the platform's `BuildInfo`. |
+| `src/main/resources/migration/V1__initial.sql` | The Flyway migration: the platform's tables and LingoLLM's. |
+| `src/main/resources/logback.xml` | Logging for development (IDE, `mvn jetty:run`) - `DEBUG`. |
+| `src/main/resources-release/logback.xml` | Logging packaged into the WAR instead - `INFO` (see [Packaging &amp; releases](packaging.md#the-war)). |
 | `src/main/webapp/config/configuration.properties` | Application settings (saved logins). |
 | `src/main/webapp/config/persistence.xml` | The persistence unit: list of entity classes, dialect, `hbm2ddl.auto=validate`. |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -676,11 +505,11 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 <tbody>
 <tr>
 <td><code translate="no" v-pre>src/main/resources/META-INF/spring/application-config.xml</code></td>
-<td>Root of the Spring configuration; imports the three files below.</td>
+<td>Root of the Spring configuration; imports the files below.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>.../spring/container-config.xml</code></td>
-<td>Localization, configuration, <code translate="no" v-pre>applicationPoint</code>, <code translate="no" v-pre>sessionManager</code>, the session beans <code translate="no" v-pre>sessionPoint</code>, <code translate="no" v-pre>user</code> and <code translate="no" v-pre>language</code>, application initializer.</td>
+<td>Localization, configuration, the session beans <code translate="no" v-pre>sessionPoint</code>, <code translate="no" v-pre>user</code> and <code translate="no" v-pre>language</code>, application initializer.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>.../spring/datasources-config.xml</code></td>
@@ -688,18 +517,26 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 </tr>
 <tr>
 <td><code translate="no" v-pre>.../spring/services-config.xml</code></td>
-<td>Repositories, services, extensions.</td>
+<td>The platform&#x27;s repositories and services, then LingoLLM&#x27;s.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>src/main/resources/migration/V&lt;n&gt;__&lt;name&gt;.sql</code></td>
-<td>Flyway migrations - currently <code translate="no" v-pre>V1__initial</code>.</td>
+<td><code translate="no" v-pre>.../spring/extensions-config.xml</code></td>
+<td>OSGi and the extension service (not in the <code translate="no" v-pre>test</code> profile).</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>src/main/resources/log4j.properties</code></td>
+<td><code translate="no" v-pre>src/main/resources/META-INF/build-info/build-info.properties</code></td>
+<td>Name, id (<code translate="no" v-pre>lingollm</code>), manual link and version of the application, read by the platform&#x27;s <code translate="no" v-pre>BuildInfo</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>src/main/resources/migration/V1__initial.sql</code></td>
+<td>The Flyway migration: the platform&#x27;s tables and LingoLLM&#x27;s.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>src/main/resources/logback.xml</code></td>
 <td>Logging for development (IDE, <code translate="no" v-pre>mvn jetty:run</code>) - <code translate="no" v-pre>DEBUG</code>.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>src/main/resources-release/log4j.properties</code></td>
+<td><code translate="no" v-pre>src/main/resources-release/logback.xml</code></td>
 <td>Logging packaged into the WAR instead - <code translate="no" v-pre>INFO</code> (see <a href="../packaging/#the-war">Packaging &amp; releases</a>).</td>
 </tr>
 <tr>
@@ -716,7 +553,8 @@ defined in <code translate="no" v-pre>services-config.xml</code> with the shared
 </retype-table>
 <h2 id="frontend-srcmainfrontend">Frontend (<code translate="no" v-pre>src/main/frontend/</code>)</h2>
 <p>There is no hand-written frontend application - Vaadin generates it. The only source is <code translate="no" v-pre>styles/shared-styles.css</code>:
-global CSS imported by <code translate="no" v-pre>AppShellConfig</code> (spacing helpers, utility classes, Markdown wrapping, language flags).</p>
+it imports the platform&#x27;s <code translate="no" v-pre>platform-styles.css</code> (from the platform JAR, <code translate="no" v-pre>generated/jar-resources/</code>) and adds LingoLLM&#x27;s
+classes (language flags, the grade and test views, furigana).</p>
 <p>Generated and ignored by Git: <code translate="no" v-pre>src/main/frontend/generated/</code>, <code translate="no" v-pre>src/main/frontend/index.html</code>, the development bundle
 in <code translate="no" v-pre>src/main/bundles/</code>, <code translate="no" v-pre>node_modules/</code>, <code translate="no" v-pre>package.json</code> and the Vite configuration.</p>
 <h2 id="desktop-app-srcdesktop">Desktop app (<code translate="no" v-pre>src/desktop/</code>)</h2>
@@ -750,14 +588,13 @@ in <code translate="no" v-pre>src/main/bundles/</code>, <code translate="no" v-p
 <p>Test classes mirror the areas they cover (paths relative to <code translate="no" v-pre>src/test/java/com/github/enerccio/lingollm/</code>):</p>
 <retype-table copy-text="| Package | |
 |---|---|
-| `test` | Test infrastructure: `LingoLLMTestBase` (Spring context, temp data folder, login helpers), `ExpectedLog`, `TestContextPostProcessor`. |
-| `test.llm` | `MockLLMServer` - a fake OpenAI-compatible server with programmable scenarios. |
-| `crud` | CRUD tests for every entity, built on `OwnedCrudContract` / `ExtendableCrudContract`. |
-| `db` | Database restore check and the copy before a migration. |
-| `backup` | The database backup schedule. |
-| `instruct` | Bytecode instrumentation (with fixture classes in `instruct.fixture`), the extension verifier and the check that every method of an `@Extendable` class declares its `@PublicAPI` (`PublicAPISignatureTest`). |
-| `domain`, `domain.service` | Entity listener, AI limits and sharing, usage, cron expressions. |
-| `loc`, `security`, `utils`, `ui.main` | Localization, helpers, CSS registry. |">
+| `test` | `LingoLLMTestBase` - the platform's `PlatformTestBase` (Spring context, temp data folder, login helpers, `MockLLMServer`). |
+| `crud` | CRUD tests for LingoLLM's entities, built on the platform's `OwnedCrudContract` / `ExtendableCrudContract`. |
+| `cleanup` | The trash of free chat messages (`ChatTrashPolicy`). |
+| `db` | `-Dreinitialize-with-sql`. |
+| `instruct` | `PublicAPISignatureTest`: every method of LingoLLM's `@Extendable` classes declares its `@PublicAPI`. |
+| `domain`, `domain.service` | Tests, their questions and the level gauging, the Japanese annotations. |
+| `loc`, `ui` | LingoLLM's texts; language strings, furigana, the Jōyō list, the test rendering. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -769,35 +606,31 @@ in <code translate="no" v-pre>src/main/bundles/</code>, <code translate="no" v-p
 <tbody>
 <tr>
 <td><code translate="no" v-pre>test</code></td>
-<td>Test infrastructure: <code translate="no" v-pre>LingoLLMTestBase</code> (Spring context, temp data folder, login helpers), <code translate="no" v-pre>ExpectedLog</code>, <code translate="no" v-pre>TestContextPostProcessor</code>.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>test.llm</code></td>
-<td><code translate="no" v-pre>MockLLMServer</code> - a fake OpenAI-compatible server with programmable scenarios.</td>
+<td><code translate="no" v-pre>LingoLLMTestBase</code> - the platform&#x27;s <code translate="no" v-pre>PlatformTestBase</code> (Spring context, temp data folder, login helpers, <code translate="no" v-pre>MockLLMServer</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>crud</code></td>
-<td>CRUD tests for every entity, built on <code translate="no" v-pre>OwnedCrudContract</code> / <code translate="no" v-pre>ExtendableCrudContract</code>.</td>
+<td>CRUD tests for LingoLLM&#x27;s entities, built on the platform&#x27;s <code translate="no" v-pre>OwnedCrudContract</code> / <code translate="no" v-pre>ExtendableCrudContract</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>cleanup</code></td>
+<td>The trash of free chat messages (<code translate="no" v-pre>ChatTrashPolicy</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>db</code></td>
-<td>Database restore check and the copy before a migration.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>backup</code></td>
-<td>The database backup schedule.</td>
+<td><code translate="no" v-pre>-Dreinitialize-with-sql</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>instruct</code></td>
-<td>Bytecode instrumentation (with fixture classes in <code translate="no" v-pre>instruct.fixture</code>), the extension verifier and the check that every method of an <code translate="no" v-pre>@Extendable</code> class declares its <code translate="no" v-pre>@PublicAPI</code> (<code translate="no" v-pre>PublicAPISignatureTest</code>).</td>
+<td><code translate="no" v-pre>PublicAPISignatureTest</code>: every method of LingoLLM&#x27;s <code translate="no" v-pre>@Extendable</code> classes declares its <code translate="no" v-pre>@PublicAPI</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>domain</code>, <code translate="no" v-pre>domain.service</code></td>
-<td>Entity listener, AI limits and sharing, usage, cron expressions.</td>
+<td>Tests, their questions and the level gauging, the Japanese annotations.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>loc</code>, <code translate="no" v-pre>security</code>, <code translate="no" v-pre>utils</code>, <code translate="no" v-pre>ui.main</code></td>
-<td>Localization, helpers, CSS registry.</td>
+<td><code translate="no" v-pre>loc</code>, <code translate="no" v-pre>ui</code></td>
+<td>LingoLLM&#x27;s texts; language strings, furigana, the Jōyō list, the test rendering.</td>
 </tr>
 </tbody>
 </table>
@@ -809,7 +642,6 @@ See <a href="../testing/">Testing</a>.</p>
 <retype-table copy-text="| Path | |
 |---|---|
 | `lingollm-1.0.0.war`, `lingollm-1.0.0/` | The WAR and its exploded form. |
-| `lingollm-1.0.0-classes.jar` | Classes for plugin builds. |
 | `classes/`, `test-classes/` | Woven classes. |
 | `surefire-reports/`, `test-home/` | Test reports and test data folders. |
 | `desktop/` | Desktop distribution (with `-Pdesktop`). |">
@@ -825,10 +657,6 @@ See <a href="../testing/">Testing</a>.</p>
 <tr>
 <td><code translate="no" v-pre>lingollm-1.0.0.war</code>, <code translate="no" v-pre>lingollm-1.0.0/</code></td>
 <td>The WAR and its exploded form.</td>
-</tr>
-<tr>
-<td><code translate="no" v-pre>lingollm-1.0.0-classes.jar</code></td>
-<td>Classes for plugin builds.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>classes/</code>, <code translate="no" v-pre>test-classes/</code></td>
@@ -849,16 +677,15 @@ See <a href="../testing/">Testing</a>.</p>
 <h2 id="where-to-find">Where to find...</h2>
 <retype-table copy-text="| I want to change... | Look at |
 |---|---|
-| A text in the UI | `loc/L.java` (key) and the text in `loc/LocalizationBundleEN.java` |
+| A text in the UI | `loc/LL_L.java` (key) and the text in `loc/LingoLLMLocalizationBundleEN.java`, or reuse a key of the platform's `L` |
 | The language selector or the first-start flow | `ui/workspace/parts/LanguagePart.java`, `ui/dialogs/LanguageCreationDialog.java` |
 | What a language shows | `ui/lang/languages/` (one class per language), `ui/workspace/LanguageUIBase.java` |
-| A new learnable language | `domain/collections/Languages.java`, `ui/lang/`, a `LanguageDefinitionService` (class in `domain/service/impl/languages` extending `BaseLanguageDefinitionService`, bean in `services-config.xml`), `ENUM_LANGUAGE_*` keys, `LocalizationImpl.loadMaps` |
-| An entity or the schema | the entity in `domain/model/impl/`, the Flyway migration, `persistence.xml` - see [Database &amp; migrations](database.md) |
+| A new learnable language | `domain/collections/Languages.java`, `ui/lang/`, a `LanguageDefinitionService` (class in `domain/service/impl/languages` extending `BaseLanguageDefinitionService`, bean in `services-config.xml`), `ENUM_LANGUAGE_*` keys in `LL_L` |
+| An entity or the schema | the entity in `domain/model/impl/`, `V1__initial.sql`, `persistence.xml` - see [Database &amp; migrations](database.md) |
 | A new service | interface in `domain/service/`, implementation in `impl/`, a bean in `services-config.xml` |
-| What an extension can hook into | classes annotated `@Extendable` in `ui/` |
-| Global styles | `src/main/frontend/styles/shared-styles.css` and `CssStyles.java` |
-| Login and saved logins | `ui/main/LoginCheckRoute.java`, `UserServiceImpl` |
-| Database backups | `DatabaseBackupServiceImpl`, `Configuration` (pending restore, copy before a migration) |
+| What an extension can hook into | classes annotated `@Extendable` in `ui/` (and the platform's) |
+| Global styles | `src/main/frontend/styles/shared-styles.css` and `ui/LingoLLMCssStyles.java` |
+| Login, users, AIs, backups, trash | the platform (`llm-vaadin-commons/`) |
 | The desktop app | `src/desktop/java/.../DesktopLauncher.java`, the `desktop` profile in `pom.xml` |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -871,7 +698,7 @@ See <a href="../testing/">Testing</a>.</p>
 <tbody>
 <tr>
 <td>A text in the UI</td>
-<td><code translate="no" v-pre>loc/L.java</code> (key) and the text in <code translate="no" v-pre>loc/LocalizationBundleEN.java</code></td>
+<td><code translate="no" v-pre>loc/LL_L.java</code> (key) and the text in <code translate="no" v-pre>loc/LingoLLMLocalizationBundleEN.java</code>, or reuse a key of the platform&#x27;s <code translate="no" v-pre>L</code></td>
 </tr>
 <tr>
 <td>The language selector or the first-start flow</td>
@@ -883,11 +710,11 @@ See <a href="../testing/">Testing</a>.</p>
 </tr>
 <tr>
 <td>A new learnable language</td>
-<td><code translate="no" v-pre>domain/collections/Languages.java</code>, <code translate="no" v-pre>ui/lang/</code>, a <code translate="no" v-pre>LanguageDefinitionService</code> (class in <code translate="no" v-pre>domain/service/impl/languages</code> extending <code translate="no" v-pre>BaseLanguageDefinitionService</code>, bean in <code translate="no" v-pre>services-config.xml</code>), <code translate="no" v-pre>ENUM_LANGUAGE_*</code> keys, <code translate="no" v-pre>LocalizationImpl.loadMaps</code></td>
+<td><code translate="no" v-pre>domain/collections/Languages.java</code>, <code translate="no" v-pre>ui/lang/</code>, a <code translate="no" v-pre>LanguageDefinitionService</code> (class in <code translate="no" v-pre>domain/service/impl/languages</code> extending <code translate="no" v-pre>BaseLanguageDefinitionService</code>, bean in <code translate="no" v-pre>services-config.xml</code>), <code translate="no" v-pre>ENUM_LANGUAGE_*</code> keys in <code translate="no" v-pre>LL_L</code></td>
 </tr>
 <tr>
 <td>An entity or the schema</td>
-<td>the entity in <code translate="no" v-pre>domain/model/impl/</code>, the Flyway migration, <code translate="no" v-pre>persistence.xml</code> - see <a href="../database/">Database &amp; migrations</a></td>
+<td>the entity in <code translate="no" v-pre>domain/model/impl/</code>, <code translate="no" v-pre>V1__initial.sql</code>, <code translate="no" v-pre>persistence.xml</code> - see <a href="../database/">Database &amp; migrations</a></td>
 </tr>
 <tr>
 <td>A new service</td>
@@ -895,19 +722,15 @@ See <a href="../testing/">Testing</a>.</p>
 </tr>
 <tr>
 <td>What an extension can hook into</td>
-<td>classes annotated <code translate="no" v-pre>@Extendable</code> in <code translate="no" v-pre>ui/</code></td>
+<td>classes annotated <code translate="no" v-pre>@Extendable</code> in <code translate="no" v-pre>ui/</code> (and the platform&#x27;s)</td>
 </tr>
 <tr>
 <td>Global styles</td>
-<td><code translate="no" v-pre>src/main/frontend/styles/shared-styles.css</code> and <code translate="no" v-pre>CssStyles.java</code></td>
+<td><code translate="no" v-pre>src/main/frontend/styles/shared-styles.css</code> and <code translate="no" v-pre>ui/LingoLLMCssStyles.java</code></td>
 </tr>
 <tr>
-<td>Login and saved logins</td>
-<td><code translate="no" v-pre>ui/main/LoginCheckRoute.java</code>, <code translate="no" v-pre>UserServiceImpl</code></td>
-</tr>
-<tr>
-<td>Database backups</td>
-<td><code translate="no" v-pre>DatabaseBackupServiceImpl</code>, <code translate="no" v-pre>Configuration</code> (pending restore, copy before a migration)</td>
+<td>Login, users, AIs, backups, trash</td>
+<td>the platform (<code translate="no" v-pre>llm-vaadin-commons/</code>)</td>
 </tr>
 <tr>
 <td>The desktop app</td>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -310,9 +310,10 @@ are detached; reload them through the service before changing them.</p>
 must not be the only thing protecting other users&#x27; data.</p>
 </li>
 <li>
-<p><strong>UI text</strong> is never hard-coded: add a key to <code translate="no" v-pre>loc/L.java</code> and the text to <code translate="no" v-pre>loc/LocalizationBundleEN.java</code> (and to
-the bundles of other languages, if any; a language without the key shows the English text), and
-use <code translate="no" v-pre>loc.getValue(L.KEY)</code> (see <a href="../ui/#text">User interface</a>).</p>
+<p><strong>UI text</strong> is never hard-coded: reuse a key of the platform&#x27;s <code translate="no" v-pre>L</code> when it has the English text, otherwise add a key
+to <code translate="no" v-pre>loc/LL_L.java</code> and the text to <code translate="no" v-pre>loc/LingoLLMLocalizationBundleEN.java</code> (and to the bundles of other languages, if
+any; a language without the key shows the English text), and use <code translate="no" v-pre>loc.getValue(LL_L.KEY)</code> (see
+<a href="../ui/#text">User interface</a>).</p>
 </li>
 <li>
 <p><strong>Threads</strong>: long work runs off the UI thread, and UI updates go through <code translate="no" v-pre>ui.access(...)</code> (see
@@ -327,11 +328,17 @@ plugins you know of and mention the change in the pull request (see
 <a href="../plugins/extendable/#keeping-hooks-working">Keeping hooks working</a>).</p>
 </li>
 <li>
-<p><strong>Schema</strong>: every entity change comes with a migration; Hibernate only validates the schema.</p>
+<p><strong>Schema</strong>: every entity change comes with a migration (before 1.0.0: a change of <code translate="no" v-pre>V1__initial.sql</code>); Hibernate only
+validates the schema.</p>
+</li>
+<li>
+<p><strong>Platform</strong>: what is not about learning languages (users, AIs, settings, trash, extensions, generic UI) belongs in
+<a href="https://github.com/Enerccio/llm-vaadin-commons">llm-vaadin-commons</a>, not here. A change there is a pull request to
+that repository, and the submodule is moved to its commit here.</p>
 </li>
 </ul>
 <h3 id="tests">Tests</h3>
-<p>Use JUnit Jupiter and AssertJ, the <a href="../testing/#test-bases">test bases</a> and the fake LLM server; no real network calls.
+<p>Use JUnit Jupiter and AssertJ, <a href="../testing/#lingollmtestbase"><code translate="no" v-pre>LingoLLMTestBase</code></a> and the fake LLM server; no real network calls.
 See the <a href="../testing/#checklist-for-a-new-test">checklist for a new test</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>The manual you are reading is in <code translate="no" v-pre>manual/</code> (Markdown for <a href="https://retype.com">Retype</a>); <code translate="no" v-pre>docs/</code> is the generated site.</p>
@@ -368,7 +375,9 @@ then (<code translate="no" v-pre>-v</code> names modified files, <code translate
 <h2 id="extensions">Extensions</h2>
 <p>New features that not every user needs - and anything experimental - are often better as an extension than as a
 change to the core. An extension can be developed and released on its own, and doesn&#x27;t need a pull request at all. If
-you want it bundled with LingoLLM in <code translate="no" v-pre>lingollm/plugins/</code>, open an issue first. See
+it uses only the platform, it belongs in
+<a href="https://github.com/Enerccio/llm-vaadin-commons-extensions">llm-vaadin-commons-extensions</a> (the submodule of the same
+name), where every application on the platform can use it; open an issue first. See
 <a href="../plugins/">Plugin development</a> and the <a href="../plugins/example/">example plugin</a>.</p>
 
                 

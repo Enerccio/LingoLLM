@@ -1,9 +1,11 @@
 package com.github.enerccio.lingollm.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageBoundRepository;
-import com.github.enerccio.lingollm.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.Date;
 import java.util.List;

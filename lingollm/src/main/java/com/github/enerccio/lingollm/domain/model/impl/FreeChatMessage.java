@@ -1,10 +1,12 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+
 import com.github.enerccio.lingollm.domain.model.ImageAttachment;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
-import com.github.enerccio.lingollm.domain.traits.CleanupReference;
-import com.github.enerccio.lingollm.domain.traits.CleanupReference.Policy;
-import com.github.enerccio.lingollm.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import jakarta.persistence.*;

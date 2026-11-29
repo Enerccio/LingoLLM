@@ -38,7 +38,7 @@ flowchart LR
 
 ## The WAR
 
-`mvn package` in `lingollm/` produces `target/lingollm-1.0.0.war` (see
+`mvn package` (in the root, or in `lingollm/` with the platform installed) produces `target/lingollm-1.0.0.war` (see
 [Building the application](building.md#building-the-application)). The WAR always runs in Vaadin production mode:
 `build-frontend` writes the production `flow-build-info.json` into it, and a development one left in
 `src/main/resources` is never packaged (see [Development and production mode](building.md#development-and-production-mode)).
@@ -47,7 +47,7 @@ One resource differs between a development build and a release build:
 
 | File | Development | Release |
 |---|---|---|
-| `log4j.properties` | `src/main/resources/` - `com.github.enerccio` at `DEBUG` | `src/main/resources-release/` - everything at `INFO`, no chat content in the log |
+| `logback.xml` | `src/main/resources/` - `com.github.enerccio` at `DEBUG` | `src/main/resources-release/` - everything at `INFO`, no chat content in the log |
 
 The build decides, not the packaging: IDE runs and `mvn jetty:run` use `target/classes`, which has the development
 file. The WAR plugin adds `src/main/resources-release/` to `WEB-INF/classes` and leaves the development file out, so
@@ -61,10 +61,11 @@ The build also needs the Git history: `git-commit-id-plugin` writes the commit i
 The `Dockerfile` in the repository root has two stages:
 
 1. **builder** (`maven:3.9-eclipse-temurin-25`)
-   - copies the parent `pom.xml` and `lingollm/pom.xml` and runs `mvn dependency:go-offline`, so the dependency layer is cached while only
-     the sources change;
-   - copies `lingollm/src` and `.git` (for `git-commit-id-plugin`);
-   - runs `mvn clean package -DskipTests`.
+   - copies the parent `pom.xml`, the submodules `llm-vaadin-commons` and `llm-vaadin-commons-extensions` (Maven
+     reads the POM of every module of the root), `lingollm/pom.xml`, `lingollm/src` and `.git` (for
+     `git-commit-id-plugin`); the submodules must be checked out in the build context;
+   - runs `mvn clean package -DskipTests -pl lingollm -am`: the platform, then the application. There is no
+     dependency cache layer: the platform is built from the sources, so `dependency:go-offline` could not resolve it.
 2. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
    - creates a Jetty base with the modules `server, http, ee11-deploy, ee11-websocket-jakarta, ee11-webapp,
      ee11-jsp` (the WebSocket module is required for Vaadin push);
@@ -161,8 +162,8 @@ and never ends up in the WAR. On start it:
 5. starts Jetty on `127.0.0.1`, waits up to three minutes for the start page, then shows the tray icon (or a small
    window where there is no system tray) and opens the browser.
 
-The JVM options needed by the extension agent (`-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading`,
-plus `--enable-native-access=ALL-UNNAMED` for SQLite) are passed by `jpackage --java-options` and by the scripts in
+The JVM options (`-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading`, no longer needed since the
+extension hooks are woven at build time but kept, plus `--enable-native-access=ALL-UNNAMED` for SQLite) are passed by `jpackage --java-options` and by the scripts in
 `bin/`. The scripts add `LINGOLLM_JAVA_OPTS`. Keep the three places in sync - the `desktop.javaOptions` property
 and both scripts. On macOS, `-Dapple.awt.UIElement=true` keeps the app out of the Dock; it lives only in the tray.
 
@@ -212,7 +213,8 @@ flowchart LR
 | `release` | `ubuntu-latest`, `v*` tags only | Downloads all archives and attaches them to the GitHub release of the tag. |
 
 All jobs use Temurin JDK 25 with the Maven cache and check out the full history (`fetch-depth: 0`) for
-`git-commit-id-plugin`.
+`git-commit-id-plugin`, with the submodules (`submodules: true`). The builds run in the root, so they build the
+platform, the application and the extensions.
 
 The **smoke test** starts the native app (and on Linux and macOS also the portable `bin/lingollm`) with a temporary
 `--home`, a fixed port, `--no-browser --no-tray`, and waits up to three minutes until the start page contains
@@ -230,7 +232,7 @@ flowchart LR
 
 | Job | Runs on | Does |
 |---|---|---|
-| `build` | `ubuntu-latest` | For `v*` tags, checks the tag against the POM version; `mvn -DskipTests install` (tests run in `desktop.yml`), uploads the WAR (kept 14 days). |
+| `build` | `ubuntu-latest` | For `v*` tags, checks the tag against the POM version; `mvn -DskipTests package` (tests run in `desktop.yml`), uploads the WAR (kept 14 days). |
 | `docker` | one native runner per platform | Builds the image from the `Dockerfile` (natively, because the Maven stage is too slow under emulation), starts a container with a root-owned bind-mounted data folder and waits for the start page, then (not for pull requests) pushes the image by digest. |
 | `publish` | `ubuntu-latest`, not for pull requests | Joins both digests into one multi-platform manifest and tags it: `edge` for `master`, `<version>`, `<major>.<minor>` and `latest` for `v*` tags. |
 | `release` | `ubuntu-latest`, `v*` tags only | Attaches the WAR to the GitHub release of the tag. |
@@ -241,8 +243,8 @@ the first time it is pushed; make it public in the package settings on GitHub so
 ## Making a release
 
 1. **Version.** Set the new version in the parent `pom.xml` in the repository root and in the `<parent>` of the
-   application (and plugin) POMs - `mvn versions:set -DnewVersion=<version> -DgenerateBackupPoms=false` in the root
-   does all of it. The archive names and the app version shown by the OS
+   application POM - `mvn versions:set -DnewVersion=<version> -DgenerateBackupPoms=false` in the root does it (the
+   platform and the extensions have versions of their own; point the submodules at the commits to release). The archive names and the app version shown by the OS
    come from the POM, not from the tag, so the two must match: for a `v*` tag the `test` job first checks that the
    tag is `v` + the POM version and fails otherwise, so no archives are built or attached. `jpackage` on macOS
    requires a version of the form `x.y.z` with `x` ≥ 1.

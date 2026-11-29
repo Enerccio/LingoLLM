@@ -7,15 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-First development version. The platform is taken from [Marginalia](https://github.com/Enerccio/Marginalia) (without
-anything specific to its stories); the database starts at `V1`.
+First development version, built on the platform [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons)
+1.0.0 (split out of [Marginalia](https://github.com/Enerccio/Marginalia), git submodule `llm-vaadin-commons`); the
+database starts at `V1`.
 
 ### Added
 
 - `-Dlingollm-autologin=<login>` (desktop app: `--lingollm-autologin <login>`): that user is logged in without the login
   screen, but only when they have no password (otherwise, or when the user is missing or locked, the login screen is
-  shown). New `Configuration.getAutologin`, `UserService.canAutologin` and `LoginCheckRoute.autologinUser` (a new
-  `@Extendable` method).
+  shown). New `LingoLLMConfiguration.getAutologin` and `Main.autologinUser` (a new `@Extendable` method).
 - The grade test can be taken: **Take Grade Test** (tab *Level*) has the model write the test (the default model of the
   user, the only one they have, or one chosen from a list) while the new modal `TestGenerationDialog` shows a progress bar,
   how many questions are written and how many are left, and a **Stop Generation** button, then opens the test in the
@@ -34,9 +34,9 @@ anything specific to its stories); the database starts at `V1`.
   about the same (N5 for A1 ... N1 for C1 and C2).
 
 - `-Dreinitialize-with-sql=/path/to/file.sql` (desktop app: `--reinitialize-with-sql <file>`): before the database exists
-  `Configuration` wipes the content of the application folder (not `secret.key` and not the launcher's `desktop/` folder), Flyway creates and
+  `LingoLLMConfiguration` wipes the content of the application folder (not `secret.key` and not the launcher's `desktop/` folder), Flyway creates and
   migrates the database, the SQL file is run on it in one transaction, and the application continues. Nothing is deleted
-  when the file is not readable. `BEGIN`/`COMMIT` lines of the file (a `sqlite3` dump) are ignored. `Configuration.resolveDb` now declares `throws Exception`.
+  when the file is not readable. `BEGIN`/`COMMIT` lines of the file (a `sqlite3` dump) are ignored.
 - Tests are written by the model in phases: `LanguageDefinitionService.createTest(language, ai, name, requests, callback)`
   (any test) and `createGaugeTest(language, ai, callback)` (the level gauging test) are asynchronous, return a
   `CancellationToken` and ask the model for the questions three at a time (`BaseLanguageDefinitionService.BATCH_SIZE`),
@@ -48,12 +48,12 @@ anything specific to its stories); the database starts at `V1`.
   15 others: single and multiple choice, writing and word order), the levels of each section spread evenly over A1-C2
   (`spreadLevels`). Languages can add questions between the sections and at the end (`questionsBetweenSections`,
   `questionsAtEnd`, `questionKinds` in `BaseLanguageDefinitionService`). The reasoning of the model is kept in
-  `Test.reasoning`, per batch; for that `InferenceService.InferenceOutcomeCallback` has a new `onReasoning`.
+  `Test.reasoning`, per batch (the answer is streamed, so the reasoning comes with it).
 - New kinds of questions: `WritingQuestionFactory` (the learner writes an answer, the model gives a sample one) and
   `WordOrderQuestionFactory` (the model gives the segments of a sentence in the correct order, the code shuffles them).
-- Prompts are Handlebars templates (`{{variable}}`), rendered by `TemplateService` as in Marginalia but without its
-  SillyTavern macros (`processTemplate`, `isValidTemplate` with a list of names to report unknown ones, compiled
-  templates cached by Caffeine; new dependencies `com.github.jknack:handlebars`, `com.github.ben-manes.caffeine:caffeine`).
+- Prompts are Handlebars templates (`{{variable}}`), rendered by the platform's `TemplateService` with its macros
+  (`processTemplate(template, new PromptData(values))`; a value whose name is also a macro, such as `description`, is
+  read as `{{this.description}}`).
   `LanguageDefaults` holds the create test prompt of each language (`getCreateTestPrompt`), one generic prompt that writes
   the questions asked for whatever the test is for; `Language.defaults` is now a `LanguageDefaults` with what the user
   changed, and `LanguageService.getCreateTestPrompt` takes the profile's own text when it is set and the default of the
@@ -89,8 +89,10 @@ anything specific to its stories); the database starts at `V1`.
   their own factories with `register` and remove them with `unregister` when unloaded.
 - `@ExtendedAttribute(inject = true)` also works on POJO fields (and lists, maps...), not only on `JsonObject`: they are
   converted with Gson, an object is flattened by its top-level properties.
-- Extension **Gemma 4 tools fix** (`lingollm/plugins/gemma4toolsfix`), ported from Marginalia: results of function calls
-  go to Gemma 4 models with the role `tool_responses`.
+- The extensions of [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) 2.0.0
+  (git submodule `llm-vaadin-commons-extensions`, built by the root build): **Gemma 4 tools fix** (results of function
+  calls go to Gemma 4 models with the role `tool_responses`), the Anthropic, Google Gemini and xAI Grok providers,
+  Chinese texts of the platform and others.
 - Language profiles: the **Learning** tab has a selector of the user's profiles (a template - Japanese or German -
   with a name and a note, flags included) and a **+** button that opens the **New language** dialog. A user without a
   profile has to create the first one before the workspace is usable. The last profile is remembered
@@ -103,19 +105,16 @@ anything specific to its stories); the database starts at `V1`.
   and their attachments are loose links (resource uuid and caption in the extended content, no foreign key to the
   resource). Soft delete of a profile or a chat takes the owned chats and messages with it; a message can be deleted
   permanently from the trash, its children move to its parent.
-- From Marginalia: users and login with saved logins, throttling and administrators; inference providers (OpenAI
-  compatible, API keys encrypted, *Test Connection*), shared providers with per-user token limits and usage; the
-  Resources, Trash and Admin tabs (users, database backups on a schedule, cleanup of deleted data, extensions); OSGi
-  extensions with `@Extendable` hooks and `@PublicAPI` signatures; the desktop app, the Docker image and the phone
-  layout.
-- Localization: the keys of the interface (`L`) and an English bundle (`LocalizationBundleEN`) with only the keys the
-  code uses; other languages of the interface come as extensions.
-- Inference layer, ported from Marginalia without its protocols: `InferenceService.stream` (chunks of reasoning and
-  response, cancellable; a JSON schema can be passed to the provider, unchecked), `infer` (the whole answer, optionally checked against a JSON schema or read into a class with
-  `@LLMSchema`/`@LLMField`) and function calls for both (`FunctionRegistry`, `@LLMFunction`, tool role resolvers). Each
-  request checks the limit of the user on a shared AI and counts its tokens (reported by the provider or estimated
-  locally with jtokkit).
-- Migration `V1` (all tables).
+- From the platform: users and login with saved logins, throttling and administrators, per-user permissions (an
+  administrator gives a user **Create AI** in *Admin → Users → Permissions* so they can add their own inference
+  providers); inference providers (OpenAI compatible, API keys encrypted, *Test Connection*), shared providers with
+  per-user token limits and usage; the Resources, Trash and Admin tabs (users, database backups on a schedule, cleanup
+  of deleted data, extensions); OSGi extensions (`ApplicationExtension`) with `@Extendable` hooks, woven at build
+  time, and `@PublicAPI` signatures; inference (`stream`, `infer`, function calls); a `/health` endpoint and the build
+  info footer. The desktop app, the Docker image and the phone layout are LingoLLM's.
+- Localization: LingoLLM's keys are `LL_L` with the English texts in `LingoLLMLocalizationBundleEN`, on top of the
+  platform's `L` and its bundles; other languages of the interface come as extensions.
+- Migration `V1` (all tables: the platform's, then LingoLLM's).
 
 - The grade test is recorded while it is taken: `TestResultService.start(test)` creates the `TestResult` as soon as the
   test is written, and the `TestDialog` (new constructor `TestDialog(test, result)`, `setOnClose`) records the answer of a
@@ -132,6 +131,18 @@ anything specific to its stories); the database starts at `V1`.
   database needs to be created again, `dev.sql` has the column `test_type` of its test.
 
 ### Changed
+
+- LingoLLM is built on llm-vaadin-commons instead of its own copy of Marginalia's platform: the classes it shared with
+  Marginalia (users, AIs, inference, settings, resources, trash, backups, extensions, the generic UI, `CssStyles`,
+  `JavascriptLibrary`, `UIUtils`...) are gone from `com.github.enerccio.lingollm` and are the platform's
+  (`com.github.enerccio.llm.commons`). For plugins: the extension interface is the platform's `ApplicationExtension`
+  (`LingoLLMExtension` is gone), LingoLLM's text keys are `LL_L` and its CSS classes `LingoLLMCssStyles`, the
+  `@Extendable` classes are woven at build time (no agent, the JVM options for it are no longer needed), and the only
+  plugin of the repository (`lingollm/plugins/gemma4toolsfix`) is replaced by the one of llm-vaadin-commons-extensions.
+  The root build builds the platform, the application and the extensions; clone with `--recurse-submodules`. Logging
+  is logback (`logback.xml`) instead of log4j.
+- Whether a user who is not an administrator can add inference providers is the per-user permission **Create AI**,
+  off by default; the setting *Users can create their own models* of the Users tab is gone.
 
 - Japanese furigana is no longer part of the generation of the questions: the model writes the questions as plain texts
   (`getLanguageStringSchema()` of Japanese has only `rawString`, the furigana check of `checkLanguageString` is gone) and
@@ -165,6 +176,9 @@ anything specific to its stories); the database starts at `V1`.
   the description of `KanjiReadingHandler` now.
 
 ### Known issues
+
+- The **Permissions** dialog offers every permission of the platform, also those of features LingoLLM doesn't have
+  (help assistant, agents, notifications, version history); only **Create AI** does anything.
 
 - Taking the grade test does not judge the answers yet, so the level is not set by it.
 - The test dialog and the rendering of the questions are checked by tests of the component tree only, not in a browser.

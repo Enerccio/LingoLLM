@@ -1,19 +1,21 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.domain.model.impl.Resource;
-import com.github.enerccio.lingollm.domain.service.ResourceService;
-import com.github.enerccio.lingollm.domain.service.ResourceService.ResourceLink;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.service.ResourceService.ResourceLink;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.components.MessageImages;
-import com.github.enerccio.lingollm.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.lingollm.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -68,7 +70,7 @@ public class ResourcesPart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     public String getName() {
-        return loc.getValue(L.LABEL_RESOURCES);
+        return loc.getValue(LL_L.LABEL_RESOURCES);
     }
 
     @PublicAPI(from = "1.0.0",
@@ -92,7 +94,7 @@ public class ResourcesPart implements WorkspaceComponent {
         headerLayout.setWidthFull();
         headerLayout.setAlignItems(FlexComponent.Alignment.CENTER);
 
-        Span titleSpan = new Span(loc.getValue(L.LABEL_RESOURCES));
+        Span titleSpan = new Span(loc.getValue(LL_L.LABEL_RESOURCES));
         titleSpan.addClassName(CssStyles.SECTION_TITLE);
 
         deleteSelectedButton = new Button(loc.getValue(L.LABEL_DELETE_SELECTED), Solid.TRASH.create(), event -> deleteSelected());
@@ -110,7 +112,7 @@ public class ResourcesPart implements WorkspaceComponent {
         grid.setSizeFull();
         GridMultiSelectionModel<Resource> selection = (GridMultiSelectionModel<Resource>) grid.setSelectionMode(Grid.SelectionMode.MULTI);
         selection.setSelectAllCheckboxVisibility(GridMultiSelectionModel.SelectAllCheckboxVisibility.VISIBLE);
-        grid.setEmptyStateText(loc.getValue(L.MSG_RESOURCES_EMPTY));
+        grid.setEmptyStateText(loc.getValue(LL_L.MSG_RESOURCES_EMPTY));
         grid.setMultiSort(false);
         // selection survives loading other pages of the lazy table
         grid.setItems(new CallbackDataProvider<Resource, Void>(this::fetch, query -> count(), Resource::getUuid));
@@ -133,7 +135,7 @@ public class ResourcesPart implements WorkspaceComponent {
                 .setHeader(loc.getValue(L.LABEL_CREATED)).setSortProperty("creation").setFlexGrow(1);
 
         grid.addComponentColumn(this::linkOf)
-                .setHeader(loc.getValue(L.LABEL_LINKED_OBJECT)).setFlexGrow(1);
+                .setHeader(loc.getValue(LL_L.LABEL_LINKED_OBJECT)).setFlexGrow(1);
 
         grid.addComponentColumn(this::actionsOf)
                 .setHeader("").setFlexGrow(0).setWidth("190px");
@@ -185,7 +187,7 @@ public class ResourcesPart implements WorkspaceComponent {
         try {
             ResourceLink link = resourceService.describeLink(resource);
             if (link == null) {
-                Span none = new Span(loc.getValue(L.MSG_RESOURCE_NOT_LINKED));
+                Span none = new Span(loc.getValue(LL_L.MSG_RESOURCE_NOT_LINKED));
                 none.addClassName(CssStyles.TEXT_SECONDARY);
                 return none;
             }
@@ -193,7 +195,7 @@ public class ResourcesPart implements WorkspaceComponent {
                 return new Span(link.description());
             }
             // the object was deleted, the resource is probably not needed any more
-            Span missing = new Span(String.format(loc.getValue(L.MSG_RESOURCE_LINK_MISSING), link.description()));
+            Span missing = new Span(String.format(loc.getValue(LL_L.MSG_RESOURCE_LINK_MISSING), link.description()));
             missing.addClassName(CssStyles.TEXT_ERROR);
             return missing;
         } catch (Exception e) {
@@ -234,7 +236,7 @@ public class ResourcesPart implements WorkspaceComponent {
 
         Button replaceButton = new Button(Solid.UPLOAD.create(), event -> openReplaceDialog(resource));
         replaceButton.setThemeName("tertiary");
-        UIUtils.addTooltip(replaceButton, loc.getValue(L.LABEL_REPLACE_CONTENT));
+        UIUtils.addTooltip(replaceButton, loc.getValue(LL_L.LABEL_REPLACE_CONTENT));
 
         Button deleteButton = new Button(Solid.TRASH.create(), event ->
                 ConfirmDialog.show(loc.getValue(L.MSG_CONFIRM_DELETE), () -> delete(List.of(resource))));
@@ -254,7 +256,7 @@ public class ResourcesPart implements WorkspaceComponent {
         if (selected.isEmpty()) {
             return;
         }
-        ConfirmDialog.show(String.format(loc.getValue(L.MSG_CONFIRM_DELETE_RESOURCES), selected.size()), () -> delete(selected));
+        ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_DELETE_RESOURCES), selected.size()), () -> delete(selected));
     }
 
     @PublicAPI(from = "1.0.0",
@@ -280,7 +282,7 @@ public class ResourcesPart implements WorkspaceComponent {
                     @APILocals(name = "content", type = VerticalLayout.class)})
     private void openReplaceDialog(Resource resource) {
         Dialog dialog = new Dialog();
-        dialog.setHeaderTitle(loc.getValue(L.LABEL_REPLACE_CONTENT));
+        dialog.setHeaderTitle(loc.getValue(LL_L.LABEL_REPLACE_CONTENT));
         dialog.setWidth("450px");
 
         boolean image = resource.getMimeType() != null && resource.getMimeType().startsWith("image/");
@@ -288,10 +290,10 @@ public class ResourcesPart implements WorkspaceComponent {
             try {
                 resourceService.replace(resource, metadata.fileName(), data, metadata.contentType());
                 dialog.close();
-                Notification.success(loc.getValue(L.MSG_RESOURCE_REPLACED));
+                Notification.success(loc.getValue(LL_L.MSG_RESOURCE_REPLACED));
                 refreshGrid();
             } catch (IllegalArgumentException e) {
-                Notification.error(loc.getValue(L.ERROR_INVALID_IMAGE));
+                Notification.error(loc.getValue(LL_L.ERROR_INVALID_IMAGE));
             } catch (Exception e) {
                 UIUtils.internalServerError(loc, e);
             }
@@ -301,7 +303,7 @@ public class ResourcesPart implements WorkspaceComponent {
             upload.setAcceptedMimeTypes("image/png", "image/jpeg", "image/gif", "image/webp");
             upload.setMaxFileSize(ResourceService.MAX_IMAGE_BYTES);
         }
-        upload.setUploadButton(new Button(loc.getValue(L.LABEL_REPLACE_CONTENT), Solid.UPLOAD.create()));
+        upload.setUploadButton(new Button(loc.getValue(LL_L.LABEL_REPLACE_CONTENT), Solid.UPLOAD.create()));
 
         VerticalLayout content = new VerticalLayout(upload);
         content.setPadding(false);

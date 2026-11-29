@@ -7,8 +7,8 @@ import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.repository.TestResultRepository;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
-import com.github.enerccio.lingollm.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;

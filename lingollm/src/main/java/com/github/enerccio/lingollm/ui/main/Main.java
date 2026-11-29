@@ -1,17 +1,28 @@
 package com.github.enerccio.lingollm.ui.main;
 
-import com.github.enerccio.lingollm.bound.ApplicationPoint;
-import com.github.enerccio.lingollm.bound.SessionPoint;
+import com.github.enerccio.lingollm.LingoLLMConfiguration;
+import com.github.enerccio.lingollm.loc.LL_L;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.github.enerccio.llm.commons.ui.main.CssRegistry;
+import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
+
+import com.github.enerccio.llm.commons.bound.ApplicationPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.lingollm.domain.security.model.User;
-import com.github.enerccio.lingollm.domain.service.OsgiService;
-import com.github.enerccio.lingollm.domain.service.SettingService;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.lingollm.ui.workspace.DesktopWorkspace;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.phone.PhoneWorkspace;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.components.BuildInfoFooter;
+import com.github.enerccio.llm.commons.ui.widgets.ThemeSwitch;
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
@@ -25,6 +36,8 @@ import org.springframework.beans.factory.annotation.Configurable;
 @Configurable(preConstruction = true)
 @Extendable
 public class Main extends LoginCheckRoute {
+
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
 
     @Autowired
     private User user;
@@ -41,10 +54,20 @@ public class Main extends LoginCheckRoute {
     @Autowired
     private SessionPoint sessionPoint;
 
+    @Autowired
+    private LingoLLMConfiguration configuration;
+
     private CssRegistry cssRegistry;
 
     public Main() {
         showLogin();
+    }
+
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = String.class))
+    @Override
+    protected String getAppAdditionalInformation() {
+        return BuildInfo.current().getNamedShortText();
     }
 
     @PublicAPI(from = "1.0.0",
@@ -58,14 +81,46 @@ public class Main extends LoginCheckRoute {
             returns = @APIReturn(type = String.class))
     @Override
     protected String getAppDescription() {
-        return loc.getValue(L.LABEL_APP_DESC);
+        return loc.getValue(LL_L.LABEL_APP_DESC);
     }
 
     @PublicAPI(from = "1.0.0",
-            returns = @APIReturn(type = String.class))
+            returns = @APIReturn(type = String.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
     @Override
     protected String authenticatedSessionUser() {
-        return user.getId() == null ? null : user.getLogin();
+        if (user.getId() != null) {
+            return user.getLogin();
+        }
+        try {
+            return autologinUser();
+        } catch (Exception e) {
+            log.warn("Cannot log in automatically (lingollm-autologin)", e);
+            return null;
+        }
+    }
+
+    /**
+     * Login of the user named by the {@code lingollm-autologin} start argument when they may be logged in without a
+     * password (they have none and are not locked), {@code null} otherwise (the login screen is shown).
+     */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = String.class),
+            locals = {@APILocals(name = "autologin", type = String.class),
+                    @APILocals(name = "u", type = User.class)})
+    protected String autologinUser() throws Exception {
+        String autologin = configuration.getAutologin();
+        if (autologin == null) {
+            return null;
+        }
+        User u = userService.findByName(autologin);
+        if (u == null || u.isDeleted() || StringUtils.isNotBlank(u.getPasswordHash())
+                || u.getLockedUntil() > System.currentTimeMillis()) {
+            log.warn("Cannot log in {} automatically (lingollm-autologin): no such user, or it has a password or is locked",
+                    autologin);
+            return null;
+        }
+        return u.getLogin();
     }
 
     @PublicAPI(from = "1.0.0",
@@ -81,6 +136,7 @@ public class Main extends LoginCheckRoute {
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "username", type = String.class)},
             locals = {@APILocals(name = "u", type = User.class),
+                    @APILocals(name = "setting", type = UserSetting.class),
                     @APILocals(name = "details", type = ExtendedClientDetails.class),
                     @APILocals(name = "workspace", type = Workspace.class),
                     @APILocals(name = "referenceCopy", type = User.class),
@@ -96,10 +152,12 @@ public class Main extends LoginCheckRoute {
 
             sessionManager.userLoggedIn(user, VaadinSession.getCurrent());
 
-            sessionPoint.setLanguage(loc.resolveLanguage(settingService.getOrCreate(UserSetting.class).getLanguage()));
+            UserSetting setting = settingService.getOrCreate(UserSetting.class);
+            sessionPoint.setLanguage(loc.resolveLanguage(setting.getLanguage()));
+            ThemeSwitch.apply(setting.getThemeMode());
 
             ExtendedClientDetails details = UI.getCurrent().getPage().getExtendedClientDetails();
-            boolean isPhone = details != null && details.getBodyClientWidth() < 768;
+            boolean isPhone = details != null && details.getBodyClientWidth() < UIUtils.PHONE_MAX_WIDTH_PX;
 
             Workspace workspace = isPhone ? new PhoneWorkspace() : new DesktopWorkspace();
             User referenceCopy = new User();
@@ -107,9 +165,12 @@ public class Main extends LoginCheckRoute {
             referenceCopy.setLogin(u.getLogin());
             referenceCopy.setFullName(u.getFullName());
             applicationPoint.register(UI.getCurrent(), workspace, referenceCopy);
+            sessionPoint.setWorkspace(workspace);
             workspace.setOnLogout(this::logout);
             add(workspace.create());
+            add(new BuildInfoFooter());
             workspace.refresh();
+            workspace.restoreAutosaved();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

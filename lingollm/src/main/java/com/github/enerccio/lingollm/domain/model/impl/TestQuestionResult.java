@@ -3,9 +3,9 @@ package com.github.enerccio.lingollm.domain.model.impl;
 import com.github.enerccio.lingollm.domain.collections.GradedBy;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
-import com.github.enerccio.lingollm.domain.traits.CleanupReference;
-import com.github.enerccio.lingollm.domain.traits.CleanupReference.Policy;
-import com.github.enerccio.lingollm.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.*;
 
 /**

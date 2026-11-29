@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -13,7 +13,7 @@
     <!-- Primary Meta Tags -->
     <title>Plugin basics</title>
     <meta name="title" content="Plugin basics">
-    <meta name="description" content="This page covers what every plugin needs: the Maven project, the bundle activator, the LingoLLMExtension and how LingoLLM loads, starts and unloads it.">
+    <meta name="description" content="This page covers what every plugin needs: the Maven project, the bundle activator, the ApplicationExtension and how LingoLLM loads, starts and unloads it. Loading, verifying and unloading are the platform's (OsgiService, ExtensionService); its Extensions pages are the reference.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://enerccio.github.io/LingoLLM/developer/plugins/overview/">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://enerccio.github.io/LingoLLM/developer/plugins/overview/">
     <meta property="og:title" content="Plugin basics">
-    <meta property="og:description" content="This page covers what every plugin needs: the Maven project, the bundle activator, the LingoLLMExtension and how LingoLLM loads, starts and unloads it.">
+    <meta property="og:description" content="This page covers what every plugin needs: the Maven project, the bundle activator, the ApplicationExtension and how LingoLLM loads, starts and unloads it. Loading, verifying and unloading are the platform's (OsgiService, ExtensionService); its Extensions pages are the reference.">
     <meta property="og:site_name" content="LingoLLM">
     <meta property="og:locale" content="en_US">
 
@@ -31,19 +31,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://enerccio.github.io/LingoLLM/developer/plugins/overview/">
     <meta name="twitter:title" content="Plugin basics">
-    <meta name="twitter:description" content="This page covers what every plugin needs: the Maven project, the bundle activator, the LingoLLMExtension and how LingoLLM loads, starts and unloads it.">
+    <meta name="twitter:description" content="This page covers what every plugin needs: the Maven project, the bundle activator, the ApplicationExtension and how LingoLLM loads, starts and unloads it. Loading, verifying and unloading are the platform's (OsgiService, ExtensionService); its Extensions pages are the reference.">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://enerccio.github.io/LingoLLM/developer/plugins/overview.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.845401330371" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849283593879" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -167,8 +167,9 @@
 
                 <!-- Page content  -->
 <h1 id="plugin-basics">Plugin basics</h1>
-<p>This page covers what every plugin needs: the Maven project, the bundle activator, the <code translate="no" v-pre>LingoLLMExtension</code> and how
-LingoLLM loads, starts and unloads it.</p>
+<p>This page covers what every plugin needs: the Maven project, the bundle activator, the <code translate="no" v-pre>ApplicationExtension</code> and how
+LingoLLM loads, starts and unloads it. Loading, verifying and unloading are the platform&#x27;s (<code translate="no" v-pre>OsgiService</code>,
+<code translate="no" v-pre>ExtensionService</code>); its <a href="https://enerccio.github.io/llm-vaadin-commons/extensions/">Extensions</a> pages are the reference.</p>
 <h2 id="project-layout">Project layout</h2>
 <p>A plugin is an ordinary Maven project with <code translate="no" v-pre>bundle</code> packaging:</p>
 <div id="project-layout-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -176,22 +177,27 @@ LingoLLM loads, starts and unloads it.</p>
 ├── pom.xml
 └── src/main/java/com/example/lingollm/myplugin/
     ├── MyPluginActivator.java     BundleActivator - registers the extension
-    ├── MyPluginExtension.java     LingoLLMExtension - registers hooks, cleans up
+    ├── MyPluginExtension.java     ApplicationExtension - registers hooks, cleans up
     ├── model/                     data classes stored as JSON in attributes (optional)
     ├── service/                   plugin logic, @Configurable (optional)
     └── ui/                        Vaadin components (optional)</code></pre>
 </doc-codeblock></div>
-<p>Use your own package; <code translate="no" v-pre>com.github.enerccio.lingollm.extensions</code> is the application&#x27;s (the <code translate="no" v-pre>LingoLLMExtension</code> interface).</p>
+<p>Use your own package. <code translate="no" v-pre>ApplicationExtension</code> is the platform&#x27;s (<code translate="no" v-pre>com.github.enerccio.llm.commons.extensions</code>).</p>
 <h2 id="pomxml">pom.xml</h2>
-<p>The pom of a plugin follows the sketch below (<code translate="no" v-pre>lingollm/plugins/gemma4toolsfix/pom.xml</code> is a complete one;
-Marginalia&#x27;s plugins have the same shape). A plugin inside the repository would inherit its version from the parent POM
-(<code translate="no" v-pre>&lt;parent&gt;</code> with <code translate="no" v-pre>lingollm-parent</code>) and be a module of it; a plugin of your own outside the repository has no
-<code translate="no" v-pre>&lt;parent&gt;</code> and gives its <code translate="no" v-pre>&lt;version&gt;</code> itself. The important parts:</p>
+<p>The pom of a plugin follows the sketch below (<code translate="no" v-pre>llm-vaadin-commons-extensions/gemma4toolsfix/pom.xml</code> is a complete
+one of an extension that uses only the platform). The important parts:</p>
 <div id="pomxml-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-markup"><code v-pre class="language-markup">&lt;packaging&gt;bundle&lt;/packaging&gt;
 
 &lt;dependencies&gt;
-    &lt;!-- the application's classes, installed by `mvn install` in lingollm/ --&gt;
+    &lt;!-- the platform --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;io.github.enerccio&lt;/groupId&gt;
+        &lt;artifactId&gt;llm-vaadin-commons&lt;/artifactId&gt;
+        &lt;version&gt;1.0.0&lt;/version&gt;
+        &lt;scope&gt;provided&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;!-- only when the plugin uses LingoLLM's own classes (language profiles, chats, tests, its UI) --&gt;
     &lt;dependency&gt;
         &lt;groupId&gt;io.github.enerccio&lt;/groupId&gt;
         &lt;artifactId&gt;lingollm&lt;/artifactId&gt;
@@ -249,20 +255,21 @@ application&#x27;s own UI classes (<a href="../../building/#aspectj-weaving">Asp
 <p>Libraries the application doesn&#x27;t have must be embedded in the bundle (<code translate="no" v-pre>Embed-Dependency</code>) or shaded. Keep this to a minimum.</p>
 </li>
 </ul>
-<p>Build with <code translate="no" v-pre>mvn package</code>; the result is <code translate="no" v-pre>target/&lt;artifactId&gt;-&lt;version&gt;.jar</code>. The application must be installed in the
-local Maven repository first (<code translate="no" v-pre>mvn install -DskipTests</code> in <code translate="no" v-pre>lingollm/</code>), and reinstalled whenever you change
-classes the plugin uses.</p>
+<p>Build with <code translate="no" v-pre>mvn package</code>; the result is <code translate="no" v-pre>target/&lt;artifactId&gt;-&lt;version&gt;.jar</code>. The platform (and, if used, the classes
+JAR of the application) must be in the local Maven repository first: <code translate="no" v-pre>mvn install -DskipTests -Dvaadin.skip=true -pl llm-vaadin-commons,lingollm</code> in the root. Reinstall them whenever you change classes the plugin uses. A plugin
+that uses only the platform works in every application on the same version of the platform, and belongs in
+<code translate="no" v-pre>llm-vaadin-commons-extensions</code>.</p>
 <h2 id="the-activator">The activator</h2>
-<p>The bundle&#x27;s activator registers one <code translate="no" v-pre>LingoLLMExtension</code> as an OSGi service. That&#x27;s all it should do - LingoLLM
+<p>The bundle&#x27;s activator registers one <code translate="no" v-pre>ApplicationExtension</code> as an OSGi service. That&#x27;s all it should do - LingoLLM
 discovers the service and calls it:</p>
 <div id="the-activator-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-java"><code v-pre class="language-java">public class MyPluginActivator implements BundleActivator {
 
-    private ServiceRegistration&lt;LingoLLMExtension&gt; registration;
+    private ServiceRegistration&lt;ApplicationExtension&gt; registration;
 
     @Override
     public void start(BundleContext context) {
-        registration = context.registerService(LingoLLMExtension.class, new MyPluginExtension(), null);
+        registration = context.registerService(ApplicationExtension.class, new MyPluginExtension(), null);
     }
 
     @Override
@@ -274,10 +281,10 @@ discovers the service and calls it:</p>
     }
 }</code></pre>
 </doc-codeblock></div>
-<p>Only bundles that register a <code translate="no" v-pre>LingoLLMExtension</code> are listed in <em>Admin → Extensions</em>.</p>
+<p>Only bundles that register a <code translate="no" v-pre>ApplicationExtension</code> are listed in <em>Admin → Extensions</em>.</p>
 <h2 id="the-extension">The extension</h2>
 <div id="the-extension-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-java"><code v-pre class="language-java">public interface LingoLLMExtension {
+<pre translate="no" class="language-java"><code v-pre class="language-java">public interface ApplicationExtension {
 
     void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService);
 
@@ -299,7 +306,7 @@ automatically - a decorator left registered keeps running, from a bundle that no
 <p>Annotate the extension <code translate="no" v-pre>@Configurable</code> and inject what you need:</p>
 <div id="the-extension-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-java"><code v-pre class="language-java">@Configurable
-public class MyPluginExtension implements LingoLLMExtension {
+public class MyPluginExtension implements ApplicationExtension {
 
     @Autowired
     private Localization loc;
@@ -339,7 +346,7 @@ error to the administrator.</p>
     participant O as OsgiServiceImpl
     participant F as Felix
     participant A as Activator
-    participant E as LingoLLMExtension
+    participant E as ApplicationExtension
 
     S-&gt;&gt;O: ContextRefreshedEvent
     O-&gt;&gt;F: start framework (storage extensions/org.eclipse.osgi, cleaned)
@@ -348,7 +355,7 @@ error to the administrator.</p>
         O-&gt;&gt;O: verify (reuse name.valid / name.invalid or run ExtensionService.verifyExtension)
         O-&gt;&gt;F: bundle.start() - only when valid
         F-&gt;&gt;A: start(context)
-        A-&gt;&gt;F: registerService(LingoLLMExtension)
+        A-&gt;&gt;F: registerService(ApplicationExtension)
         O-&gt;&gt;E: onExtensionLoad(bundle, osgiService, extensionService)
     end
     Note over O,E: Admin → Extensions → Unload
@@ -358,7 +365,7 @@ error to the administrator.</p>
 <li>
 <p><strong>Startup.</strong> <code translate="no" v-pre>OsgiServiceImpl</code> listens for the root context&#x27;s <code translate="no" v-pre>ContextRefreshedEvent</code>, starts Felix with its
 storage in <code translate="no" v-pre>~/.lingollm/extensions/org.eclipse.osgi</code> (wiped on every start, so the JARs are always read fresh),
-installs every <code translate="no" v-pre>*.jar</code> in <code translate="no" v-pre>~/.lingollm/extensions</code> and starts them. For each <code translate="no" v-pre>LingoLLMExtension</code> service a
+installs every <code translate="no" v-pre>*.jar</code> in <code translate="no" v-pre>~/.lingollm/extensions</code> and starts them. For each <code translate="no" v-pre>ApplicationExtension</code> service a
 bundle registered, it calls <code translate="no" v-pre>onExtensionLoad</code>. Each JAR is installed and started on its own: one that can&#x27;t be
 installed (not a bundle, a second copy of an installed plugin) or fails to start is logged with its file name and
 skipped. When the folder holds several versions of one extension (same symbolic name, e.g. an update copied next to
@@ -444,7 +451,7 @@ react to the extension set - the application itself uses it to keep the styles o
 <div id="extension-events-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-java"><code v-pre class="language-java">osgiService.addExtensionListener(listener);       // held weakly: the subscriber keeps the reference
 osgiService.removeExtensionListener(listener);
-osgiService.getLoadedExtensions();                // the extensions that are loaded now: (Bundle, LingoLLMExtension)</code></pre>
+osgiService.getLoadedExtensions();                // the extensions that are loaded now: (Bundle, ApplicationExtension)</code></pre>
 </doc-codeblock></div>
 <ul>
 <li>
@@ -464,7 +471,7 @@ Change a UI through <code translate="no" v-pre>ui.access(...)</code>. An excepti
 an extension loaded between the two is seen twice, so handle repeats (<code translate="no" v-pre>CssRegistry.attach</code> does).</p>
 </li>
 </ul>
-<p><strong>Optional interfaces.</strong> Besides <code translate="no" v-pre>LingoLLMExtension</code>, the extension class can implement <code translate="no" v-pre>ExtensionHasCss</code> (styles
+<p><strong>Optional interfaces.</strong> Besides <code translate="no" v-pre>ApplicationExtension</code>, the extension class can implement <code translate="no" v-pre>ExtensionHasCss</code> (styles
 put into every page, see <a href="../ui-extensions/#styles-of-a-plugin">Styles of a plugin</a>) and <code translate="no" v-pre>ExtensionHasLocalization</code>
 (languages for the UI: <code translate="no" v-pre>OsgiServiceImpl</code> registers the returned <code translate="no" v-pre>LocalizationBundle</code>s in <code translate="no" v-pre>Localization</code> right after
 <code translate="no" v-pre>onExtensionLoad</code> returned and removes them when the extension is unloaded; a language that already has a bundle is refused, English can&#x27;t be replaced).</p>
@@ -493,7 +500,8 @@ classes and does not recognize the new objects, and the JVM remembers a class re
 </li>
 <li>
 <p>The plugin&#x27;s own classes are loaded by the bundle&#x27;s class loader, so the class names you pass to
-<code translate="no" v-pre>registerDecorator</code> must be those of the <strong>application&#x27;s</strong> classes; a plugin&#x27;s own classes are never instrumented.</p>
+<code translate="no" v-pre>registerDecorator</code> must be those of the <strong>application&#x27;s</strong> (or the platform&#x27;s) classes; a plugin&#x27;s own classes are
+never woven.</p>
 </li>
 </ul>
 <h2 id="the-development-loop">The development loop</h2>

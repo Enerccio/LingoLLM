@@ -1,6 +1,6 @@
 package com.github.enerccio.tools;
 
-import com.github.enerccio.lingollm.Configuration;
+import com.github.enerccio.llm.commons.Configuration;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.hibernate.boot.MetadataSources;
@@ -40,7 +40,7 @@ public class GenerateFlywayDiff {
         Configuration configuration = new Configuration();
         configuration.afterPropertiesSet();
 
-        settings.put(AvailableSettings.DIALECT, "com.github.enerccio.lingollm.SaneSQLiteDialect");
+        settings.put(AvailableSettings.DIALECT, "com.github.enerccio.llm.commons.SaneSQLiteDialect");
         settings.put(AvailableSettings.JAKARTA_JDBC_URL, configuration.resolveDb("lingollm.sqlite"));
         settings.put(AvailableSettings.JAKARTA_JDBC_DRIVER, "org.sqlite.JDBC");
 

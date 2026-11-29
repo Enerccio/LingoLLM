@@ -51,10 +51,13 @@ The last administrator can't lose the administrator flag: *The last administrato
 
 ## Users and providers
 
-By default every user adds their own [inference providers](../inference-providers.md). Uncheck **Users can create
-their own models** above the user list to stop that: users can then only use the providers the administrators
-[share](../inference-providers.md#shared-providers). The providers a user already has keep working and can still be
-edited; administrators can always add providers.
+Administrators can always add [inference providers](../inference-providers.md). Other users add their own only
+when they have the permission for it: click the **Permissions** button of the user and add **Create AI**. Without it a
+user can only use the providers the administrators [share](../inference-providers.md#shared-providers). Taking the
+permission away doesn't remove the providers the user already has; they keep working and can still be edited.
+
+The **Permissions** dialog offers every permission of the platform LingoLLM is built on. Only **Create AI** changes
+anything in LingoLLM; the others are for features LingoLLM doesn't have.
 
 ## Deleting a user
 

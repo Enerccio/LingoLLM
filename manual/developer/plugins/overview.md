@@ -2,17 +2,15 @@
 label: Plugin basics
 order: 100
 covers:
-  - lingollm/src/main/java/com/github/enerccio/lingollm/extensions
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/ExtensionService.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/OsgiService.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/impl/OsgiServiceImpl.java
-  - lingollm/src/main/java/com/github/enerccio/lingollm/instruct
+  - lingollm/src/main/resources/META-INF/spring/extensions-config.xml
+  - lingollm/pom.xml
 ---
 
 # Plugin basics
 
-This page covers what every plugin needs: the Maven project, the bundle activator, the `LingoLLMExtension` and how
-LingoLLM loads, starts and unloads it.
+This page covers what every plugin needs: the Maven project, the bundle activator, the `ApplicationExtension` and how
+LingoLLM loads, starts and unloads it. Loading, verifying and unloading are the platform's (`OsgiService`,
+`ExtensionService`); its [Extensions](https://enerccio.github.io/llm-vaadin-commons/extensions/) pages are the reference.
 
 ## Project layout
 
@@ -23,26 +21,31 @@ myplugin/
 ├── pom.xml
 └── src/main/java/com/example/lingollm/myplugin/
     ├── MyPluginActivator.java     BundleActivator - registers the extension
-    ├── MyPluginExtension.java     LingoLLMExtension - registers hooks, cleans up
+    ├── MyPluginExtension.java     ApplicationExtension - registers hooks, cleans up
     ├── model/                     data classes stored as JSON in attributes (optional)
     ├── service/                   plugin logic, @Configurable (optional)
     └── ui/                        Vaadin components (optional)
 ```
 
-Use your own package; `com.github.enerccio.lingollm.extensions` is the application's (the `LingoLLMExtension` interface).
+Use your own package. `ApplicationExtension` is the platform's (`com.github.enerccio.llm.commons.extensions`).
 
 ## pom.xml
 
-The pom of a plugin follows the sketch below (`lingollm/plugins/gemma4toolsfix/pom.xml` is a complete one;
-Marginalia's plugins have the same shape). A plugin inside the repository would inherit its version from the parent POM
-(`<parent>` with `lingollm-parent`) and be a module of it; a plugin of your own outside the repository has no
-`<parent>` and gives its `<version>` itself. The important parts:
+The pom of a plugin follows the sketch below (`llm-vaadin-commons-extensions/gemma4toolsfix/pom.xml` is a complete
+one of an extension that uses only the platform). The important parts:
 
 ```xml
 <packaging>bundle</packaging>
 
 <dependencies>
-    <!-- the application's classes, installed by `mvn install` in lingollm/ -->
+    <!-- the platform -->
+    <dependency>
+        <groupId>io.github.enerccio</groupId>
+        <artifactId>llm-vaadin-commons</artifactId>
+        <version>1.0.0</version>
+        <scope>provided</scope>
+    </dependency>
+    <!-- only when the plugin uses LingoLLM's own classes (language profiles, chats, tests, its UI) -->
     <dependency>
         <groupId>io.github.enerccio</groupId>
         <artifactId>lingollm</artifactId>
@@ -90,23 +93,25 @@ Marginalia's plugins have the same shape). A plugin inside the repository would 
   `null`.
 - Libraries the application doesn't have must be embedded in the bundle (`Embed-Dependency`) or shaded. Keep this to a minimum.
 
-Build with `mvn package`; the result is `target/<artifactId>-<version>.jar`. The application must be installed in the
-local Maven repository first (`mvn install -DskipTests` in `lingollm/`), and reinstalled whenever you change
-classes the plugin uses.
+Build with `mvn package`; the result is `target/<artifactId>-<version>.jar`. The platform (and, if used, the classes
+JAR of the application) must be in the local Maven repository first: `mvn install -DskipTests -Dvaadin.skip=true
+-pl llm-vaadin-commons,lingollm` in the root. Reinstall them whenever you change classes the plugin uses. A plugin
+that uses only the platform works in every application on the same version of the platform, and belongs in
+`llm-vaadin-commons-extensions`.
 
 ## The activator
 
-The bundle's activator registers one `LingoLLMExtension` as an OSGi service. That's all it should do - LingoLLM
+The bundle's activator registers one `ApplicationExtension` as an OSGi service. That's all it should do - LingoLLM
 discovers the service and calls it:
 
 ```java
 public class MyPluginActivator implements BundleActivator {
 
-    private ServiceRegistration<LingoLLMExtension> registration;
+    private ServiceRegistration<ApplicationExtension> registration;
 
     @Override
     public void start(BundleContext context) {
-        registration = context.registerService(LingoLLMExtension.class, new MyPluginExtension(), null);
+        registration = context.registerService(ApplicationExtension.class, new MyPluginExtension(), null);
     }
 
     @Override
@@ -119,12 +124,12 @@ public class MyPluginActivator implements BundleActivator {
 }
 ```
 
-Only bundles that register a `LingoLLMExtension` are listed in *Admin → Extensions*.
+Only bundles that register a `ApplicationExtension` are listed in *Admin → Extensions*.
 
 ## The extension
 
 ```java
-public interface LingoLLMExtension {
+public interface ApplicationExtension {
 
     void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService);
 
@@ -143,7 +148,7 @@ Annotate the extension `@Configurable` and inject what you need:
 
 ```java
 @Configurable
-public class MyPluginExtension implements LingoLLMExtension {
+public class MyPluginExtension implements ApplicationExtension {
 
     @Autowired
     private Localization loc;
@@ -174,7 +179,7 @@ sequenceDiagram
     participant O as OsgiServiceImpl
     participant F as Felix
     participant A as Activator
-    participant E as LingoLLMExtension
+    participant E as ApplicationExtension
 
     S->>O: ContextRefreshedEvent
     O->>F: start framework (storage extensions/org.eclipse.osgi, cleaned)
@@ -183,7 +188,7 @@ sequenceDiagram
         O->>O: verify (reuse name.valid / name.invalid or run ExtensionService.verifyExtension)
         O->>F: bundle.start() - only when valid
         F->>A: start(context)
-        A->>F: registerService(LingoLLMExtension)
+        A->>F: registerService(ApplicationExtension)
         O->>E: onExtensionLoad(bundle, osgiService, extensionService)
     end
     Note over O,E: Admin → Extensions → Unload
@@ -193,7 +198,7 @@ sequenceDiagram
 
 - **Startup.** `OsgiServiceImpl` listens for the root context's `ContextRefreshedEvent`, starts Felix with its
   storage in `~/.lingollm/extensions/org.eclipse.osgi` (wiped on every start, so the JARs are always read fresh),
-  installs every `*.jar` in `~/.lingollm/extensions` and starts them. For each `LingoLLMExtension` service a
+  installs every `*.jar` in `~/.lingollm/extensions` and starts them. For each `ApplicationExtension` service a
   bundle registered, it calls `onExtensionLoad`. Each JAR is installed and started on its own: one that can't be
   installed (not a bundle, a second copy of an installed plugin) or fails to start is logged with its file name and
   skipped. When the folder holds several versions of one extension (same symbolic name, e.g. an update copied next to
@@ -262,7 +267,7 @@ react to the extension set - the application itself uses it to keep the styles o
 ```java
 osgiService.addExtensionListener(listener);       // held weakly: the subscriber keeps the reference
 osgiService.removeExtensionListener(listener);
-osgiService.getLoadedExtensions();                // the extensions that are loaded now: (Bundle, LingoLLMExtension)
+osgiService.getLoadedExtensions();                // the extensions that are loaded now: (Bundle, ApplicationExtension)
 ```
 
 - `extensionLoaded(bundle, extension)` is called after `onExtensionLoad` returned. An extension whose load failed is
@@ -274,7 +279,7 @@ osgiService.getLoadedExtensions();                // the extensions that are loa
 - Listeners get no events for extensions that are loaded already. Subscribe first, then read `getLoadedExtensions()`;
   an extension loaded between the two is seen twice, so handle repeats (`CssRegistry.attach` does).
 
-**Optional interfaces.** Besides `LingoLLMExtension`, the extension class can implement `ExtensionHasCss` (styles
+**Optional interfaces.** Besides `ApplicationExtension`, the extension class can implement `ExtensionHasCss` (styles
 put into every page, see [Styles of a plugin](ui-extensions.md#styles-of-a-plugin)) and `ExtensionHasLocalization`
 (languages for the UI: `OsgiServiceImpl` registers the returned `LocalizationBundle`s in `Localization` right after
 `onExtensionLoad` returned and removes them when the extension is unloaded; a language that already has a bundle is refused, English can't be replaced).
@@ -299,7 +304,8 @@ first: LingoLLM's own classes, Vaadin, Spring, Hibernate, Gson, everything in `W
   classes and does not recognize the new objects, and the JVM remembers a class reference that failed to resolve
   (`NoClassDefFoundError`), so a reference used while the other bundle was missing keeps failing after it is installed.
 - The plugin's own classes are loaded by the bundle's class loader, so the class names you pass to
-  `registerDecorator` must be those of the **application's** classes; a plugin's own classes are never instrumented.
+  `registerDecorator` must be those of the **application's** (or the platform's) classes; a plugin's own classes are
+  never woven.
 
 ## The development loop
 

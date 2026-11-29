@@ -12,7 +12,7 @@ gets their own language profiles and inference providers.
 ## Install
 
 ```sh
-git clone https://github.com/Enerccio/LingoLLM.git
+git clone --recurse-submodules https://github.com/Enerccio/LingoLLM.git
 cd LingoLLM
 docker compose up -d
 ```
@@ -133,6 +133,7 @@ The model server must also listen on an address the container can reach, not onl
 
 ```sh
 git pull
+git submodule update --init
 docker compose up -d --build
 ```
 
@@ -147,26 +148,24 @@ but make a [database backup](../administration/database-backups.md) of your own 
 `rebuild.sh` (Linux, macOS) and `rebuild.bat` (Windows) in the repository root do the update for you; run them from
 the root, for example from a cron job or a scheduled task. They fetch the remote branch and do nothing when there is
 nothing new (`--force` rebuilds and restarts anyway, for example after changing `docker-compose.yml`). Otherwise they
-stop the container, `git pull`, rebuild the [bundled plugins](#plugins) and copy their JARs into `data/extensions`
-(replacing the installed ones), and start the container again with `docker compose up -d --build`. If any step fails,
+stop the container, `git pull`, update the submodules (`git submodule update --init`) and start the container again
+with `docker compose up -d --build`. They don't build the [extensions](#plugins). If any step fails,
 the script stops with a message.
 
 ## Plugins
 
-The Docker image doesn't contain the [extensions](../extensions/index.md), and they have to be built from the same
-source as the application. You don't need Java or Maven for that: `lingollm/plugins/docker-compose.yml` builds all
-of them in a container, which builds the application first and then every plugin, and copies the JARs into
-`lingollm/plugins/build`:
+The Docker image doesn't contain the [extensions](../extensions/index.md). They are in the folder
+`llm-vaadin-commons-extensions` of the repository and are built with Maven. You don't need Java or Maven for that, a
+Maven container does it (from the repository root; on Windows use `%cd%` instead of `$PWD`):
 
 ```sh
-docker compose -f lingollm/plugins/docker-compose.yml build
-docker compose -f lingollm/plugins/docker-compose.yml run --rm plugins
+docker run --rm -v "$PWD":/build -w /build maven:3.9-eclipse-temurin-25 mvn -B -DskipTests -Dvaadin.skip=true package
 ```
 
-The first build takes several minutes (it downloads the dependencies of the application). Then copy the JARs into
-`data/extensions` and restart LingoLLM, or load them in *Admin → Extensions* (see
-[Extensions](../administration/extensions.md)). `rebuild.sh` / `rebuild.bat` do the copying for you, so on a server
-that uses them the plugins are always updated together with the application.
+The first build takes several minutes. The JARs are then in `llm-vaadin-commons-extensions/<name>/target/`
+(`gemma4toolsfix-2.0.0.jar`...). Copy the ones you want into `data/extensions` and restart LingoLLM, or load them in
+*Admin → Extensions* (see [Extensions](../administration/extensions.md)). Build them again after an update that
+changed the `llm-vaadin-commons-extensions` folder.
 
 ## Health
 

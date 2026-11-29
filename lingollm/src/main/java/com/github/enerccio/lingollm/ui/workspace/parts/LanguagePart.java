@@ -1,19 +1,21 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.loc.LL_L;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.domain.service.SettingService;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.dialogs.LanguageCreationDialog;
 import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUI;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -106,7 +108,7 @@ public class LanguagePart implements WorkspaceComponent {
         });
 
         Button addLanguageButton = new Button(VaadinIcon.PLUS.create(), event -> openCreationDialog(false));
-        addLanguageButton.setTooltipText(loc.getValue(L.LABEL_ADD_LANGUAGE));
+        addLanguageButton.setTooltipText(loc.getValue(LL_L.LABEL_ADD_LANGUAGE));
 
         headerLayout.add(languageCombo, addLanguageButton);
         headerLayout.setFlexGrow(1, languageCombo);

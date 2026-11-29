@@ -2,8 +2,8 @@ package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
-import com.github.enerccio.lingollm.domain.model.ExtendableEntity;
-import com.github.enerccio.lingollm.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import com.google.gson.JsonObject;
 import jakarta.persistence.*;

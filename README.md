@@ -14,8 +14,9 @@ The manual is at **[enerccio.github.io/LingoLLM](https://enerccio.github.io/Ling
 > extensions, interface languages) and so are the language profiles and the data model of free chats. There is no chat
 > or lesson screen yet, see [TODO.md](TODO.md).
 
-LingoLLM shares its platform with [Marginalia](https://github.com/Enerccio/Marginalia), a tool for writing long fiction
-with LLMs, and grew out of the first prototype of the learning side (LLLLM).
+LingoLLM is built on [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons), the platform it shares with
+[Marginalia](https://github.com/Enerccio/Marginalia), a tool for writing long fiction with LLMs, and grew out of the
+first prototype of the learning side (LLLLM).
 
 ## Features
 
@@ -70,7 +71,7 @@ lingollm --no-browser --no-tray
 For several users or access from other devices.
 
 ```sh
-git clone https://github.com/Enerccio/LingoLLM.git
+git clone --recurse-submodules https://github.com/Enerccio/LingoLLM.git
 cd LingoLLM
 docker compose up -d
 ```
@@ -90,16 +91,17 @@ The image reports its health to Docker (`docker ps` shows `healthy` once LingoLL
 back and LingoLLM does not start, but one that went through stays, and an older version refuses the migrated database.
 So before changing the structure of an existing database LingoLLM saves a copy in `db-backups` (the last three are
 kept, listed in *Admin → Database Backups*). It's still wise to make your own database backup first, then
-`git pull && docker compose up -d --build` (or `docker compose pull && docker compose up -d` with the prebuilt image).
+`git pull && git submodule update --init && docker compose up -d --build` (or `docker compose pull && docker compose up -d` with the prebuilt image).
 
 ### Build from source
 
-Requirements: JDK 25 or newer and Maven 3.9+. Node.js for the frontend is downloaded by the build.
+Requirements: JDK 25 or newer and Maven 3.9+. Node.js for the frontend is downloaded by the build. The platform
+([llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons)) and the extensions are git submodules: clone with
+`--recurse-submodules` or run `git submodule update --init`.
 
 ```sh
-cd lingollm
-mvn package               # deployable WAR (Vaadin production mode) in target/, runs the tests
-mvn package -Pdesktop     # desktop app for the current OS in target/desktop/ (see the desktop profile in pom.xml)
+mvn package               # in the root: the platform, the WAR (lingollm/target/), the extensions; runs the tests
+mvn package -Pdesktop     # also the desktop app for the current OS in lingollm/target/desktop/
 ```
 
 The Docker image is built from source by `docker compose build`.
@@ -113,7 +115,9 @@ model. *Test Connection* checks the connection and lists the models the provider
 ## Extensions
 
 Extensions are OSGi bundles (JAR files). Administrators install them in *Admin → Extensions*; they are stored in
-`~/.lingollm/extensions`. The only plugin included is the Gemma 4 tools fix (`lingollm/plugins`); how to write one is described in the
+`~/.lingollm/extensions`. The extensions that come with LingoLLM (the Gemma 4 tools fix, Anthropic, Gemini and Grok
+providers...) are those of [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions)
+(the folder of the same name, built by `mvn package` in the root); how to write one is described in the
 [developer manual](manual/developer/plugins/index.md).
 
 The extension API is not frozen in 1.0: extensions are built for one LingoLLM version, and LingoLLM refuses to start

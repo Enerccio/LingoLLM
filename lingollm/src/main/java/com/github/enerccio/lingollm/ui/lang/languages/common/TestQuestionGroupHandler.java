@@ -1,10 +1,12 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common;
 
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestionGroup;
 import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
 import com.github.enerccio.lingollm.domain.service.TestService;
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
@@ -73,7 +75,7 @@ public class TestQuestionGroupHandler<DATA_CLASS extends TestQuestionGroupData> 
      */
     public final Component render() {
         Div content = new Div();
-        content.addClassName(CssStyles.TEST_QUESTION);
+        content.addClassName(LingoLLMCssStyles.TEST_QUESTION);
         LanguageString instructions = getGroupData().getInstructions();
         if (instructions != null) {
             content.add(new LanguageStringComponent(instructions));

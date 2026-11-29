@@ -1,16 +1,17 @@
 FROM maven:3.9-eclipse-temurin-25 AS builder
 
-WORKDIR /build/lingollm
+WORKDIR /build
 
-# Cache dependencies (the application's POM inherits from the parent POM in the repository root)
-COPY pom.xml /build/pom.xml
-COPY lingollm/pom.xml .
-RUN mvn dependency:go-offline -B
-
-# Copy source code and build the application
-COPY lingollm/src ./src
-COPY .git /build/.git
-RUN mvn clean package -DskipTests
+# the parent POM aggregates the platform (submodule llm-vaadin-commons), the application and the extensions (submodule
+# llm-vaadin-commons-extensions): Maven reads every module's POM, so all three come in; only the application and the
+# platform it needs are built. The submodules must be checked out (git submodule update --init)
+COPY pom.xml .
+COPY llm-vaadin-commons ./llm-vaadin-commons
+COPY llm-vaadin-commons-extensions ./llm-vaadin-commons-extensions
+COPY lingollm/pom.xml ./lingollm/pom.xml
+COPY lingollm/src ./lingollm/src
+COPY .git ./.git
+RUN mvn -B clean package -DskipTests -pl lingollm -am
 
 FROM jetty:12-jdk25-eclipse-temurin
 

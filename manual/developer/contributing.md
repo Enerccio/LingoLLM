@@ -118,9 +118,10 @@ There is no formatter configuration in the repository; match the code around you
   are detached; reload them through the service before changing them.
 - **The current user** comes from the session-scoped `User` bean; services check ownership (`findForUser`) - the UI
   must not be the only thing protecting other users' data.
-- **UI text** is never hard-coded: add a key to `loc/L.java` and the text to `loc/LocalizationBundleEN.java` (and to
-  the bundles of other languages, if any; a language without the key shows the English text), and
-  use `loc.getValue(L.KEY)` (see [User interface](ui.md#text)).
+- **UI text** is never hard-coded: reuse a key of the platform's `L` when it has the English text, otherwise add a key
+  to `loc/LL_L.java` and the text to `loc/LingoLLMLocalizationBundleEN.java` (and to the bundles of other languages, if
+  any; a language without the key shows the English text), and use `loc.getValue(LL_L.KEY)` (see
+  [User interface](ui.md#text)).
 - **Threads**: long work runs off the UI thread, and UI updates go through `ui.access(...)` (see
   [Background work and push](ui.md#background-work-and-push)).
 - **Extension points**: methods that extensions decorate are `@Extendable`, and each of them declares its signature
@@ -129,11 +130,15 @@ There is no formatter configuration in the repository; match the code around you
   plugins you know of and mention the change in the pull request (see
   [The public API](plugins/extendable.md#the-public-api) and
   [Keeping hooks working](plugins/extendable.md#keeping-hooks-working)).
-- **Schema**: every entity change comes with a migration; Hibernate only validates the schema.
+- **Schema**: every entity change comes with a migration (before 1.0.0: a change of `V1__initial.sql`); Hibernate only
+  validates the schema.
+- **Platform**: what is not about learning languages (users, AIs, settings, trash, extensions, generic UI) belongs in
+  [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons), not here. A change there is a pull request to
+  that repository, and the submodule is moved to its commit here.
 
 ### Tests
 
-Use JUnit Jupiter and AssertJ, the [test bases](testing.md#test-bases) and the fake LLM server; no real network calls.
+Use JUnit Jupiter and AssertJ, [`LingoLLMTestBase`](testing.md#lingollmtestbase) and the fake LLM server; no real network calls.
 See the [checklist for a new test](testing.md#checklist-for-a-new-test).
 
 ## Documentation
@@ -159,5 +164,7 @@ The manual you are reading is in `manual/` (Markdown for [Retype](https://retype
 
 New features that not every user needs - and anything experimental - are often better as an extension than as a
 change to the core. An extension can be developed and released on its own, and doesn't need a pull request at all. If
-you want it bundled with LingoLLM in `lingollm/plugins/`, open an issue first. See
+it uses only the platform, it belongs in
+[llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) (the submodule of the same
+name), where every application on the platform can use it; open an issue first. See
 [Plugin development](plugins/index.md) and the [example plugin](plugins/example.md).

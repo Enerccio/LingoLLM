@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -185,21 +185,23 @@ from source (<a href="../building/">Building from source</a>) and know a little 
             </svg>
         </div>
         <div class="pr-5 ml-3 w-full">
-<p>One plugin comes with LingoLLM, <code translate="no" v-pre>lingollm/plugins/gemma4toolsfix</code>, the smallest example (a tool role resolver). The mechanism is the one of <a href="https://github.com/Enerccio/Marginalia">Marginalia</a>,
-which has eleven plugins; their code is a good source of patterns, but they hook into Marginalia&#x27;s classes.</p>
+<p>The mechanism is the one of the platform, <a href="https://enerccio.github.io/llm-vaadin-commons/extensions/">llm-vaadin-commons</a>.
+The extensions that come with LingoLLM are those of the submodule <code translate="no" v-pre>llm-vaadin-commons-extensions</code> (the Gemma 4 tools
+fix is the smallest example, a tool role resolver; Anthropic, Gemini and Grok add inference providers). They use only
+the platform, so they work in every application on it; a plugin that uses LingoLLM&#x27;s classes is tied to LingoLLM.</p>
         </div>
     </div>
 </div>
 <h2 id="how-a-plugin-plugs-in">How a plugin plugs in</h2>
 <div class="overflow-hidden mb-6 py-4 dark:px-5 dark:bg-white rounded-md"><pre translate="no" class="mermaid w-full">flowchart LR
     subgraph Bundle[&quot;Plugin JAR (OSGi bundle)&quot;]
-        Act[&quot;BundleActivator&quot;] --&gt;|registers| Ext[&quot;LingoLLMExtension&quot;]
+        Act[&quot;BundleActivator&quot;] --&gt;|registers| Ext[&quot;ApplicationExtension&quot;]
         Ext --&gt; Dec[&quot;ExtensionDecorators&quot;]
     end
     subgraph App[&quot;LingoLLM&quot;]
         Osgi[&quot;OsgiService&lt;br/&gt;(Apache Felix)&quot;]
         ES[&quot;ExtensionService&quot;]
-        UI[&quot;@Extendable UI classes&lt;br/&gt;(instrumented)&quot;]
+        UI[&quot;@Extendable UI classes&lt;br/&gt;(woven at build time)&quot;]
         Ent[&quot;entities&lt;br/&gt;attributes JSON&quot;]
     end
     Osgi --&gt;|onExtensionLoad| Ext
@@ -211,8 +213,8 @@ which has eleven plugins; their code is a good source of patterns, but they hook
 gets general mechanisms and the whole application to use them on:</p>
 <retype-table copy-text="| Mechanism | What it gives you | Page |
 |---|---|---|
-| **Bundles** | Loading, unloading, the `LingoLLMExtension` lifecycle, access to every Spring service through `@Configurable`. | [Plugin basics](overview.md) |
-| **`@Extendable` hooks** | Code that runs before and after *any* method of an instrumented UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value. | [@Extendable hooks](extendable.md) |
+| **Bundles** | Loading, unloading, the `ApplicationExtension` lifecycle, access to every Spring service through `@Configurable`. | [Plugin basics](overview.md) |
+| **`@Extendable` hooks** | Code that runs before and after *any* method of a woven UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value. | [@Extendable hooks](extendable.md) |
 | **Extended attributes** | A JSON object on every data entity where a plugin keeps its data - saved with the entity, included in backups, no schema change. | [Extended attributes](extended-attributes.md) |
 | **Languages and styles** | `ExtensionHasLocalization` adds languages of the interface, `ExtensionHasCss` adds CSS to the pages. | [Plugin basics](overview.md#extension-events), [Extending the UI](ui-extensions.md#styles-of-a-plugin) |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -227,12 +229,12 @@ gets general mechanisms and the whole application to use them on:</p>
 <tbody>
 <tr>
 <td><strong>Bundles</strong></td>
-<td>Loading, unloading, the <code translate="no" v-pre>LingoLLMExtension</code> lifecycle, access to every Spring service through <code translate="no" v-pre>@Configurable</code>.</td>
+<td>Loading, unloading, the <code translate="no" v-pre>ApplicationExtension</code> lifecycle, access to every Spring service through <code translate="no" v-pre>@Configurable</code>.</td>
 <td><a href="overview/">Plugin basics</a></td>
 </tr>
 <tr>
 <td><strong><code translate="no" v-pre>@Extendable</code> hooks</strong></td>
-<td>Code that runs before and after <em>any</em> method of an instrumented UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value.</td>
+<td>Code that runs before and after <em>any</em> method of a woven UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value.</td>
 <td><a href="extendable/">@Extendable hooks</a></td>
 </tr>
 <tr>

@@ -1,8 +1,10 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.lingollm.loc.LL_L;
+
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Div;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +28,7 @@ public class FreeChatComponent implements LanguageUIComponent {
 
     @Override
     public String getName() {
-        return loc.getValue(L.LABEL_FREE_CHAT);
+        return loc.getValue(LL_L.LABEL_FREE_CHAT);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
+
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageRepository;
 import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
@@ -10,7 +12,7 @@ import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;

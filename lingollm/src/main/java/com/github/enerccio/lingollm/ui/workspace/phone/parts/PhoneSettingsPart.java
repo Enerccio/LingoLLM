@@ -1,10 +1,10 @@
 package com.github.enerccio.lingollm.ui.workspace.phone.parts;
 
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.domain.traits.APILocals;
-import com.github.enerccio.lingollm.domain.traits.APIReturn;
-import com.github.enerccio.lingollm.domain.traits.Extendable;
-import com.github.enerccio.lingollm.domain.traits.PublicAPI;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.traits.APILocals;
+import com.github.enerccio.llm.commons.domain.traits.APIReturn;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.parts.UserPart;
 import com.vaadin.flow.component.Component;

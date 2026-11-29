@@ -3,18 +3,15 @@ label: Domain model
 order: 960
 covers:
   - lingollm/src/main/java/com/github/enerccio/lingollm/domain/model
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/traits
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/listener
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/security/model
-  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/impl/CleanupServiceImpl.java
+  - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/impl/ChatTrashPolicy.java
   - lingollm/src/main/java/com/github/enerccio/lingollm/domain/service/impl/LanguageBoundServiceImpl.java
 ---
 
 # Domain model
 
 The entities LingoLLM stores, how they relate, and the rules every entity follows: identity, ownership, soft
-delete, extended attributes and cleanup. Entities are in `domain/model/` (base classes), `domain/model/impl/` and
-`domain/security/model/User.java`. How the tables are created and changed is in [Database & migrations](database.md).
+delete, extended attributes and cleanup. LingoLLM's entities are in `domain/model/` and `domain/model/impl/`; the base
+classes and the platform's entities (`User`, `AI`, `Setting`...) are in the platform (`com.github.enerccio.llm.commons`). How the tables are created and changed is in [Database & migrations](database.md).
 
 ## Names in code and UI
 
@@ -26,7 +23,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Languages` (enum) | - | Language (the template of a profile) |
 | `FreeChat`, `FreeChatMessage` | `free_chats`, `free_chat_messages` | Free chat, message |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
-| `AI`, `OpenAICompatible` | `ais`, `ais_openaicompat` | Inference provider |
+| `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
 | `Setting`, `AppSettings`, `UserSetting` | `settings` | Settings page, admin settings |
 | `User` | `users` | User |
@@ -121,13 +118,13 @@ classDiagram
 
 **Soft delete.** `delete(entity, false)` - the normal delete - only sets `deleted = true`. All finder queries skip
 deleted rows, so to the application the entity is gone, but the row stays and other rows can still point at it. The
-administrator's *Cleanup* page later purges deleted rows that nothing needs any more (see [Cleanup references](#cleanup-references)).
+administrator's *Cleanup* page later purges deleted rows that nothing needs any more (see [Cleanup references](https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references)).
 `delete(entity, true)` removes the row right away; it is used where nothing can reference the row, e.g. replaced
 messages during a backup restore.
 
 **A soft delete takes the dependent rows with it.** The services whose entities own other rows override `delete` and,
 when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OWNS` rows of the
-[cleanup references](#cleanup-references)), so the trash and the cleanup see the whole group deleted:
+[cleanup references](https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references)), so the trash and the cleanup see the whole group deleted:
 
 | Deleted | Also deleted |
 |---|---|
@@ -242,7 +239,7 @@ user. `BaseLanguageDefinitionService.createTest` writes a test in phases and `cr
 `spreadLevels`). The requests are grouped by their kind and cut into batches of at most three of one kind (the schema has no choice between kinds, and the questions keep their places); for each batch the generic prompt of `LanguageDefaults`
 (`getCreateTestPrompt`) is rendered with `TemplateService.processTemplate` (Handlebars; `{{kinds}}` the description each handler gives of its kind, `{{questions}}` is the JSON list
 of the batch, `{{previous}}` the questions written so far, `{{problems}}` what was wrong with the last answer), and
-`InferenceService.infer` is called with the schema of the kinds in the batch and exactly three items. The answer is
+the platform's `InferenceService.stream` is called with the schema of the kinds in the batch and exactly three items. The answer is
 checked (schema, the kind and order asked for, `setLlmData` of the handler, the rules of the language); a batch that fails
 is asked again up to `MAX_ATTEMPTS` times, then the test fails. A language whose texts need more than the plain text
 (Japanese: furigana) has a second pass: after a batch is accepted, the texts that `needsAnnotation` go to the model with the
@@ -256,7 +253,7 @@ as in the table above, hard or soft, with bulk statements.
 `FreeChatMessage` attachments are **loose**: the JSON holds `ImageAttachment(resource uuid, caption)`, there is no foreign key to `Resource`,
 so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a
 tree through `parent` like the parts of a Marginalia story; deleting a message permanently moves its children to its parent
-(`CleanupServiceImpl.moveChildrenOfMessages`). `FreeChatMessageService.findByChat` lists the messages of a chat, oldest first.
+(`ChatTrashPolicy`). `FreeChatMessageService.findByChat` lists the messages of a chat, oldest first.
 
 ### The language of the session
 
@@ -270,176 +267,29 @@ The last profile is also stored in `UserSetting.lastLanguage` so the next login 
 private Language currentLanguage; // session bean, id is null until a profile is selected
 ```
 
-Background threads have no session, see [Threads and push](architecture.md#threads-and-push): the proxy resolves only in a
+Background threads have no session, see [Background work and push](ui.md#background-work-and-push): the proxy resolves only in a
 request or after `ThreadCopyRequestAttributes`.
 
-## Inference providers
+## The platform's entities
 
-They use joined inheritance: a base table with the common fields and one table per type. Today there is one type.
+`User`, `Permission`, `AI` (inference providers, `OpenAICompatible` and the AIs of extensions), `Usage` (tokens a user
+used with an AI) and the limits of shared AIs, `Setting` / `AppSettings`, `Resource` and the cleanup and trash
+machinery are the platform's: see [Entities and services](https://enerccio.github.io/llm-vaadin-commons/entities-and-services/)
+and [Models and inference](https://enerccio.github.io/llm-vaadin-commons/models/). What LingoLLM adds to them:
 
-### `AI` / `OpenAICompatible` (inference provider)
-
-| Field | Stored | |
-|---|---|---|
-| `aiType` | column (ordinal) | `AIType.OPEN_AI_COMPATIBLE`. `InferenceServices` picks the implementation by this type. |
-| `name` | column | |
-| `maxContext`, `maxCompletionTokens` | columns | Context size and maximum response tokens of the model. |
-| `shared` | column (indexed with `deleted`) | An AI of an administrator that every user can use: `AIRepository`'s `findAll(user)`, `findAllIds(user)` and `findByUuid` return the user's own AIs and the shared ones, so `findAllForUser()` / `findForUser(uuid)` see them, as do backup restore and the model combos. Only the owner changes or deletes it and only an administrator sets the flag (`AIServiceImpl`, server side; the UI hides edit, delete and the API key from others). Real column because the lookups filter on it. |
-| `enabledReasoning`, `reasoningEffort` | columns | Reasoning settings. |
-| `needsJailbreak`, `jailbreak` | columns | Text put before the system prompt. |
-| `uri`, `model`, `modelName`, `apiKey` | columns (`ais_openaicompat`) | Base URL, the model id sent to the API, its label in the model list, the API key (encrypted, see [Encrypted columns](database.md#encrypted-columns)). |
-| `additionalParameters` | JSON (`additionalParameters_*`) | Extra fields added to every request; they win over the settings LingoLLM sends. |
-| `requestTimeoutSeconds`, `maxRetries` | JSON | Wait for the API (read timeout) and retries of a request; `null` = the defaults of `OpenAICompatibleInferenceService` (300 s, 2 retries). |
-
-### `Usage` (tokens used with an AI)
-
-One row per AI and user (`owner`), unique on `(ai_id, userId)`: a personal AI has one, a shared AI one for everybody who
-uses it. Counts what the user used, and since the last reset for the user's limit on the AI (below).
-
-| Field | Stored | |
-|---|---|---|
-| `ai` | column `ai_id` | `@ManyToOne`, `OWNED_BY` the AI for cleanup. |
-| `prefillTokens` | column | Tokens sent to the model (the prompt). |
-| `generatedTokens` | column | Tokens the model generated, reasoning included. |
-| `requests`, `lastUsed` | columns | Number of requests added up, time of the last one. |
-| `periodPrefillTokens`, `periodGeneratedTokens` | columns | Tokens sent / generated since the last reset of the user's token limit. Counted only while the user has a `TOKEN_LIMIT` (otherwise set to 0); stale when `lastUsed` is before the start of the current period. |
-
-All are real columns: they are added up in SQL (`UsageRepository.add`, `UPDATE ... SET x = x + :n`), not read and saved, so parallel
-requests don't lose counts. `UsageService.record(ai, prefill, generated)` is the way to count: it adds to the row of the
-current user, creating it on first use (under a lock held until the commit, so two first uses can't both insert), and
-never throws. `findAllForAI(ai)` lists every user's usage for the owner of the AI or an administrator; `findAllUsages()` lists all of them, administrators only (the
-**Usage per user** dialog of the Models tab).
-
-`OpenAICompatibleInferenceService` calls `UsageService.record` when a `stream` or `infer` ends, see [Inference](services.md#inference).
-
-#### Limits of the users of a shared AI
-
-`AI.limits` is an `@ExtendedAttribute` string holding a JSON object: the `AILimit` of each user under the user's uuid
-(`strategy` `LimitStrategy` UNLIMITED / TOKEN_LIMIT / NOT_AVAILABLE, `resetStrategy` `ResetStrategy` DAILY / WEEKLY / MONTHLY,
-and `prefillTokens`, `generatedTokens`, `totalTokens`, each null for unlimited). `AILimits` reads and writes it; a user
-without an entry is not limited. These are only the *settings* and they are set by the owner (an administrator). What a user
-*used* is not in this JSON on purpose: it changes with every request, from the thread of any user, and `AIService.save` is
-for the owner and would lose parallel updates, so it is in the two `period*` columns of the user's `Usage`, added up in SQL
-like the other counters.
-
-The reset is lazy. `ResetStrategy.periodStart(now)` is the start of the calendar day / week (from Monday) / month in the
-server's time zone. `UsageService.add` (under `record`) of a user with a `TOKEN_LIMIT` first runs
-`UsageRepository.resetPeriod` (zeroes the period counters when `lastUsed` is before the period start) and then adds; for a
-user without one it zeroes them. `AILimitService.getStatus` does not write: it reports 0 used when `lastUsed` is before the
-period start. `LimitStatus.block(promptTokens)` is the first reached of the sent, generated and total limits, or NOT_AVAILABLE. The
-prompt is known before the request, so a request is refused when the sent (or total) counter is at its limit or the
-estimated prompt (`approximatePromptTokens`, our count) would take it over; the generated counter is only compared with its
-limit, so the last response can go over - unless `AILimit.hardGeneratedLimit` is set: then the generated counter plus the
-response the request reserves (the AI's `maxCompletionTokens`; 0 when
-there is none) has to fit into the generated limit. The hard flag does not apply to the total limit. `AILimit.validate()` rejects negative numbers and, when all three are
-set, sent plus generated below the total (the total could never be reached).
-
-!!!warning Enum columns
-`AI.aiType` is stored as an **ordinal**: add new values only at the end of `AIType`, never reorder them. All other enums
-(`AI.reasoningEffort`, `Language.language`...) are stored by **name**: renaming a value breaks existing data.
-!!!
-
-## Settings
-
-`Setting` is one table (`settings`) for all settings classes, with the class name in `DTYPE` and in `key`. Almost all
-values are extended attributes.
-
-| Class | Owner | Contains |
-|---|---|---|
-| `AppSettings` | none (one per installation) | Data versions (`dbVersion`, `appVersion`), the database backup schedule (`backupScheduleEnabled`, `backupSchedule`, `backupKeep`, `lastScheduledBackup`, `backupScheduleChanged`), `userAisAllowed` (users who are not administrators can create AIs, default and `null` = yes; `AIService.setUserCreationAllowed`, checked in `AIServiceImpl.save` for new AIs only, existing ones stay editable). |
-| `UserSetting` | each user | The default model (id, `@CleanupReference(WEAK)`), the last language profile (`lastLanguage`, id, `WEAK`) and the code of the language of the UI (`language`, see [Localization](architecture.md#localization)). |
-
-`SettingService.getOrCreate(UserSetting.class)` returns the current user's settings, creating them on first use;
-`getOrCreateApp(AppSettings.class)` the installation's. Extensions keep their settings in the `attributes` of
-`UserSetting` (Reviewer and Side Query profiles do).
-
-## Users
-
-`User` extends `BaseEntity` directly - it has no owner and no extended attributes.
-
-| Field | |
-|---|---|
-| `login` | Unique login name. |
-| `fullName` | Display name. |
-| `passwordHash` | Password hash (`UserServiceImpl`). |
-| `savedLogins` | The *Save login* tokens as text, one `identifier;hashedSecret;created;lastAccess` entry per login, separated by `\|` (`PersistedLoginInfo`, read and written by `UserServiceImpl`). |
-| `isAdmin` | Administrator. |
-| `failedLogins`, `lockedUntil` | Login back-off: consecutive failed logins and the time (epoch milliseconds, `0` = not locked) until which the account refuses logins. Real columns (V7), reset by a successful login, a password change or clear and the administrator's unlock. A separate, in-memory limit per client address is kept by `UserServiceImpl`, not on the entity. |
-
-The current user of a session is the session-scoped `user` bean (see [Architecture](architecture.md#spring-wiring)),
-which holds a copy of the logged-in user's id, login and name - load the entity through `UserService` when you need
-more.
-
-## Resources
-
-`Resource` (`resources`, an `OwnedEntity`) is an uploaded file, for example an image attached to a chat message
-(`FreeChatMessage.getAttachments()`, see [Extended attributes](#extendableentity---extended-attributes)).
-
-| Field | |
-|---|---|
-| `path` | File name in the user's `images` folder (images) or `resources` folder (other files) of the data folder. The files are stored by content: uploading the same bytes again reuses the file. |
-| `hash` | Hash of the content; with the owner it is the key for that deduplication (`ix_resources_user_hash`). |
-| `mimeType`, `originalName` | Detected content type and the name the file was uploaded with. |
-| `objectId`, `clazz` | Loose link to the object that uses the file (class name and id). Bookkeeping for the Resources tab only - not a cleanup reference, the object may be gone. |
-
-Deleting a resource is a soft delete like any other; files are never deleted from disk.
-
-## Cleanup references
-
-Soft-deleted rows are purged by `CleanupService` (*Admin → Cleanup*, administrators only: every method calls `AdminGuard.requireAdmin()`). Before purging, it builds a graph of all
-references between rows and decides what may go. Each reference has a policy (`@CleanupReference`, in
-`domain/traits/`):
-
-| Policy | Meaning | Used for |
-|---|---|---|
-| `STRONG` (default) | The referenced row can't be purged while the reference exists. | (none yet) |
-| `OWNED_BY` | The referencing row belongs to the referenced one and is purged with it. | `LanguageBoundEntity.language`; `FreeChatMessage.parentChat`, `.parent`; `Usage.ai`; every `owner` |
-| `OWNS` | The referenced row belongs to the referencing one and is purged with it, unless referenced elsewhere. | (none yet) |
-| `WEAK` | The reference doesn't block the purge; it is cleared when the referenced row goes. | `UserSetting.defaultModel`, `.lastLanguage` |
-
-JPA associations are found automatically from the Hibernate metamodel and default to `STRONG`. Plain id fields
-pointing to other entities ("soft references", including extended attributes) are only seen when annotated with
-`target = SomeEntity.class` or, for polymorphic ones, `targetClassField = "clazz"`. On an entity class,
-`field = "..."` sets the policy of an inherited field (`OwnedEntity` makes `owner` `OWNED_BY`, so a deleted user
-is purged together with everything they own).
-
-### Trash
-
-The same reference model drives the trash (`TrashService`, implemented by `CleanupServiceImpl`; *Trash* tab and
-*Admin → Cleanup*). It lists the soft-deleted rows of every root entity that is an `OwnedEntity` (`AI` stands for
-its subclasses) with narrow projections - the `extendedContent` blob is only read by `getExtendedContent`, which
-pretty-prints it - and restores them with a bulk `UPDATE ... SET deleted = false, modification = now`, so no entity
-listener runs and extended attributes stay untouched. Before it restores, it looks up the *parents* of the selected rows:
-
-| Reference | Parent |
-|---|---|
-| `STRONG`, `OWNED_BY` held by the row | the referenced row (`FreeChatMessage.parentChat`, `LanguageBoundEntity.language`, `owner`...) |
-| `OWNS` held by another row | that row |
-| `WEAK` | none, purge clears it anyway |
-
-When a parent is deleted and not part of the same selection, nothing is restored and the result lists the blockers.
-A deleted owner counts as a parent, so the objects of a deleted user can't be restored.
-
-The restore is the reverse of the [soft delete cascade](#baseentity---identity-and-soft-delete): the selection is first
-extended with the deleted rows it owns (`OWNED_BY` rows pointing at a selected row, rows a selected row `OWNS`,
-repeatedly), so restoring a language profile brings back its chats and messages, and `RestoreResult.getRestored()` counts
-them too. It can't tell a row that was deleted together with its owner from one deleted on its own earlier, so the latter
-comes back as well. A restored message whose children were moved to its parent (a permanent delete) does not get them back.
-
-`TrashService.deletePermanently` removes deleted rows for good, for the *Delete Permanently* button of `TrashGrid`. It is
-limited to `getPermanentlyDeletableTypes()` (`FreeChatMessage`; anything else raises `IllegalArgumentException`) so a user
-can't purge a whole profile, and checks ownership like `restore`. It runs the purge of the cleanup (`executePurge`) on the
-selection; a block by a `CleanupContributor` (or any other row that would have to go) makes the whole call return
-`DeleteResult.getBlocked()` and roll back. Before that, `moveChildrenOfMessages` moves the children of the selected
-messages - deleted ones too - to the nearest ancestor that is not selected, with bulk updates, so removing a chain of
-messages keeps the messages below it connected.
-
-So a deleted provider that something still uses shows up as *blocked* on the Cleanup page, while a deleted language
-profile takes its chats and messages with it.
-
-Because the soft delete deletes the owned rows too, they are purge roots of their own. A root whose owner (`OWNED_BY`,
-directly or through other rows) is blocked is *held back*: it stays, is not listed as blocked itself and is not
-counted as purgeable, so a blocked chat that is still restorable keeps its messages.
+- **`UserSetting`** extends the platform's `BaseUserSetting` (default model, theme, language of the interface) with
+  `lastLanguage` (the id of the last language profile, `@CleanupReference(WEAK)`), so the next login opens it. It is
+  the setting class of the platform's `SettingService` (`userSettingClass` in `services-config.xml`), so
+  `settingService.getOrCreate(UserSetting.class)` returns it.
+- **Permissions.** Whether a user who is not an administrator may create AIs is the per-user permission
+  `PermissionType.CREATE_AI` (Admin → Users → *Permissions*), not an installation-wide setting.
+- **Cleanup references.** `LanguageBoundEntity.language`, `FreeChatMessage.parentChat` and `.parent` and the parents of
+  the tests are `OWNED_BY`: deleting a language profile deletes (and purging it purges) its chats, messages and tests.
+  `UserSetting.lastLanguage` is `WEAK`.
+- **Trash.** Free chat messages can be deleted for good from the trash: `ChatTrashPolicy` (a `TrashPolicy` bean)
+  names `FreeChatMessage` as permanently deletable and, before the delete, moves the replies of the selected messages -
+  deleted ones too - to the nearest ancestor that is not selected, so removing a chain of messages keeps the messages
+  below it connected. A restored message whose replies were moved does not get them back.
 
 ## Adding a field or an entity
 
@@ -447,8 +297,8 @@ counted as purgeable, so a blocked chat that is still restorable keeps its messa
 
 1. Decide where it lives. Prefer an extended attribute (`@ExtendedAttribute @Transient`) - no migration, backed up
    automatically. Use a column only when you need to query, sort or join on it.
-2. For a column: add a Flyway migration (see [Database & migrations](database.md)); Hibernate validates the schema on
-   start. Extend the backup / restore code if the value should survive a backup.
+2. For a column: change `V1__initial.sql` (before 1.0.0) or add a migration (see [Database & migrations](database.md));
+   Hibernate validates the schema on start. Extend the backup / restore code if the value should survive a backup.
 3. For a reference to another entity: think about its cleanup policy and annotate it if `STRONG` isn't right.
    Soft references (ids) must be annotated with `target` or `targetClassField`, otherwise cleanup may purge the
    referenced row.
@@ -460,8 +310,8 @@ counted as purgeable, so a blocked chat that is still restorable keeps its messa
 
 1. Extend `ExtendableEntity` (or `OwnedEntity` if it never needs extended data) and annotate the references.
 2. List the class in `src/main/webapp/config/persistence.xml` - unlisted classes are ignored.
-3. Write a Flyway migration creating the table, its `<table>_SEQ` table and indexes.
+3. Create the table, its `<table>_SEQ` table and indexes in `V1__initial.sql` (before 1.0.0) or a new migration.
 4. Add a repository (`JpaExtendableRepository` subclass) and a service (`ExtendableServiceImpl` subclass), and
-   define both beans in `services-config.xml`.
+   define both beans in `services-config.xml`. Name it for the trash in `LingoLLMLocalizationImpl` (`putDomainObject`).
 5. Add a CRUD test based on `ExtendableCrudContract` (see [Testing](testing.md)).
 6. If it belongs to a language profile, extend `LanguageBoundEntity`, use `JpaLanguageBoundRepository` and `LanguageBoundServiceImpl`.

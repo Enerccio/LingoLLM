@@ -4,8 +4,8 @@ import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestionGroup;
 import com.github.enerccio.lingollm.domain.repository.TestQuestionGroupRepository;
 import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
-import com.github.enerccio.lingollm.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 
 import java.util.List;
 

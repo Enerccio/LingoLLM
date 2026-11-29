@@ -1,9 +1,12 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
-import com.github.enerccio.lingollm.loc.L;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.impl.SingleChoiceHandler;
@@ -70,8 +73,8 @@ public class KanjiReadingHandler extends SingleChoiceHandler<KanjiReadingData> {
         Div content = new Div(sentence);
         if (StringUtils.isNotBlank(data.getTargetKanji())) {
             Span target = new Span(data.getTargetKanji());
-            target.addClassName(CssStyles.KANJI_TARGET);
-            Div question = new Div(new Span(loc.getValue(L.LABEL_READING_OF) + ": "), target);
+            target.addClassName(LingoLLMCssStyles.KANJI_TARGET);
+            Div question = new Div(new Span(loc.getValue(LL_L.LABEL_READING_OF) + ": "), target);
             question.addClassName(CssStyles.TEXT_CENTER);
             content.add(question);
         }

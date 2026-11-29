@@ -1,8 +1,10 @@
 package com.github.enerccio.lingollm.domain.model;
 
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
+
 import com.github.enerccio.lingollm.domain.model.impl.Language;
-import com.github.enerccio.lingollm.domain.traits.CleanupReference;
-import com.github.enerccio.lingollm.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;

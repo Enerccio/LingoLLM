@@ -2,3 +2,5 @@ lingollm/target/
 .idea/
 /data/
 /lingollm/node_modules/
+llm-vaadin-commons/target/
+llm-vaadin-commons-extensions/**/target/

@@ -5,7 +5,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 
-import com.github.enerccio.lingollm.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 

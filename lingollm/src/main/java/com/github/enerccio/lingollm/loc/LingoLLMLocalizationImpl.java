@@ -1,0 +1,30 @@
+package com.github.enerccio.lingollm.loc;
+
+import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
+import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
+import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.Test;
+import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
+import com.github.enerccio.lingollm.domain.model.impl.TestQuestionGroup;
+import com.github.enerccio.lingollm.domain.model.impl.TestQuestionResult;
+import com.github.enerccio.lingollm.domain.model.impl.TestResult;
+import com.github.enerccio.llm.commons.loc.LocalizationImpl;
+
+/**
+ * The localization of LingoLLM: the platform's {@link LocalizationImpl} with the texts of {@link LL_L} (the
+ * {@code texts} of the bean) and the names of LingoLLM's entities. The names of the learnable languages and of the
+ * CEFR levels are the {@code getLabel()} of their enums.
+ */
+public class LingoLLMLocalizationImpl extends LocalizationImpl {
+
+    public LingoLLMLocalizationImpl() {
+        putDomainObject(Language.class, LL_L.LABEL_LANGUAGE_PROFILE);
+        putDomainObject(FreeChat.class, LL_L.LABEL_FREE_CHAT);
+        putDomainObject(FreeChatMessage.class, LL_L.ENUM_DOMAIN_MESSAGE);
+        putDomainObject(Test.class, LL_L.ENUM_DOMAIN_TEST);
+        putDomainObject(TestQuestion.class, LL_L.ENUM_DOMAIN_TEST_QUESTION);
+        putDomainObject(TestQuestionGroup.class, LL_L.ENUM_DOMAIN_TEST_QUESTION_GROUP);
+        putDomainObject(TestResult.class, LL_L.ENUM_DOMAIN_TEST_RESULT);
+        putDomainObject(TestQuestionResult.class, LL_L.ENUM_DOMAIN_TEST_QUESTION_RESULT);
+    }
+}

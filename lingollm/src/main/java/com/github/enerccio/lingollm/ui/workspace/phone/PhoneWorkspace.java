@@ -1,21 +1,24 @@
 package com.github.enerccio.lingollm.ui.workspace.phone;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.domain.security.model.User;
-import com.github.enerccio.lingollm.domain.security.service.UserService;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.dialogs.UserDialog;
-import com.github.enerccio.lingollm.ui.widgets.LanguageSelector;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
+import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
 import com.github.enerccio.lingollm.ui.workspace.DesktopWorkspace;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.lingollm.ui.workspace.parts.LanguagePart;
 import com.github.enerccio.lingollm.ui.workspace.parts.ResourcesPart;
 import com.github.enerccio.lingollm.ui.workspace.phone.parts.*;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -87,10 +90,10 @@ public class PhoneWorkspace implements Workspace {
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
         tabs.setWidthFull();
 
-        addTab(L.LABEL_LEARNING, languagePart);
-        addTab(L.LABEL_SETTINGS, settingsPart);
-        addTab(L.LABEL_MODELS, aiPart);
-        addTab(L.LABEL_RESOURCES, resourcesPart);
+        addTab(LL_L.LABEL_LEARNING, languagePart);
+        addTab(LL_L.LABEL_SETTINGS, settingsPart);
+        addTab(LL_L.LABEL_MODELS, aiPart);
+        addTab(LL_L.LABEL_RESOURCES, resourcesPart);
         addTab(L.LABEL_TRASH, trashPart);
 
         tabs.addSelectedChangeListener(e -> {
@@ -115,11 +118,11 @@ public class PhoneWorkspace implements Workspace {
 
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "label", type = L.class),
+            parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "part", type = WorkspaceComponent.class)},
             locals = {@APILocals(name = "name", type = String.class),
                     @APILocals(name = "tab", type = Tab.class)})
-    private void addTab(L label, WorkspaceComponent part) throws Exception {
+    private void addTab(LocalizationKey label, WorkspaceComponent part) throws Exception {
         String name = loc.getValue(label);
         Tab tab = new Tab(name);
         tabs.add(tab);
@@ -181,7 +184,7 @@ public class PhoneWorkspace implements Workspace {
         footer.add(changePasswordButton);
 
         if (onLogout != null) {
-            logoutButton = new Button(loc.getValue(L.LABEL_LOGOUT), Solid.SIGN_OUT_ALT.create());
+            logoutButton = new Button(loc.getValue(LL_L.LABEL_LOGOUT), Solid.SIGN_OUT_ALT.create());
             logoutButton.setWidthFull();
             logoutButton.addClickListener(e -> onLogout.run());
             footer.add(logoutButton);

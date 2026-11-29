@@ -1,11 +1,13 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
+
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageBoundRepository;
 import com.github.enerccio.lingollm.domain.service.LanguageBoundService;
-import com.github.enerccio.lingollm.domain.traits.CommonTx;
-import com.github.enerccio.lingollm.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import org.springframework.beans.factory.annotation.Autowired;

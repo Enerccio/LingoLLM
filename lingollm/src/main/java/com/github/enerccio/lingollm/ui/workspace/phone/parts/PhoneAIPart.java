@@ -1,21 +1,23 @@
 package com.github.enerccio.lingollm.ui.workspace.phone.parts;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.lingollm.CssStyles;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
-import com.github.enerccio.lingollm.domain.model.impl.Usage;
-import com.github.enerccio.lingollm.domain.service.AIService;
-import com.github.enerccio.lingollm.domain.service.UsageService;
-import com.github.enerccio.lingollm.domain.traits.*;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
-import com.github.enerccio.lingollm.ui.dialogs.AIDialog;
-import com.github.enerccio.lingollm.ui.dialogs.AILimitInfoDialog;
-import com.github.enerccio.lingollm.ui.dialogs.AILimitsDialog;
-import com.github.enerccio.lingollm.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Usage;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.UsageService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.AIDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.AILimitInfoDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.AILimitsDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
@@ -63,7 +65,7 @@ public class PhoneAIPart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     public String getName() {
-        return loc.getValue(L.LABEL_MODELS);
+        return loc.getValue(LL_L.LABEL_MODELS);
     }
 
     @PublicAPI(from = "1.0.0",
@@ -77,7 +79,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         mainLayout.setPadding(true);
         mainLayout.setSpacing(true);
 
-        Button addModelButton = new Button(loc.getValue(L.LABEL_ADD_MODEL), Solid.PLUS.create(), event -> {
+        Button addModelButton = new Button(loc.getValue(LL_L.LABEL_ADD_MODEL), Solid.PLUS.create(), event -> {
             AIDialog dialog = new AIDialog();
             dialog.setOnSave(this::refreshGrid);
             dialog.create();
@@ -115,7 +117,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         textLayout.add(createLine(loc.getValue(L.LABEL_TYPE), loc.getValue(loc.getAIType(ai.getAiType()))));
         textLayout.add(createLine(loc.getValue(L.LABEL_NAME), ai.getName()));
         if (ai.isShared()) {
-            textLayout.add(createLine(loc.getValue(L.LABEL_SHARED), loc.getValue(L.LABEL_YES)));
+            textLayout.add(createLine(loc.getValue(LL_L.LABEL_SHARED), loc.getValue(L.LABEL_YES)));
         }
         textLayout.add(createLine(loc.getValue(L.LABEL_TOKENS_SENT), formatTokens(usages.get(ai.getId()) == null ? 0 : usages.get(ai.getId()).getPrefillTokens())));
         textLayout.add(createLine(loc.getValue(L.LABEL_TOKENS_GENERATED), formatTokens(usages.get(ai.getId()) == null ? 0 : usages.get(ai.getId()).getGeneratedTokens())));

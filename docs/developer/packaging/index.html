@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.845401330371">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849283593879">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.845401330371" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849283593879" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.845401330371" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.845401330371" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849283593879" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849283593879" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -217,14 +217,14 @@ For everyday builds see <a href="../building/">Building from source</a>.</p>
 </div>
 </retype-table>
 <h2 id="the-war">The WAR</h2>
-<p><code translate="no" v-pre>mvn package</code> in <code translate="no" v-pre>lingollm/</code> produces <code translate="no" v-pre>target/lingollm-1.0.0.war</code> (see
+<p><code translate="no" v-pre>mvn package</code> (in the root, or in <code translate="no" v-pre>lingollm/</code> with the platform installed) produces <code translate="no" v-pre>target/lingollm-1.0.0.war</code> (see
 <a href="../building/#building-the-application">Building the application</a>). The WAR always runs in Vaadin production mode:
 <code translate="no" v-pre>build-frontend</code> writes the production <code translate="no" v-pre>flow-build-info.json</code> into it, and a development one left in
 <code translate="no" v-pre>src/main/resources</code> is never packaged (see <a href="../building/#development-and-production-mode">Development and production mode</a>).</p>
 <p>One resource differs between a development build and a release build:</p>
 <retype-table copy-text="| File | Development | Release |
 |---|---|---|
-| `log4j.properties` | `src/main/resources/` - `com.github.enerccio` at `DEBUG` | `src/main/resources-release/` - everything at `INFO`, no chat content in the log |">
+| `logback.xml` | `src/main/resources/` - `com.github.enerccio` at `DEBUG` | `src/main/resources-release/` - everything at `INFO`, no chat content in the log |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -236,7 +236,7 @@ For everyday builds see <a href="../building/">Building from source</a>.</p>
 </thead>
 <tbody>
 <tr>
-<td><code translate="no" v-pre>log4j.properties</code></td>
+<td><code translate="no" v-pre>logback.xml</code></td>
 <td><code translate="no" v-pre>src/main/resources/</code> - <code translate="no" v-pre>com.github.enerccio</code> at <code translate="no" v-pre>DEBUG</code></td>
 <td><code translate="no" v-pre>src/main/resources-release/</code> - everything at <code translate="no" v-pre>INFO</code>, no chat content in the log</td>
 </tr>
@@ -252,21 +252,22 @@ every WAR from <code translate="no" v-pre>mvn package</code> - the Docker image,
 <h2 id="docker-image">Docker image</h2>
 <p>The <code translate="no" v-pre>Dockerfile</code> in the repository root has two stages:</p>
 <ol>
-<li><strong>builder</strong> (<code translate="no" v-pre>maven:3.9-eclipse-temurin-25</code>)
+<li>
+<p><strong>builder</strong> (<code translate="no" v-pre>maven:3.9-eclipse-temurin-25</code>)</p>
 <ul>
 <li>
-<p>copies the parent <code translate="no" v-pre>pom.xml</code> and <code translate="no" v-pre>lingollm/pom.xml</code> and runs <code translate="no" v-pre>mvn dependency:go-offline</code>, so the dependency layer is cached while only
-the sources change;</p>
+<p>copies the parent <code translate="no" v-pre>pom.xml</code>, the submodules <code translate="no" v-pre>llm-vaadin-commons</code> and <code translate="no" v-pre>llm-vaadin-commons-extensions</code> (Maven
+reads the POM of every module of the root), <code translate="no" v-pre>lingollm/pom.xml</code>, <code translate="no" v-pre>lingollm/src</code> and <code translate="no" v-pre>.git</code> (for
+<code translate="no" v-pre>git-commit-id-plugin</code>); the submodules must be checked out in the build context;</p>
 </li>
 <li>
-<p>copies <code translate="no" v-pre>lingollm/src</code> and <code translate="no" v-pre>.git</code> (for <code translate="no" v-pre>git-commit-id-plugin</code>);</p>
-</li>
-<li>
-<p>runs <code translate="no" v-pre>mvn clean package -DskipTests</code>.</p>
+<p>runs <code translate="no" v-pre>mvn clean package -DskipTests -pl lingollm -am</code>: the platform, then the application. There is no
+dependency cache layer: the platform is built from the sources, so <code translate="no" v-pre>dependency:go-offline</code> could not resolve it.</p>
 </li>
 </ul>
 </li>
-<li><strong>runtime</strong> (<code translate="no" v-pre>jetty:12-jdk25-eclipse-temurin</code>)
+<li>
+<p><strong>runtime</strong> (<code translate="no" v-pre>jetty:12-jdk25-eclipse-temurin</code>)</p>
 <ul>
 <li>
 <p>creates a Jetty base with the modules <code translate="no" v-pre>server, http, ee11-deploy, ee11-websocket-jakarta, ee11-webapp, ee11-jsp</code> (the WebSocket module is required for Vaadin push);</p>
@@ -434,8 +435,8 @@ WAR, a persistent work folder) - so the installation itself can stay read-only, 
 window where there is no system tray) and opens the browser.</p>
 </li>
 </ol>
-<p>The JVM options needed by the extension agent (<code translate="no" v-pre>-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading</code>,
-plus <code translate="no" v-pre>--enable-native-access=ALL-UNNAMED</code> for SQLite) are passed by <code translate="no" v-pre>jpackage --java-options</code> and by the scripts in
+<p>The JVM options (<code translate="no" v-pre>-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading</code>, no longer needed since the
+extension hooks are woven at build time but kept, plus <code translate="no" v-pre>--enable-native-access=ALL-UNNAMED</code> for SQLite) are passed by <code translate="no" v-pre>jpackage --java-options</code> and by the scripts in
 <code translate="no" v-pre>bin/</code>. The scripts add <code translate="no" v-pre>LINGOLLM_JAVA_OPTS</code>. Keep the three places in sync - the <code translate="no" v-pre>desktop.javaOptions</code> property
 and both scripts. On macOS, <code translate="no" v-pre>-Dapple.awt.UIElement=true</code> keeps the app out of the Dock; it lives only in the tray.</p>
 <p>Command-line options are described in <a href="../../user/getting-started/desktop-app/#options">Desktop app</a>.</p>
@@ -500,7 +501,8 @@ on pushes to <code translate="no" v-pre>master</code>, on <code translate="no" v
 </div>
 </retype-table>
 <p>All jobs use Temurin JDK 25 with the Maven cache and check out the full history (<code translate="no" v-pre>fetch-depth: 0</code>) for
-<code translate="no" v-pre>git-commit-id-plugin</code>.</p>
+<code translate="no" v-pre>git-commit-id-plugin</code>, with the submodules (<code translate="no" v-pre>submodules: true</code>). The builds run in the root, so they build the
+platform, the application and the extensions.</p>
 <p>The <strong>smoke test</strong> starts the native app (and on Linux and macOS also the portable <code translate="no" v-pre>bin/lingollm</code>) with a temporary
 <code translate="no" v-pre>--home</code>, a fixed port, <code translate="no" v-pre>--no-browser --no-tray</code>, and waits up to three minutes until the start page contains
 <code translate="no" v-pre>&lt;title&gt;LingoLLM&lt;/title&gt;</code>. It fails and prints the launcher log otherwise. It catches broken packaging - a missing
@@ -512,7 +514,7 @@ JDK module, a launcher that can&#x27;t find <code translate="no" v-pre>server/</
     publish --&gt; release[&quot;release&lt;br/&gt;(v* tags only)&quot;]</pre></div>
 <retype-table copy-text="| Job | Runs on | Does |
 |---|---|---|
-| `build` | `ubuntu-latest` | For `v*` tags, checks the tag against the POM version; `mvn -DskipTests install` (tests run in `desktop.yml`), uploads the WAR (kept 14 days). |
+| `build` | `ubuntu-latest` | For `v*` tags, checks the tag against the POM version; `mvn -DskipTests package` (tests run in `desktop.yml`), uploads the WAR (kept 14 days). |
 | `docker` | one native runner per platform | Builds the image from the `Dockerfile` (natively, because the Maven stage is too slow under emulation), starts a container with a root-owned bind-mounted data folder and waits for the start page, then (not for pull requests) pushes the image by digest. |
 | `publish` | `ubuntu-latest`, not for pull requests | Joins both digests into one multi-platform manifest and tags it: `edge` for `master`, `&lt;version&gt;`, `&lt;major&gt;.&lt;minor&gt;` and `latest` for `v*` tags. |
 | `release` | `ubuntu-latest`, `v*` tags only | Attaches the WAR to the GitHub release of the tag. |">
@@ -529,7 +531,7 @@ JDK module, a launcher that can&#x27;t find <code translate="no" v-pre>server/</
 <tr>
 <td><code translate="no" v-pre>build</code></td>
 <td><code translate="no" v-pre>ubuntu-latest</code></td>
-<td>For <code translate="no" v-pre>v*</code> tags, checks the tag against the POM version; <code translate="no" v-pre>mvn -DskipTests install</code> (tests run in <code translate="no" v-pre>desktop.yml</code>), uploads the WAR (kept 14 days).</td>
+<td>For <code translate="no" v-pre>v*</code> tags, checks the tag against the POM version; <code translate="no" v-pre>mvn -DskipTests package</code> (tests run in <code translate="no" v-pre>desktop.yml</code>), uploads the WAR (kept 14 days).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>docker</code></td>
@@ -555,8 +557,8 @@ the first time it is pushed; make it public in the package settings on GitHub so
 <h2 id="making-a-release">Making a release</h2>
 <ol>
 <li><strong>Version.</strong> Set the new version in the parent <code translate="no" v-pre>pom.xml</code> in the repository root and in the <code translate="no" v-pre>&lt;parent&gt;</code> of the
-application (and plugin) POMs - <code translate="no" v-pre>mvn versions:set -DnewVersion=&lt;version&gt; -DgenerateBackupPoms=false</code> in the root
-does all of it. The archive names and the app version shown by the OS
+application POM - <code translate="no" v-pre>mvn versions:set -DnewVersion=&lt;version&gt; -DgenerateBackupPoms=false</code> in the root does it (the
+platform and the extensions have versions of their own; point the submodules at the commits to release). The archive names and the app version shown by the OS
 come from the POM, not from the tag, so the two must match: for a <code translate="no" v-pre>v*</code> tag the <code translate="no" v-pre>test</code> job first checks that the
 tag is <code translate="no" v-pre>v</code> + the POM version and fails otherwise, so no archives are built or attached. <code translate="no" v-pre>jpackage</code> on macOS
 requires a version of the form <code translate="no" v-pre>x.y.z</code> with <code translate="no" v-pre>x</code> ≥ 1.</li>

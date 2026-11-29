@@ -23,7 +23,7 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [ ] Add the Flyway test with two migrations (older database copied before an upgrade, a restore whose migration
       fails) when `V2` exists; they were dropped from the port because `V1` was the only migration.
 - [ ] Screenshots for the manual (`manual/images/`) once the screens are there.
-- [x] Plugins: a first bundled extension as the example (`lingollm/plugins/gemma4toolsfix`).
+- [x] Plugins: the extensions of `llm-vaadin-commons-extensions` (Gemma 4 tools fix, providers) are bundled.
 - [ ] Interface languages other than English (extensions or bundles); the English bundle is a stub with the keys the
       code uses.
 - [ ] Find out whether the dead-code leftovers from Marginalia remain (`Fulltextable`, `ImageAttachment` helpers, the

@@ -1,6 +1,10 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionFactory;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionGroupFactory;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
@@ -14,11 +18,11 @@ import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionGroupHandler;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionHandler;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.UI;
@@ -158,10 +162,10 @@ public class TestDialog extends Dialog {
         setCloseOnOutsideClick(false);
         setDraggable(false);
         setResizable(false);
-        setHeaderTitle(test.getName() != null ? test.getName() : loc.getValue(L.LABEL_LEVEL_TEST));
+        setHeaderTitle(test.getName() != null ? test.getName() : loc.getValue(LL_L.LABEL_LEVEL_TEST));
 
         Button closeButton = new Button(VaadinIcon.CLOSE.create(), event -> ConfirmDialog.show(
-                loc.getValue(result == null ? L.MSG_CONFIRM_LEAVE_TEST : L.MSG_CONFIRM_LEAVE_RECORDED_TEST), () -> {
+                loc.getValue(result == null ? LL_L.MSG_CONFIRM_LEAVE_TEST : LL_L.MSG_CONFIRM_LEAVE_RECORDED_TEST), () -> {
                     recordCurrent();
                     close();
                 }));
@@ -185,17 +189,17 @@ public class TestDialog extends Dialog {
         content.setSpacing(true);
         add(content);
 
-        previousButton = new Button(loc.getValue(L.LABEL_PREVIOUS), VaadinIcon.ARROW_LEFT.create(), event -> {
+        previousButton = new Button(loc.getValue(LL_L.LABEL_PREVIOUS), VaadinIcon.ARROW_LEFT.create(), event -> {
             recordCurrent();
             show(current - 1);
         });
-        previousButton.addClassName(CssStyles.TEST_NAV_BUTTON);
-        nextButton = new Button(loc.getValue(L.LABEL_NEXT), VaadinIcon.ARROW_RIGHT.create(), event -> next());
+        previousButton.addClassName(LingoLLMCssStyles.TEST_NAV_BUTTON);
+        nextButton = new Button(loc.getValue(LL_L.LABEL_NEXT), VaadinIcon.ARROW_RIGHT.create(), event -> next());
         nextButton.setIconAfterText(true);
-        nextButton.addClassName(CssStyles.TEST_NAV_BUTTON);
+        nextButton.addClassName(LingoLLMCssStyles.TEST_NAV_BUTTON);
         nextButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         Div footer = new Div(previousButton, nextButton);
-        footer.addClassName(CssStyles.TEST_FOOTER);
+        footer.addClassName(LingoLLMCssStyles.TEST_FOOTER);
         getFooter().add(footer);
 
         show(firstUnanswered());
@@ -240,7 +244,7 @@ public class TestDialog extends Dialog {
             Component view = handler == null ? unavailable() : handler.render();
             views.add(view);
             // the question can't be answered when the learner doesn't know it
-            Checkbox dontKnow = new Checkbox(loc.getValue(L.LABEL_DONT_KNOW));
+            Checkbox dontKnow = new Checkbox(loc.getValue(LL_L.LABEL_DONT_KNOW));
             dontKnow.addValueChangeListener(event -> view.getElement().setEnabled(!event.getValue()));
             dontKnowBoxes.add(dontKnow);
 
@@ -267,21 +271,21 @@ public class TestDialog extends Dialog {
     }
 
     private Component unavailable() {
-        Div notice = new Div(loc.getValue(L.MSG_TEST_QUESTION_UNAVAILABLE));
+        Div notice = new Div(loc.getValue(LL_L.MSG_TEST_QUESTION_UNAVAILABLE));
         notice.addClassNames(CssStyles.NOTICE_WARNING, CssStyles.WHITE_SPACE_NORMAL);
         return notice;
     }
 
     private void show(int index) {
         if (questions.isEmpty()) {
-            position.setText(loc.getValue(L.MSG_TEST_EMPTY));
+            position.setText(loc.getValue(LL_L.MSG_TEST_EMPTY));
             previousButton.setEnabled(false);
             nextButton.setEnabled(false);
             return;
         }
         current = Math.max(0, Math.min(index, questions.size() - 1));
 
-        position.setText(String.format(loc.getValue(L.MSG_QUESTION_OF), current + 1, questions.size()));
+        position.setText(String.format(loc.getValue(LL_L.MSG_QUESTION_OF), current + 1, questions.size()));
         progress.setValue(current + 1);
 
         groupArea.removeAll();
@@ -296,7 +300,7 @@ public class TestDialog extends Dialog {
 
         boolean last = current == questions.size() - 1;
         previousButton.setEnabled(current > 0);
-        nextButton.setText(loc.getValue(last ? L.LABEL_FINISH : L.LABEL_NEXT));
+        nextButton.setText(loc.getValue(last ? LL_L.LABEL_FINISH : LL_L.LABEL_NEXT));
         nextButton.setIcon(last ? VaadinIcon.CHECK.create() : VaadinIcon.ARROW_RIGHT.create());
     }
 
@@ -308,7 +312,7 @@ public class TestDialog extends Dialog {
         }
         long unanswered = answers().stream().filter(answer -> answer.answer() == null && !answer.dontKnow()).count();
         if (unanswered > 0) {
-            ConfirmDialog.show(String.format(loc.getValue(L.MSG_CONFIRM_FINISH_UNANSWERED), unanswered), this::finish);
+            ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_FINISH_UNANSWERED), unanswered), this::finish);
         } else {
             finish();
         }

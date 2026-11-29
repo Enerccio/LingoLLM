@@ -1,6 +1,8 @@
 package com.github.enerccio.lingollm.ui.components;
 
-import com.github.enerccio.lingollm.CssStyles;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStringMetadata;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
@@ -62,7 +64,7 @@ public class LanguageStringComponent extends Span {
     }
 
     public LanguageStringComponent(LanguageString value) {
-        addClassName(CssStyles.LANGUAGE_STRING);
+        addClassName(LingoLLMCssStyles.LANGUAGE_STRING);
         annotators.put(Furigana.TYPE, LanguageStringComponent::ruby);
         setValue(value);
     }

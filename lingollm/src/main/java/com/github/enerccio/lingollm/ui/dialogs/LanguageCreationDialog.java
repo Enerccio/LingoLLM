@@ -1,13 +1,15 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.lingollm.loc.L;
-import com.github.enerccio.lingollm.loc.Localization;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
-import com.github.enerccio.lingollm.ui.widgets.Notification;
-import com.github.enerccio.lingollm.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -53,7 +55,7 @@ public class LanguageCreationDialog extends Dialog {
         setWidth("650px");
         setHeight("600px");
 
-        setHeaderTitle(loc.getValue(L.LABEL_LANGUAGE_CREATOR_TITLE));
+        setHeaderTitle(loc.getValue(LL_L.LABEL_LANGUAGE_CREATOR_TITLE));
 
         VerticalLayout mainLayout = new VerticalLayout();
         mainLayout.setSizeFull();
@@ -64,34 +66,34 @@ public class LanguageCreationDialog extends Dialog {
         languageGrid.setWidthFull();
         languageGrid.setHeight("220px");
         languageGrid.addComponentColumn(profile -> LanguageItem.create(loc, profile.getLanguage()))
-                .setHeader(loc.getValue(L.LABEL_TEMPLATE))
+                .setHeader(loc.getValue(LL_L.LABEL_TEMPLATE))
                 .setAutoWidth(true);
         languageGrid.addColumn(Language::getNameOverride)
-                .setHeader(loc.getValue(L.LABEL_PROFILE_NAME))
+                .setHeader(loc.getValue(LL_L.LABEL_PROFILE_NAME))
                 .setAutoWidth(true);
         languageGrid.addColumn(Language::getNote)
-                .setHeader(loc.getValue(L.LABEL_NOTE));
+                .setHeader(loc.getValue(LL_L.LABEL_NOTE));
         mainLayout.add(languageGrid);
 
         FormLayout formLayout = new FormLayout();
         formLayout.setWidthFull();
 
-        languageTemplateCombo = new ComboBox<>(loc.getValue(L.LABEL_LANGUAGE_TEMPLATE));
+        languageTemplateCombo = new ComboBox<>(loc.getValue(L.LABEL_LANGUAGE));
         languageTemplateCombo.setItems(Languages.values());
-        languageTemplateCombo.setItemLabelGenerator(lang -> loc.getValue(loc.getLanguageName(lang)));
+        languageTemplateCombo.setItemLabelGenerator(lang -> loc.getValue(lang.getLabel()));
         languageTemplateCombo.setRenderer(new ComponentRenderer<>(template -> LanguageItem.create(loc, template)));
         languageTemplateCombo.setRequired(true);
 
-        nameField = new TextField(loc.getValue(L.LABEL_PROFILE_NAME));
+        nameField = new TextField(loc.getValue(LL_L.LABEL_PROFILE_NAME));
         nameField.setRequired(true);
 
-        noteField = new TextArea(loc.getValue(L.LABEL_NOTE));
+        noteField = new TextArea(loc.getValue(LL_L.LABEL_NOTE));
         noteField.setWidthFull();
 
         // the name of the profile starts as the name of the template
         languageTemplateCombo.addValueChangeListener(event -> {
             Languages selected = event.getValue();
-            nameField.setValue(selected != null ? loc.getValue(loc.getLanguageName(selected)) : "");
+            nameField.setValue(selected != null ? loc.getValue(selected.getLabel()) : "");
         });
 
         formLayout.add(languageTemplateCombo, nameField, noteField);

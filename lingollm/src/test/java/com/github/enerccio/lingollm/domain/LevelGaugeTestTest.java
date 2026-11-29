@@ -2,12 +2,12 @@ package com.github.enerccio.lingollm.domain;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
-import com.github.enerccio.lingollm.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestionGroup;
-import com.github.enerccio.lingollm.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -15,9 +15,9 @@ import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.lingollm.domain.service.dto.TestQuestionRequest;
-import com.github.enerccio.lingollm.domain.service.structured.StructuredOutputException;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputException;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
-import com.github.enerccio.lingollm.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -302,7 +302,7 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
         assertThat(llm.getCompletionRequests()).hasSize(8);
         assertThat(llm.getCompletionRequests().get(0).getPromptText()).doesNotContain("rejected");
         assertThat(llm.getCompletionRequests().get(1).getPromptText()).contains("Your last answer was rejected")
-                .contains("$.questions[0].type: must be the constant value '" + READ_SINGLE + "'").contains("\"number\" : 1");
+                .contains("/questions/0/type: must be the constant value '" + READ_SINGLE + "'").contains("\"number\" : 1");
         // the rejected answer is not counted as progress
         assertThat(collect.progress).hasSize(8).doesNotContain("0/21,0/21");
     }
@@ -318,7 +318,7 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
 
         Collect collect = new Collect();
         assertThatThrownBy(() -> make(german, profile, collect)).hasCauseInstanceOf(StructuredOutputException.class)
-                .hasMessageContaining("$.questions[0].type: must be the constant value '" + READ_SINGLE + "'");
+                .hasMessageContaining("/questions/0/type: must be the constant value '" + READ_SINGLE + "'");
 
         assertThat(llm.getCompletionRequests()).hasSize(3);
         assertThat(testService.findAllForUser()).isEmpty();

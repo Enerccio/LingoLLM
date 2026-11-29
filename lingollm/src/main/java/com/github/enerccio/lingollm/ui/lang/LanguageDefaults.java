@@ -16,7 +16,8 @@ public class LanguageDefaults {
      * see {@code LanguageDefinitionService}), {@code questionCount} and {@code questions} (the JSON list of the questions
      * asked for, in order: the type and the CEFR {@code level} of each), {@code kinds} (the kinds of the questions asked for,
      * each with the {@code name} the model writes as the type and the {@code description} the handler of the kind gives,
-     * see {@code TestQuestionHandler.getLlmDescription}), {@code previous} (the questions of the test
+     * see {@code TestQuestionHandler.getLlmDescription}; a template writes it {@code {{this.description}}}, a plain
+     * {@code {{description}}} is the platform's macro), {@code previous} (the questions of the test
      * written so far, one line each, empty for the first request) and {@code problems} (what was wrong with the last
      * answer when the same questions are asked again, empty otherwise).
      * <p>
@@ -28,7 +29,7 @@ public class LanguageDefaults {
             Every question has a CEFR "level": its difficulty must be right for a learner of exactly that level, who can answer
             it, while a learner of the level below usually can not. The CEFR levels:
             {{#each levels}}
-            - {{name}}: {{description}}
+            - {{name}}: {{this.description}}
             {{/each}}
 
             Write exactly {{questionCount}} questions, in the order and of the types listed below. Every question has a "type" that
@@ -41,7 +42,7 @@ public class LanguageDefaults {
 
             The kind of question:
             {{#each kinds}}
-            - {{name}}: {{description}}
+            - {{name}}: {{this.description}}
             {{/each}}
             {{#if previous}}
 
