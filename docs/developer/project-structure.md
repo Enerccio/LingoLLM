@@ -77,7 +77,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 | `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`). |
 | `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
-| `ui.lang.languages.japanese` | `Furigana`, the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the kanji reading question. |
+| `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the kanji reading question. |
 | `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`. |
 | `ui.components` | `MessageImages` (images of attachments), `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem` (flag + name of a language or profile). |

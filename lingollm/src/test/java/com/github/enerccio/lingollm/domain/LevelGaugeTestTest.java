@@ -370,7 +370,7 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
 
     private static final String WITH_KANJI = "日本語を選んでください";
     private static final String KANJI_READ = """
-            {"texts": [{"readings": [{"word": "日本語", "reading": "にほんご"}, {"word": "選", "reading": "えら"}]}]}""";
+            {"texts": [{"reading": "にほんごをえらんでください"}]}""";
 
     @org.junit.jupiter.api.Test
     void japaneseStillWithoutFuriganaAfterThreeAttemptsFailsTheTest() throws Exception {
@@ -384,15 +384,15 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
             llm.enqueue(MockLLMResponse.text(batches.get(i)));
         }
         for (int i = 0; i < 3; i++) {
-            llm.enqueue(MockLLMResponse.text("{\"texts\": [{\"readings\": [{\"word\": \"日本語\", \"reading\": \"にほんご\"}]}]}"));
+            llm.enqueue(MockLLMResponse.text("{\"texts\": [{\"reading\": \"にほんごをえらんで\"}]}"));
         }
 
         assertThatThrownBy(() -> make(japanese, profile, new Collect()))
-                .hasMessageContaining("Text 1").hasMessageContaining("no reading for 選");
+                .hasMessageContaining("Text 1").hasMessageContaining("does not fit");
         // the model was told what to fix, and was asked for the furigana only
         assertThat(llm.getCompletionRequests()).hasSize(8);
         assertThat(llm.getCompletionRequests().get(6).getPromptText()).contains("Your last answer was rejected")
-                .contains("no reading for 選");
+                .contains("does not fit the text after");
         assertThat(testService.findAllForUser()).isEmpty();
     }
 
@@ -402,7 +402,7 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
         Language profile = profile(Languages.JAPANESE);
         List<JsonObject> questions = questionsOf(japaneseTypes());
         questions.get(7).add("instructions", text(WITH_KANJI));
-        // a sentence with the target in it, the model first splits the target
+        // a sentence with the target in it, the model first gets the reading wrong
         questions.get(21).add("sentence", text("今日の天気はいいです。"));
         questions.get(21).addProperty("targetKanji", "天気");
         List<String> batches = batches(questions);
@@ -416,10 +416,9 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
         }
         llm.enqueue(MockLLMResponse.text(batches.get(7)));
         llm.enqueue(MockLLMResponse.text("""
-                {"texts": [{"readings": [{"word": "今日", "reading": "きょう"}, {"word": "天", "reading": "てん"},
-                {"word": "気", "reading": "き"}]}]}"""));
+                {"texts": [{"reading": "きょうのてんきはいいですね。"}]}"""));
         llm.enqueue(MockLLMResponse.text("""
-                {"texts": [{"readings": [{"word": "今日", "reading": "きょう"}, {"word": "天気", "reading": "てんき"}]}]}"""));
+                {"texts": [{"reading": "きょうのてんきはいいです。"}]}"""));
         for (int i = 8; i < batches.size(); i++) {
             llm.enqueue(MockLLMResponse.text(batches.get(i)));
         }
@@ -439,15 +438,14 @@ class LevelGaugeTestTest extends LingoLLMTestBase {
         assertThat(first).contains("never romaji").contains("Write plain text only");
         String firstBody = llm.getCompletionRequests().getFirst().getBody().toString();
         assertThat(firstBody).doesNotContain("\"parts\"").doesNotContain("\"reading\"");
-        // the pass over the texts: only the texts with kanji, the schema wants the parts, one text each
+        // the pass over the texts: only the texts with kanji, the schema wants the reading, one text each
         String pass = llm.getCompletionRequests().get(5).getPromptText();
         assertThat(pass).contains("furigana").contains("1. " + WITH_KANJI).doesNotContain("\n2. ").doesNotContain("{{");
-        assertThat(llm.getCompletionRequests().get(5).getBody().toString()).contains("\"readings\"").contains("\"reading\"")
+        assertThat(llm.getCompletionRequests().get(5).getBody().toString()).doesNotContain("\"readings\"").contains("\"reading\"")
                 .contains("\"minItems\":1").contains("\"maxItems\":1");
-        // and what went wrong is told to the model, with the words that must not be split
-        assertThat(pass).doesNotContain("never split");
-        assertThat(llm.getCompletionRequests().get(9).getPromptText()).contains("never split").contains("天気");
-        assertThat(llm.getCompletionRequests().get(10).getPromptText()).contains("Your last answer was rejected").contains("\"天気\" must be one word");
+        // and what went wrong is told to the model
+        assertThat(llm.getCompletionRequests().get(10).getPromptText()).contains("Your last answer was rejected")
+                .contains("does not fit the text after \"の天気はいいです\"");
 
         // the furigana is in the saved texts
         JsonObject instructions = made.get(7).getAttributes().getAsJsonObject("$testData").getAsJsonObject("instructions");

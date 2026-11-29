@@ -75,33 +75,29 @@ public class LanguageDefaults {
             You are a Japanese teacher. Give the readings (furigana) of the kanji in the Japanese texts below, which are used
             in a test for learners.
 
-            For every text list the words that have kanji, in the order they are in the text: {"word": "...", "reading": "..."}.
-            Do not write the text again, only the words.
-            - "word" is one kanji or a word of several kanji, written exactly as in the text. The kana right after it (okurigana)
-              may be in it: 食べる, 食べ and 食 are all fine, as the text has it.
-            - "reading" is the reading of the word in hiragana as it is read in this very text, not any other reading it could
-              have. 日本語 is {"word": "日本語", "reading": "にほんご"}.
-            - Every kanji of the text is in one of the words: names, numbers (一, 二, 三) and the kanji of kana-heavy words too.
-            - A word that is in the text twice has two entries.
-            - Words without kanji (kana, punctuation, latin letters) are not listed.
-            {{#if wholeWords}}
-            - These words must each be one single entry, never split: {{#each wholeWords}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}.
+            For every text write its reading: the text again, character for character, with every kanji (or word of kanji)
+            replaced by its reading in hiragana, as it is read in this very text.
+            - Everything that is not a kanji is copied unchanged: hiragana, katakana, punctuation, brackets, blanks, digits,
+              latin letters and English words. Particles stay as they are written (は, へ, を), not as they sound.
+            - Kanji of names, numbers (一, 二, 三) and counters are replaced too; 々 is part of the word before it (時々 →
+              ときどき).
+            - Do not add, drop or reorder anything else.
+            For example 私は東京へ２回行きました。 is わたしはとうきょうへ２かいいきました。
+            {{#if problems}}
+
+            Your last answer was rejected, write all the readings again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
             {{/if}}
 
             Answer with {"texts": [...]}: exactly {{textCount}} items, the item of the text number 1 first, each
-            {"readings": [...]}.
+            {"reading": "..."}.
 
             The texts:
             {{#each texts}}
             {{number}}. {{text}}
             {{/each}}
-            {{#if problems}}
-
-            Your last answer was rejected, write all the texts again and fix this:
-            {{#each problems}}
-            - {{this}}
-            {{/each}}
-            {{/if}}
 
             Answer only with the JSON.
             """;

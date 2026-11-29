@@ -147,11 +147,14 @@ database starts at `V1`.
 - Japanese furigana is no longer part of the generation of the questions: the model writes the questions as plain texts
   (`getLanguageStringSchema()` of Japanese has only `rawString`, the furigana check of `checkLanguageString` is gone) and
   after every accepted batch a pass of its own adds the furigana to the texts that have kanji, before the next batch is
-  asked for. The model sees only those texts (the same text once) and does not write them again: it lists the words with
-  kanji in the order of the text, `{"word", "reading"}`, picking the readings from the context, and the application finds
-  every word in the text (so a dropped `。` or an added `|` can not fail the pass), takes kana the reading repeats at the ends
-  of a word out of the furigana, ignores a word that is not in the text (named in the message when a kanji has no reading), gives a word that comes again the reading of its entry and rejects kanji without a reading,
-  a `targetKanji` split into more entries. The pass is asked again up to
+  asked for. The model sees only those texts (the same text once) and writes each of them again in kana,
+  `{"reading": "..."}`: the text with every kanji replaced by its reading in hiragana, everything else copied. The new
+  `KanaAlignment` lines the reading up with the text (what is not a kanji is an anchor; katakana, full width and the
+  particles は/へ/を written as they sound still match) and every run of kanji gets the kana between its anchors as
+  furigana, so the model picks no words and counts no characters: a local Gemma 4 31B got 117 of 118 texts of tests right on
+  the first try, in half the tokens of listing the words. A `targetKanji` is one run, kana inside it too
+  (食べ物), so its furigana is never split. A reading that does not fit is rejected with the place where it stops fitting,
+  and the pass is asked again up to
   `MAX_ATTEMPTS` times. New prompt
   `LanguageDefaults.getAnnotateTextsPrompt` / `LanguageService.getAnnotateTextsPrompt(language)` (Handlebars: `texts`,
   `textCount`, `wholeWords`, `problems`; blank for a language without the pass, like German) and the hooks

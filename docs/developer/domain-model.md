@@ -234,8 +234,10 @@ the platform's `InferenceService.stream` is called with the schema of the kinds 
 checked (schema, the kind and order asked for, `setLlmData` of the handler, the rules of the language); a batch that fails
 is asked again up to `MAX_ATTEMPTS` times, then the test fails. A language whose texts need more than the plain text
 (Japanese: furigana) has a second pass: after a batch is accepted, the texts that `needsAnnotation` go to the model with the
-prompt `LanguageDefaults.getAnnotateTextsPrompt` and the schema `annotatedTextSchema` (parts with readings),
-`readAnnotatedText` checks them and puts the metadata into the texts, and only then the next batch is asked for. When all batches are accepted they are saved as a `Test`,
+prompt `LanguageDefaults.getAnnotateTextsPrompt` and the schema `annotatedTextSchema` (Japanese: every text again in
+kana, `{"reading": "..."}`, with only the kanji replaced by their reading), `readAnnotatedText` checks them (Japanese:
+`KanaAlignment` lines the reading up with the text, everything that is not a kanji is an anchor, and every run of kanji
+gets the kana between its anchors as furigana; the `wholeWords`, the `targetKanji` of the questions, are one run each) and puts the metadata into the texts, and only then the next batch is asked for. When all batches are accepted they are saved as a `Test`,
 one `TestQuestionGroup` and the `TestQuestion`s; a failed or cancelled generation saves nothing.
 
 `findByTest` / `findByTestResult` of the services list the children (they refuse a parent of another user). The deletes cascade
