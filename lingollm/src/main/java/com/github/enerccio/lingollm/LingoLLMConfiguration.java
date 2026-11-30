@@ -52,9 +52,10 @@ public class LingoLLMConfiguration extends Configuration {
             Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
     /**
      * What of the application folder survives the wipe: the desktop launcher keeps the Jetty base of the running
-     * application in {@code desktop}, and the secret key stays so the encrypted values in the script can be read.
+     * application in {@code desktop}, the secret key stays so the encrypted values in the script can be read, and the
+     * installed extensions stay (they are tools, not data: the AIs of the script need their providers).
      */
-    private static final Set<String> REINITIALIZE_KEEP = Set.of("desktop", SECRET_KEY_FILE);
+    private static final Set<String> REINITIALIZE_KEEP = Set.of("desktop", "extensions", SECRET_KEY_FILE);
 
     private File reinitializeSqlFile;
     // the script, read before the wipe (it may lie in the wiped folder); null when nothing is to be reinitialized

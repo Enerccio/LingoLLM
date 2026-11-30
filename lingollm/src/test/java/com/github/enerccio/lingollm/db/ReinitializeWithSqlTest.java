@@ -61,7 +61,8 @@ class ReinitializeWithSqlTest {
                 """).toFile());
 
         configuration.afterPropertiesSet();
-        assertThat(app.resolve("extensions")).doesNotExist();
+        // the installed extensions stay
+        assertThat(app.resolve("extensions").resolve("old.jar")).hasContent("old");
         assertThat(Files.readString(app.resolve("desktop").resolve("launcher-file"))).isEqualTo("launcher");
         assertThat(app.resolve("secret.key")).hasContent("old-secret");
 

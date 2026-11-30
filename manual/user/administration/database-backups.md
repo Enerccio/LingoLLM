@@ -125,7 +125,7 @@ went through but did something you don't want.
 For setting up a server or a test installation you can make LingoLLM delete all its data and start again from a SQL
 file (for example one with your users and models). Start it with the VM argument
 `-Dreinitialize-with-sql=/path/to/file.sql` (the desktop app: `--reinitialize-with-sql /path/to/file.sql`). On that start the
-whole `.lingollm` folder is emptied - database, backups, resources and extensions; only `secret.key`, the key that encrypts the API keys, stays -,
+whole `.lingollm` folder is emptied - database, backups and resources; only `secret.key`, the key that encrypts the API keys, and the installed extensions stay -,
 the database is created, the file is run on it, and LingoLLM starts as usual. Nothing is deleted if the file cannot be read.
 
 To make such a file from an existing installation, dump only the data, with the column names so the file survives a

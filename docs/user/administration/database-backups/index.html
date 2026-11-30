@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849358911478">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849372739651">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.849358911478" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849372739651" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849358911478" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849358911478" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849358911478" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849372739651" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -372,7 +372,7 @@ went through but did something you don&#x27;t want.</p>
 <p>For setting up a server or a test installation you can make LingoLLM delete all its data and start again from a SQL
 file (for example one with your users and models). Start it with the VM argument
 <code translate="no" v-pre>-Dreinitialize-with-sql=/path/to/file.sql</code> (the desktop app: <code translate="no" v-pre>--reinitialize-with-sql /path/to/file.sql</code>). On that start the
-whole <code translate="no" v-pre>.lingollm</code> folder is emptied - database, backups, resources and extensions; only <code translate="no" v-pre>secret.key</code>, the key that encrypts the API keys, stays -,
+whole <code translate="no" v-pre>.lingollm</code> folder is emptied - database, backups and resources; only <code translate="no" v-pre>secret.key</code>, the key that encrypts the API keys, and the installed extensions stay -,
 the database is created, the file is run on it, and LingoLLM starts as usual. Nothing is deleted if the file cannot be read.</p>
 <p>To make such a file from an existing installation, dump only the data, with the column names so the file survives a
 change of the columns (the <code translate="no" v-pre>sqlite3</code> command line tool, version 3.50 or newer):</p>

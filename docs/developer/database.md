@@ -84,7 +84,8 @@ changing `V1` to get a database of the new schema with your test data:
 
 - `LingoLLMConfiguration.afterPropertiesSet` reads the script into memory, then wipes the content of the application
   folder (`~/.lingollm`) before the platform creates anything in it. The folder itself, `secret.key` (so encrypted
-  values in the script stay readable) and the launcher's `desktop/` subfolder stay. Nothing is deleted when the script
+  values in the script stay readable), the installed extensions (`extensions/`, so the AIs of the script keep their
+  providers) and the launcher's `desktop/` subfolder stay. Nothing is deleted when the script
   is not a readable file or the folder is a filesystem root or the home folder.
 - `resolveDb` has Flyway create and migrate the database (the Flyway bean has nothing left to do) and runs the script
   on it in one transaction. Lines with only `BEGIN`, `COMMIT` or `END` are dropped first, so a `sqlite3 .dump` can be

@@ -34,7 +34,7 @@ database starts at `V1`.
   about the same (N5 for A1 ... N1 for C1 and C2).
 
 - `-Dreinitialize-with-sql=/path/to/file.sql` (desktop app: `--reinitialize-with-sql <file>`): before the database exists
-  `LingoLLMConfiguration` wipes the content of the application folder (not `secret.key` and not the launcher's `desktop/` folder), Flyway creates and
+  `LingoLLMConfiguration` wipes the content of the application folder (not `secret.key`, the installed extensions or the launcher's `desktop/` folder), Flyway creates and
   migrates the database, the SQL file is run on it in one transaction, and the application continues. Nothing is deleted
   when the file is not readable. `BEGIN`/`COMMIT` lines of the file (a `sqlite3` dump) are ignored.
 - Tests are written by the model: `LanguageDefinitionService.createTest(language, ai, name, requests, callback)`
