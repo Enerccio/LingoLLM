@@ -223,7 +223,7 @@ session, see below.
 
 | Entity | Table | Fields |
 |---|---|---|
-| `FreeChat` | `free_chats` | `rootPrompt`, `prompt` (extended attributes). |
+| `FreeChat` | `free_chats` | `rootPrompt` (the system message, written once when the chat starts: `FreeChatService.writeRootPrompt` for a free chat, `LessonChatService.chatFor` for the chat of a lesson), `prompt` (what the learner wants to talk about; the lesson title for the chat of a lesson) (extended attributes). |
 | `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `role` (`LLMRole` `USER`, the learner, or `ASSISTANT`, the model; null reads as `USER`), `contents` and `attachments` (extended attributes). |
 
 Tests are language bound too:

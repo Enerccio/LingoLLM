@@ -12,7 +12,7 @@ language profile in a few minutes.
 | Concept                | What it is                                                                                                                                      | Read more                                     |
 |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
 | **Language profile**   | One language you learn: a template (Japanese, German...), your own name for it and a note. Everything you practise belongs to one profile.     | [Language profiles](language-profiles.md)     |
-| **Free chat**          | A conversation in the language you learn. A tree of messages; attachments are links to your [resources](resources.md). Not in the app yet.    | [Language profiles](language-profiles.md)     |
+| **Free chat**          | A conversation in the language you learn. In the **Free chat** tab, or about a lesson with **Talk about it**.                                          | [Language profiles](language-profiles.md)     |
 | **Inference provider** | The connection to a model: API address, API key, model and its limits.                                                                          | [Inference providers](inference-providers.md) |
 | **Extension**          | A plugin that adds features.                                                                                                                     | [Extensions](extensions/index.md)             |
 

@@ -10,6 +10,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestionResult;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
+import com.github.enerccio.lingollm.domain.service.LessonChatService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.TestJudgingService;
 import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
@@ -61,7 +62,7 @@ import java.util.function.Consumer;
  * A finished lesson can be done again: <i>Repeat the exercises</i> is a new attempt at the same exercises (judged and
  * scored, but the lesson stays as it was finished: no SRS level moves), <i>New exercises</i> has the owner write a
  * practice lesson of the same items. A lesson of a kind that doesn't {@linkplain LessonKind#movesSrs() move the SRS
- * levels} says so and shows only right or wrong for its items. <i>Talk about it</i> opens the {@link LessonChatDialog}
+ * levels} says so and shows only right or wrong for its items. <i>Talk about it</i> opens the {@link ChatDialog}
  * of a finished lesson.
  */
 @Configurable
@@ -83,6 +84,9 @@ public class LessonDialog extends Dialog {
 
     @Autowired
     private TestJudgingService judgingService;
+
+    @Autowired
+    private LessonChatService lessonChatService;
 
     private Lesson lesson;
     private final List<Word> defaultWords;
@@ -279,11 +283,19 @@ public class LessonDialog extends Dialog {
     /** Opens the chat with the tutor about the lesson, after choosing its model. */
     private void openChat() {
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_LESSON_CHAT), LL_L.MSG_LESSON_NO_MODEL, ai -> {
-                LessonChatDialog chat = new LessonChatDialog(lesson, ai);
-                chat.create();
-                chat.open();
-            });
+            new ModelChooser().choose(loc.getValue(LL_L.LABEL_LESSON_CHAT), LL_L.MSG_LESSON_NO_MODEL, this::openChat);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void openChat(AI ai) {
+        try {
+            ChatDialog chat = new ChatDialog(lessonChatService.chatFor(lesson), ai,
+                    loc.getValue(LL_L.LABEL_LESSON_CHAT) + ": " + StringUtils.defaultString(lesson.getTitle()),
+                    LL_L.LABEL_TUTOR);
+            chat.create();
+            chat.open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

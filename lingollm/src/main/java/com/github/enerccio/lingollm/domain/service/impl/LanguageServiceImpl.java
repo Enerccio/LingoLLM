@@ -97,6 +97,11 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
         return resolve(language, LanguageDefaults::getLessonChatPrompt);
     }
 
+    @Override
+    public String getFreeChatPrompt(Language language) {
+        return resolve(language, LanguageDefaults::getFreeChatPrompt);
+    }
+
     /** What the profile set, the default of its language when it did not. */
     private static String resolve(Language language, Function<LanguageDefaults, String> text) {
         String own = language.getDefaults() == null ? null : text.apply(language.getDefaults());

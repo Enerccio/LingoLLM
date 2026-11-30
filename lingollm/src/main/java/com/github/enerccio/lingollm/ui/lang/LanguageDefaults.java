@@ -230,13 +230,63 @@ public class LanguageDefaults {
             Begin with a short greeting and your first question.
             """;
 
-    /** The first message of the learner in the request of a chat with the tutor; it is not shown or stored. */
-    public static final String LESSON_CHAT_START = "Let's start.";
+    /**
+     * The first message of the learner in the request of every chat (with the tutor of a lesson or a free chat), so the
+     * model speaks first after a user message; it is not shown or stored.
+     */
+    public static final String CHAT_START = "Let's start.";
+
+    /**
+     * The conversation partner of a free chat: the system message of the chat ({@code FreeChat.rootPrompt}). Variables:
+     * {@code language}, {@code level} and {@code levelDescription} (the CEFR level of the learner), {@code impressions}
+     * (what the learner wrote about their level, may be empty), {@code topic} (what the learner wants to talk about, may
+     * be empty), {@code knownWords} (words the learner knows, separated by commas, may be empty) and {@code practiseItems}
+     * (items due for review, as text, may be empty).
+     */
+    private static final String FREE_CHAT_PROMPT = """
+            You are a friendly conversation partner who speaks {{language}}. The person you talk with is learning
+            {{language}} at the CEFR level {{level}}: {{levelDescription}}
+            {{#if impressions}}
+
+            What the learner says about their {{language}}:
+            {{impressions}}
+            {{/if}}
+
+            {{#if topic}}
+            The learner wants to talk about: {{topic}}
+            {{else}}
+            Choose an everyday topic that suits the learner's level, and move to another one when the conversation runs dry.
+            {{/if}}
+            {{#if knownWords}}
+
+            Words the learner knows well, use them freely: {{knownWords}}
+            {{/if}}
+            {{#if practiseItems}}
+
+            The learner is reviewing these now; use them where they fit naturally and give the learner chances to use them:
+            {{#each practiseItems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            How to talk:
+            - Talk like a person, not a teacher: react to what the learner says, share your own (made-up) opinions and
+              experiences, and ask follow-up questions. One question at a time.
+            - Write in {{language}} at the learner's level, a little above it at most, in short messages of one to four
+              sentences.
+            - When the learner makes a mistake, first write a line in English that starts with "Correction:" and shows the
+              right form with a few words on why, then go on in {{language}}. Let small slips that don't change the
+              meaning pass, unless the learner makes them again and again.
+            - When the learner writes in English or asks for a word or an explanation, help them briefly in English, then go
+              back to {{language}}.
+            - Never write the learner's part of the conversation.
+            Begin with a short greeting and a question that opens the topic.
+            """;
 
     public static LanguageDefaults JAPANESE;
     public static LanguageDefaults GERMAN;
 
-    private String freeChatTemplate;
+    private String freeChatPrompt;
     private String createTestPrompt;
     private String annotateTextsPrompt;
     private String createLessonPrompt;
@@ -246,8 +296,11 @@ public class LanguageDefaults {
     static {
         {
             JAPANESE = new LanguageDefaults();
-            JAPANESE.freeChatTemplate = """
-            """;
+            JAPANESE.freeChatPrompt = FREE_CHAT_PROMPT + """
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After a word with kanji above
+                    the learner's level, put its reading in hiragana in brackets: 猫（ねこ）. Use the polite です/ます form
+                    until the learner writes casually, then answer casually too.
+                    """;
             JAPANESE.createTestPrompt = CREATE_TEST_PROMPT + """
 
                     Use the natural Japanese writing (kanji and kana as a Japanese writes it), never romaji. The higher the
@@ -269,8 +322,9 @@ public class LanguageDefaults {
         }
         {
             GERMAN = new LanguageDefaults();
-            GERMAN.freeChatTemplate = """
-            """;
+            GERMAN.freeChatPrompt = FREE_CHAT_PROMPT + """
+                    Say "du" to the learner, as friends do, unless they say "Sie" to you.
+                    """;
             GERMAN.createTestPrompt = CREATE_TEST_PROMPT;
             GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
@@ -278,12 +332,13 @@ public class LanguageDefaults {
         }
     }
 
-    public String getFreeChatTemplate() {
-        return freeChatTemplate;
+    /** Template of the system message of a free chat. */
+    public String getFreeChatPrompt() {
+        return freeChatPrompt;
     }
 
-    public void setFreeChatTemplate(String freeChatTemplate) {
-        this.freeChatTemplate = freeChatTemplate;
+    public void setFreeChatPrompt(String freeChatPrompt) {
+        this.freeChatPrompt = freeChatPrompt;
     }
 
     /** Template of the prompt that makes the model write questions of a test. */

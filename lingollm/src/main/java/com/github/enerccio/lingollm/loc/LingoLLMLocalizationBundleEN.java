@@ -128,6 +128,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_SEND, "Send");
         setValue(LL_L.LABEL_LEARNER, "You");
         setValue(LL_L.LABEL_TUTOR, "Tutor");
+        setValue(LL_L.LABEL_PARTNER, "Partner");
+        setValue(LL_L.LABEL_NEW_CHAT, "New chat");
+        setValue(LL_L.LABEL_TOPIC, "Topic");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -253,8 +256,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PRACTICE_KEEPS_SRS, "This is practice: it doesn't change the SRS levels.");
         setValue(LL_L.MSG_MISTAKES_COUNT, "You got %s items wrong in the last %s days.");
         setValue(LL_L.MSG_NO_MISTAKES, "You got nothing wrong in the last days.");
-        setValue(LL_L.MSG_CHAT_FAILED, "The tutor could not answer: %s");
-        setValue(LL_L.MSG_CHAT_HINT, "Answer the tutor; Ctrl+Enter sends.");
-        setValue(LL_L.MSG_TUTOR_WRITING, "The tutor is writing…");
+        setValue(LL_L.MSG_CHAT_FAILED, "No answer came: %s");
+        setValue(LL_L.MSG_CHAT_HINT, "Ctrl+Enter sends.");
+        setValue(LL_L.MSG_IS_WRITING, "%s is writing…");
+        setValue(LL_L.MSG_TOPIC_QUESTION, "What do you want to talk about? Leave it empty to let your partner choose.");
+        setValue(LL_L.MSG_NO_CHATS, "No chats yet. Start one with New chat.");
+        setValue(LL_L.MSG_TOPIC_BY_PARTNER, "Chosen by your partner");
+        setValue(LL_L.MSG_CHAT_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model is your chat partner.");
     }
 }

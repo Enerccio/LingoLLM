@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849384498410">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849385583547">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849384498410" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849385583547" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849384498410" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849385583547" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -593,7 +593,7 @@ the object is purged with its profile). <code translate="no" v-pre>LanguageBound
 session, see below.</p>
 <retype-table copy-text="| Entity | Table | Fields |
 |---|---|---|
-| `FreeChat` | `free_chats` | `rootPrompt`, `prompt` (extended attributes). |
+| `FreeChat` | `free_chats` | `rootPrompt` (the system message, written once when the chat starts: `FreeChatService.writeRootPrompt` for a free chat, `LessonChatService.chatFor` for the chat of a lesson), `prompt` (what the learner wants to talk about; the lesson title for the chat of a lesson) (extended attributes). |
 | `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `role` (`LLMRole` `USER`, the learner, or `ASSISTANT`, the model; null reads as `USER`), `contents` and `attachments` (extended attributes). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -608,7 +608,7 @@ session, see below.</p>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
 <td><code translate="no" v-pre>free_chats</code></td>
-<td><code translate="no" v-pre>rootPrompt</code>, <code translate="no" v-pre>prompt</code> (extended attributes).</td>
+<td><code translate="no" v-pre>rootPrompt</code> (the system message, written once when the chat starts: <code translate="no" v-pre>FreeChatService.writeRootPrompt</code> for a free chat, <code translate="no" v-pre>LessonChatService.chatFor</code> for the chat of a lesson), <code translate="no" v-pre>prompt</code> (what the learner wants to talk about; the lesson title for the chat of a lesson) (extended attributes).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChatMessage</code></td>

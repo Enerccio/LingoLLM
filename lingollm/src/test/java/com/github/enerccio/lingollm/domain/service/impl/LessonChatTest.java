@@ -10,8 +10,10 @@ import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
+import com.github.enerccio.lingollm.domain.service.FreeChatService;
+import com.github.enerccio.lingollm.domain.service.FreeChatService.ChatCallback;
 import com.github.enerccio.lingollm.domain.service.LessonChatService;
-import com.github.enerccio.lingollm.domain.service.LessonChatService.ChatCallback;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
@@ -36,7 +38,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class LessonChatTest extends LingoLLMTestBase {
 
     @Autowired
-    private LessonChatService chatService;
+    private LessonChatService lessonChatService;
+
+    @Autowired
+    private FreeChatService chatService;
 
     @Autowired
     private LessonService lessonService;
@@ -76,7 +81,7 @@ class LessonChatTest extends LingoLLMTestBase {
 
     private FreeChatMessage reply(String text, List<String> chunks) throws Exception {
         CompletableFuture<FreeChatMessage> reply = new CompletableFuture<>();
-        chatService.reply(lesson, ai, text, new ChatCallback() {
+        chatService.reply(lessonChatService.chatFor(lesson), ai, text, new ChatCallback() {
             @Override
             public void onChunk(String chunk) {
                 chunks.add(chunk);
@@ -97,7 +102,7 @@ class LessonChatTest extends LingoLLMTestBase {
 
     @Test
     void theTutorBeginsAndAnswersWithTheWholeConversation() throws Exception {
-        assertThat(chatService.findMessages(lesson)).isEmpty();
+        assertThat(chatService.findMessages(lessonChatService.chatFor(lesson))).isEmpty();
 
         llm.enqueue(MockLLMResponse.chunks("Hallo! ", "Warum lernst du Deutsch?"));
         List<String> chunks = new CopyOnWriteArrayList<>();
@@ -122,7 +127,7 @@ class LessonChatTest extends LingoLLMTestBase {
         assertThat(sent.get(2).content()).isEqualTo("Hallo! Warum lernst du Deutsch?");
         assertThat(sent.getLast().content()).isEqualTo("Ich lerne Deutsch, weil ich wohne in Berlin.");
 
-        List<FreeChatMessage> messages = chatService.findMessages(lesson);
+        List<FreeChatMessage> messages = chatService.findMessages(lessonChatService.chatFor(lesson));
         assertThat(messages).extracting(FreeChatMessage::getRole)
                 .containsExactly(LLMRole.ASSISTANT, LLMRole.USER, LLMRole.ASSISTANT);
         assertThat(messages.get(1).getParent().getId()).isEqualTo(messages.getFirst().getId());
@@ -130,7 +135,7 @@ class LessonChatTest extends LingoLLMTestBase {
         assertThat(messages.getFirst().getParent()).isNull();
 
         // the tutor had the last word: nothing to answer
-        assertThatThrownBy(() -> chatService.reply(lesson, ai, " ", new ChatCallback() {
+        assertThatThrownBy(() -> chatService.reply(lessonChatService.chatFor(lesson), ai, " ", new ChatCallback() {
             @Override
             public void onReply(FreeChatMessage reply) {
             }
@@ -142,20 +147,40 @@ class LessonChatTest extends LingoLLMTestBase {
     }
 
     @Test
+    void theChatOfALessonIsMadeOnceAndIsNoFreeChat() throws Exception {
+        FreeChat chat = lessonChatService.chatFor(lesson);
+        assertThat(lessonChatService.chatFor(lesson).getId()).isEqualTo(chat.getId());
+        assertThat(lessonService.find(lesson.getId()).getChat().getId()).isEqualTo(chat.getId());
+        assertThat(chat.getPrompt()).isEqualTo("Weil");
+        assertThat(chatService.findFreeNewestFirst(lesson.getLanguage())).isEmpty();
+
+        FreeChat free = chatService.createFreeChat(lesson.getLanguage(), " cats ", List.of());
+        assertThat(free.getPrompt()).isEqualTo("cats");
+        assertThat(free.getRootPrompt()).contains("The learner wants to talk about: cats");
+        assertThat(chatService.findFreeNewestFirst(lesson.getLanguage())).extracting(FreeChat::getId)
+                .containsExactly(free.getId());
+
+        // deleting the lesson deletes its chat
+        lessonService.delete(lessonService.find(lesson.getId()), false);
+        FreeChat deleted = chatService.find(chat.getId());
+        assertThat(deleted == null || deleted.isDeleted()).isTrue();
+    }
+
+    @Test
     void aFailedAnswerKeepsTheLearnersMessageToAskAgain() throws Exception {
         llm.enqueue(MockLLMResponse.text("Hallo!"));
         reply(null, new CopyOnWriteArrayList<>());
         llm.enqueue(MockLLMResponse.error(400, "too long"));
         assertThatThrownBy(() -> reply("Hallo", new CopyOnWriteArrayList<>())).isInstanceOf(ExecutionException.class)
                 .hasMessageContaining("too long");
-        assertThat(chatService.findMessages(lesson)).extracting(FreeChatMessage::getRole)
+        assertThat(chatService.findMessages(lessonChatService.chatFor(lesson))).extracting(FreeChatMessage::getRole)
                 .containsExactly(LLMRole.ASSISTANT, LLMRole.USER);
 
         // asked again with no text: the learner's message is answered
         llm.enqueue(MockLLMResponse.text("Wie geht's?"));
         reply(null, new CopyOnWriteArrayList<>());
         assertThat(llm.getCompletionRequests().getLast().getLastMessage().content()).isEqualTo("Hallo");
-        assertThat(chatService.findMessages(lesson)).extracting(FreeChatMessage::getContents)
+        assertThat(chatService.findMessages(lessonChatService.chatFor(lesson))).extracting(FreeChatMessage::getContents)
                 .containsExactly("Hallo!", "Hallo", "Wie geht's?");
     }
 }

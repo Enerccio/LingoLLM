@@ -118,6 +118,9 @@ public enum LL_L implements LocalizationKey {
     LABEL_SEND,
     LABEL_LEARNER,
     LABEL_TUTOR,
+    LABEL_PARTNER,
+    LABEL_NEW_CHAT,
+    LABEL_TOPIC,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -245,7 +248,11 @@ public enum LL_L implements LocalizationKey {
     MSG_NO_MISTAKES,
     MSG_CHAT_FAILED,
     MSG_CHAT_HINT,
-    MSG_TUTOR_WRITING,
+    MSG_IS_WRITING,
+    MSG_TOPIC_QUESTION,
+    MSG_NO_CHATS,
+    MSG_TOPIC_BY_PARTNER,
+    MSG_CHAT_NO_MODEL,
 
     ;
 }

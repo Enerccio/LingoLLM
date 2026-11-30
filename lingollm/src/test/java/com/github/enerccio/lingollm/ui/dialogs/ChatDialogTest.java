@@ -6,7 +6,11 @@ import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.model.LessonItemRef;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
+import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
+import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.LessonChatService;
+import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
@@ -22,8 +26,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The chat window of a lesson: the tutor begins, the learner answers, a reopened chat shows the conversation. */
-class LessonChatDialogTest extends LingoLLMTestBase {
+/** The chat window: the model begins, the learner answers, a reopened chat shows the conversation. */
+class ChatDialogTest extends LingoLLMTestBase {
 
     @Autowired
     private LanguageService languageService;
@@ -33,6 +37,12 @@ class LessonChatDialogTest extends LingoLLMTestBase {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private LessonChatService lessonChatService;
+
+    @Autowired
+    private FreeChatService freeChatService;
 
     private Lesson lesson;
     private AI ai;
@@ -65,7 +75,7 @@ class LessonChatDialogTest extends LingoLLMTestBase {
         UI.setCurrent(null);
     }
 
-    private static void waitFor(LessonChatDialog dialog) throws InterruptedException {
+    private static void waitFor(ChatDialog dialog) throws InterruptedException {
         for (int i = 0; i < 200 && dialog.isAnswering(); i++) {
             Thread.sleep(25);
         }
@@ -75,7 +85,8 @@ class LessonChatDialogTest extends LingoLLMTestBase {
     @Test
     void theTutorBeginsAndTheConversationIsKept() throws Exception {
         llm.enqueue(MockLLMResponse.chunks("Hallo! ", "Hast du eine Katze?"));
-        LessonChatDialog dialog = new LessonChatDialog(lessonService.find(lesson.getId()), ai);
+        FreeChat chat = lessonChatService.chatFor(lesson);
+        ChatDialog dialog = new ChatDialog(chat, ai, "Tiere", LL_L.LABEL_TUTOR);
         dialog.create();
         waitFor(dialog);
         assertThat(dialog.messageTexts()).containsExactly("Tutor: Hallo! Hast du eine Katze?");
@@ -88,10 +99,11 @@ class LessonChatDialogTest extends LingoLLMTestBase {
 
         // opened again: the conversation is there and the tutor waits for the learner
         int requests = llm.getCompletionRequests().size();
-        LessonChatDialog again = new LessonChatDialog(lessonService.find(lesson.getId()), ai);
+        ChatDialog again = new ChatDialog(freeChatService.find(chat.getId()), ai, "Tiere", LL_L.LABEL_PARTNER);
         again.create();
         assertThat(again.isAnswering()).isFalse();
-        assertThat(again.messageTexts()).hasSize(3);
+        assertThat(again.messageTexts()).containsExactly("Partner: Hallo! Hast du eine Katze?",
+                "You: Ja, ich habe eine Katze.", "Partner: Toll!");
         assertThat(llm.getCompletionRequests()).hasSize(requests);
     }
 }

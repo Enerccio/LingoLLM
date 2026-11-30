@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849384498410">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849385583547">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849384498410" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849385583547" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -243,7 +243,8 @@ the window), so you can leave the test, or refresh the page, and come back: whil
 answered, with your earlier answers filled in, and <strong>Discard Grade Test</strong>, which deletes the test and your answers so
 you can start a new one. Judging the answers and setting your level from them is not available yet.</p>
 </li>
-<li><strong>Lessons</strong> - lessons the model writes for you. <strong>Write today&#x27;s lesson</strong> chooses what the lesson is about from what
+<li>
+<p><strong>Lessons</strong> - lessons the model writes for you. <strong>Write today&#x27;s lesson</strong> chooses what the lesson is about from what
 you study: up to two grammar points and five words you have not learned yet (the easiest first; for Japanese the words
 of the JLPT lists), up to ten words, characters and grammar points whose review is due today, and some words you
 already know well, which the model uses to build its sentences. The model then writes the lesson, an explanation of the
@@ -271,26 +272,42 @@ due; it still counts as a lesson in the statistics. <strong>Talk about it</stron
 tutor, the model you choose: it greets you and asks questions in the language, at your level, that make you use what
 the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
 <em>Correction:</em> line in English; you may also write in English or ask for help. Its answer appears as it is written;
-<strong>Send</strong> (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.</li>
-<li><strong>Free chat</strong> - not available yet.</li>
-<li><strong>Grammar</strong> - the grammar points you study, easiest level first. <strong>New grammar point</strong> asks for the pattern (for
+<strong>Send</strong> (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.</p>
+</li>
+<li>
+<p><strong>Free chat</strong> - conversations in the language with a partner, the model you choose. <strong>New chat</strong> asks what you
+want to talk about (leave it empty and your partner chooses), then the model; the chat opens and your partner greets
+you and asks the first question. Your partner talks at your level, takes what you wrote about your level into
+account, uses the words you know and gives you chances to use the ones you are reviewing; when you make a mistake it
+starts its answer with a <em>Correction:</em> line in English, and you may write in English or ask for help. <strong>Send</strong> (or
+Ctrl+Enter) sends your message. The list shows your chats, newest first, with their topic: click one to go on with
+it, the bin moves it to the trash. The chats about lessons (<strong>Talk about it</strong>) are not in this list, they stay with
+their lessons.</p>
+</li>
+<li>
+<p><strong>Grammar</strong> - the grammar points you study, easiest level first. <strong>New grammar point</strong> asks for the pattern (for
 example <em>〜ている</em> or <em>Konjunktiv II</em>), its reading if the writing doesn&#x27;t show it, the meaning, the CEFR level, your
 SRS level, an explanation and examples (one per line). A profile can&#x27;t have the same pattern twice. Click a grammar
-point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.</li>
-<li><strong>Statistics</strong> - what you did in the profile, for the last 7, 30, 90 or 365 days (<strong>Period</strong>): the days you were
+point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.</p>
+</li>
+<li>
+<p><strong>Statistics</strong> - what you did in the profile, for the last 7, 30, 90 or 365 days (<strong>Period</strong>): the days you were
 active, your <strong>Login streak</strong> (days in a row you opened the profile, still counted until the end of the next day),
 the logins, the lessons you finished and the <strong>SRS changes</strong>, then the active days
 newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
 page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
 <strong>Mass change</strong> or by a WaniKani synchronization; the days split them into words, each script (for Japanese
-hiragana, katakana and kanji) and grammar.</li>
-<li><strong>Decks</strong> - your own sets of cards to practise together. <strong>New deck</strong> asks for a name and opens the deck; click a deck
+hiragana, katakana and kanji) and grammar.</p>
+</li>
+<li>
+<p><strong>Decks</strong> - your own sets of cards to practise together. <strong>New deck</strong> asks for a name and opens the deck; click a deck
 in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
 reading, meanings and your SRS level as they are now. <strong>Add words</strong> and <strong>Add characters</strong> open a list of everything
 the language has (for Japanese the JLPT words with the words WaniKani brought, and the kana and Jōyō kanji) without
 what the deck has already: filter it, tick what you want and click <strong>Add selected</strong>. The cross on a card removes it
 from the deck. A deck never has the same word or character twice; the words and characters themselves don&#x27;t change
-when you add or remove them. Characters can also be added from the <strong>Writing</strong> tab.</li>
+when you add or remove them. Characters can also be added from the <strong>Writing</strong> tab.</p>
+</li>
 <li>
 <p><strong>Writing</strong> (Japanese profiles) - the characters of the language, in three tabs: <strong>Hiragana</strong> and <strong>Katakana</strong> (the 71
 kana each, with their romanization) and <strong>Kanji</strong> (the 2136 Jōyō kanji with their on and kun readings and meanings).
@@ -324,9 +341,9 @@ in the <strong>Decks</strong> tab.</p>
 </li>
 </ul>
 <p>A profile that has no level yet shows only the <strong>Level</strong> tab; the other tabs unlock when you save the level.</p>
-<p>The language screens are still being built. The data model for <strong>free chats</strong> exists - a conversation is a tree of
-messages, and attachments are links to your <a href="../resources/">resources</a> that survive the deletion of the resource - but
-the only chat screen so far is the chat with the tutor after a lesson (<strong>Talk about it</strong> in the <strong>Lessons</strong> tab).</p>
+<p>The language screens are still being built. A chat is stored as a tree of messages whose attachments are links to
+your <a href="../resources/">resources</a> (they survive the deletion of the resource), but the chat window shows one line of
+messages and has no attachments yet.</p>
 
                 
                 <!-- Required only on API pages -->

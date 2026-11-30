@@ -83,7 +83,14 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
   *Correction:* line in English; you may also write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
-- **Free chat** - not available yet.
+- **Free chat** - conversations in the language with a partner, the model you choose. **New chat** asks what you
+  want to talk about (leave it empty and your partner chooses), then the model; the chat opens and your partner greets
+  you and asks the first question. Your partner talks at your level, takes what you wrote about your level into
+  account, uses the words you know and gives you chances to use the ones you are reviewing; when you make a mistake it
+  starts its answer with a *Correction:* line in English, and you may write in English or ask for help. **Send** (or
+  Ctrl+Enter) sends your message. The list shows your chats, newest first, with their topic: click one to go on with
+  it, the bin moves it to the trash. The chats about lessons (**Talk about it**) are not in this list, they stay with
+  their lessons.
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
@@ -131,6 +138,6 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
 
 A profile that has no level yet shows only the **Level** tab; the other tabs unlock when you save the level.
 
-The language screens are still being built. The data model for **free chats** exists - a conversation is a tree of
-messages, and attachments are links to your [resources](resources.md) that survive the deletion of the resource - but
-the only chat screen so far is the chat with the tutor after a lesson (**Talk about it** in the **Lessons** tab).
+The language screens are still being built. A chat is stored as a tree of messages whose attachments are links to
+your [resources](resources.md) (they survive the deletion of the resource), but the chat window shows one line of
+messages and has no attachments yet.

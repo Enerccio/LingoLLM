@@ -45,7 +45,7 @@ flowchart TB
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `LessonChatDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -278,13 +278,24 @@ alone and the dialog shows the score as *Attempt n*) and **New exercises** (clos
 `onPractise` consumer, `LessonsComponent.writePractice`). For a kind that doesn't `movesSrs()` the dialog says it is
 practice and shows only **Right** / **Wrong**.
 
-**Talk about it** (finished lessons) chooses the model with `ModelChooser` and opens `LessonChatDialog`: the messages
-in a `Scroller` (`chat-messages`; each a `chat-message` bubble, `chat-message-learner` at the right as plain text,
-`chat-message-tutor` at the left as `Markdown`), a status line while the tutor writes, and a `TextArea` with **Send**
-(Ctrl+Enter). It calls `LessonChatService.reply`: with no text when it opens on a chat whose last word isn't the
-tutor's (the tutor begins, or answers a message whose answer failed), the chunks go to `Markdown.appendContent` of a
-new bubble (through `ui.access`, or directly when the thread holds the session), `onReply` sets the saved text, and a
+**Talk about it** (finished lessons) chooses the model with `ModelChooser` and opens a `ChatDialog` on
+`LessonChatService.chatFor(lesson)`, the model named **Tutor**.
+
+### Chats
+
+`ChatDialog(chat, ai, title, partner)` shows a `FreeChat`: the messages in a `Scroller` (`chat-messages`; each a
+`chat-message` bubble, `chat-message-learner` at the right as plain text, `chat-message-tutor` at the left as
+`Markdown`, named by the `partner` key), a status line while the model writes, and a `TextArea` with **Send**
+(Ctrl+Enter). It calls `FreeChatService.reply`: with no text when it opens on a chat whose last word isn't the model's
+(the model begins, or answers a message whose answer failed), the chunks go to `Markdown.appendContent` of a new
+bubble (through `ui.access`, or directly when the thread holds the session), `onReply` sets the saved text, and a
 failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the answer.
+
+`FreeChatComponent` (the Free chat tab) lists `FreeChatService.findFreeNewestFirst` in a `Grid` (created, topic
+(`FreeChat.prompt`, else *Chosen by your partner*), a bin with `ConfirmDialog` that deletes the chat to the trash).
+**New chat** asks for the topic with the platform's `TextInputDialog` (empty allowed), then the model
+(`ModelChooser`), makes the chat with `createFreeChat(language, topic, getDefaultWords())` and opens it; a click on a
+row chooses the model and opens it. The model is named **Partner**.
 
 ### The Statistics tab
 

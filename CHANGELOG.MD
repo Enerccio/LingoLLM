@@ -59,11 +59,18 @@ database starts at `V1`.
   again, a `{{mistakes}}` block in the lesson prompt). Practice doesn't move SRS levels (`LessonKind.movesSrs`). New
   `LessonItemService.resolve` finds the items of a lesson; profiles with their own lesson prompt need the
   `{{mistakes}}` block added to get the mistakes explained.
-- A chat with a tutor after a lesson: **Talk about it** on a finished lesson opens `LessonChatDialog`, where the model
+- A chat with a tutor after a lesson: **Talk about it** on a finished lesson opens a `ChatDialog`, where the model
   (streamed) talks with the learner in the language at their level about the items of the lesson, gives the ones they
-  got wrong another go and corrects mistakes in a "Correction:" line. New `LessonChatService`, the prompt
+  got wrong another go and corrects mistakes in a "Correction:" line. New `LessonChatService.chatFor`, the prompt
   `LanguageDefaults.lessonChatPrompt` (`LanguageService.getLessonChatPrompt`), the column `lessons.chat_id` in `V1`
   (`Lesson.chat`, deleted with the lesson) and the extended attribute `FreeChatMessage.role` (`USER` / `ASSISTANT`).
+- The **Free chat** tab: the free chats of the profile newest first with their topic (`FreeChatService.findFreeNewestFirst`,
+  without the chats of lessons), **New chat** (an optional topic, then the model; `createFreeChat`), a click opens the
+  chat in `ChatDialog`, the bin deletes it to the trash. The conversation partner gets the new prompt
+  `LanguageDefaults.freeChatPrompt` for Japanese and German (replaces the empty `freeChatTemplate`; profile key
+  `defaults_freeChatPrompt`; `LanguageService.getFreeChatPrompt`), filled by `FreeChatService.writeRootPrompt` with the
+  learner's level and notes, the topic, known words and the items due for review. Chats of any kind are answered by
+  `FreeChatService.reply` (streamed, with `ChatCallback`).
 - The **Grammar** tab of every profile: the grammar points of the learner in a filterable grid (CEFR level first), made
   and edited in `GrammarDialog` (pattern, reading, meaning, CEFR level, SRS level, explanation, examples). New entity
   `Grammar` (table `grammar_points` in `V1`: `name`, `level`, `srsLevel`, extended `reading`, `meaning`,

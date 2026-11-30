@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849384498410">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849385583547">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849384498410" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849385583547" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849384498410" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849385583547" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -200,7 +200,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `LessonChatDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |">
@@ -235,7 +235,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>LessonChatDialog</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
@@ -505,13 +505,21 @@ finished lesson shows <strong>Repeat the exercises</strong> (a new <code transla
 alone and the dialog shows the score as <em>Attempt n</em>) and <strong>New exercises</strong> (closes the dialog and calls the
 <code translate="no" v-pre>onPractise</code> consumer, <code translate="no" v-pre>LessonsComponent.writePractice</code>). For a kind that doesn&#x27;t <code translate="no" v-pre>movesSrs()</code> the dialog says it is
 practice and shows only <strong>Right</strong> / <strong>Wrong</strong>.</p>
-<p><strong>Talk about it</strong> (finished lessons) chooses the model with <code translate="no" v-pre>ModelChooser</code> and opens <code translate="no" v-pre>LessonChatDialog</code>: the messages
-in a <code translate="no" v-pre>Scroller</code> (<code translate="no" v-pre>chat-messages</code>; each a <code translate="no" v-pre>chat-message</code> bubble, <code translate="no" v-pre>chat-message-learner</code> at the right as plain text,
-<code translate="no" v-pre>chat-message-tutor</code> at the left as <code translate="no" v-pre>Markdown</code>), a status line while the tutor writes, and a <code translate="no" v-pre>TextArea</code> with <strong>Send</strong>
-(Ctrl+Enter). It calls <code translate="no" v-pre>LessonChatService.reply</code>: with no text when it opens on a chat whose last word isn&#x27;t the
-tutor&#x27;s (the tutor begins, or answers a message whose answer failed), the chunks go to <code translate="no" v-pre>Markdown.appendContent</code> of a
-new bubble (through <code translate="no" v-pre>ui.access</code>, or directly when the thread holds the session), <code translate="no" v-pre>onReply</code> sets the saved text, and a
+<p><strong>Talk about it</strong> (finished lessons) chooses the model with <code translate="no" v-pre>ModelChooser</code> and opens a <code translate="no" v-pre>ChatDialog</code> on
+<code translate="no" v-pre>LessonChatService.chatFor(lesson)</code>, the model named <strong>Tutor</strong>.</p>
+<h3 id="chats">Chats</h3>
+<p><code translate="no" v-pre>ChatDialog(chat, ai, title, partner)</code> shows a <code translate="no" v-pre>FreeChat</code>: the messages in a <code translate="no" v-pre>Scroller</code> (<code translate="no" v-pre>chat-messages</code>; each a
+<code translate="no" v-pre>chat-message</code> bubble, <code translate="no" v-pre>chat-message-learner</code> at the right as plain text, <code translate="no" v-pre>chat-message-tutor</code> at the left as
+<code translate="no" v-pre>Markdown</code>, named by the <code translate="no" v-pre>partner</code> key), a status line while the model writes, and a <code translate="no" v-pre>TextArea</code> with <strong>Send</strong>
+(Ctrl+Enter). It calls <code translate="no" v-pre>FreeChatService.reply</code>: with no text when it opens on a chat whose last word isn&#x27;t the model&#x27;s
+(the model begins, or answers a message whose answer failed), the chunks go to <code translate="no" v-pre>Markdown.appendContent</code> of a new
+bubble (through <code translate="no" v-pre>ui.access</code>, or directly when the thread holds the session), <code translate="no" v-pre>onReply</code> sets the saved text, and a
 failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the answer.</p>
+<p><code translate="no" v-pre>FreeChatComponent</code> (the Free chat tab) lists <code translate="no" v-pre>FreeChatService.findFreeNewestFirst</code> in a <code translate="no" v-pre>Grid</code> (created, topic
+(<code translate="no" v-pre>FreeChat.prompt</code>, else <em>Chosen by your partner</em>), a bin with <code translate="no" v-pre>ConfirmDialog</code> that deletes the chat to the trash).
+<strong>New chat</strong> asks for the topic with the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code> (empty allowed), then the model
+(<code translate="no" v-pre>ModelChooser</code>), makes the chat with <code translate="no" v-pre>createFreeChat(language, topic, getDefaultWords())</code> and opens it; a click on a
+row chooses the model and opens it. The model is named <strong>Partner</strong>.</p>
 <h3 id="the-statistics-tab">The Statistics tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>StatisticsComponent</code> for every language, after the Decks tab: a period
 (<code translate="no" v-pre>ComboBox</code> of 7, 30, 90, 365 days, default 30), tiles (<code translate="no" v-pre>stat-tiles</code> / <code translate="no" v-pre>stat-tile</code> / <code translate="no" v-pre>stat-value</code> / <code translate="no" v-pre>stat-label</code>) with

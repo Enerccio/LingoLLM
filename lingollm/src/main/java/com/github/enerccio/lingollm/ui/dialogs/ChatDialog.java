@@ -1,9 +1,9 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
-import com.github.enerccio.lingollm.domain.model.impl.Lesson;
-import com.github.enerccio.lingollm.domain.service.LessonChatService;
-import com.github.enerccio.lingollm.domain.service.LessonChatService.ChatCallback;
+import com.github.enerccio.lingollm.domain.service.FreeChatService;
+import com.github.enerccio.lingollm.domain.service.FreeChatService.ChatCallback;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -44,23 +44,26 @@ import org.springframework.web.context.request.RequestAttributes;
 import java.util.List;
 
 /**
- * The conversation with the tutor after a lesson ({@link LessonChatService}): the messages, the tutor's answer as it
- * is written, and a text area to answer (Ctrl+Enter sends). The tutor begins a chat that has no messages, and answers
- * a learner's message left without an answer (the answer failed) when the dialog opens or Send is clicked with no text.
+ * A chat with the model ({@link FreeChatService#reply}): a free chat or the chat of a lesson. The messages, the
+ * model's answer as it is written, and a text area to answer (Ctrl+Enter sends). The model begins a chat that has no
+ * messages, and answers a learner's message left without an answer (the answer failed) when the dialog opens or Send
+ * is clicked with no text. Closing the dialog cancels an answer on its way.
  */
 @Configurable
-public class LessonChatDialog extends Dialog {
+public class ChatDialog extends Dialog {
 
-    private static final Logger log = LoggerFactory.getLogger(LessonChatDialog.class);
+    private static final Logger log = LoggerFactory.getLogger(ChatDialog.class);
 
     @Autowired
     private Localization loc;
 
     @Autowired
-    private LessonChatService chatService;
+    private FreeChatService chatService;
 
-    private final Lesson lesson;
+    private final FreeChat chat;
     private final AI ai;
+    private final String title;
+    private final LL_L partner;
 
     private final Div messages = new Div();
     private final TextArea input = new TextArea();
@@ -74,15 +77,19 @@ public class LessonChatDialog extends Dialog {
     private LLMRole lastRole;
 
     /**
-     * @param ai the model of the tutor
+     * @param ai      the model that answers
+     * @param title   the title of the dialog
+     * @param partner the name of the model in the chat ("Tutor", "Partner")
      */
-    public LessonChatDialog(Lesson lesson, AI ai) {
-        this.lesson = lesson;
+    public ChatDialog(FreeChat chat, AI ai, String title, LL_L partner) {
+        this.chat = chat;
         this.ai = ai;
+        this.title = title;
+        this.partner = partner;
     }
 
     public void create() {
-        setHeaderTitle(loc.getValue(LL_L.LABEL_LESSON_CHAT) + ": " + StringUtils.defaultString(lesson.getTitle()));
+        setHeaderTitle(StringUtils.defaultString(title));
         setWidth("760px");
         setHeight("80vh");
         setResizable(true);
@@ -100,7 +107,7 @@ public class LessonChatDialog extends Dialog {
         inputRow.addClassName(CssStyles.FULL_WIDTH);
         inputRow.setAlignItems(FlexComponent.Alignment.BASELINE);
         inputRow.setFlexGrow(1, input);
-        status.setText(loc.getValue(LL_L.MSG_TUTOR_WRITING));
+        status.setText(String.format(loc.getValue(LL_L.MSG_IS_WRITING), loc.getValue(partner)));
         status.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_S);
 
         VerticalLayout content = new VerticalLayout(scroller, status, inputRow);
@@ -116,7 +123,7 @@ public class LessonChatDialog extends Dialog {
         });
 
         try {
-            List<FreeChatMessage> stored = chatService.findMessages(lesson);
+            List<FreeChatMessage> stored = chatService.findMessages(chat);
             stored.forEach(message -> messages.add(bubble(message.getRole(), message.getContents())));
             lastRole = stored.isEmpty() ? null : stored.getLast().getRole();
         } catch (Exception e) {
@@ -130,7 +137,7 @@ public class LessonChatDialog extends Dialog {
 
     private Div bubble(LLMRole role, String text) {
         boolean tutor = role == LLMRole.ASSISTANT;
-        Span who = new Span(loc.getValue(tutor ? LL_L.LABEL_TUTOR : LL_L.LABEL_LEARNER));
+        Span who = new Span(loc.getValue(tutor ? partner : LL_L.LABEL_LEARNER));
         who.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_XS);
         Component body;
         if (tutor) {
@@ -158,13 +165,13 @@ public class LessonChatDialog extends Dialog {
         ask(text);
     }
 
-    /** Has the tutor answer, after the learner's text when there is one. */
+    /** Has the model answer, after the learner's text when there is one. */
     void ask(String text) {
         UI ui = UI.getCurrent();
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         setBusy(true);
         try {
-            CancellationToken token = chatService.reply(lesson, ai, text, new ChatCallback() {
+            CancellationToken token = chatService.reply(chat, ai, text, new ChatCallback() {
                 @Override
                 public void onSent(FreeChatMessage message) {
                     access(ui, attributes, () -> {
@@ -215,7 +222,7 @@ public class LessonChatDialog extends Dialog {
 
                 @Override
                 public void onCancel() {
-                    access(ui, attributes, LessonChatDialog.this::answered);
+                    access(ui, attributes, ChatDialog.this::answered);
                 }
             });
             if (busy) {
@@ -274,7 +281,7 @@ public class LessonChatDialog extends Dialog {
                 }
             });
         } catch (UIDetachedException e) {
-            log.warn("The UI is gone, the answer of the tutor is not shown");
+            log.warn("The UI is gone, the answer of the model is not shown");
         }
     }
 
@@ -289,7 +296,7 @@ public class LessonChatDialog extends Dialog {
         }).toList();
     }
 
-    /** Only for the tests: the tutor is answering. */
+    /** Only for the tests: the model is answering. */
     boolean isAnswering() {
         return busy;
     }
