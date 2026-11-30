@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849372739651">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374277977">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849372739651" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849374277977" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849372739651" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849374277977" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -411,8 +411,8 @@ profile changed (<code translate="no" v-pre>onTabClosed</code> of the previous o
 </li>
 </ul>
 <p>A <code translate="no" v-pre>LanguageUI</code> (<code translate="no" v-pre>getIcon</code>, <code translate="no" v-pre>getLanguage</code>, <code translate="no" v-pre>setLanguage</code>, plus the <code translate="no" v-pre>WorkspaceComponent</code> methods) is the screen set of one
-language. <code translate="no" v-pre>LanguageUIBase</code> supplies the plumbing and an empty <code translate="no" v-pre>create()</code>; <code translate="no" v-pre>Japanese</code> and <code translate="no" v-pre>German</code> extend it and are the
-place to add exercises. To add a language: a constant in <code translate="no" v-pre>Languages</code> (flag from <code translate="no" v-pre>LanguageIcons</code>, defaults from
+language. <code translate="no" v-pre>LanguageUIBase</code> supplies the plumbing (a tab per <code translate="no" v-pre>LanguageUIComponent</code> of <code translate="no" v-pre>createComponents()</code>); <code translate="no" v-pre>Japanese</code> and <code translate="no" v-pre>German</code>
+extend it and are the place to add exercises (<code translate="no" v-pre>Japanese</code> adds the Writing tab). To add a language: a constant in <code translate="no" v-pre>Languages</code> (flag from <code translate="no" v-pre>LanguageIcons</code>, defaults from
 <code translate="no" v-pre>LanguageDefaults</code>, the <code translate="no" v-pre>LanguageUI</code> constructor, its label key), its <code translate="no" v-pre>ENUM_LANGUAGE_*</code> key in <code translate="no" v-pre>LL_L</code> and its text in
 <code translate="no" v-pre>LingoLLMLocalizationBundleEN</code>, and a <code translate="no" v-pre>LanguageDefinitionService</code> bean.</p>
 <h3 id="the-grade-test-and-the-test-dialog">The grade test and the test dialog</h3>
@@ -440,6 +440,30 @@ Vaadin 25 the overlay is inside the shadow DOM of the dialog, so a style sheet r
 <p><code translate="no" v-pre>LanguageStringComponent</code> draws a <code translate="no" v-pre>LanguageString</code>: the metadata of a kind with an <code translate="no" v-pre>Annotator</code> (furigana as <code translate="no" v-pre>ruby</code>)
 over the text it covers. An <code translate="no" v-pre>AnnotationFilter</code> hides annotations - <code translate="no" v-pre>KanjiReadingHandler</code> hides the furigana over its
 target kanji with <code translate="no" v-pre>Furigana.hideOver</code>. The text goes into the DOM as text nodes, never as HTML.</p>
+<p>An <code translate="no" v-pre>AnnotationConcealer</code> draws an annotation covered instead (class <code translate="no" v-pre>annotation-concealed</code>, the <code translate="no" v-pre>rt</code> is transparent on a
+grey field) until the learner clicks it (a DOM listener on the <code translate="no" v-pre>ruby</code> removes the class). A component takes the concealer
+of its UI when it is made (<code translate="no" v-pre>LanguageStringComponent.setDefaultConcealer(ui, concealer)</code>, kept as component data of the
+<code translate="no" v-pre>UI</code>), so the handlers of the questions need not know about it. <code translate="no" v-pre>LanguageUIBase.createAnnotationConcealer()</code> gives it
+(null by default) and <code translate="no" v-pre>updateAnnotationConcealer()</code> sets it on <code translate="no" v-pre>create</code>, <code translate="no" v-pre>refresh</code>, <code translate="no" v-pre>onTabSwitched</code> and
+<code translate="no" v-pre>profileSaved</code>; <code translate="no" v-pre>Japanese</code> returns <code translate="no" v-pre>Furigana.concealBurned(burned kanji)</code> when the profile hides what is burned
+(<code translate="no" v-pre>JapaneseSettings.isHideBurned</code>): the furigana over a word is covered when all of its kanji are burned.</p>
+<h3 id="the-writing-tab-japanese">The Writing tab (Japanese)</h3>
+<p><code translate="no" v-pre>Japanese.createComponents()</code> adds <code translate="no" v-pre>WritingComponent</code> (package <code translate="no" v-pre>ui.lang.languages.japanese</code>) after the tabs of the base:
+a <code translate="no" v-pre>TabSheet</code> with <strong>Hiragana</strong>, <strong>Katakana</strong> and <strong>Kanji</strong>. Each is a filter field over a CSS grid of <code translate="no" v-pre>GlyphCard</code>s
+(<code translate="no" v-pre>glyph-cards</code>: <code translate="no" v-pre>repeat(auto-fill, minmax(...))</code>, so as many cards fit in a row as the width allows; the kanji cards are
+wider). The list is always the whole static data (<code translate="no" v-pre>Kana.of(script)</code>, <code translate="no" v-pre>Joyo.all()</code>), filtered by character, reading or
+meaning; <code translate="no" v-pre>WritingComponent.PAGE_SIZE</code> (120) cards at a time are made from it, merged with the stored glyphs
+(<code translate="no" v-pre>GlyphService.withStored</code>), and <strong>Show more</strong> adds the next page (all the kana fit in the first). A card shows the
+character, the condensed readings (a kana: the romanization; a kanji: the first two on and kun readings), for a kanji the
+first meanings, and the SRS level as a badge coloured by its group of stages (<code translate="no" v-pre>srs-apprentice</code>, <code translate="no" v-pre>srs-guru</code>...); the
+tooltip has all of it. A click or Enter opens <code translate="no" v-pre>GlyphDialog</code> (reading, SRS level, for a kanji also on, kun, meanings and
+words; <strong>Reset to default</strong> for a stored glyph). An unstored glyph has no id, so <code translate="no" v-pre>Glyph.equals</code> compares the script and
+the character instead (<code translate="no" v-pre>BaseEntity</code> compares ids, which would make all the defaults equal).</p>
+<p>The Kanji tab has the settings of the profile on top, kept in <code translate="no" v-pre>Language.languageSpecificData</code> by <code translate="no" v-pre>JapaneseSettings</code>:
+<strong>Hide the meanings and furigana of burned kanji</strong> (<code translate="no" v-pre>hideBurned</code>; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
+and the WaniKani API key (<code translate="no" v-pre>wanikaniApiKey</code>, encrypted with <code translate="no" v-pre>Configuration.encrypt</code>; never sent back to the browser, the
+field only says that one is stored). <strong>Synchronize with WaniKani</strong> runs <code translate="no" v-pre>WaniKaniService.synchronize</code> on a virtual thread
+in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>.</p>
 <h3 id="platform-widgets-and-dialogs">Platform widgets and dialogs</h3>
 <p>The lists, grids and dialogs that are not about learning come from the platform: <code translate="no" v-pre>BackendTableProviderBase</code> (lazy
 grids over ids), <code translate="no" v-pre>HTabSheet</code>, <code translate="no" v-pre>LanguageSelector</code> (language of the <strong>interface</strong>), <code translate="no" v-pre>TextAreaPopoverComponent</code>,

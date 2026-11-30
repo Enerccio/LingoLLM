@@ -110,7 +110,7 @@ changing `V1` to get a database of the new schema with your test data:
 
 | Version | File | Change |
 |---|---|---|
-| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages` and the tables of the tests, each with its `<table>_SEQ` id table and the indexes of the lookups. |
+| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests and `glyphs`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
 
 The platform ships no migrations of its own to the application: its schema is copied into LingoLLM's `V1`. When the
 platform adds a migration, copy its SQL into `V1__initial.sql` (before 1.0.0) or into a new `V<n>` file of LingoLLM.
@@ -265,6 +265,7 @@ Index what the queries filter on, in the order of the `WHERE` clause, with the e
 |---|---|
 | `<table> (userId, is_deleted)` | Listing and finding the owner's entities (`ais`, `languages`). |
 | `free_chats (userId, language_id, is_deleted)` | The chats of a language profile. |
+| `glyphs (userId, language_id, script, is_deleted, name)` | The stored glyphs of a script in a profile, by name (`GlyphService.withStored`, `burned`). |
 | `free_chat_messages (parentChat_id, creation)`, `free_chat_messages (parent_id)` | Messages of a chat in order, children of a message. |
 | `ais (shared, is_deleted)` | The shared AIs every user sees next to their own. |
 | `usages (ai_id, userId)` (unique), `usages (userId, is_deleted)` | The usage of an AI by a user (the row `UsageRepository.add` updates), the usages of a user. |

@@ -1,0 +1,372 @@
+package com.github.enerccio.lingollm.ui.lang.languages.japanese;
+
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.model.impl.Glyph;
+import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.service.GlyphService;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.WaniKaniService;
+import com.github.enerccio.lingollm.domain.service.WaniKaniService.SyncResult;
+import com.github.enerccio.lingollm.domain.service.WaniKaniService.WaniKaniException;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.dialogs.GlyphDialog;
+import com.github.enerccio.lingollm.ui.workspace.LanguageUIBase;
+import com.github.enerccio.lingollm.ui.workspace.LanguageUIComponent;
+import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.tabs.TabSheet;
+import com.vaadin.flow.component.textfield.PasswordField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.web.context.request.RequestAttributes;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+
+/**
+ * The tab Writing of a Japanese profile: the hiragana, the katakana and the Jōyō kanji, each script in its own tab,
+ * with the reading and the SRS level the learner has. The lists are the static data of the language
+ * ({@link Kana}, {@link Joyo}) loaded page by page; the stored glyphs of the learner (changed by hand in the
+ * {@link GlyphDialog} or by a WaniKani synchronization) replace their defaults. The kanji tab also has the settings of
+ * the profile: hide the meanings and furigana of burned kanji, and the WaniKani API key with the synchronization of
+ * the levels ({@link WaniKaniService}).
+ */
+@Configurable
+public class WritingComponent implements LanguageUIComponent {
+
+    private static final Logger log = LoggerFactory.getLogger(WritingComponent.class);
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private GlyphService glyphService;
+
+    @Autowired
+    private LanguageService languageService;
+
+    @Autowired
+    private WaniKaniService waniKaniService;
+
+    @Autowired
+    private Configuration configuration;
+
+    /** How many cards a list shows at first and adds with Show more (all the kana fit in one page). */
+    static final int PAGE_SIZE = 120;
+
+    private final LanguageUIBase owner;
+    private final List<GlyphList> lists = new ArrayList<>();
+
+    private Checkbox hideBurnedCheckbox;
+    private PasswordField apiKeyField;
+    private Button syncButton;
+    private boolean internalEvent;
+
+    public WritingComponent(LanguageUIBase owner) {
+        this.owner = owner;
+    }
+
+    @Override
+    public String getName() {
+        return loc.getValue(LL_L.LABEL_WRITING);
+    }
+
+    @Override
+    public Component create() {
+        lists.clear();
+        TabSheet scripts = new TabSheet();
+        scripts.addClassName(CssStyles.FULL_SIZE);
+        for (GlyphScript script : List.of(GlyphScript.HIRAGANA, GlyphScript.KATAKANA)) {
+            GlyphList list = new GlyphList(script, filter -> kana(script, filter));
+            lists.add(list);
+            scripts.add(loc.getValue(script.getLabel()), list.create(null));
+        }
+        GlyphList kanji = new GlyphList(GlyphScript.KANJI, this::kanji);
+        lists.add(kanji);
+        scripts.add(loc.getValue(GlyphScript.KANJI.getLabel()), kanji.create(createSettings()));
+        updateSettings();
+        return scripts;
+    }
+
+    private static boolean matches(String value, String filter) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(filter);
+    }
+
+    private static List<Glyph> kana(GlyphScript script, String filter) {
+        return Kana.of(script).stream()
+                .filter(def -> filter.isEmpty() || matches(def.kana(), filter) || matches(def.romaji(), filter))
+                .map(def -> Kana.glyph(script, def))
+                .toList();
+    }
+
+    private List<Glyph> kanji(String filter) {
+        return Joyo.getInstance().all().stream()
+                .filter(def -> filter.isEmpty() || matches(def.kanji(), filter)
+                        || def.onReadings().stream().anyMatch(reading -> matches(reading, filter))
+                        || def.kunReadings().stream().anyMatch(reading -> matches(reading, filter))
+                        || def.meanings().stream().anyMatch(meaning -> matches(meaning, filter)))
+                .map(KanjiGlyph::of)
+                .toList();
+    }
+
+    private Component createSettings() {
+        hideBurnedCheckbox = new Checkbox(loc.getValue(LL_L.LABEL_HIDE_BURNED));
+        hideBurnedCheckbox.addValueChangeListener(event -> {
+            if (!internalEvent && event.isFromClient()) {
+                saveHideBurned(event.getValue());
+            }
+        });
+
+        apiKeyField = new PasswordField(loc.getValue(LL_L.LABEL_WANIKANI_API_KEY));
+        apiKeyField.setRevealButtonVisible(false);
+        syncButton = new Button(loc.getValue(LL_L.LABEL_SYNC_WANIKANI), Solid.ROTATE.create(), event -> synchronize());
+        syncButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        syncButton.setDisableOnClick(true);
+
+        HorizontalLayout settings = new HorizontalLayout(hideBurnedCheckbox, apiKeyField, syncButton);
+        settings.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
+        settings.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        return settings;
+    }
+
+    /** Shows the settings of the profile. The key is never sent to the browser: the field only says one is stored. */
+    private void updateSettings() {
+        Language language = owner.getLanguage();
+        internalEvent = true;
+        try {
+            hideBurnedCheckbox.setValue(JapaneseSettings.isHideBurned(language));
+        } finally {
+            internalEvent = false;
+        }
+        apiKeyField.clear();
+        apiKeyField.setPlaceholder(JapaneseSettings.getWaniKaniApiKey(language, configuration) != null
+                ? loc.getValue(LL_L.MSG_WANIKANI_KEY_STORED) : null);
+    }
+
+    private boolean isHideBurned() {
+        return JapaneseSettings.isHideBurned(owner.getLanguage());
+    }
+
+    private void saveHideBurned(boolean hide) {
+        try {
+            // the profile is loaded again, so a stale copy does not overwrite what changed meanwhile
+            Language language = languageService.find(owner.getLanguage());
+            JapaneseSettings.setHideBurned(language, hide);
+            owner.profileSaved(languageService.save(language));
+            refreshLists();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void synchronize() {
+        try {
+            String typed = StringUtils.trimToNull(apiKeyField.getValue());
+            if (typed != null) {
+                Language language = languageService.find(owner.getLanguage());
+                JapaneseSettings.setWaniKaniApiKey(language, typed, configuration);
+                owner.profileSaved(languageService.save(language));
+                updateSettings();
+            }
+            Language language = owner.getLanguage();
+            String apiKey = JapaneseSettings.getWaniKaniApiKey(language, configuration);
+            if (apiKey == null) {
+                Notification.warning(loc.getValue(LL_L.MSG_WANIKANI_NO_KEY));
+                syncButton.setEnabled(true);
+                return;
+            }
+
+            UI ui = UI.getCurrent();
+            RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+            Thread.ofVirtual().name("wanikani-sync").start(() -> {
+                SyncResult result = null;
+                Exception error = null;
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    result = waniKaniService.synchronize(language, apiKey);
+                } catch (Exception e) {
+                    error = e;
+                }
+                SyncResult finalResult = result;
+                Exception finalError = error;
+                access(ui, attributes, () -> showSyncResult(finalResult, finalError));
+            });
+        } catch (Exception e) {
+            syncButton.setEnabled(true);
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Shows how the synchronization ended, in the session of the user. */
+    private void showSyncResult(SyncResult result, Exception error) {
+        syncButton.setEnabled(true);
+        if (error instanceof WaniKaniException wk) {
+            log.warn("WaniKani synchronization failed: {}", wk.getMessage());
+            Notification.error(wk.isUnauthorized() ? loc.getValue(LL_L.ERROR_WANIKANI_UNAUTHORIZED)
+                    : String.format(loc.getValue(LL_L.ERROR_WANIKANI_FAILED), wk.getMessage()), Notification.DURATION_LONGER);
+            return;
+        }
+        if (error != null) {
+            UIUtils.internalServerError(loc, error);
+            return;
+        }
+        Notification.success(String.format(loc.getValue(LL_L.MSG_WANIKANI_SYNCED), result.assignments(), result.updated()));
+        refreshLists();
+        try {
+            owner.updateAnnotationConcealer();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void access(UI ui, RequestAttributes attributes, Runnable change) {
+        try {
+            ui.access(() -> {
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    change.run();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            });
+        } catch (UIDetachedException e) {
+            log.warn("The UI is gone, the result of the WaniKani synchronization is not shown");
+        }
+    }
+
+    private void glyphChanged() {
+        refreshLists();
+        try {
+            owner.updateAnnotationConcealer();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void refreshLists() {
+        lists.forEach(GlyphList::refresh);
+    }
+
+    @Override
+    public void refresh() {
+        if (hideBurnedCheckbox != null) {
+            updateSettings();
+            refreshLists();
+        }
+    }
+
+    @Override
+    public void onEnter() {
+        refreshLists();
+    }
+
+    @Override
+    public void onLeave() {
+    }
+
+    /**
+     * The list of one script: a filter field and a grid of {@link GlyphCard}s that fits as many cards in a row as the
+     * width allows. Every character of the static data is shown (the stored glyphs of the learner in the place of their
+     * defaults); a page of {@link #PAGE_SIZE} is merged with the stored glyphs at a time and **Show more** adds the
+     * next one, so neither the database nor the page gets the whole list at once.
+     */
+    private class GlyphList {
+
+        private final GlyphScript script;
+        private final Function<String, List<Glyph>> defaults;
+        private final TextField filterField = new TextField();
+        private final Div cards = new Div();
+        private final Button moreButton = new Button();
+        private List<Glyph> filtered = List.of();
+        private int shown;
+
+        GlyphList(GlyphScript script, Function<String, List<Glyph>> defaults) {
+            this.script = script;
+            this.defaults = defaults;
+        }
+
+        Component create(Component settings) {
+            VerticalLayout layout = new VerticalLayout();
+            layout.addClassName(CssStyles.FULL_SIZE);
+            layout.setPadding(false);
+            if (settings != null) {
+                layout.add(settings);
+            }
+
+            filterField.setPlaceholder(loc.getValue(L.LABEL_TOOLS_FILTER));
+            filterField.setClearButtonVisible(true);
+            filterField.setValueChangeMode(ValueChangeMode.LAZY);
+            filterField.setPrefixComponent(Solid.MAGNIFYING_GLASS.create());
+            filterField.addValueChangeListener(event -> refresh());
+            layout.add(filterField);
+
+            cards.addClassName(LingoLLMCssStyles.GLYPH_CARDS);
+            if (script == GlyphScript.KANJI) {
+                cards.addClassName(LingoLLMCssStyles.GLYPH_CARDS_WIDE);
+            }
+            moreButton.setText(loc.getValue(LL_L.LABEL_SHOW_MORE));
+            moreButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            moreButton.addClickListener(event -> showMore());
+            layout.add(cards, moreButton);
+            refresh();
+            return layout;
+        }
+
+        /** Shows the first page of the list as the filter has it. */
+        void refresh() {
+            filtered = defaults.apply(StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT));
+            shown = 0;
+            cards.removeAll();
+            showMore();
+        }
+
+        private void showMore() {
+            int to = Math.min(filtered.size(), shown + PAGE_SIZE);
+            try {
+                List<Glyph> page = glyphService.withStored(owner.getLanguage(), script, filtered.subList(shown, to));
+                boolean hide = isHideBurned();
+                for (Glyph glyph : page) {
+                    cards.add(new GlyphCard(loc, glyph, hide && glyph.getSrsLevel().isBurned(), () -> edit(glyph)));
+                }
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+            shown = to;
+            moreButton.setVisible(shown < filtered.size());
+        }
+
+        private void edit(Glyph glyph) {
+            GlyphDialog dialog = new GlyphDialog(glyph, owner.getLanguage(), WritingComponent.this::glyphChanged);
+            dialog.create();
+            dialog.open();
+        }
+    }
+
+    /** Only for the tests: the cards of the scripts. */
+    List<Div> cardGrids() {
+        return lists.stream().map(list -> list.cards).toList();
+    }
+}

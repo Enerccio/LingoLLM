@@ -652,3 +652,29 @@ INSERT INTO test_question_results_SEQ (next_val) VALUES (1);
 
 create index ix_test_question_results_result on test_question_results (testResult_id, creation);
 create index ix_test_question_results_question on test_question_results (question_id);
+
+create table glyphs
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    name            varchar(16),
+    script          varchar(16),
+    srsLevel        varchar(16),
+    userId          bigint
+);
+
+create table glyphs_SEQ
+(
+    next_val bigint
+);
+INSERT INTO glyphs_SEQ (next_val) VALUES (1);
+
+create index ix_glyphs_language on glyphs (userId, language_id, script, is_deleted, name);

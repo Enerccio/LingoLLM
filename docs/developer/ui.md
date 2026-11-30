@@ -160,8 +160,8 @@ that the template of the selected profile creates, `Languages.create(workspace)`
   (`LanguageBoundServiceImpl.save`) put what the user creates into the selected profile.
 
 A `LanguageUI` (`getIcon`, `getLanguage`, `setLanguage`, plus the `WorkspaceComponent` methods) is the screen set of one
-language. `LanguageUIBase` supplies the plumbing and an empty `create()`; `Japanese` and `German` extend it and are the
-place to add exercises. To add a language: a constant in `Languages` (flag from `LanguageIcons`, defaults from
+language. `LanguageUIBase` supplies the plumbing (a tab per `LanguageUIComponent` of `createComponents()`); `Japanese` and `German`
+extend it and are the place to add exercises (`Japanese` adds the Writing tab). To add a language: a constant in `Languages` (flag from `LanguageIcons`, defaults from
 `LanguageDefaults`, the `LanguageUI` constructor, its label key), its `ENUM_LANGUAGE_*` key in `LL_L` and its text in
 `LingoLLMLocalizationBundleEN`, and a `LanguageDefinitionService` bean.
 
@@ -194,6 +194,34 @@ Vaadin 25 the overlay is inside the shadow DOM of the dialog, so a style sheet r
 `LanguageStringComponent` draws a `LanguageString`: the metadata of a kind with an `Annotator` (furigana as `ruby`)
 over the text it covers. An `AnnotationFilter` hides annotations - `KanjiReadingHandler` hides the furigana over its
 target kanji with `Furigana.hideOver`. The text goes into the DOM as text nodes, never as HTML.
+
+An `AnnotationConcealer` draws an annotation covered instead (class `annotation-concealed`, the `rt` is transparent on a
+grey field) until the learner clicks it (a DOM listener on the `ruby` removes the class). A component takes the concealer
+of its UI when it is made (`LanguageStringComponent.setDefaultConcealer(ui, concealer)`, kept as component data of the
+`UI`), so the handlers of the questions need not know about it. `LanguageUIBase.createAnnotationConcealer()` gives it
+(null by default) and `updateAnnotationConcealer()` sets it on `create`, `refresh`, `onTabSwitched` and
+`profileSaved`; `Japanese` returns `Furigana.concealBurned(burned kanji)` when the profile hides what is burned
+(`JapaneseSettings.isHideBurned`): the furigana over a word is covered when all of its kanji are burned.
+
+### The Writing tab (Japanese)
+
+`Japanese.createComponents()` adds `WritingComponent` (package `ui.lang.languages.japanese`) after the tabs of the base:
+a `TabSheet` with **Hiragana**, **Katakana** and **Kanji**. Each is a filter field over a CSS grid of `GlyphCard`s
+(`glyph-cards`: `repeat(auto-fill, minmax(...))`, so as many cards fit in a row as the width allows; the kanji cards are
+wider). The list is always the whole static data (`Kana.of(script)`, `Joyo.all()`), filtered by character, reading or
+meaning; `WritingComponent.PAGE_SIZE` (120) cards at a time are made from it, merged with the stored glyphs
+(`GlyphService.withStored`), and **Show more** adds the next page (all the kana fit in the first). A card shows the
+character, the condensed readings (a kana: the romanization; a kanji: the first two on and kun readings), for a kanji the
+first meanings, and the SRS level as a badge coloured by its group of stages (`srs-apprentice`, `srs-guru`...); the
+tooltip has all of it. A click or Enter opens `GlyphDialog` (reading, SRS level, for a kanji also on, kun, meanings and
+words; **Reset to default** for a stored glyph). An unstored glyph has no id, so `Glyph.equals` compares the script and
+the character instead (`BaseEntity` compares ids, which would make all the defaults equal).
+
+The Kanji tab has the settings of the profile on top, kept in `Language.languageSpecificData` by `JapaneseSettings`:
+**Hide the meanings and furigana of burned kanji** (`hideBurned`; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
+and the WaniKani API key (`wanikaniApiKey`, encrypted with `Configuration.encrypt`; never sent back to the browser, the
+field only says that one is stored). **Synchronize with WaniKani** runs `WaniKaniService.synchronize` on a virtual thread
+in `InRequestScope` and shows the result through `ui.access`.
 
 ### Platform widgets and dialogs
 

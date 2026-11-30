@@ -236,11 +236,21 @@
         <property name="repository" ref="testQuestionResultRepository" />
     </bean>
 
+    <bean id="glyphRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaGlyphRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.lingollm.domain.service.impl.GlyphServiceImpl">
+        <property name="repository" ref="glyphRepository" />
+    </bean>
+
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionFactoryRegistryImpl" />
 
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionGroupFactoryRegistryImpl" />
 
     <bean id="japaneseLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.JapaneseLanguageDefinitionServiceImpl" />
+
+    <bean id="waniKaniService" class="com.github.enerccio.lingollm.domain.service.impl.languages.WaniKaniServiceImpl" />
 
     <bean id="germanLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.GermanLanguageDefinitionServiceImpl" />
 </beans>

@@ -13,6 +13,18 @@ database starts at `V1`.
 
 ### Added
 
+- The **Writing** tab of Japanese profiles: the hiragana, katakana (71 each) and the 2136 Jōyō kanji with their
+  readings, meanings and the SRS level of the learner as a grid of cards (`GlyphCard`), filterable, editable in the new
+  `GlyphDialog`. New entity `Glyph`
+  (table `glyphs` in `V1`: `name`, `script` (`GlyphScript`), `srsLevel` (`SrsLevel`, the WaniKani stages), `reading` and
+  the injected `details`), stored only when it differs from the static data (`GlyphService.withStored`, `burned`,
+  `reset`); deleting a profile deletes its glyphs.
+- WaniKani synchronization (`WaniKaniService`): takes the SRS levels of the Jōyō kanji over from a WaniKani account; the
+  API key is kept encrypted in the profile (`JapaneseSettings`).
+- The setting **Hide the meanings and furigana of burned kanji** of Japanese profiles: the meanings of burned kanji and
+  the furigana over words whose kanji are all burned are covered until clicked. New `AnnotationConcealer` of
+  `LanguageStringComponent` (`setAnnotationConcealer`, `setDefaultConcealer` per UI, `Furigana.concealBurned`) and
+  `LanguageUIBase.createAnnotationConcealer` / `updateAnnotationConcealer` / `profileSaved`.
 - `-Dlingollm-autologin=<login>` (desktop app: `--lingollm-autologin <login>`): that user is logged in without the login
   screen, but only when they have no password (otherwise, or when the user is missing or locked, the login screen is
   shown). New `LingoLLMConfiguration.getAutologin` and `Main.autologinUser` (a new `@Extendable` method).

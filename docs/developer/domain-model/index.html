@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849372739651">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374277977">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849372739651" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849374277977" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849372739651" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849374277977" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -177,6 +177,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `Language` | `languages` | Language profile |
 | `Languages` (enum) | - | Language (the template of a profile) |
 | `FreeChat`, `FreeChatMessage` | `free_chats`, `free_chat_messages` | Free chat, message |
+| `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -207,6 +208,11 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>FreeChat</code>, <code translate="no" v-pre>FreeChatMessage</code></td>
 <td><code translate="no" v-pre>free_chats</code>, <code translate="no" v-pre>free_chat_messages</code></td>
 <td>Free chat, message</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Glyph</code></td>
+<td><code translate="no" v-pre>glyphs</code></td>
+<td>A character (kana, kanji) in the Writing tab</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code>, <code translate="no" v-pre>TestQuestionGroup</code>, <code translate="no" v-pre>TestQuestion</code>, <code translate="no" v-pre>TestResult</code>, <code translate="no" v-pre>TestQuestionResult</code></td>
@@ -257,6 +263,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
     FreeChatMessage |o--o{ FreeChatMessage : &quot;parent / children&quot;
     FreeChatMessage }o..o{ Resource : &quot;attachments (uuid in JSON)&quot;
     Language ||--o{ Test : &quot;language&quot;
+    Language ||--o{ Glyph : &quot;language&quot;
     Test ||--o{ TestQuestionGroup : &quot;parentTest&quot;
     Test ||--o{ TestQuestion : &quot;parentTest&quot;
     TestQuestionGroup ||--o{ TestQuestion : &quot;questionGroup&quot;
@@ -305,6 +312,7 @@ uuids of its attachments in its extended content, and <code translate="no" v-pre
     LanguageBoundEntity &lt;|-- TestQuestion
     LanguageBoundEntity &lt;|-- TestResult
     LanguageBoundEntity &lt;|-- TestQuestionResult
+    LanguageBoundEntity &lt;|-- Glyph
     AI &lt;|-- OpenAICompatible
     Setting &lt;|-- AppSettings
     Setting &lt;|-- UserSetting</pre></div>
@@ -360,7 +368,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <a href="https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references">cleanup references</a>), so the trash and the cleanup see the whole group deleted:</p>
 <retype-table copy-text="| Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s and `Glyph`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -377,7 +385,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <tbody>
 <tr>
 <td><code translate="no" v-pre>Language</code></td>
-<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s and <code translate="no" v-pre>TestQuestionResult</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
+<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s and <code translate="no" v-pre>Glyph</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
@@ -655,6 +663,62 @@ stays in the trash when the profile comes back (without a mark its messages woul
 so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a
 tree through <code translate="no" v-pre>parent</code> like the parts of a Marginalia story; deleting a message permanently moves its children to its parent
 (<code translate="no" v-pre>ChatTrashPolicy</code>). <code translate="no" v-pre>FreeChatMessageService.findByChat</code> lists the messages of a chat, oldest first.</p>
+<h3 id="glyph-characters-of-a-script"><code translate="no" v-pre>Glyph</code> (characters of a script)</h3>
+<p>A <code translate="no" v-pre>Glyph</code> is one character the learner practises in the Writing tab of a profile: a hiragana, a katakana, a kanji (later
+hanja, Greek letters...).</p>
+<retype-table copy-text="| Field | Stored | |
+|---|---|---|
+| `name` | column | The character itself, the key of the glyph within its profile and script. |
+| `script` | column (by name) | `GlyphScript` (`HIRAGANA`, `KATAKANA`, `KANJI`, `HANJA`, `GREEK`, in `domain.collections`). |
+| `srsLevel` | column (by name) | `SrsLevel`: the stages of a spaced repetition system as WaniKani has them, `NONE` (0), `APPRENTICE_1`...`4`, `GURU_1`, `GURU_2`, `MASTER`, `ENLIGHTENED`, `BURNED` (9); `ofStage(int)` maps a WaniKani `srs_stage`. A column, so the burned kanji are one query (`GlyphService.burned`). |
+| `reading` | extended attribute | The main reading: the romanization of a kana, the first on (else kun) reading of a kanji. |
+| `details` | injected `JsonObject` (`details_*`) | What the script adds. A kanji keeps `on` (katakana), `kun` (hiragana, `-` before the okurigana), `meanings` and `words` (the words written with it, plain strings for now) as string arrays; `KanjiGlyph` reads and writes them. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Field</th>
+<th>Stored</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>name</code></td>
+<td>column</td>
+<td>The character itself, the key of the glyph within its profile and script.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>script</code></td>
+<td>column (by name)</td>
+<td><code translate="no" v-pre>GlyphScript</code> (<code translate="no" v-pre>HIRAGANA</code>, <code translate="no" v-pre>KATAKANA</code>, <code translate="no" v-pre>KANJI</code>, <code translate="no" v-pre>HANJA</code>, <code translate="no" v-pre>GREEK</code>, in <code translate="no" v-pre>domain.collections</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>srsLevel</code></td>
+<td>column (by name)</td>
+<td><code translate="no" v-pre>SrsLevel</code>: the stages of a spaced repetition system as WaniKani has them, <code translate="no" v-pre>NONE</code> (0), <code translate="no" v-pre>APPRENTICE_1</code>...<code translate="no" v-pre>4</code>, <code translate="no" v-pre>GURU_1</code>, <code translate="no" v-pre>GURU_2</code>, <code translate="no" v-pre>MASTER</code>, <code translate="no" v-pre>ENLIGHTENED</code>, <code translate="no" v-pre>BURNED</code> (9); <code translate="no" v-pre>ofStage(int)</code> maps a WaniKani <code translate="no" v-pre>srs_stage</code>. A column, so the burned kanji are one query (<code translate="no" v-pre>GlyphService.burned</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>reading</code></td>
+<td>extended attribute</td>
+<td>The main reading: the romanization of a kana, the first on (else kun) reading of a kanji.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>details</code></td>
+<td>injected <code translate="no" v-pre>JsonObject</code> (<code translate="no" v-pre>details_*</code>)</td>
+<td>What the script adds. A kanji keeps <code translate="no" v-pre>on</code> (katakana), <code translate="no" v-pre>kun</code> (hiragana, <code translate="no" v-pre>-</code> before the okurigana), <code translate="no" v-pre>meanings</code> and <code translate="no" v-pre>words</code> (the words written with it, plain strings for now) as string arrays; <code translate="no" v-pre>KanjiGlyph</code> reads and writes them.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p><strong>Only what differs from the static data is stored.</strong> The characters of a script come from the language (<code translate="no" v-pre>Kana</code> for the
+71 hiragana and katakana, <code translate="no" v-pre>Joyo</code> for the 2136 Jōyō kanji); <code translate="no" v-pre>Kana.glyph</code> and <code translate="no" v-pre>KanjiGlyph.of</code> make the default glyph of one
+(not stored, <code translate="no" v-pre>isStored()</code> false, level <code translate="no" v-pre>NONE</code>). <code translate="no" v-pre>GlyphService.withStored(language, script, defaults)</code> replaces the defaults
+by the stored glyphs of the same name, so the UI merges one page of the list at a time and never loads all of it. A glyph
+is stored when the learner edits it (<code translate="no" v-pre>GlyphDialog</code>) or a WaniKani synchronization gives it a level; <code translate="no" v-pre>GlyphService.reset</code>
+removes it <strong>hard</strong> (it is only a copy of the static data, so the trash has nothing to keep) and the default shows again.
+<code translate="no" v-pre>WaniKaniService.synchronize</code> stores only the kanji whose level changes.</p>
 <h3 id="the-language-of-the-session">The language of the session</h3>
 <p>The session-scoped bean <code translate="no" v-pre>language</code> (type <code translate="no" v-pre>Language</code>, <code translate="no" v-pre>scope=&quot;session&quot;</code> with a scoped proxy in <code translate="no" v-pre>container-config.xml</code>, like
 the <code translate="no" v-pre>user</code> bean) is only a <strong>reference</strong>: <code translate="no" v-pre>LanguagePart</code> fills id, uuid, template and name when the user picks a profile and

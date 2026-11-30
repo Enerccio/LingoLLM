@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849372739651">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374277977">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849372739651" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849374277977" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849372739651" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849374277977" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -381,10 +381,12 @@ administrator-only, what they check) are in the platform&#x27;s
 <h3 id="lingollms-services">LingoLLM&#x27;s services</h3>
 <retype-table copy-text="| Service | Responsible for |
 |---|---|
-| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages and tests. |
+| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests and glyphs. |
 | `FreeChatService`, `FreeChatMessageService` | Free chats and their messages (`findByChat`: the messages of a chat, oldest first). |
-| `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in batches, see [Domain model](domain-model.md)). Built on `BaseLanguageDefinitionService`. |
+| `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in one request, see [Domain model](domain-model.md)). Built on `BaseLanguageDefinitionService`. |
 | `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers. |
+| `GlyphService` | The glyphs (kana, kanji) of a profile: only the ones that differ from the static data of the language are stored. `withStored(language, script, defaults)` puts the stored glyphs in the place of their defaults, `burned(language, script)` names the burned ones, `saveAll` saves several in one transaction, `reset` removes a stored glyph for good. |
+| `WaniKaniService` | `synchronize(language, apiKey)`: reads the kanji subjects and the kanji assignments of a WaniKani account (API v2, all pages; `@NoTx`, the HTTP requests take seconds) and stores the `SrsLevel` of every Jōyō kanji whose level changed. `WaniKaniException` says whether the key was refused. The base URL is the bean property `apiUrl` (tests point it to a fake server). |
 | `TestQuestionFactoryRegistry`, `TestQuestionGroupFactoryRegistry` | The question and group factories by class name; extensions register theirs. |
 | `ChatTrashPolicy` | Not a service: the platform's `TrashPolicy` for free chat messages (see [Trash](domain-model.md#the-platforms-entities)). |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -398,7 +400,7 @@ administrator-only, what they check) are in the platform&#x27;s
 <tbody>
 <tr>
 <td><code translate="no" v-pre>LanguageService</code></td>
-<td>Language profiles of the current user. Deleting one deletes its chats, messages and tests.</td>
+<td>Language profiles of the current user. Deleting one deletes its chats, messages, tests and glyphs.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChatService</code>, <code translate="no" v-pre>FreeChatMessageService</code></td>
@@ -406,11 +408,19 @@ administrator-only, what they check) are in the platform&#x27;s
 </tr>
 <tr>
 <td><code translate="no" v-pre>LanguageDefinitionService</code></td>
-<td>One per learnable language (<code translate="no" v-pre>japaneseLanguageDefinitionService</code>, <code translate="no" v-pre>germanLanguageDefinitionService</code>): the language string schema, <code translate="no" v-pre>createTest</code> / <code translate="no" v-pre>createGaugeTest</code> (the model writes a test in batches, see <a href="../domain-model/">Domain model</a>). Built on <code translate="no" v-pre>BaseLanguageDefinitionService</code>.</td>
+<td>One per learnable language (<code translate="no" v-pre>japaneseLanguageDefinitionService</code>, <code translate="no" v-pre>germanLanguageDefinitionService</code>): the language string schema, <code translate="no" v-pre>createTest</code> / <code translate="no" v-pre>createGaugeTest</code> (the model writes a test in one request, see <a href="../domain-model/">Domain model</a>). Built on <code translate="no" v-pre>BaseLanguageDefinitionService</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestService</code>, <code translate="no" v-pre>TestQuestionGroupService</code>, <code translate="no" v-pre>TestQuestionService</code>, <code translate="no" v-pre>TestResultService</code>, <code translate="no" v-pre>TestQuestionResultService</code></td>
 <td>Tests, their questions, attempts and answers.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GlyphService</code></td>
+<td>The glyphs (kana, kanji) of a profile: only the ones that differ from the static data of the language are stored. <code translate="no" v-pre>withStored(language, script, defaults)</code> puts the stored glyphs in the place of their defaults, <code translate="no" v-pre>burned(language, script)</code> names the burned ones, <code translate="no" v-pre>saveAll</code> saves several in one transaction, <code translate="no" v-pre>reset</code> removes a stored glyph for good.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>WaniKaniService</code></td>
+<td><code translate="no" v-pre>synchronize(language, apiKey)</code>: reads the kanji subjects and the kanji assignments of a WaniKani account (API v2, all pages; <code translate="no" v-pre>@NoTx</code>, the HTTP requests take seconds) and stores the <code translate="no" v-pre>SrsLevel</code> of every Jōyō kanji whose level changed. <code translate="no" v-pre>WaniKaniException</code> says whether the key was refused. The base URL is the bean property <code translate="no" v-pre>apiUrl</code> (tests point it to a fake server).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestQuestionFactoryRegistry</code>, <code translate="no" v-pre>TestQuestionGroupFactoryRegistry</code></td>

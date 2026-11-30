@@ -25,4 +25,20 @@ public final class LingoLLMCssStyles {
     public static final String WORD_ORDER_AREA = "word-order-area";
     public static final String WORD_ORDER_ANSWER = "word-order-answer";
     public static final String KANJI_TARGET = "kanji-target";
+    public static final String ANNOTATION_CONCEALED = "annotation-concealed";
+    public static final String CONCEALED = "concealed";
+    public static final String GLYPH_CHAR = "glyph-char";
+    public static final String GLYPH_SETTINGS = "glyph-settings";
+    public static final String GLYPH_CARDS = "glyph-cards";
+    public static final String GLYPH_CARDS_WIDE = "glyph-cards-wide";
+    public static final String GLYPH_CARD = "glyph-card";
+    public static final String GLYPH_CARD_CHAR = "glyph-card-char";
+    public static final String GLYPH_CARD_TEXT = "glyph-card-text";
+    public static final String SRS_BADGE = "srs-badge";
+    public static final String SRS_NONE = "srs-none";
+    public static final String SRS_APPRENTICE = "srs-apprentice";
+    public static final String SRS_GURU = "srs-guru";
+    public static final String SRS_MASTER = "srs-master";
+    public static final String SRS_ENLIGHTENED = "srs-enlightened";
+    public static final String SRS_BURNED = "srs-burned";
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849372739651">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374277977">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849372739651" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849374277977" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849372739651" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -243,8 +243,31 @@ the window), so you can leave the test, or refresh the page, and come back: whil
 answered, with your earlier answers filled in, and <strong>Discard Grade Test</strong>, which deletes the test and your answers so
 you can start a new one. Judging the answers and setting your level from them is not available yet.</p>
 </li>
+<li><strong>Free chat</strong> - not available yet.</li>
 <li>
-<p><strong>Free chat</strong> - not available yet.</p>
+<p><strong>Writing</strong> (Japanese profiles) - the characters of the language, in three tabs: <strong>Hiragana</strong> and <strong>Katakana</strong> (the 71
+kana each, with their romanization) and <strong>Kanji</strong> (the 2136 Jōyō kanji with their on and kun readings and meanings).
+Every character is a card with its readings (for a kanji also its first meanings) and your <strong>SRS level</strong>, from
+<em>Not learned</em> through <em>Apprentice</em>, <em>Guru</em>, <em>Master</em> and <em>Enlightened</em> to <em>Burned</em> (the stages of WaniKani, each group
+in its own colour); hover a card to see all of it. The cards fill the width of the window. The kanji come 120 at a time,
+<strong>Show more</strong> at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
+Click a card to change the reading, the level and, for a kanji, its readings, meanings and the words you know with it; <strong>Reset to default</strong> brings back the original data. LingoLLM stores only the characters you
+changed.</p>
+<p>The <strong>Kanji</strong> tab also has the settings of the profile:</p>
+<ul>
+<li>
+<p><strong>Hide the meanings and furigana of burned kanji</strong> - the meanings of the kanji you burned are covered in the list
+(click to show them), and so is the furigana over words whose kanji are all burned, everywhere in the profile (for
+example in tests): the reading is still there, click the word to show it.</p>
+</li>
+<li>
+<p><strong>WaniKani API key</strong> and <strong>Synchronize with WaniKani</strong> - takes the SRS levels of your kanji over from your
+<a href="https://www.wanikani.com">WaniKani</a> account. Create a read-only key in WaniKani (<em>Settings → API Tokens</em>), paste it
+and click the button; the key is stored encrypted, later synchronizations use it without typing it again (the field
+then says a key is stored). Only Jōyō kanji are taken over, and a synchronization changes only the level, not the
+readings or meanings you edited.</p>
+</li>
+</ul>
 </li>
 </ul>
 <p>A profile that has no level yet shows only the <strong>Level</strong> tab; the other tabs unlock when you save the level.</p>

@@ -6,6 +6,8 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStringMetadata;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.dom.Element;
 
@@ -22,8 +24,11 @@ import java.util.Map;
  * ones that start inside it are not drawn.
  * <p>
  * An {@link AnnotationFilter} can hide annotations the learner is not supposed to see, e.g. the furigana over the kanji
- * a question asks the reading of, see {@link Furigana#hideOver(String)}. It is an inline component, so it can be used
- * as a label of a choice or a button.
+ * a question asks the reading of, see {@link Furigana#hideOver(String)}. An {@link AnnotationConcealer} draws an
+ * annotation covered instead (the burned kanji of the learner, {@link Furigana#concealBurned}): a click on it reveals
+ * it. The concealer of the UI ({@link #setDefaultConcealer}) is taken when the component is made, so the language UI
+ * sets it once for every string it shows. It is an inline component, so it can be used as a label of a choice or a
+ * button.
  */
 public class LanguageStringComponent extends Span {
 
@@ -54,10 +59,24 @@ public class LanguageStringComponent extends Span {
         boolean show(String coveredText, LanguageStringMetadata metadata);
     }
 
+    /**
+     * Decides which of the drawn annotations are covered until the learner clicks them.
+     */
+    @FunctionalInterface
+    public interface AnnotationConcealer {
+
+        /**
+         * @param coveredText the part of the text the metadata covers
+         * @return whether the annotation is drawn covered
+         */
+        boolean conceal(String coveredText, LanguageStringMetadata metadata);
+    }
+
     private final Map<String, Annotator> annotators = new HashMap<>();
 
     private LanguageString value;
     private AnnotationFilter filter;
+    private AnnotationConcealer concealer;
 
     public LanguageStringComponent() {
         this(null);
@@ -66,7 +85,16 @@ public class LanguageStringComponent extends Span {
     public LanguageStringComponent(LanguageString value) {
         addClassName(LingoLLMCssStyles.LANGUAGE_STRING);
         annotators.put(Furigana.TYPE, LanguageStringComponent::ruby);
+        UI ui = UI.getCurrent();
+        concealer = ui == null ? null : ComponentUtil.getData(ui, AnnotationConcealer.class);
         setValue(value);
+    }
+
+    /**
+     * Sets the concealer the strings made in the UI from now on get, null for none.
+     */
+    public static void setDefaultConcealer(UI ui, AnnotationConcealer concealer) {
+        ComponentUtil.setData(ui, AnnotationConcealer.class, concealer);
     }
 
     public LanguageString getValue() {
@@ -90,6 +118,14 @@ public class LanguageStringComponent extends Span {
     }
 
     /**
+     * Covers the annotations the concealer conceals (a click reveals one), null covers none.
+     */
+    public void setAnnotationConcealer(AnnotationConcealer concealer) {
+        this.concealer = concealer;
+        render();
+    }
+
+    /**
      * Makes the annotations of the kind drawn, or drawn differently from now on.
      */
     public void registerAnnotator(String type, Annotator annotator) {
@@ -102,6 +138,13 @@ public class LanguageStringComponent extends Span {
         ruby.appendChild(Element.createText(coveredText));
         ruby.appendChild(new Element("rt").setText(metadata.getValue()));
         return ruby;
+    }
+
+    private static void conceal(Element annotation) {
+        annotation.getClassList().add(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+        // a concealed word in a button or a choice reveals itself without pressing it
+        annotation.addEventListener("click", event -> annotation.getClassList().remove(LingoLLMCssStyles.ANNOTATION_CONCEALED))
+                .stopPropagation();
     }
 
     private void render() {
@@ -118,8 +161,12 @@ public class LanguageStringComponent extends Span {
             if (metadata.getStart() > position) {
                 getElement().appendChild(Element.createText(text.substring(position, metadata.getStart())));
             }
-            getElement().appendChild(annotators.get(metadata.getType())
-                    .annotate(text.substring(metadata.getStart(), metadata.getEnd()), metadata));
+            String covered = text.substring(metadata.getStart(), metadata.getEnd());
+            Element annotation = annotators.get(metadata.getType()).annotate(covered, metadata);
+            if (concealer != null && concealer.conceal(covered, metadata)) {
+                conceal(annotation);
+            }
+            getElement().appendChild(annotation);
             position = metadata.getEnd();
         }
         if (position < text.length()) {

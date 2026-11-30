@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
+import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationConcealer;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationFilter;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStringBuilder;
@@ -7,6 +8,7 @@ import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStringMetad
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Furigana, the reading of a part of a Japanese {@link LanguageString}: the metadata of the type {@link #TYPE} covers
@@ -55,6 +57,31 @@ public final class Furigana {
     public static AnnotationFilter hideOver(String kanji) {
         String core = kanjiCore(kanji);
         return (coveredText, metadata) -> !TYPE.equals(metadata.getType()) || core.isEmpty() || !coveredText.contains(core);
+    }
+
+    /**
+     * A concealer for {@code LanguageStringComponent} that covers the furigana over text whose kanji are all burned
+     * (the learner knows them): the furigana is shown only on a click. Text without kanji is not covered.
+     *
+     * @param burned the burned kanji
+     */
+    public static AnnotationConcealer concealBurned(Set<String> burned) {
+        return (coveredText, metadata) -> TYPE.equals(metadata.getType()) && allKanjiIn(coveredText, burned);
+    }
+
+    private static boolean allKanjiIn(String text, Set<String> kanji) {
+        boolean any = false;
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            if (Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.HAN) {
+                if (!kanji.contains(Character.toString(codePoint))) {
+                    return false;
+                }
+                any = true;
+            }
+            i += Character.charCount(codePoint);
+        }
+        return any;
     }
 
     /**

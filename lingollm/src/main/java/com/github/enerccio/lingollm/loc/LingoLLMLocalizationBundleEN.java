@@ -72,6 +72,18 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_DONT_KNOW, "I don't know");
         setValue(LL_L.LABEL_CONTINUE_GRADE_TEST, "Continue Grade Test");
         setValue(LL_L.LABEL_DISCARD_GRADE_TEST, "Discard Grade Test");
+        setValue(LL_L.LABEL_WRITING, "Writing");
+        setValue(LL_L.LABEL_GLYPH, "Character");
+        setValue(LL_L.LABEL_READING, "Reading");
+        setValue(LL_L.LABEL_ON_READINGS, "On readings");
+        setValue(LL_L.LABEL_KUN_READINGS, "Kun readings");
+        setValue(LL_L.LABEL_MEANINGS, "Meanings");
+        setValue(LL_L.LABEL_WORDS, "Words");
+        setValue(LL_L.LABEL_SRS_LEVEL, "SRS level");
+        setValue(LL_L.LABEL_HIDE_BURNED, "Hide the meanings and furigana of burned kanji");
+        setValue(LL_L.LABEL_WANIKANI_API_KEY, "WaniKani API key");
+        setValue(LL_L.LABEL_SYNC_WANIKANI, "Synchronize with WaniKani");
+        setValue(LL_L.LABEL_SHOW_MORE, "Show more");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -96,6 +108,22 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_CEFR_B2, "B2 - Upper intermediate");
         setValue(LL_L.ENUM_CEFR_C1, "C1 - Advanced");
         setValue(LL_L.ENUM_CEFR_C2, "C2 - Proficient");
+        setValue(LL_L.ENUM_DOMAIN_GLYPH, "Character");
+        setValue(LL_L.ENUM_GLYPH_SCRIPT_HIRAGANA, "Hiragana");
+        setValue(LL_L.ENUM_GLYPH_SCRIPT_KATAKANA, "Katakana");
+        setValue(LL_L.ENUM_GLYPH_SCRIPT_KANJI, "Kanji");
+        setValue(LL_L.ENUM_GLYPH_SCRIPT_HANJA, "Hanja");
+        setValue(LL_L.ENUM_GLYPH_SCRIPT_GREEK, "Greek");
+        setValue(LL_L.ENUM_SRS_NONE, "Not learned");
+        setValue(LL_L.ENUM_SRS_APPRENTICE_1, "Apprentice I");
+        setValue(LL_L.ENUM_SRS_APPRENTICE_2, "Apprentice II");
+        setValue(LL_L.ENUM_SRS_APPRENTICE_3, "Apprentice III");
+        setValue(LL_L.ENUM_SRS_APPRENTICE_4, "Apprentice IV");
+        setValue(LL_L.ENUM_SRS_GURU_1, "Guru I");
+        setValue(LL_L.ENUM_SRS_GURU_2, "Guru II");
+        setValue(LL_L.ENUM_SRS_MASTER, "Master");
+        setValue(LL_L.ENUM_SRS_ENLIGHTENED, "Enlightened");
+        setValue(LL_L.ENUM_SRS_BURNED, "Burned");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -104,6 +132,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ERROR_EXTENSION_INCOMPATIBLE, "Extension %s does not fit this version of LingoLLM and was not loaded.");
         setValue(LL_L.ERROR_EXTENSION_START_FAILED, "Failed to start extension: %s");
         setValue(LL_L.ERROR_EXTENSION_STOP_FAILED, "Failed to stop extension: %s");
+        setValue(LL_L.ERROR_WANIKANI_UNAUTHORIZED, "WaniKani refused the API key. Check it in the WaniKani settings (API Tokens).");
+        setValue(LL_L.ERROR_WANIKANI_FAILED, "The synchronization with WaniKani failed: %s");
 
         // --- MSG ---
         setValue(LL_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -134,5 +164,10 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_WORD_ORDER_HINT, "Tap the parts in the right order. Tap a part of your answer to take it back.");
         setValue(LL_L.MSG_CONFIRM_LEAVE_RECORDED_TEST, "Leave the test? Your answers are saved, you can continue it later.");
         setValue(LL_L.MSG_CONFIRM_DISCARD_GRADE_TEST, "Discard the unfinished grade test and your answers to it? This cannot be undone.");
+        setValue(LL_L.MSG_WANIKANI_SYNCED, "Synchronized with WaniKani: %s kanji assignments, %s kanji changed.");
+        setValue(LL_L.MSG_WANIKANI_NO_KEY, "Enter your WaniKani API key first.");
+        setValue(LL_L.MSG_BURNED_HIDDEN, "Burned - click to show");
+        setValue(LL_L.MSG_GLYPH_LIST_SEPARATOR_HINT, "Separate several values with commas.");
+        setValue(LL_L.MSG_WANIKANI_KEY_STORED, "A key is stored - enter another one to replace it");
     }
 }

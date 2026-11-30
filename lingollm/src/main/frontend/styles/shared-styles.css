@@ -134,3 +134,116 @@
     flex: 1 1 0;
     min-width: 0;
 }
+
+/* An annotation the learner knows (furigana over burned kanji): covered until clicked */
+.language-string .annotation-concealed {
+    cursor: pointer;
+}
+
+.language-string .annotation-concealed rt {
+    color: transparent;
+    background: var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-s);
+}
+
+/* A text the learner knows (the meaning of a burned kanji): a hint instead, the text on a click */
+.concealed {
+    cursor: pointer;
+    font-style: italic;
+    color: var(--lumo-tertiary-text-color);
+}
+
+/* The Writing tab: the kana and kanji with their readings and levels */
+.glyph-char {
+    font-size: var(--lumo-font-size-xxl);
+    line-height: 1.2;
+}
+
+/* As many cards in a row as fit; kanji cards are wider (readings, meanings) */
+.glyph-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: var(--lumo-space-s);
+    width: 100%;
+}
+
+.glyph-cards-wide {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+}
+
+.glyph-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    min-width: 0;
+    padding: var(--lumo-space-s);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-contrast-5pct);
+    text-align: center;
+    cursor: pointer;
+}
+
+.glyph-card:hover,
+.glyph-card:focus-visible {
+    border-color: var(--lumo-primary-color-50pct);
+    outline: none;
+}
+
+.glyph-card-char {
+    font-size: calc(var(--lumo-font-size-xxxl) * 1.1);
+    line-height: 1.1;
+}
+
+.glyph-card-text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--lumo-font-size-xs);
+    color: var(--lumo-secondary-text-color);
+}
+
+/* The SRS level, coloured by its group of stages */
+.srs-badge {
+    padding: 0 var(--lumo-space-xs);
+    border-radius: var(--lumo-border-radius-s);
+    font-size: var(--lumo-font-size-xxs);
+    white-space: nowrap;
+}
+
+.srs-none {
+    background: var(--lumo-contrast-10pct);
+    color: var(--lumo-tertiary-text-color);
+}
+
+.srs-apprentice {
+    background: var(--lumo-error-color-10pct);
+    color: var(--lumo-error-text-color);
+}
+
+.srs-guru {
+    background: var(--lumo-primary-color-10pct);
+    color: var(--lumo-primary-text-color);
+}
+
+.srs-master {
+    background: var(--lumo-success-color-10pct);
+    color: var(--lumo-success-text-color);
+}
+
+.srs-enlightened {
+    background: var(--lumo-warning-color-10pct);
+    color: var(--lumo-warning-text-color);
+}
+
+.srs-burned {
+    background: var(--lumo-contrast-80pct);
+    color: var(--lumo-base-color);
+}
+
+.glyph-settings {
+    flex-wrap: wrap;
+    width: 100%;
+}

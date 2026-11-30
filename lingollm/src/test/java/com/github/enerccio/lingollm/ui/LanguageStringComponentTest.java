@@ -3,11 +3,13 @@ package com.github.enerccio.lingollm.ui;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.dom.Element;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -110,5 +112,46 @@ class LanguageStringComponentTest {
         LanguageStringComponent component = new LanguageStringComponent();
 
         assertThat(component.getElement().getChildCount()).isZero();
+    }
+
+    @Test
+    void theFuriganaOverBurnedKanjiIsConcealed() {
+        LanguageStringComponent component = new LanguageStringComponent(sentence());
+
+        component.setAnnotationConcealer(Furigana.concealBurned(Set.of("学", "校")));
+
+        List<Element> ruby = elements(component.getElement(), "ruby");
+        assertThat(ruby.get(0).getClassList()).contains(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+        assertThat(ruby.get(1).getClassList()).doesNotContain(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+        // the reading is there, only covered
+        assertThat(component.getElement().getTextRecursively()).isEqualTo("学校がっこうへ行いく");
+    }
+
+    @Test
+    void aWordIsConcealedOnlyWhenAllOfItsKanjiAreBurned() {
+        LanguageStringComponent component = new LanguageStringComponent(sentence());
+
+        component.setAnnotationConcealer(Furigana.concealBurned(Set.of("学", "行")));
+
+        List<Element> ruby = elements(component.getElement(), "ruby");
+        assertThat(ruby.get(0).getClassList()).doesNotContain(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+        assertThat(ruby.get(1).getClassList()).contains(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+    }
+
+    @Test
+    void stringsTakeTheConcealerOfTheUi() {
+        UI ui = new UI();
+        UI.setCurrent(ui);
+        try {
+            LanguageStringComponent.setDefaultConcealer(ui, Furigana.concealBurned(Set.of("行")));
+            List<Element> ruby = elements(new LanguageStringComponent(sentence()).getElement(), "ruby");
+            assertThat(ruby.get(1).getClassList()).contains(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+
+            LanguageStringComponent.setDefaultConcealer(ui, null);
+            ruby = elements(new LanguageStringComponent(sentence()).getElement(), "ruby");
+            assertThat(ruby.get(1).getClassList()).doesNotContain(LingoLLMCssStyles.ANNOTATION_CONCEALED);
+        } finally {
+            UI.setCurrent(null);
+        }
     }
 }

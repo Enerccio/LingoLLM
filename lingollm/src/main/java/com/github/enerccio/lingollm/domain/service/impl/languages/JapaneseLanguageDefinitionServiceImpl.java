@@ -26,7 +26,7 @@ import java.util.Set;
 
 /**
  * Japanese: the application shows furigana over every kanji. The model writes the questions as plain text and a pass of
- * its own, after every batch, adds the furigana to the texts that have kanji. The
+ * its own, after the questions are written, adds the furigana to the texts that have kanji. The
  * level test ends with {@value #KANJI_QUESTIONS} questions about the reading of a kanji in a sentence.
  */
 public class JapaneseLanguageDefinitionServiceImpl extends BaseLanguageDefinitionService {
@@ -42,7 +42,7 @@ public class JapaneseLanguageDefinitionServiceImpl extends BaseLanguageDefinitio
     }
 
     /**
-     * The questions are written as plain text: the readings are a pass of their own after every batch, see
+     * The questions are written as plain text: the readings are a pass of their own after the questions, see
      * {@link #annotatedTextSchema()}.
      */
     @Override

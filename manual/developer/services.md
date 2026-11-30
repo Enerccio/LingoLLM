@@ -147,10 +147,12 @@ administrator-only, what they check) are in the platform's
 
 | Service | Responsible for |
 |---|---|
-| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages and tests. |
+| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests and glyphs. |
 | `FreeChatService`, `FreeChatMessageService` | Free chats and their messages (`findByChat`: the messages of a chat, oldest first). |
-| `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in batches, see [Domain model](domain-model.md)). Built on `BaseLanguageDefinitionService`. |
+| `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in one request, see [Domain model](domain-model.md)). Built on `BaseLanguageDefinitionService`. |
 | `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers. |
+| `GlyphService` | The glyphs (kana, kanji) of a profile: only the ones that differ from the static data of the language are stored. `withStored(language, script, defaults)` puts the stored glyphs in the place of their defaults, `burned(language, script)` names the burned ones, `saveAll` saves several in one transaction, `reset` removes a stored glyph for good. |
+| `WaniKaniService` | `synchronize(language, apiKey)`: reads the kanji subjects and the kanji assignments of a WaniKani account (API v2, all pages; `@NoTx`, the HTTP requests take seconds) and stores the `SrsLevel` of every Jōyō kanji whose level changed. `WaniKaniException` says whether the key was refused. The base URL is the bean property `apiUrl` (tests point it to a fake server). |
 | `TestQuestionFactoryRegistry`, `TestQuestionGroupFactoryRegistry` | The question and group factories by class name; extensions register theirs. |
 | `ChatTrashPolicy` | Not a service: the platform's `TrashPolicy` for free chat messages (see [Trash](domain-model.md#the-platforms-entities)). |
 

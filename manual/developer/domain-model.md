@@ -22,6 +22,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Language` | `languages` | Language profile |
 | `Languages` (enum) | - | Language (the template of a profile) |
 | `FreeChat`, `FreeChatMessage` | `free_chats`, `free_chat_messages` | Free chat, message |
+| `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -47,6 +48,7 @@ erDiagram
     FreeChatMessage |o--o{ FreeChatMessage : "parent / children"
     FreeChatMessage }o..o{ Resource : "attachments (uuid in JSON)"
     Language ||--o{ Test : "language"
+    Language ||--o{ Glyph : "language"
     Test ||--o{ TestQuestionGroup : "parentTest"
     Test ||--o{ TestQuestion : "parentTest"
     TestQuestionGroup ||--o{ TestQuestion : "questionGroup"
@@ -100,6 +102,7 @@ classDiagram
     LanguageBoundEntity <|-- TestQuestion
     LanguageBoundEntity <|-- TestResult
     LanguageBoundEntity <|-- TestQuestionResult
+    LanguageBoundEntity <|-- Glyph
     AI <|-- OpenAICompatible
     Setting <|-- AppSettings
     Setting <|-- UserSetting
@@ -128,7 +131,7 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s and `Glyph`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -262,6 +265,27 @@ stays in the trash when the profile comes back (without a mark its messages woul
 so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a
 tree through `parent` like the parts of a Marginalia story; deleting a message permanently moves its children to its parent
 (`ChatTrashPolicy`). `FreeChatMessageService.findByChat` lists the messages of a chat, oldest first.
+
+### `Glyph` (characters of a script)
+
+A `Glyph` is one character the learner practises in the Writing tab of a profile: a hiragana, a katakana, a kanji (later
+hanja, Greek letters...).
+
+| Field | Stored | |
+|---|---|---|
+| `name` | column | The character itself, the key of the glyph within its profile and script. |
+| `script` | column (by name) | `GlyphScript` (`HIRAGANA`, `KATAKANA`, `KANJI`, `HANJA`, `GREEK`, in `domain.collections`). |
+| `srsLevel` | column (by name) | `SrsLevel`: the stages of a spaced repetition system as WaniKani has them, `NONE` (0), `APPRENTICE_1`...`4`, `GURU_1`, `GURU_2`, `MASTER`, `ENLIGHTENED`, `BURNED` (9); `ofStage(int)` maps a WaniKani `srs_stage`. A column, so the burned kanji are one query (`GlyphService.burned`). |
+| `reading` | extended attribute | The main reading: the romanization of a kana, the first on (else kun) reading of a kanji. |
+| `details` | injected `JsonObject` (`details_*`) | What the script adds. A kanji keeps `on` (katakana), `kun` (hiragana, `-` before the okurigana), `meanings` and `words` (the words written with it, plain strings for now) as string arrays; `KanjiGlyph` reads and writes them. |
+
+**Only what differs from the static data is stored.** The characters of a script come from the language (`Kana` for the
+71 hiragana and katakana, `Joyo` for the 2136 Jōyō kanji); `Kana.glyph` and `KanjiGlyph.of` make the default glyph of one
+(not stored, `isStored()` false, level `NONE`). `GlyphService.withStored(language, script, defaults)` replaces the defaults
+by the stored glyphs of the same name, so the UI merges one page of the list at a time and never loads all of it. A glyph
+is stored when the learner edits it (`GlyphDialog`) or a WaniKani synchronization gives it a level; `GlyphService.reset`
+removes it **hard** (it is only a copy of the static data, so the trash has nothing to keep) and the default shows again.
+`WaniKaniService.synchronize` stores only the kanji whose level changes.
 
 ### The language of the session
 

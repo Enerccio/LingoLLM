@@ -9,7 +9,11 @@ import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
+import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationConcealer;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -83,8 +87,28 @@ public abstract class LanguageUIBase implements LanguageUI {
         return components;
     }
 
+    /**
+     * What covers the annotations of the strings this UI shows until the learner clicks them (e.g. the furigana over
+     * burned kanji), null for nothing. Asked again whenever the profile or what the learner knows changes.
+     */
+    protected AnnotationConcealer createAnnotationConcealer() throws Exception {
+        return null;
+    }
+
+    /**
+     * Makes the strings shown from now on concealed by {@link #createAnnotationConcealer()}: called when the UI is
+     * made, shown or refreshed, and by a tab that changed what the concealer depends on.
+     */
+    public void updateAnnotationConcealer() throws Exception {
+        UI ui = UI.getCurrent();
+        if (ui != null) {
+            LanguageStringComponent.setDefaultConcealer(ui, createAnnotationConcealer());
+        }
+    }
+
     @Override
     public Component create() throws Exception {
+        updateAnnotationConcealer();
         tabSheet = new TabSheet();
         tabSheet.addClassName(CssStyles.FULL_SIZE);
 
@@ -149,12 +173,25 @@ public abstract class LanguageUIBase implements LanguageUI {
      * The level was saved: the profile is the saved one now and the other tabs are usable.
      */
     void gradeSaved(Language saved) {
+        profileSaved(saved);
+    }
+
+    /**
+     * A tab saved the profile: the profile is the saved one now (the tabs, the concealer follow it).
+     */
+    public void profileSaved(Language saved) {
         this.language = saved;
         updateTabs();
+        try {
+            updateAnnotationConcealer();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     @Override
     public void refresh() throws Exception {
+        updateAnnotationConcealer();
         updateTabs();
         tabToComponent.values().forEach(LanguageUIComponent::refresh);
     }
@@ -162,6 +199,7 @@ public abstract class LanguageUIBase implements LanguageUI {
     @Override
     public void onTabSwitched() throws Exception {
         shown = true;
+        updateAnnotationConcealer();
         if (active != null) {
             active.onEnter();
         }

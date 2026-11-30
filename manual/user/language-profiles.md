@@ -55,6 +55,25 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   answered, with your earlier answers filled in, and **Discard Grade Test**, which deletes the test and your answers so
   you can start a new one. Judging the answers and setting your level from them is not available yet.
 - **Free chat** - not available yet.
+- **Writing** (Japanese profiles) - the characters of the language, in three tabs: **Hiragana** and **Katakana** (the 71
+  kana each, with their romanization) and **Kanji** (the 2136 Jōyō kanji with their on and kun readings and meanings).
+  Every character is a card with its readings (for a kanji also its first meanings) and your **SRS level**, from
+  *Not learned* through *Apprentice*, *Guru*, *Master* and *Enlightened* to *Burned* (the stages of WaniKani, each group
+  in its own colour); hover a card to see all of it. The cards fill the width of the window. The kanji come 120 at a time,
+  **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
+  Click a card to change the reading, the level and, for a kanji, its readings, meanings and the words you know with it; **Reset to default** brings back the original data. LingoLLM stores only the characters you
+  changed.
+
+  The **Kanji** tab also has the settings of the profile:
+
+  - **Hide the meanings and furigana of burned kanji** - the meanings of the kanji you burned are covered in the list
+    (click to show them), and so is the furigana over words whose kanji are all burned, everywhere in the profile (for
+    example in tests): the reading is still there, click the word to show it.
+  - **WaniKani API key** and **Synchronize with WaniKani** - takes the SRS levels of your kanji over from your
+    [WaniKani](https://www.wanikani.com) account. Create a read-only key in WaniKani (*Settings → API Tokens*), paste it
+    and click the button; the key is stored encrypted, later synchronizations use it without typing it again (the field
+    then says a key is stored). Only Jōyō kanji are taken over, and a synchronization changes only the level, not the
+    readings or meanings you edited.
 
 A profile that has no level yet shows only the **Level** tab; the other tabs unlock when you save the level.
 
