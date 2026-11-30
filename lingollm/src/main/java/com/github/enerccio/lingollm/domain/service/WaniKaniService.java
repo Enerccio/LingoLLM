@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.service;
 
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.loc.LL_L;
 
 /**
  * Takes the SRS levels over from WaniKani (API v2) into a language profile. Every kanji of the account that is in the
@@ -19,6 +20,45 @@ public interface WaniKaniService {
      * @param wordsUpdated          the words whose level changed (or that were added)
      */
     record SyncResult(int assignments, int updated, int vocabularyAssignments, int wordsUpdated) {
+    }
+
+    /** The steps of a synchronization, in their order. */
+    enum SyncStep {
+        /** The kanji subjects of WaniKani are read. */
+        KANJI_SUBJECTS,
+        /** The kanji assignments of the account are read. */
+        KANJI_ASSIGNMENTS,
+        /** The changed kanji are stored. */
+        KANJI_SAVING,
+        /** The vocabulary assignments of the account are read. */
+        VOCABULARY_ASSIGNMENTS,
+        /** The vocabulary subjects of the assignments are read. */
+        VOCABULARY_SUBJECTS,
+        /** The changed words are stored. */
+        VOCABULARY_SAVING;
+
+        /** The key of the text that says what the step does. */
+        public LL_L getLabel() {
+            return switch (this) {
+                case KANJI_SUBJECTS -> LL_L.ENUM_WANIKANI_STEP_KANJI_SUBJECTS;
+                case KANJI_ASSIGNMENTS -> LL_L.ENUM_WANIKANI_STEP_KANJI_ASSIGNMENTS;
+                case KANJI_SAVING -> LL_L.ENUM_WANIKANI_STEP_KANJI_SAVING;
+                case VOCABULARY_ASSIGNMENTS -> LL_L.ENUM_WANIKANI_STEP_VOCABULARY_ASSIGNMENTS;
+                case VOCABULARY_SUBJECTS -> LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SUBJECTS;
+                case VOCABULARY_SAVING -> LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SAVING;
+            };
+        }
+    }
+
+    /** Told how far a synchronization is; called on the thread of the synchronization. */
+    @FunctionalInterface
+    interface SyncProgress {
+
+        /**
+         * @param step  the step that runs
+         * @param items how many objects the step has read (or stores) so far
+         */
+        void onProgress(SyncStep step, int items);
     }
 
     /** The synchronization failed: the key was refused ({@link #isUnauthorized()}) or WaniKani could not be read. */
@@ -47,6 +87,14 @@ public interface WaniKaniService {
      *
      * @return how many assignments WaniKani has and how many glyphs and words changed
      */
-    SyncResult synchronize(Language language, String apiKey) throws Exception;
+    default SyncResult synchronize(Language language, String apiKey) throws Exception {
+        return synchronize(language, apiKey, (step, items) -> {
+        });
+    }
+
+    /**
+     * {@link #synchronize(Language, String)} that reports every step, and every page read, to {@code progress}.
+     */
+    SyncResult synchronize(Language language, String apiKey, SyncProgress progress) throws Exception;
 
 }

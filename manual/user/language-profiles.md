@@ -156,7 +156,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
     example in tests): the reading is still there, click the word to show it.
   - **WaniKani API key** and **Synchronize with WaniKani** - takes the SRS levels of your kanji and vocabulary
     over from your [WaniKani](https://www.wanikani.com) account. Create a read-only key in WaniKani (*Settings → API Tokens*), paste it
-    and click the button; the key is stored encrypted, later synchronizations use it without typing it again (the field
+    and click the button; a dialog shows which step runs and how much is read, until the synchronization ends. The key is stored encrypted, later synchronizations use it without typing it again (the field
     then says a key is stored). Only Jōyō kanji are taken over, and a synchronization changes only the level, not the
     readings or meanings you edited. Vocabulary becomes the words of the profile: a word of the JLPT lists written and
     read the same gets the level, a word the lists don't have is added with the readings and meanings of WaniKani.

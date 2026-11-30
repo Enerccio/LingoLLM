@@ -67,23 +67,24 @@ public class WaniKaniServiceImpl implements WaniKaniService {
 
     @Override
     @NoTx
-    public SyncResult synchronize(Language language, String apiKey) throws Exception {
+    public SyncResult synchronize(Language language, String apiKey, SyncProgress progress) throws Exception {
         if (StringUtils.isBlank(apiKey)) {
             throw new WaniKaniException("No WaniKani API key", true);
         }
         String key = apiKey.trim();
-        int[] kanji = synchronizeKanji(language, key);
-        int[] words = synchronizeVocabulary(language, key);
+        int[] kanji = synchronizeKanji(language, key, progress);
+        int[] words = synchronizeVocabulary(language, key, progress);
         log.info("WaniKani synchronization of the profile {}: {} kanji assignments, {} glyphs changed, {} vocabulary"
                 + " assignments, {} words changed", language.getUuid(), kanji[0], kanji[1], words[0], words[1]);
         return new SyncResult(kanji[0], kanji[1], words[0], words[1]);
     }
 
     /** The levels of the Jōyō kanji: how many kanji assignments there are and how many glyphs changed. */
-    private int[] synchronizeKanji(Language language, String key) throws Exception {
+    private int[] synchronizeKanji(Language language, String key, SyncProgress progress) throws Exception {
         // the characters of the kanji subjects by their id (radicals and vocabulary are not asked for)
         Map<Long, String> characters = new HashMap<>();
-        for (JsonObject subject : readAll(apiUrl + "/subjects?types=kanji", key)) {
+        for (JsonObject subject : readAll(apiUrl + "/subjects?types=kanji", key, SyncStep.KANJI_SUBJECTS, 0,
+                progress)) {
             JsonObject data = subject.getAsJsonObject("data");
             String kanji = data == null ? null : string(data.get("characters"));
             if (kanji != null) {
@@ -94,7 +95,8 @@ public class WaniKaniServiceImpl implements WaniKaniService {
         Joyo joyo = Joyo.getInstance();
         Map<String, SrsLevel> levels = new LinkedHashMap<>();
         int assignments = 0;
-        for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=kanji", key)) {
+        for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=kanji", key,
+                SyncStep.KANJI_ASSIGNMENTS, 0, progress)) {
             JsonObject data = assignment.getAsJsonObject("data");
             if (data == null || data.get("subject_id") == null || data.get("srs_stage") == null) {
                 continue;
@@ -127,6 +129,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             glyph.setSrsLevel(entry.getValue());
             changed.add(glyph);
         }
+        progress.onProgress(SyncStep.KANJI_SAVING, changed.size());
         glyphService.saveAll(changed);
         return new int[]{assignments, changed.size()};
     }
@@ -135,9 +138,10 @@ public class WaniKaniServiceImpl implements WaniKaniService {
      * The levels of the vocabulary (also the kana-only one): how many vocabulary assignments there are and how many words
      * changed. Only the subjects with an assignment are read, by their ids.
      */
-    private int[] synchronizeVocabulary(Language language, String key) throws Exception {
+    private int[] synchronizeVocabulary(Language language, String key, SyncProgress progress) throws Exception {
         Map<Long, SrsLevel> levels = new LinkedHashMap<>();
-        for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=vocabulary,kana_vocabulary", key)) {
+        for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=vocabulary,kana_vocabulary", key,
+                SyncStep.VOCABULARY_ASSIGNMENTS, 0, progress)) {
             JsonObject data = assignment.getAsJsonObject("data");
             if (data == null || data.get("subject_id") == null || data.get("srs_stage") == null) {
                 continue;
@@ -149,10 +153,12 @@ public class WaniKaniServiceImpl implements WaniKaniService {
         Map<String, Word> words = new LinkedHashMap<>();
         Map<String, SrsLevel> wordLevels = new HashMap<>();
         List<Long> ids = new ArrayList<>(levels.keySet());
+        progress.onProgress(SyncStep.VOCABULARY_SUBJECTS, 0);
         for (int from = 0; from < ids.size(); from += IDS_PER_REQUEST) {
             String chunk = ids.subList(from, Math.min(ids.size(), from + IDS_PER_REQUEST)).stream()
                     .map(String::valueOf).collect(Collectors.joining(","));
-            for (JsonObject subject : readAll(apiUrl + "/subjects?ids=" + chunk, key)) {
+            for (JsonObject subject : readAll(apiUrl + "/subjects?ids=" + chunk, key, SyncStep.VOCABULARY_SUBJECTS,
+                    from, progress)) {
                 SrsLevel level = levels.get(subject.get("id").getAsLong());
                 Word word = level == null ? null : word(subject.getAsJsonObject("data"));
                 if (word != null) {
@@ -185,6 +191,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             word.setSrsLevel(level);
             changed.add(word);
         }
+        progress.onProgress(SyncStep.VOCABULARY_SAVING, changed.size());
         wordService.saveAll(changed);
         return new int[]{levels.size(), changed.size()};
     }
@@ -239,10 +246,15 @@ public class WaniKaniServiceImpl implements WaniKaniService {
         return List.copyOf(values);
     }
 
-    /** The objects of a collection of the API, all of its pages. */
-    private List<JsonObject> readAll(String url, String key) throws WaniKaniException {
+    /**
+     * The objects of a collection of the API, all of its pages; the objects read so far (after {@code before} of the step)
+     * are reported before the first page and after every page.
+     */
+    private List<JsonObject> readAll(String url, String key, SyncStep step, int before, SyncProgress progress)
+            throws WaniKaniException {
         List<JsonObject> objects = new ArrayList<>();
         String next = url;
+        progress.onProgress(step, before);
         for (int page = 0; next != null; page++) {
             if (page >= MAX_PAGES) {
                 throw new WaniKaniException("WaniKani returned too many pages for " + url, false);
@@ -256,6 +268,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
                     }
                 }
             }
+            progress.onProgress(step, before + objects.size());
             JsonObject pages = collection.getAsJsonObject("pages");
             next = pages == null ? null : string(pages.get("next_url"));
         }

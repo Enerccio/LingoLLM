@@ -45,7 +45,7 @@ flowchart TB
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -256,7 +256,9 @@ The Kanji tab has the settings of the profile on top, kept in `Language.language
 **Hide the meanings and furigana of burned kanji** (`hideBurned`; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
 and the WaniKani API key (`wanikaniApiKey`, encrypted with `Configuration.encrypt`; never sent back to the browser, the
 field only says that one is stored). **Synchronize with WaniKani** runs `WaniKaniService.synchronize` on a virtual thread
-in `InRequestScope` and shows the result through `ui.access`.
+in `InRequestScope` and shows the result through `ui.access`. Meanwhile the modal `StepProgressDialog` (no button, closed
+when the synchronization ends) shows the step that runs: the `SyncProgress` callback of the service reports each
+`SyncStep` with the objects read so far, and every report is shown through `ui.access`.
 
 The mass bar also has a deck (`ComboBox<Deck>`, loaded when the selection mode is turned on) and **Add to deck**:
 `DeckCardService.addToDeck` with a `DeckCard.of(glyph)` per selected card.

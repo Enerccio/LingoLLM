@@ -11,6 +11,7 @@ import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService.SyncResult;
+import com.github.enerccio.lingollm.domain.service.WaniKaniService.SyncStep;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService.WaniKaniException;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.impl.languages.WaniKaniServiceImpl;
@@ -29,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -224,6 +226,29 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
 
         // nothing changed on WaniKani: nothing is written again
         assertThat(waniKaniService.synchronize(language, KEY).updated()).isZero();
+    }
+
+    @Test
+    void everyStepAndPageIsReported() throws Exception {
+        noVocabulary();
+        pages.put("/subjects?types=kanji", collection("/subjects?types=kanji&page_after_id=2",
+                subject(1, "日") + "," + subject(2, "月")));
+        pages.put("/subjects?types=kanji&page_after_id=2", collection(null,
+                subject(3, "火") + "," + subject(4, "々") + "," + subject(5, "水")));
+        pages.put("/assignments?subject_types=kanji", collection(null,
+                assignment(1, 9) + "," + assignment(2, 5) + "," + assignment(5, 3)));
+
+        List<String> reported = new ArrayList<>();
+        waniKaniService.synchronize(language, KEY, (step, items) -> reported.add(step + " " + items));
+
+        // before the first page and after every page; the vocabulary has no assignments, so no subjects to read
+        assertThat(reported).containsExactly(
+                SyncStep.KANJI_SUBJECTS + " 0", SyncStep.KANJI_SUBJECTS + " 2", SyncStep.KANJI_SUBJECTS + " 5",
+                SyncStep.KANJI_ASSIGNMENTS + " 0", SyncStep.KANJI_ASSIGNMENTS + " 3",
+                SyncStep.KANJI_SAVING + " 3",
+                SyncStep.VOCABULARY_ASSIGNMENTS + " 0", SyncStep.VOCABULARY_ASSIGNMENTS + " 0",
+                SyncStep.VOCABULARY_SUBJECTS + " 0",
+                SyncStep.VOCABULARY_SAVING + " 0");
     }
 
     @Test

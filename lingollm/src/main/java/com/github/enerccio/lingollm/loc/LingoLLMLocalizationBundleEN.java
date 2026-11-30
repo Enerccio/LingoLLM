@@ -143,6 +143,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_DATE, "Date");
         setValue(LL_L.LABEL_RESULT, "Result");
         setValue(LL_L.LABEL_RIGHT_ANSWERS, "Right answers");
+        setValue(LL_L.LABEL_WANIKANI_SYNCING, "Synchronizing with WaniKani");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -199,6 +200,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_TEST_TYPE_GRADE, "Grade test");
         setValue(LL_L.ENUM_TEST_TYPE_REGULAR, "Test");
         setValue(LL_L.ENUM_TEST_TYPE_LESSON, "Lesson");
+        setValue(LL_L.ENUM_WANIKANI_STEP_KANJI_SUBJECTS, "Reading the kanji of WaniKani: %s read");
+        setValue(LL_L.ENUM_WANIKANI_STEP_KANJI_ASSIGNMENTS, "Reading your kanji assignments: %s read");
+        setValue(LL_L.ENUM_WANIKANI_STEP_KANJI_SAVING, "Storing %s changed kanji");
+        setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_ASSIGNMENTS, "Reading your vocabulary assignments: %s read");
+        setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SUBJECTS, "Reading your vocabulary: %s read");
+        setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SAVING, "Storing %s changed words");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -289,5 +296,6 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_POINTS, "%s of %s points");
         setValue(LL_L.MSG_RIGHT_OF, "%s of %s (%s partly)");
         setValue(LL_L.MSG_JUDGING_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model judges what you wrote.");
+        setValue(LL_L.MSG_STEP_OF, "Step %s of %s");
     }
 }

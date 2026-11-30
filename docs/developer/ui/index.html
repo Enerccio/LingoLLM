@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849395357835">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849396731452">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849395357835" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849396731452" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849396731452" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849395357835" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849396731452" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849396731452" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -200,7 +200,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |">
@@ -235,7 +235,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
@@ -486,7 +486,9 @@ stays on until the button is clicked again; the selection is dropped when the li
 <strong>Hide the meanings and furigana of burned kanji</strong> (<code translate="no" v-pre>hideBurned</code>; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
 and the WaniKani API key (<code translate="no" v-pre>wanikaniApiKey</code>, encrypted with <code translate="no" v-pre>Configuration.encrypt</code>; never sent back to the browser, the
 field only says that one is stored). <strong>Synchronize with WaniKani</strong> runs <code translate="no" v-pre>WaniKaniService.synchronize</code> on a virtual thread
-in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>.</p>
+in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>. Meanwhile the modal <code translate="no" v-pre>StepProgressDialog</code> (no button, closed
+when the synchronization ends) shows the step that runs: the <code translate="no" v-pre>SyncProgress</code> callback of the service reports each
+<code translate="no" v-pre>SyncStep</code> with the objects read so far, and every report is shown through <code translate="no" v-pre>ui.access</code>.</p>
 <p>The mass bar also has a deck (<code translate="no" v-pre>ComboBox&lt;Deck&gt;</code>, loaded when the selection mode is turned on) and <strong>Add to deck</strong>:
 <code translate="no" v-pre>DeckCardService.addToDeck</code> with a <code translate="no" v-pre>DeckCard.of(glyph)</code> per selected card.</p>
 <h3 id="the-tests-tab">The Tests tab</h3>

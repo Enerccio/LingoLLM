@@ -13,10 +13,12 @@ import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService.SyncResult;
+import com.github.enerccio.lingollm.domain.service.WaniKaniService.SyncStep;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService.WaniKaniException;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.lingollm.ui.dialogs.GlyphDialog;
+import com.github.enerccio.lingollm.ui.dialogs.StepProgressDialog;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUIBase;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUIComponent;
 import com.github.enerccio.llm.commons.Configuration;
@@ -216,22 +218,35 @@ public class WritingComponent implements LanguageUIComponent {
 
             UI ui = UI.getCurrent();
             RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+            // the synchronization takes a while: the dialog says which step runs until it ends
+            StepProgressDialog progress = new StepProgressDialog(LL_L.LABEL_WANIKANI_SYNCING);
+            progress.create();
+            progress.open();
             Thread.ofVirtual().name("wanikani-sync").start(() -> {
                 SyncResult result = null;
                 Exception error = null;
                 try (InRequestScope _ = new InRequestScope(attributes)) {
-                    result = waniKaniService.synchronize(language, apiKey);
+                    result = waniKaniService.synchronize(language, apiKey, (step, items) ->
+                            access(ui, attributes, () -> showSyncStep(progress, step, items)));
                 } catch (Exception e) {
                     error = e;
                 }
                 SyncResult finalResult = result;
                 Exception finalError = error;
-                access(ui, attributes, () -> showSyncResult(finalResult, finalError));
+                access(ui, attributes, () -> {
+                    progress.close();
+                    showSyncResult(finalResult, finalError);
+                });
             });
         } catch (Exception e) {
             syncButton.setEnabled(true);
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Shows the step of the synchronization that runs, in the session of the user. */
+    private void showSyncStep(StepProgressDialog progress, SyncStep step, int items) {
+        progress.setStep(step.ordinal(), SyncStep.values().length, String.format(loc.getValue(step.getLabel()), items));
     }
 
     /** Shows how the synchronization ended, in the session of the user. */

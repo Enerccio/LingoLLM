@@ -242,6 +242,9 @@ database starts at `V1`.
 
 ### Changed
 
+- **Synchronize with WaniKani** shows a progress dialog with the step that runs and how many items are read, until
+  the synchronization ends. Plugins: `WaniKaniService.synchronize(language, apiKey, SyncProgress)` reports the steps
+  (`SyncStep`).
 - LingoLLM is built on llm-vaadin-commons instead of its own copy of Marginalia's platform: the classes it shared with
   Marginalia (users, AIs, inference, settings, resources, trash, backups, extensions, the generic UI, `CssStyles`,
   `JavascriptLibrary`, `UIUtils`...) are gone from `com.github.enerccio.lingollm` and are the platform's
