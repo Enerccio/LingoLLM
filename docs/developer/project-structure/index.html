@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849396731452">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849397642593">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849396731452" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849397642593" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849396731452" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849396731452" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -282,7 +282,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 | `ui.workspace` | `Workspace` (the platform's `BaseWorkspace` for LingoLLM's workspaces), `DesktopWorkspace` (tabbed, with the footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `GradeUIComponent`, `FreeChatComponent`, `LessonsComponent`, `TestsComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent` and `StatisticsComponent`; `DeckItems`, the words and glyphs a deck can hold). |
 | `ui.workspace.phone`, `ui.workspace.phone.parts` | `PhoneWorkspace` (an `AppLayout` with a drawer instead of the left-hand tabs), `PhoneAIPart`, `PhoneSettingsPart`, `PhoneTrashPart`. |
 | `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
-| `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`). |
+| `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`, `Czech`). |
 | `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
 | `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the JLPT word lists (`JlptWords`, `WordDef`, `JapaneseWord`), the kanji reading question. |
 | `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`, `TestResultDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `LessonDialog`, `ChatDialog`, `DeckPickerDialog`. |
@@ -316,7 +316,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.lang</code>, <code translate="no" v-pre>ui.lang.languages</code></td>
-<td>The learnable languages: <code translate="no" v-pre>LanguageDefaults</code> (what a new profile starts with), <code translate="no" v-pre>LanguageIcons</code> (flags as SVG) and one <code translate="no" v-pre>LanguageUI</code> per language (<code translate="no" v-pre>Japanese</code>, <code translate="no" v-pre>German</code>).</td>
+<td>The learnable languages: <code translate="no" v-pre>LanguageDefaults</code> (what a new profile starts with), <code translate="no" v-pre>LanguageIcons</code> (flags as SVG) and one <code translate="no" v-pre>LanguageUI</code> per language (<code translate="no" v-pre>Japanese</code>, <code translate="no" v-pre>German</code>, <code translate="no" v-pre>Czech</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.lang.languages.common</code></td>
@@ -403,7 +403,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 |---|---|
 | `LanguageBoundService` | CRUD of language bound entities, lookups restricted to the current user and a language profile. |
 | `LanguageService`, `FreeChatService`, `FreeChatMessageService` | Language profiles, free chats and their messages. |
-| `LanguageDefinitionService` | What the application knows about one learnable language (`getLanguage()`, language string schema, `createTest` / `createGaugeTest`). `BaseLanguageDefinitionService` is the base, one implementation per language in `impl/languages`; the `Japanese` / `German` UI autowires its own by `@Qualifier`. |
+| `LanguageDefinitionService` | What the application knows about one learnable language (`getLanguage()`, language string schema, `createTest` / `createGaugeTest`). `BaseLanguageDefinitionService` is the base, one implementation per language in `impl/languages`; the `Japanese` / `German` / `Czech` UI autowires its own by `@Qualifier`. |
 | `TestQuestionFactoryRegistry`, `TestQuestionGroupFactoryRegistry` | The `TestQuestionFactory`s and `TestQuestionGroupFactory`s (`domain.factories`) by class name. |
 | `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers (deleting a test deletes the rest). |
 | `impl/ChatTrashPolicy` | The platform's `TrashPolicy` for free chat messages: they can be deleted for good, their replies move to the parent. |
@@ -428,7 +428,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 </tr>
 <tr>
 <td><code translate="no" v-pre>LanguageDefinitionService</code></td>
-<td>What the application knows about one learnable language (<code translate="no" v-pre>getLanguage()</code>, language string schema, <code translate="no" v-pre>createTest</code> / <code translate="no" v-pre>createGaugeTest</code>). <code translate="no" v-pre>BaseLanguageDefinitionService</code> is the base, one implementation per language in <code translate="no" v-pre>impl/languages</code>; the <code translate="no" v-pre>Japanese</code> / <code translate="no" v-pre>German</code> UI autowires its own by <code translate="no" v-pre>@Qualifier</code>.</td>
+<td>What the application knows about one learnable language (<code translate="no" v-pre>getLanguage()</code>, language string schema, <code translate="no" v-pre>createTest</code> / <code translate="no" v-pre>createGaugeTest</code>). <code translate="no" v-pre>BaseLanguageDefinitionService</code> is the base, one implementation per language in <code translate="no" v-pre>impl/languages</code>; the <code translate="no" v-pre>Japanese</code> / <code translate="no" v-pre>German</code> / <code translate="no" v-pre>Czech</code> UI autowires its own by <code translate="no" v-pre>@Qualifier</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestQuestionFactoryRegistry</code>, <code translate="no" v-pre>TestQuestionGroupFactoryRegistry</code></td>

@@ -167,7 +167,7 @@ that the template of the selected profile creates, `Languages.create(workspace)`
   (`LanguageBoundServiceImpl.save`) put what the user creates into the selected profile.
 
 A `LanguageUI` (`getIcon`, `getLanguage`, `setLanguage`, plus the `WorkspaceComponent` methods) is the screen set of one
-language. `LanguageUIBase` supplies the plumbing (a tab per `LanguageUIComponent` of `createComponents()`); `Japanese` and `German`
+language. `LanguageUIBase` supplies the plumbing (a tab per `LanguageUIComponent` of `createComponents()`); `Japanese`, `German` and `Czech`
 extend it and are the place to add exercises (`Japanese` adds the Writing tab). A language with words or glyphs gives
 them through `getGlyphScripts()`, `getDefaultGlyphs(script)` and `getDefaultWords()` (the static data, none by default;
 `Japanese`: the kana, the Jōyō kanji and the JLPT words), which the Decks tab offers. To add a language: a constant in `Languages` (flag from `LanguageIcons`, defaults from

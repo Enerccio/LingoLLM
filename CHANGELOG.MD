@@ -13,6 +13,9 @@ database starts at `V1`.
 
 ### Added
 
+- Czech as a learnable language (template **Czech**): the screens of German, with prompts that ask for the diacritics
+  and test the cases, the aspect of verbs and the agreement of adjectives (`Languages.CZECH`, `Czech`,
+  `CzechLanguageDefinitionServiceImpl`, bean `czechLanguageDefinitionService`).
 - The **Writing** tab of Japanese profiles: the hiragana, katakana (71 each) and the 2136 Jōyō kanji with their
   readings, meanings and the SRS level of the learner as a grid of cards (`GlyphCard`), filterable, editable in the new
   `GlyphDialog`; **Mass change** selects cards (check boxes, Select all / none) and gives them an SRS level at once

@@ -344,6 +344,7 @@ public class LanguageDefaults {
 
     public static LanguageDefaults JAPANESE;
     public static LanguageDefaults GERMAN;
+    public static LanguageDefaults CZECH;
 
     private String freeChatPrompt;
     private String createTestPrompt;
@@ -391,6 +392,29 @@ public class LanguageDefaults {
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
+        }
+        {
+            CZECH = new LanguageDefaults();
+            CZECH.freeChatPrompt = FREE_CHAT_PROMPT + """
+                    Always write Czech with all of its diacritics (č, ř, ů, á...). Say "ty" to the learner, as friends do,
+                    unless they say "vy" to you.
+                    """;
+            CZECH.createTestPrompt = CREATE_TEST_PROMPT + """
+
+                    Always write Czech with all of its diacritics. The cases, the aspect of verbs and the agreement of
+                    adjectives are what learners get wrong most: test them at every level, simple uses first.
+
+                    """;
+            CZECH.createLessonPrompt = CREATE_LESSON_PROMPT + """
+
+                    Always write Czech with all of its diacritics. When a lesson shows a noun or an adjective, give the
+                    case it is in where it matters.
+                    """;
+            CZECH.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
+            CZECH.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
+            CZECH.lessonChatPrompt = LESSON_CHAT_PROMPT + """
+                    Always write Czech with all of its diacritics.
+                    """;
         }
     }
 

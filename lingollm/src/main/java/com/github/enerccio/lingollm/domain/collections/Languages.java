@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.domain.collections;
 import com.github.enerccio.lingollm.loc.LL_L;
 
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
+import com.github.enerccio.lingollm.ui.lang.languages.Czech;
 import com.github.enerccio.lingollm.ui.lang.languages.German;
 import com.github.enerccio.lingollm.ui.lang.languages.Japanese;
 import com.github.enerccio.lingollm.ui.lang.LanguageIcons;
@@ -19,6 +20,7 @@ public enum Languages {
 
     JAPANESE(Japanese::new, LanguageIcons.JAPANESE, LanguageDefaults.JAPANESE),
     GERMAN(German::new, LanguageIcons.GERMAN, LanguageDefaults.GERMAN),
+    CZECH(Czech::new, LanguageIcons.CZECH, LanguageDefaults.CZECH),
 
     ;
 
@@ -41,6 +43,7 @@ public enum Languages {
         return switch (this) {
             case JAPANESE -> LL_L.ENUM_LANGUAGE_JAPANESE;
             case GERMAN -> LL_L.ENUM_LANGUAGE_GERMAN;
+            case CZECH -> LL_L.ENUM_LANGUAGE_CZECH;
         };
     }
 }

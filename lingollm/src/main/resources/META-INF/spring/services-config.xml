@@ -311,4 +311,5 @@
     <bean id="waniKaniService" class="com.github.enerccio.lingollm.domain.service.impl.languages.WaniKaniServiceImpl" />
 
     <bean id="germanLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.GermanLanguageDefinitionServiceImpl" />
+    <bean id="czechLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.CzechLanguageDefinitionServiceImpl" />
 </beans>

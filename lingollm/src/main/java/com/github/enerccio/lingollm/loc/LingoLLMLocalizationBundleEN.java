@@ -162,6 +162,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_BUNDLE_STATE_STOPPED, "Stopped");
         setValue(LL_L.ENUM_LANGUAGE_JAPANESE, "Japanese");
         setValue(LL_L.ENUM_LANGUAGE_GERMAN, "German");
+        setValue(LL_L.ENUM_LANGUAGE_CZECH, "Czech");
         setValue(LL_L.ENUM_CEFR_A1, "A1 - Beginner");
         setValue(LL_L.ENUM_CEFR_A2, "A2 - Elementary");
         setValue(LL_L.ENUM_CEFR_B1, "B1 - Intermediate");

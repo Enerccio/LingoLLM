@@ -5,12 +5,14 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 ## Learning
 
 - [ ] Grade test: try the 60 % threshold (`GradeTestService.PASS_SHARE`) with real learners.
-- [ ] Free chat: try the prompt with real models; maybe branches (the messages are a tree, the screen shows a line),
-      attachments (`FreeChatMessage.attachments`) and renaming a chat.
-- [ ] Language specific screens (`ui/lang/languages/*`): exercises, progress in
-      `Language.languageSpecificData`.
-- [ ] More languages (`Languages` enum, `LanguageIcons`, `ENUM_LANGUAGE_*`).
-- [ ] Editing and deleting a language profile (only creation exists), choosing the model of a profile?
+- [ ] Free chat (the Free chat tab and `ChatDialog` exist): try the prompt with real models; maybe branches (the
+      messages are a tree, the screen shows a line), attachments (`FreeChatMessage.attachments`; the component
+      `MessageImages` that would show them is used nowhere yet) and renaming a chat.
+- [ ] Exercises of their own for German and Czech: only Japanese has a screen of its own (the Writing tab); the others
+      have just the common tabs. Word lists for them (as the JLPT lists of Japanese) for the Words tab.
+- [ ] More languages (`Languages` enum, `LanguageIcons`, `LanguageDefaults`, a `LanguageUIBase` subclass, its
+      `*LanguageDefinitionServiceImpl` bean, `ENUM_LANGUAGE_*`; Czech is the example of a plain one).
+- [ ] Editing and deleting a language profile (`LanguagePart` can only add one), choosing the model of a profile?
 - [ ] Writing tab: sort the kanji by frequency, school grade or JLPT level (the Jōyō data has them).
 - [ ] Keep the view settings of every tab (filters, sorting, shown columns, selected sub-tab...) in the `Language`
       profile (`languageSpecificData` or an extended attribute), so a tab opens again as it was left.
@@ -25,10 +27,9 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 
 ## Platform
 
-- [ ] Port `OsgiServiceImplTest` of Marginalia (extension loading on a real OSGi framework) and a test of
-      `LanguagePart` / `LanguageCreationDialog` that builds the components without a UI session.
-- [ ] Add the Flyway test with two migrations (older database copied before an upgrade, a restore whose migration
-      fails) when `V2` exists; they were dropped from the port because `V1` was the only migration.
+- [ ] A test of `LanguagePart` / `LanguageCreationDialog` that builds the components without a UI session. (Extension
+      loading and Flyway are the platform's and tested there.)
+- [ ] When LingoLLM gets its `V2`: a test that upgrades a copy of a `V1` database (a dump like `dev.sql`).
 - [ ] An API that controls everything the UI can do (today there is none: Vaadin calls the services directly), with
       authentication, so native companion apps for iOS and Android can use it, e.g. for reviews and lessons on the
       phone. Joi (`../joi`) already has it: OAuth with device authorization and tokens (`joi-protocol`:
@@ -41,12 +42,11 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       backend, maybe in the platform.
 - [ ] Screenshots for the manual (`manual/images/`) once the screens are there.
 - [x] Plugins: the extensions of `llm-vaadin-commons-extensions` (Gemma 4 tools fix, providers) are bundled.
-- [ ] Interface languages other than English (extensions or bundles); the English bundle is a stub with the keys the
-      code uses.
-- [ ] Find out whether the dead-code leftovers from Marginalia remain (`Fulltextable`, `ImageAttachment` helpers, the
-      `GenerateFlywayDiff` tool targets, `JavascriptLibrary` scroll helpers).
+- [ ] Interface languages other than English: the platform has its texts in CZ, DE, ES, FR, IT, JP, KO and SK
+      (`LocalizationBundle*`), LingoLLM's own keys (`LL_L`) only in `LingoLLMLocalizationBundleEN`. Czech first?
+- [ ] Check `com.github.enerccio.tools.GenerateFlywayDiff` against the split (the platform's entities are in another
+      JAR now) or drop it with its docs (`building.md`, `database.md`, `project-structure.md`).
 
 ## Release
 
-- [ ] Choose the real repository and URLs (`retype.yml`, README, workflows still point to `Enerccio/LingoLLM`).
 - [ ] Decide whether `V1__initial.sql` is frozen from the first release (after it, every change is a new migration).

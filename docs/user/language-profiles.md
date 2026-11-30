@@ -7,7 +7,7 @@ A profile has:
 
 | Field            |                                                                                                    |
 |------------------|----------------------------------------------------------------------------------------------------|
-| **Template**     | The language: **Japanese** or **German** for now. The template decides the flag and which screens the *Learning* tab shows. It cannot be changed later. |
+| **Template**     | The language: **Japanese**, **German** or **Czech** for now. The template decides the flag and which screens the *Learning* tab shows. It cannot be changed later. |
 | **Profile name** | Your own name for the profile. It starts as the name of the template.                              |
 | **Note**         | Free text shown below the name in the selector, for example *evening class*.                       |
 
