@@ -62,6 +62,17 @@ public class KanjiReadingHandler extends SingleChoiceHandler<KanjiReadingData> {
     /**
      * The sentence without the furigana of the target and which kanji is asked.
      */
+    /** The sentence and the word it asks the reading of. */
+    @Override
+    public String getContextText() {
+        KanjiReadingData data = getTestData(getType());
+        if (data.getSentence() == null) {
+            return null;
+        }
+        return data.getSentence().getRawString()
+                + (StringUtils.isBlank(data.getTargetKanji()) ? "" : " (the reading of " + data.getTargetKanji() + ")");
+    }
+
     @Override
     protected Component renderPassage(KanjiReadingData data) {
         if (data.getSentence() == null) {

@@ -164,14 +164,17 @@ public class LanguageDefaults {
 
     /**
      * The model judges the answers the server can't (what the learner wrote). Variables: {@code language}, {@code level}
-     * and {@code levelDescription} (the CEFR level of the learner), {@code answerCount}, {@code answers} (list of
-     * {@code number}, {@code question} (the instructions), {@code answerKey} (a good answer, may be empty) and
+     * and {@code levelDescription} (the CEFR level of the learner; none for the grade test, which finds it out),
+     * {@code answerCount}, {@code answers} (list of {@code number}, {@code question} (the instructions), {@code level}
+     * (the CEFR level the question was written for, may be empty), {@code answerKey} (a good answer, may be empty) and
      * {@code answer} (what the learner wrote)) and {@code problems}. The answer is
      * {@code {"verdicts": [{"verdict": "CORRECT" | "PARTIAL" | "WRONG", "feedback": ...}]}}, one per answer in order.
      */
     private static final String JUDGE_ANSWERS_PROMPT = """
-            You are an experienced {{language}} teacher. Judge the answers a learner of {{language}} at the CEFR level
-            {{level}} wrote to the questions below.
+            You are an experienced {{language}} teacher. Judge the answers a learner of {{language}}{{#if level}} at the
+            CEFR level {{level}}{{/if}} wrote to the questions below.{{#if level}}{{else}} The questions are of a test that
+            finds out the learner's level: judge each answer by what a learner of the level of its question is expected
+            to write.{{/if}}
 
             For every answer give a "verdict":
             - CORRECT: it does what the question asks, in correct {{language}}; small slips of spelling that a native speaker
@@ -183,7 +186,7 @@ public class LanguageDefaults {
 
             The answers:
             {{#each answers}}
-            {{number}}. Question: {{this.question}}
+            {{number}}. Question{{#if this.level}} (CEFR {{this.level}}){{/if}}: {{this.question}}
                A good answer: {{this.answerKey}}
                The learner's answer: {{this.answer}}
             {{/each}}
@@ -197,6 +200,62 @@ public class LanguageDefaults {
 
             Answer with {"verdicts": [...]}: exactly {{answerCount}} items, the verdict of the answer number 1 first.
             Answer only with the JSON.
+            """;
+
+    /**
+     * The model evaluates a finished grade test in one request: a verdict and an explanation for every question and the
+     * impressions (the learner's strong and weak points) for the profile. Variables: {@code language},
+     * {@code questionCount}, {@code questions} (list of {@code number}, {@code level} (the CEFR level the question was
+     * written for, may be empty), {@code kind}, {@code instructions}, {@code context} (a text or sentence the question is
+     * about, may be empty), {@code choices} (the choices joined by " / ", may be empty), {@code correct} (the correct
+     * answer or a good one), {@code answer} (the learner's answer, empty when they did not know), {@code verdict}
+     * (CORRECT, PARTIAL or WRONG when the server judged it, empty when the model judges it) and {@code otherOrders}
+     * (not empty when another correct word order is possible)) and {@code problems}. The answer is
+     * {@code {"questions": [{"number", "verdict", "explanation"}], "impressions": ...}}, one item per question in order.
+     */
+    private static final String EVALUATE_GRADE_TEST_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} took a test that finds out their CEFR
+            level. Every question below was written for a level (in brackets). The choice and word order questions were
+            checked already; the answers the learner wrote are for you to judge.
+
+            For every question give:
+            - "verdict": CORRECT, PARTIAL or WRONG. Keep a given verdict, except that a word order the learner made that
+              is also correct, natural {{language}} is CORRECT. Judge a written answer by what a learner of the level of
+              its question is expected to write: CORRECT when it does what is asked in correct {{language}} (small slips
+              a native speaker would barely notice are fine, it does not have to be the good answer), PARTIAL with a real
+              mistake (grammar, a wrong word, a missing part), WRONG when it does not do what is asked or is mostly wrong.
+            - "explanation": for the learner, in simple English, one to three sentences: why the correct answer is right
+              and, when the learner's answer is not, what is wrong in it and how it is said correctly. For a question the
+              learner did not know, explain the point it tests. Quote {{language}} as it is written in {{language}}.
+
+            Then write "impressions": for the learner's teacher, four to six sentences: the level the answers show, what
+            the learner can and cannot do yet, their strong and weak points (grammar, vocabulary, reading, writing and
+            what else the questions show), what to practise next.
+
+            The questions:
+            {{#each questions}}
+
+            {{this.number}}. [{{this.level}}, {{this.kind}}] {{this.instructions}}
+            {{#if this.context}}
+               About: {{this.context}}
+            {{/if}}
+            {{#if this.choices}}
+               Choices: {{this.choices}}
+            {{/if}}
+               Correct: {{this.correct}}
+               The learner's answer: {{#if this.answer}}{{this.answer}}{{else}}(I don't know){{/if}}
+               Verdict: {{#if this.verdict}}{{this.verdict}}{{#if this.otherOrders}} (another correct order is possible){{/if}}{{else}}judge it{{/if}}
+            {{/each}}
+            {{#if problems}}
+
+            Your last answer was rejected, write it again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer with {"questions": [{"number", "verdict", "explanation"}, ...], "impressions": "..."}: exactly
+            {{questionCount}} questions, the question number 1 first. Answer only with the JSON.
             """;
 
     /**
@@ -292,6 +351,7 @@ public class LanguageDefaults {
     private String createLessonPrompt;
     private String judgeAnswersPrompt;
     private String lessonChatPrompt;
+    private String evaluateGradeTestPrompt;
 
     static {
         {
@@ -310,6 +370,7 @@ public class LanguageDefaults {
                     """;
             JAPANESE.annotateTextsPrompt = ANNOTATE_JAPANESE_PROMPT;
             JAPANESE.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
+            JAPANESE.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -328,6 +389,7 @@ public class LanguageDefaults {
             GERMAN.createTestPrompt = CREATE_TEST_PROMPT;
             GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
+            GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
         }
     }
@@ -384,5 +446,14 @@ public class LanguageDefaults {
 
     public void setLessonChatPrompt(String lessonChatPrompt) {
         this.lessonChatPrompt = lessonChatPrompt;
+    }
+
+    /** Template of the prompt that makes the model evaluate a finished grade test. */
+    public String getEvaluateGradeTestPrompt() {
+        return evaluateGradeTestPrompt;
+    }
+
+    public void setEvaluateGradeTestPrompt(String evaluateGradeTestPrompt) {
+        this.evaluateGradeTestPrompt = evaluateGradeTestPrompt;
     }
 }

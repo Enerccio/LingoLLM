@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849385583547">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849395357835">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849385583547" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849395357835" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849385583547" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849395357835" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -384,7 +384,9 @@ administrator-only, what they check) are in the platform&#x27;s
 | `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks, grammar and statistics. |
 | `FreeChatService`, `FreeChatMessageService` | Chats and their messages (`findByChat`: the messages of a chat, oldest first). `FreeChatService`: `findFreeNewestFirst(language)` (without the chats of lessons: no `Lesson.chat` points to them), `findMessages(chat)`, `createFreeChat(language, topic, defaultWords)` (`prompt` = the topic, `rootPrompt` from `writeRootPrompt`), and `reply(chat, ai, text, ChatCallback)` (`@NoTx`) for every chat: saves the learner's text (`onSent`) as a `USER` message after the last one, streams the answer (`rootPrompt` as the system message, the fixed user message `LanguageDefaults.CHAT_START`, then the conversation; `onChunk`) and saves it as an `ASSISTANT` message (`onReply`); with no text the model begins an empty chat or answers the learner's last message (after a failed answer), and when the model had the last word it throws `IllegalStateException`. `writeRootPrompt(language, topic, defaultWords)` renders `LanguageService.getFreeChatPrompt` (`LanguageDefaults.freeChatPrompt`) with the level, `impressions` (`Language.userGradeFineDetails`), `topic`, `knownWords` and `practiseItems` (the due reviews; both from `LessonItemService.pick` with 0 / 0 / 10 / 30);  |
 | `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in one request, see [Domain model](domain-model.md)); `createTest` with a `TestType` and `instructions` (text added to the prompt as ``, for a test as a whole: the lessons use it). Built on `BaseLanguageDefinitionService`. |
-| `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers. |
+| `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers. `TestResultService.findUnfinished` / `findLatestFinished(language, type)`: the newest attempt of a type that is not finished / is. |
+| `TestHistoryService` | `findAttempts(language)`: every attempt of the current user in the profile at a test that is not deleted, newest first, as `TestAttempt(result, test, questions, correct, partial)` (`judged()` when it has a score; the numbers are those the judging kept on the `TestResult`, counted from the answers when it has none); the tab Tests. |
+| `GradeTestService` | `evaluate(result, definition)` reads the level from a judged grade test (null when it is not judged): the points by CEFR level, the highest level passed with every level below it passed (60 % of a level's points, `levelOf`) and the impressions of the model; `apply(language, result, definition)` also keeps the level on the `TestResult` (`level`), saves it as `Language.userGrade` and the impressions as `userGradeFineDetails` (in place of empty ones or those of an earlier grade test, else below what the learner wrote). The definition gives the levels of grade tests saved before the questions kept them. |
 | `GlyphService` | The glyphs (kana, kanji) of a profile: only the ones that differ from the static data of the language are stored. `withStored(language, script, defaults)` puts the stored glyphs in the place of their defaults, `burned(language, script)` names the burned ones, `saveAll` saves several in one transaction, `setSrsLevel(language, glyphs, level)` gives several glyphs a level in one transaction (a default is stored only when the level is not `NONE`; a stored glyph is loaded again and keeps its other changes), `reset` removes a stored glyph for good. |
 | `WordService` | The words of a profile, as `GlyphService`: only those that differ from the static data are stored. `withStored(language, defaults)` puts the stored words (same name and reading) in the place of their defaults, `findByNames`, `findBySrsLevel`, `saveAll`, `setSrsLevel(language, words, level)`, `reset`. |
 | `StatisticsService` | The daily statistics of a profile: `recordLogin`, `recordLesson`, `recordSrsChange` (called by `SrsServiceImpl.save`, the base of the glyph, word and grammar services, when a level changed), `lastDays(language, days)`, `loginStreak(language)`, `today()`, `getClock()` (bean property `clock`; the SRS reviews use it too). |
@@ -416,7 +418,15 @@ administrator-only, what they check) are in the platform&#x27;s
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestService</code>, <code translate="no" v-pre>TestQuestionGroupService</code>, <code translate="no" v-pre>TestQuestionService</code>, <code translate="no" v-pre>TestResultService</code>, <code translate="no" v-pre>TestQuestionResultService</code></td>
-<td>Tests, their questions, attempts and answers.</td>
+<td>Tests, their questions, attempts and answers. <code translate="no" v-pre>TestResultService.findUnfinished</code> / <code translate="no" v-pre>findLatestFinished(language, type)</code>: the newest attempt of a type that is not finished / is.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>TestHistoryService</code></td>
+<td><code translate="no" v-pre>findAttempts(language)</code>: every attempt of the current user in the profile at a test that is not deleted, newest first, as <code translate="no" v-pre>TestAttempt(result, test, questions, correct, partial)</code> (<code translate="no" v-pre>judged()</code> when it has a score; the numbers are those the judging kept on the <code translate="no" v-pre>TestResult</code>, counted from the answers when it has none); the tab Tests.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GradeTestService</code></td>
+<td><code translate="no" v-pre>evaluate(result, definition)</code> reads the level from a judged grade test (null when it is not judged): the points by CEFR level, the highest level passed with every level below it passed (60 % of a level&#x27;s points, <code translate="no" v-pre>levelOf</code>) and the impressions of the model; <code translate="no" v-pre>apply(language, result, definition)</code> also keeps the level on the <code translate="no" v-pre>TestResult</code> (<code translate="no" v-pre>level</code>), saves it as <code translate="no" v-pre>Language.userGrade</code> and the impressions as <code translate="no" v-pre>userGradeFineDetails</code> (in place of empty ones or those of an earlier grade test, else below what the learner wrote). The definition gives the levels of grade tests saved before the questions kept them.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>GlyphService</code></td>

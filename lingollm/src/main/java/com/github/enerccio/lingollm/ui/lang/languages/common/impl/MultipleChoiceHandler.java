@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import org.apache.commons.lang3.StringUtils;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
@@ -24,7 +25,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 
 /**
  * Pick any of the choices, none of them can be the right answer too. Question types that add something to the
@@ -61,6 +61,43 @@ public class MultipleChoiceHandler<D extends MultipleChoiceData> extends TestQue
     @Override
     protected Class<D> getType() {
         return type;
+    }
+
+    @Override
+    public List<String> getChoiceTexts() {
+        D data = getTestData(getType());
+        return data.getChoices() == null ? List.of() : data.getChoices().stream().map(LanguageString::getRawString).toList();
+    }
+
+    /** The correct choices, joined by " / ". */
+    @Override
+    public String getCorrectAnswerText() {
+        D data = getTestData(getType());
+        return choicesText(data.getCorrectAnswers() == null ? List.of() : data.getCorrectAnswers());
+    }
+
+    /** The chosen choices, joined by " / "; null when none is chosen. */
+    @Override
+    public String describeAnswer(String answer) {
+        if (StringUtils.isBlank(answer)) {
+            return null;
+        }
+        List<Integer> chosen = new ArrayList<>();
+        try {
+            for (JsonElement index : JsonParser.parseString(answer).getAsJsonArray()) {
+                chosen.add(index.getAsInt());
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return choicesText(chosen);
+    }
+
+    private String choicesText(List<Integer> indexes) {
+        List<String> choices = getChoiceTexts();
+        List<String> texts = new TreeSet<>(indexes).stream().filter(index -> index >= 0 && index < choices.size())
+                .map(choices::get).toList();
+        return texts.isEmpty() ? null : String.join(" / ", texts);
     }
 
     @Override
@@ -101,7 +138,8 @@ public class MultipleChoiceHandler<D extends MultipleChoiceData> extends TestQue
     }
 
     /**
-     * The instructions, what {@link #renderPassage(MultipleChoiceData)} adds and the choices as check boxes.
+     * The instructions, what {@link #renderPassage(MultipleChoiceData)} adds and the choices as check boxes, in a random
+     * order.
      */
     @Override
     public Component render() {
@@ -111,7 +149,9 @@ public class MultipleChoiceHandler<D extends MultipleChoiceData> extends TestQue
         choicesGroup = new CheckboxGroup<>();
         choicesGroup.addClassName(LingoLLMCssStyles.TEST_CHOICES);
         choicesGroup.addThemeVariants(CheckboxGroupVariant.LUMO_VERTICAL);
-        choicesGroup.setItems(IntStream.range(0, choices.size()).boxed().toList());
+        // the values are the indexes of the choices as stored, shown in a random order (the model writes the correct
+        // ones first)
+        choicesGroup.setItems(shuffledIndexes(choices.size()));
         choicesGroup.setRenderer(new ComponentRenderer<>(index -> new LanguageStringComponent(choices.get(index))));
         return renderQuestion(renderPassage(data), choicesGroup);
     }

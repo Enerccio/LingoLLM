@@ -28,6 +28,22 @@ public interface TestResultService extends LanguageBoundService<TestResult, Test
     TestResult findUnfinished(Language language, TestType type) throws Exception;
 
     /**
+     * @return the newest finished attempt of the current user in the language profile at a test of the type (judged
+     * or not, see {@link TestResult#getScore()}); null when there is none
+     */
+    TestResult findLatestFinished(Language language, TestType type) throws Exception;
+
+    /**
+     * @return the attempts of the current user in the language profile at all its tests, finished or not, newest first
+     */
+    List<TestResult> findAll(Language language) throws Exception;
+
+    /**
+     * @return the finished attempts of the current user in the language profile at tests of the type, newest first
+     */
+    List<TestResult> findFinished(Language language, TestType type) throws Exception;
+
+    /**
      * Deletes the attempts at the test (used when the test is deleted), without their answers: delete those with
      * {@link TestQuestionResultService#deleteForTest} first.
      */

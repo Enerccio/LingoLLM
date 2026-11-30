@@ -234,7 +234,8 @@ class LessonCompletionTest extends LingoLLMTestBase {
         assertThat(judged).extracting(JudgedQuestion::verdict).containsExactly(TestVerdict.CORRECT, TestVerdict.CORRECT,
                 TestVerdict.WRONG, TestVerdict.CORRECT, TestVerdict.WRONG, TestVerdict.PARTIAL);
         String prompt = llm.getCompletionRequests().getLast().getPromptText();
-        assertThat(prompt).contains("1. Question: Write about the bird.")
+        assertThat(prompt).contains("1. Question (CEFR A1): Write about the bird.")
+                .contains("a learner of German at the\nCEFR level A2")
                 .contains("A good answer: Der Vogel singt schön.")
                 .contains("The learner's answer: Der Vogel singt.")
                 .contains("exactly 1 items").doesNotContain("{{");

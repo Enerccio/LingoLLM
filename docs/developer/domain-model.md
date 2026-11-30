@@ -232,8 +232,9 @@ Tests are language bound too:
 |---|---|---|
 | `Test` | `tests` | `type` (`TestType`, column `test_type`: `GRADE` for the test that gauges the level, `REGULAR` otherwise), `name`, `description` (extended attributes). |
 | `TestQuestionGroup` | `test_question_groups` | `parentTest` (`OWNED_BY`), `ordinal` (column, the order in the test), `factory` (extended attribute: class name of the `TestQuestionGroupFactory`, resolved by `TestQuestionGroupFactoryRegistry`). What the group shows to all its questions (a text to read, instructions) is kept by its handler under `$groupData` in the attributes. |
-| `TestQuestion` | `test_questions` | `parentTest` (`OWNED_BY`), `questionGroup` (`OWNED_BY`), `ordinal` (column, the order in the group; a test is shown by the ordinal of the group, then of the question), `testQuestionFactory` (extended attribute: class name of the `TestQuestionFactory` that handles the question, resolved by `TestQuestionFactoryRegistry`). |
-| `TestResult` | `test_results` | `test` (`OWNED_BY`), `finished` (column: the attempt is created when the test is started and its answers are recorded as they are given, so an unfinished one can be continued), `score`, `maxScore` (extended attributes). One attempt at a test. |
+| `TestQuestion` | `test_questions` | `parentTest` (`OWNED_BY`), `questionGroup` (`OWNED_BY`), `ordinal` (column, the order in the group; a test is shown by the ordinal of the group, then of the question), `testQuestionFactory` (extended attribute: class name of the `TestQuestionFactory` that handles the question, resolved by `TestQuestionFactoryRegistry`), `level` (extended attribute: the `CEFR` level the question was written for, from
+`TestQuestionRequest.level`; null for questions written without one). |
+| `TestResult` | `test_results` | `test` (`OWNED_BY`), `finished` (column: the attempt is created when the test is started and its answers are recorded as they are given, so an unfinished one can be continued), `score`, `maxScore`, `questionCount`, `correctCount`, `partialCount` (set when the answers are judged, so a list of attempts needs not load the answers), `level` (the level a grade test shows, set by `GradeTestService.apply`), `impressions` (the model's, grade tests) (extended attributes). One attempt at a test. |
 | `TestQuestionResult` | `test_question_results` | `testResult` (`OWNED_BY`), `question` (`OWNED_BY`), `answer`, `verdict` (`TestVerdict`: CORRECT, PARTIAL, WRONG), `gradedBy` (`GradedBy`: SERVER when the server compared the answer with `TestQuestion.answers`, LLM when the model judged it) and `feedback` (extended attributes). |
 
 What the model writes for a test: every `TestQuestionHandler` returns the JSON schema of its question data
@@ -384,7 +385,16 @@ compares with the stored answer (`SingleChoiceHandler` and its subclasses: the i
 exact set is `CORRECT`, some correct ones `PARTIAL`; `WordOrderQuestionHandler`: the placed segments read as the
 sentence), `null` means the model judges it against `getModelAnswerKey()` (`WritingQuestionHandler`: the sample
 answer). The verdicts go to `TestQuestionResult.verdict` / `gradedBy` (`SERVER`, `LLM`) / `feedback`, the score
-(2 points `CORRECT`, 1 `PARTIAL`) to `TestResult.score` / `maxScore`. Lessons are written by
+(2 points `CORRECT`, 1 `PARTIAL`) to `TestResult.score` / `maxScore`. The judge prompt gets the level of every
+question. A grade test goes to the model whole, in one request (`LanguageService.getEvaluateGradeTestPrompt`; each
+question as plain text: `getContextText`, `getChoiceTexts`, `getCorrectAnswerText`, `describeAnswer` of its handler, the
+server's verdict): the model judges the written answers, may accept a wrong answer of a handler that
+`hasOtherCorrectAnswers` (a word order) but not change another verdict of the server, explains every question (the
+explanation becomes the `feedback` of every answer) and writes the impressions (`TestResult.impressions`). `GradeTestService` reads the
+learner's level from a judged grade test: the points of the questions of each level, a level passed with at least 60 %
+of them (`PASS_SHARE`), the level the highest passed with all below passed (`levelOf`; A1 at least). A grade test saved
+before the questions kept their levels takes them from `LanguageDefinitionService.getGaugeTestLevels()` (the levels of
+the language's grade test in order) when it has as many questions. Lessons are written by
 `LessonGenerationService`, see [Services](services.md).
 
 ### `Deck` and `DeckCard`

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.GradedBy;
+import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionFactory;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -55,6 +56,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
     /** How many times the model is asked for the verdicts before the judging fails. */
     public static final int MAX_ATTEMPTS = 3;
     private static final String VERDICTS = "verdicts";
+    private static final String QUESTIONS = "questions";
+    private static final String IMPRESSIONS = "impressions";
 
     @Autowired
     private LanguageService languageService;
@@ -102,8 +105,15 @@ public class TestJudgingServiceImpl implements TestJudgingService {
 
     /** The questions of the attempt in order, each judged by the server when it can. */
     private List<Item> items(TestResult result) throws Exception {
+        return items(result, testOf(result));
+    }
+
+    private Test testOf(TestResult result) throws Exception {
+        return testService.find(resultService.find(result.getId()).getTest().getId());
+    }
+
+    private List<Item> items(TestResult result, Test test) throws Exception {
         TestResult loaded = resultService.find(result.getId());
-        Test test = testService.find(loaded.getTest().getId());
         Map<Long, TestQuestionResult> answers = new HashMap<>();
         for (TestQuestionResult answer : answerService.findByTestResult(loaded)) {
             if (answer.getQuestion() != null) {
@@ -128,16 +138,23 @@ public class TestJudgingServiceImpl implements TestJudgingService {
 
     @Override
     public boolean needsModel(TestResult result) throws Exception {
-        return items(result).stream().anyMatch(item -> item.verdict == null);
+        Test test = testOf(result);
+        List<Item> items = items(result, test);
+        // the model explains every question of a grade test
+        return test.getType() == TestType.GRADE ? !items.isEmpty() : items.stream().anyMatch(item -> item.verdict == null);
     }
 
     @Override
     @NoTx
     public CancellationToken judge(Language language, TestResult result, AI ai, JudgeCallback callback) throws Exception {
         Language profile = languageService.find(language);
-        List<Item> items = items(result);
-        List<Item> forModel = items.stream().filter(item -> item.verdict == null).toList();
-        Judging judging = new Judging(profile, result, ai, items, forModel, callback);
+        Test test = testOf(result);
+        List<Item> items = items(result, test);
+        // the grade test finds the level out: the answers are judged by the levels of their questions, and the model
+        // explains every question and writes the impressions
+        boolean grade = test.getType() == TestType.GRADE;
+        List<Item> forModel = grade ? items : items.stream().filter(item -> item.verdict == null).toList();
+        Judging judging = new Judging(profile, result, ai, items, forModel, grade, callback);
         if (forModel.isEmpty()) {
             judging.finish();
         } else {
@@ -172,26 +189,79 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         return schema;
     }
 
+    /** The schema of the evaluation of a grade test: a verdict and an explanation per question, the impressions. */
+    static ObjectNode gradeSchema(int count) {
+        ObjectNode item = JSON.createObjectNode();
+        item.put("type", "object");
+        ObjectNode properties = item.putObject("properties");
+        properties.putObject("number").put("type", "integer");
+        ArrayNode values = properties.putObject("verdict").put("type", "string").putArray("enum");
+        for (TestVerdict verdict : TestVerdict.values()) {
+            values.add(verdict.name());
+        }
+        properties.putObject("explanation").put("type", "string");
+        item.putArray("required").add("number").add("verdict").add("explanation");
+        item.put("additionalProperties", false);
+
+        ObjectNode schema = JSON.createObjectNode();
+        schema.put("type", "object");
+        ObjectNode schemaProperties = schema.putObject("properties");
+        ObjectNode list = schemaProperties.putObject(QUESTIONS);
+        list.put("type", "array").put("minItems", count).put("maxItems", count);
+        list.set("items", item);
+        schemaProperties.putObject(IMPRESSIONS).put("type", "string");
+        schema.putArray("required").add(QUESTIONS).add(IMPRESSIONS);
+        schema.put("additionalProperties", false);
+        return schema;
+    }
+
+    /** A question of a grade test for the prompt. */
+    private static Map<String, Object> gradeQuestion(int number, Item item) {
+        TestQuestionHandler<?> handler = item.handler;
+        String answer = item.answerText() == null || handler == null ? null : handler.describeAnswer(item.answerText());
+        Map<String, Object> question = new LinkedHashMap<>();
+        question.put("number", number);
+        question.put("level", item.question.getLevel() == null ? "" : item.question.getLevel().name());
+        question.put("kind", handler == null ? "" : StringUtils.removeEnd(handler.getLlmTypeName(), "Handler"));
+        question.put("instructions", handler == null ? "" : handler.getInstructionsText());
+        question.put("context", handler == null ? "" : StringUtils.defaultString(handler.getContextText()));
+        question.put("choices", handler == null ? "" : String.join(" / ", handler.getChoiceTexts()));
+        question.put("correct", handler == null ? "" : StringUtils.defaultString(handler.getCorrectAnswerText()));
+        question.put("answer", StringUtils.defaultString(answer));
+        question.put("verdict", item.verdict == null ? "" : item.verdict.name());
+        question.put("otherOrders", mayBeAccepted(item) ? "yes" : "");
+        return question;
+    }
+
+    /** A wrong answer the model may still find right: another word order. */
+    private static boolean mayBeAccepted(Item item) {
+        return item.verdict == TestVerdict.WRONG && item.answerText() != null && item.handler != null
+                && item.handler.hasOtherCorrectAnswers();
+    }
+
     private final class Judging {
         final Language profile;
         final TestResult result;
         final AI ai;
         final List<Item> items;
         final List<Item> forModel;
+        final boolean grade;
         final JudgeCallback callback;
         final RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         final CancellationToken token = new CancellationToken();
         volatile CancellationToken current;
         int attempt;
         List<String> problems = List.of();
+        String impressions;
 
-        Judging(Language profile, TestResult result, AI ai, List<Item> items, List<Item> forModel,
+        Judging(Language profile, TestResult result, AI ai, List<Item> items, List<Item> forModel, boolean grade,
                 JudgeCallback callback) {
             this.profile = profile;
             this.result = result;
             this.ai = ai;
             this.items = items;
             this.forModel = forModel;
+            this.grade = grade;
             this.callback = callback;
             token.onCancel(() -> {
                 CancellationToken inner = current;
@@ -202,20 +272,25 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         }
 
         void send() throws Exception {
+            if (grade) {
+                sendGrade();
+                return;
+            }
             CEFR level = profile.getUserGrade() == null ? CEFR.A1 : profile.getUserGrade();
             List<Map<String, Object>> answers = new ArrayList<>();
             for (Item item : forModel) {
                 Map<String, Object> answer = new LinkedHashMap<>();
                 answer.put("number", answers.size() + 1);
                 answer.put("question", item.handler.getInstructionsText());
+                answer.put("level", item.question.getLevel() == null ? "" : item.question.getLevel().name());
                 answer.put("answerKey", StringUtils.defaultString(item.handler.getModelAnswerKey()));
                 answer.put("answer", item.answerText());
                 answers.add(answer);
             }
             Map<String, Object> variables = new LinkedHashMap<>();
             variables.put("language", StringUtils.capitalize(profile.getLanguage().name().toLowerCase()));
-            variables.put("level", level.name());
-            variables.put("levelDescription", level.getDescription());
+            variables.put("level", grade ? "" : level.name());
+            variables.put("levelDescription", grade ? "" : level.getDescription());
             variables.put("answerCount", answers.size());
             variables.put("answers", answers);
             variables.put("problems", problems);
@@ -247,6 +322,66 @@ public class TestJudgingServiceImpl implements TestJudgingService {
             }
         }
 
+        /** The whole grade test goes to the model: it judges the written answers and explains every question. */
+        void sendGrade() throws Exception {
+            List<Map<String, Object>> questions = new ArrayList<>();
+            for (Item item : items) {
+                questions.add(gradeQuestion(questions.size() + 1, item));
+            }
+            Map<String, Object> variables = new LinkedHashMap<>();
+            variables.put("language", StringUtils.capitalize(profile.getLanguage().name().toLowerCase()));
+            variables.put("questionCount", questions.size());
+            variables.put("questions", questions);
+            variables.put("problems", problems);
+            String template = languageService.getEvaluateGradeTestPrompt(profile);
+            if (StringUtils.isBlank(template)) {
+                throw new IllegalStateException("There is no prompt for evaluating the grade test of " + profile.getLanguage());
+            }
+            String prompt = templateService.processTemplate(template, "evaluateGradeTestPrompt", new PromptData(variables));
+            log.debug("Asking the model to evaluate a grade test of {} questions (attempt {})", questions.size(), attempt + 1);
+            current = inferenceServices.forAI(ai).infer(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null,
+                    gradeSchema(questions.size()), new InferenceResultCallback() {
+                        @Override
+                        public void onResult(String text, SchemaCheck check) {
+                            step(() -> verdictsWritten(text, check));
+                        }
+
+                        @Override
+                        public void onCancel() {
+                            cancelled();
+                        }
+
+                        @Override
+                        public void onError(Throwable exception) {
+                            fail(exception);
+                        }
+                    });
+            if (token.isCancelled()) {
+                current.cancel();
+            }
+        }
+
+        /**
+         * The evaluation of a grade test: a server's verdict stands (a wrong word order the model finds right is
+         * right), every question gets the explanation as its feedback, the result the impressions.
+         */
+        void gradeWritten(String text) throws Exception {
+            JsonObject answer = JsonParser.parseString(StructuredOutputs.cleanJson(text)).getAsJsonObject();
+            JsonArray questions = answer.getAsJsonArray(QUESTIONS);
+            for (int i = 0; i < items.size(); i++) {
+                JsonObject question = questions.get(i).getAsJsonObject();
+                Item item = items.get(i);
+                TestVerdict verdict = TestVerdict.valueOf(question.get("verdict").getAsString());
+                if (item.verdict == null || (mayBeAccepted(item) && verdict != TestVerdict.WRONG)) {
+                    item.verdict = verdict;
+                    item.gradedBy = GradedBy.LLM;
+                }
+                item.feedback = StringUtils.trimToNull(question.get("explanation").getAsString());
+            }
+            impressions = StringUtils.trimToNull(answer.get(IMPRESSIONS).getAsString());
+            finish();
+        }
+
         void verdictsWritten(String text, SchemaCheck check) throws Exception {
             if (token.isCancelled()) {
                 cancelled();
@@ -261,6 +396,10 @@ public class TestJudgingServiceImpl implements TestJudgingService {
                 }
                 problems = check.errors();
                 send();
+                return;
+            }
+            if (grade) {
+                gradeWritten(text);
                 return;
             }
             JsonArray verdicts = JsonParser.parseString(StructuredOutputs.cleanJson(text)).getAsJsonObject()
@@ -279,6 +418,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         void finish() throws Exception {
             List<JudgedQuestion> judged = new ArrayList<>();
             int score = 0;
+            int correct = 0;
+            int partial = 0;
             for (Item item : items) {
                 TestQuestionResult answer = item.answer;
                 if (answer == null) {
@@ -296,11 +437,22 @@ public class TestJudgingServiceImpl implements TestJudgingService {
                     case PARTIAL -> 1;
                     case WRONG -> 0;
                 };
+                if (item.verdict == TestVerdict.CORRECT) {
+                    correct++;
+                } else if (item.verdict == TestVerdict.PARTIAL) {
+                    partial++;
+                }
                 judged.add(new JudgedQuestion(item.question, answer, item.verdict));
             }
             TestResult loaded = resultService.find(result.getId());
             loaded.setScore(score);
             loaded.setMaxScore(2 * items.size());
+            loaded.setQuestionCount(items.size());
+            loaded.setCorrectCount(correct);
+            loaded.setPartialCount(partial);
+            if (grade) {
+                loaded.setImpressions(impressions);
+            }
             resultService.save(loaded);
             callback.onJudged(judged);
         }

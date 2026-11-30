@@ -129,10 +129,33 @@ class TestRenderingTest extends LingoLLMTestBase {
         Component view = handler.render();
         assertThat(handler.getAnswer()).isNull();
         RadioButtonGroup<Integer> group = find(view, RadioButtonGroup.class);
-        assertThat(group.getListDataView().getItems()).containsExactly(0, 1, 2);
+        assertThat(group.getListDataView().getItems()).containsExactlyInAnyOrder(0, 1, 2);
         group.setValue(2);
 
         assertThat(handler.getAnswer()).isEqualTo("2");
+    }
+
+    @org.junit.jupiter.api.Test
+    void theChoicesAreNeverShownInTheOrderTheModelWroteThem() {
+        // the model writes the correct choice first: shown as stored, the first choice would always be right
+        for (int i = 0; i < 20; i++) {
+            TestQuestionHandler<?> single = handler(new SingleChoiceFactory(), "{" + CHOICES + ", \"correctAnswer\": 0}");
+            RadioButtonGroup<Integer> radios = find(single.render(), RadioButtonGroup.class);
+            assertThat(radios.getListDataView().getItems().toList()).containsExactlyInAnyOrder(0, 1, 2)
+                    .isNotEqualTo(List.of(0, 1, 2));
+
+            TestQuestionHandler<?> multiple = handler(new MultipleChoiceFactory(), "{" + CHOICES + ", \"correctAnswers\": [0, 1]}");
+            CheckboxGroup<Integer> boxes = find(multiple.render(), CheckboxGroup.class);
+            assertThat(boxes.getListDataView().getItems().toList()).containsExactlyInAnyOrder(0, 1, 2)
+                    .isNotEqualTo(List.of(0, 1, 2));
+        }
+
+        // the answer is the index as stored, whatever the order shown: a recorded one comes back in a new order
+        TestQuestionHandler<?> single = handler(new SingleChoiceFactory(), "{" + CHOICES + ", \"correctAnswer\": 0}");
+        single.render();
+        single.setAnswer("0");
+        assertThat(single.getAnswer()).isEqualTo("0");
+        assertThat(single.judge(single.getAnswer())).isEqualTo(com.github.enerccio.lingollm.domain.collections.TestVerdict.CORRECT);
     }
 
     @org.junit.jupiter.api.Test

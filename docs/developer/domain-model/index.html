@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849385583547">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849395357835">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849385583547" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849395357835" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849385583547" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849395357835" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -624,8 +624,9 @@ session, see below.</p>
 |---|---|---|
 | `Test` | `tests` | `type` (`TestType`, column `test_type`: `GRADE` for the test that gauges the level, `REGULAR` otherwise), `name`, `description` (extended attributes). |
 | `TestQuestionGroup` | `test_question_groups` | `parentTest` (`OWNED_BY`), `ordinal` (column, the order in the test), `factory` (extended attribute: class name of the `TestQuestionGroupFactory`, resolved by `TestQuestionGroupFactoryRegistry`). What the group shows to all its questions (a text to read, instructions) is kept by its handler under `$groupData` in the attributes. |
-| `TestQuestion` | `test_questions` | `parentTest` (`OWNED_BY`), `questionGroup` (`OWNED_BY`), `ordinal` (column, the order in the group; a test is shown by the ordinal of the group, then of the question), `testQuestionFactory` (extended attribute: class name of the `TestQuestionFactory` that handles the question, resolved by `TestQuestionFactoryRegistry`). |
-| `TestResult` | `test_results` | `test` (`OWNED_BY`), `finished` (column: the attempt is created when the test is started and its answers are recorded as they are given, so an unfinished one can be continued), `score`, `maxScore` (extended attributes). One attempt at a test. |
+| `TestQuestion` | `test_questions` | `parentTest` (`OWNED_BY`), `questionGroup` (`OWNED_BY`), `ordinal` (column, the order in the group; a test is shown by the ordinal of the group, then of the question), `testQuestionFactory` (extended attribute: class name of the `TestQuestionFactory` that handles the question, resolved by `TestQuestionFactoryRegistry`), `level` (extended attribute: the `CEFR` level the question was written for, from
+`TestQuestionRequest.level`; null for questions written without one). |
+| `TestResult` | `test_results` | `test` (`OWNED_BY`), `finished` (column: the attempt is created when the test is started and its answers are recorded as they are given, so an unfinished one can be continued), `score`, `maxScore`, `questionCount`, `correctCount`, `partialCount` (set when the answers are judged, so a list of attempts needs not load the answers), `level` (the level a grade test shows, set by `GradeTestService.apply`), `impressions` (the model's, grade tests) (extended attributes). One attempt at a test. |
 | `TestQuestionResult` | `test_question_results` | `testResult` (`OWNED_BY`), `question` (`OWNED_BY`), `answer`, `verdict` (`TestVerdict`: CORRECT, PARTIAL, WRONG), `gradedBy` (`GradedBy`: SERVER when the server compared the answer with `TestQuestion.answers`, LLM when the model judged it) and `feedback` (extended attributes). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -650,12 +651,17 @@ session, see below.</p>
 <tr>
 <td><code translate="no" v-pre>TestQuestion</code></td>
 <td><code translate="no" v-pre>test_questions</code></td>
-<td><code translate="no" v-pre>parentTest</code> (<code translate="no" v-pre>OWNED_BY</code>), <code translate="no" v-pre>questionGroup</code> (<code translate="no" v-pre>OWNED_BY</code>), <code translate="no" v-pre>ordinal</code> (column, the order in the group; a test is shown by the ordinal of the group, then of the question), <code translate="no" v-pre>testQuestionFactory</code> (extended attribute: class name of the <code translate="no" v-pre>TestQuestionFactory</code> that handles the question, resolved by <code translate="no" v-pre>TestQuestionFactoryRegistry</code>).</td>
+<td><code translate="no" v-pre>parentTest</code> (<code translate="no" v-pre>OWNED_BY</code>), <code translate="no" v-pre>questionGroup</code> (<code translate="no" v-pre>OWNED_BY</code>), <code translate="no" v-pre>ordinal</code> (column, the order in the group; a test is shown by the ordinal of the group, then of the question), <code translate="no" v-pre>testQuestionFactory</code> (extended attribute: class name of the <code translate="no" v-pre>TestQuestionFactory</code> that handles the question, resolved by <code translate="no" v-pre>TestQuestionFactoryRegistry</code>), <code translate="no" v-pre>level</code> (extended attribute: the <code translate="no" v-pre>CEFR</code> level the question was written for, from</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>TestQuestionRequest.level</code>; null for questions written without one).</td>
+<td> </td>
+<td> </td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestResult</code></td>
 <td><code translate="no" v-pre>test_results</code></td>
-<td><code translate="no" v-pre>test</code> (<code translate="no" v-pre>OWNED_BY</code>), <code translate="no" v-pre>finished</code> (column: the attempt is created when the test is started and its answers are recorded as they are given, so an unfinished one can be continued), <code translate="no" v-pre>score</code>, <code translate="no" v-pre>maxScore</code> (extended attributes). One attempt at a test.</td>
+<td><code translate="no" v-pre>test</code> (<code translate="no" v-pre>OWNED_BY</code>), <code translate="no" v-pre>finished</code> (column: the attempt is created when the test is started and its answers are recorded as they are given, so an unfinished one can be continued), <code translate="no" v-pre>score</code>, <code translate="no" v-pre>maxScore</code>, <code translate="no" v-pre>questionCount</code>, <code translate="no" v-pre>correctCount</code>, <code translate="no" v-pre>partialCount</code> (set when the answers are judged, so a list of attempts needs not load the answers), <code translate="no" v-pre>level</code> (the level a grade test shows, set by <code translate="no" v-pre>GradeTestService.apply</code>), <code translate="no" v-pre>impressions</code> (the model&#x27;s, grade tests) (extended attributes). One attempt at a test.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestQuestionResult</code></td>
@@ -910,7 +916,16 @@ compares with the stored answer (<code translate="no" v-pre>SingleChoiceHandler<
 exact set is <code translate="no" v-pre>CORRECT</code>, some correct ones <code translate="no" v-pre>PARTIAL</code>; <code translate="no" v-pre>WordOrderQuestionHandler</code>: the placed segments read as the
 sentence), <code translate="no" v-pre>null</code> means the model judges it against <code translate="no" v-pre>getModelAnswerKey()</code> (<code translate="no" v-pre>WritingQuestionHandler</code>: the sample
 answer). The verdicts go to <code translate="no" v-pre>TestQuestionResult.verdict</code> / <code translate="no" v-pre>gradedBy</code> (<code translate="no" v-pre>SERVER</code>, <code translate="no" v-pre>LLM</code>) / <code translate="no" v-pre>feedback</code>, the score
-(2 points <code translate="no" v-pre>CORRECT</code>, 1 <code translate="no" v-pre>PARTIAL</code>) to <code translate="no" v-pre>TestResult.score</code> / <code translate="no" v-pre>maxScore</code>. Lessons are written by
+(2 points <code translate="no" v-pre>CORRECT</code>, 1 <code translate="no" v-pre>PARTIAL</code>) to <code translate="no" v-pre>TestResult.score</code> / <code translate="no" v-pre>maxScore</code>. The judge prompt gets the level of every
+question. A grade test goes to the model whole, in one request (<code translate="no" v-pre>LanguageService.getEvaluateGradeTestPrompt</code>; each
+question as plain text: <code translate="no" v-pre>getContextText</code>, <code translate="no" v-pre>getChoiceTexts</code>, <code translate="no" v-pre>getCorrectAnswerText</code>, <code translate="no" v-pre>describeAnswer</code> of its handler, the
+server&#x27;s verdict): the model judges the written answers, may accept a wrong answer of a handler that
+<code translate="no" v-pre>hasOtherCorrectAnswers</code> (a word order) but not change another verdict of the server, explains every question (the
+explanation becomes the <code translate="no" v-pre>feedback</code> of every answer) and writes the impressions (<code translate="no" v-pre>TestResult.impressions</code>). <code translate="no" v-pre>GradeTestService</code> reads the
+learner&#x27;s level from a judged grade test: the points of the questions of each level, a level passed with at least 60 %
+of them (<code translate="no" v-pre>PASS_SHARE</code>), the level the highest passed with all below passed (<code translate="no" v-pre>levelOf</code>; A1 at least). A grade test saved
+before the questions kept their levels takes them from <code translate="no" v-pre>LanguageDefinitionService.getGaugeTestLevels()</code> (the levels of
+the language&#x27;s grade test in order) when it has as many questions. Lessons are written by
 <code translate="no" v-pre>LessonGenerationService</code>, see <a href="../services/">Services</a>.</p>
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
 <p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> extended attribute) is a set of cards the learner puts together in a profile. A

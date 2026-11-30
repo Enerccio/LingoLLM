@@ -210,14 +210,19 @@ public class TestDialog extends Dialog {
      * is larger than a small desktop screen can be, the dialog keeps itself inside of the screen.
      */
     private void sizeForScreen() {
+        sizeForScreen(this);
+    }
+
+    /** Sizes a dialog of a test as {@link TestDialog} is sized: the whole screen on a phone, a window otherwise. */
+    public static void sizeForScreen(Dialog dialog) {
         boolean phone = false;
         UI ui = UI.getCurrent();
         if (ui != null) {
             ExtendedClientDetails details = ui.getPage().getExtendedClientDetails();
             phone = details != null && details.getBodyClientWidth() < PHONE_WIDTH;
         }
-        setWidth(phone ? "100%" : "900px");
-        setHeight(phone ? "100%" : "760px");
+        dialog.setWidth(phone ? "100%" : "900px");
+        dialog.setHeight(phone ? "100%" : "760px");
     }
 
     private void loadQuestions() throws Exception {

@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import org.apache.commons.lang3.StringUtils;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 
 import com.github.enerccio.lingollm.loc.LL_L;
@@ -26,10 +27,8 @@ import com.vaadin.flow.component.html.Span;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 
 /**
  * Put the segments of a sentence in order. The question keeps them in the <b>correct</b> order, whoever shows the
@@ -120,6 +119,36 @@ public class WordOrderQuestionHandler extends TestQuestionHandler<WordOrderQuest
      * may be swapped).
      */
     @Override
+    public boolean hasOtherCorrectAnswers() {
+        return true;
+    }
+
+    /** The segments in their correct order, with a space between them. */
+    @Override
+    public String getCorrectAnswerText() {
+        List<LanguageString> correct = getTestData(getType()).getSegments();
+        return correct == null ? null : String.join(" ", correct.stream().map(LanguageString::getRawString).toList());
+    }
+
+    /** The segments in the order the learner put them, with a space between them. */
+    @Override
+    public String describeAnswer(String answer) {
+        List<LanguageString> correct = getTestData(getType()).getSegments();
+        if (correct == null || StringUtils.isBlank(answer)) {
+            return null;
+        }
+        List<String> order = new ArrayList<>();
+        try {
+            for (JsonElement index : JsonParser.parseString(answer).getAsJsonArray()) {
+                order.add(correct.get(index.getAsInt()).getRawString());
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return order.isEmpty() ? null : String.join(" ", order);
+    }
+
+    @Override
     public TestVerdict judge(String answer) {
         List<LanguageString> correct = getTestData(getType()).getSegments();
         if (correct == null) {
@@ -156,7 +185,7 @@ public class WordOrderQuestionHandler extends TestQuestionHandler<WordOrderQuest
     public Component render() {
         WordOrderQuestionData data = getTestData(getType());
         segments = data.getSegments() == null ? List.of() : data.getSegments();
-        shuffled = shuffle(segments.size());
+        shuffled = shuffledIndexes(segments.size());
         placed = new ArrayList<>();
 
         poolArea = new Div();
@@ -194,18 +223,6 @@ public class WordOrderQuestionHandler extends TestQuestionHandler<WordOrderQuest
         return button;
     }
 
-    /** The indexes in a random order, not the correct one unless the segments can't be told apart by position. */
-    private static List<Integer> shuffle(int size) {
-        List<Integer> order = new ArrayList<>(IntStream.range(0, size).boxed().toList());
-        List<Integer> correct = List.copyOf(order);
-        for (int attempt = 0; attempt < 10 && size > 1; attempt++) {
-            Collections.shuffle(order);
-            if (!order.equals(correct)) {
-                break;
-            }
-        }
-        return order;
-    }
 
     @Override
     public void setAnswer(String answer) {

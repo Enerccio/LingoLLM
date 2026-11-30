@@ -17,6 +17,10 @@ import java.util.List;
  * learner did not answer, or answered with "I don't know", is wrong. The verdicts are saved on the answers
  * ({@code verdict}, {@code gradedBy}, {@code feedback}; a question never answered gets an answer record), the score on the
  * attempt (2 points a right answer, 1 a partly right one).
+ * <p>
+ * A grade test goes to the model whole, in one request: it judges the written answers, may accept a wrong answer of a
+ * question with other correct answers (a word order), explains every question (the explanation is the feedback of
+ * every answer) and writes the impressions of the learner ({@code TestResult.impressions}). It always needs the model.
  */
 public interface TestJudgingService {
 

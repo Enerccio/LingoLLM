@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.collections;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+
 /**
  * What a {@code Test} is for.
  */
@@ -9,5 +11,14 @@ public enum TestType {
     /** Any other test. */
     REGULAR,
     /** The exercises of a lesson ({@code Lesson.getTest()}). */
-    LESSON
+    LESSON;
+
+    /** The key of the name of the type on the screen. */
+    public LL_L getLabel() {
+        return switch (this) {
+            case GRADE -> LL_L.ENUM_TEST_TYPE_GRADE;
+            case REGULAR -> LL_L.ENUM_TEST_TYPE_REGULAR;
+            case LESSON -> LL_L.ENUM_TEST_TYPE_LESSON;
+        };
+    }
 }

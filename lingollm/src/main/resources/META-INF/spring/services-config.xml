@@ -297,6 +297,8 @@
     <bean id="lessonGenerationService" class="com.github.enerccio.lingollm.domain.service.impl.LessonGenerationServiceImpl" />
 
     <bean id="testJudgingService" class="com.github.enerccio.lingollm.domain.service.impl.TestJudgingServiceImpl" />
+    <bean id="gradeTestService" class="com.github.enerccio.lingollm.domain.service.impl.GradeTestServiceImpl" />
+    <bean id="testHistoryService" class="com.github.enerccio.lingollm.domain.service.impl.TestHistoryServiceImpl" />
 
     <bean id="lessonChatService" class="com.github.enerccio.lingollm.domain.service.impl.LessonChatServiceImpl" />
 

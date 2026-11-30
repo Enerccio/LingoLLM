@@ -131,6 +131,18 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_PARTNER, "Partner");
         setValue(LL_L.LABEL_NEW_CHAT, "New chat");
         setValue(LL_L.LABEL_TOPIC, "Topic");
+        setValue(LL_L.LABEL_WORD, "Word");
+        setValue(LL_L.LABEL_NEW_WORD, "New word");
+        setValue(LL_L.LABEL_NEXT_REVIEW, "Next review");
+        setValue(LL_L.LABEL_ONLY_STUDIED, "Only words I study");
+        setValue(LL_L.LABEL_EVALUATE_GRADE_TEST, "Evaluate Grade Test");
+        setValue(LL_L.LABEL_GRADE_TEST_RESULT, "Grade Test Result");
+        setValue(LL_L.LABEL_SHOW_RESULT, "Show Result");
+        setValue(LL_L.LABEL_CORRECT_ANSWER, "Correct answer");
+        setValue(LL_L.LABEL_TESTS, "Tests");
+        setValue(LL_L.LABEL_DATE, "Date");
+        setValue(LL_L.LABEL_RESULT, "Result");
+        setValue(LL_L.LABEL_RIGHT_ANSWERS, "Right answers");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -184,6 +196,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_VERDICT_CORRECT, "Right");
         setValue(LL_L.ENUM_VERDICT_PARTIAL, "Partly right");
         setValue(LL_L.ENUM_VERDICT_WRONG, "Wrong");
+        setValue(LL_L.ENUM_TEST_TYPE_GRADE, "Grade test");
+        setValue(LL_L.ENUM_TEST_TYPE_REGULAR, "Test");
+        setValue(LL_L.ENUM_TEST_TYPE_LESSON, "Lesson");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -195,6 +210,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ERROR_WANIKANI_UNAUTHORIZED, "WaniKani refused the API key. Check it in the WaniKani settings (API Tokens).");
         setValue(LL_L.ERROR_WANIKANI_FAILED, "The synchronization with WaniKani failed: %s");
         setValue(LL_L.ERROR_GRAMMAR_EXISTS, "The profile already has the grammar point %s.");
+        setValue(LL_L.ERROR_WORD_EXISTS, "The profile already has the word %s with this reading.");
 
         // --- MSG ---
         setValue(LL_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -213,7 +229,6 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_GRADE_TEST_RECOMMENDED, "Please take the grade test instead of filling in your level by hand, unless you are sure about it: the test measures it far better than a guess, and the lessons are fitted to it.");
         setValue(LL_L.MSG_GRADE_REQUIRED, "The other tabs unlock once your level is set.");
         setValue(LL_L.MSG_GRADE_SAVED, "Level saved.");
-        setValue(LL_L.MSG_GRADE_TEST_NOT_AVAILABLE, "The test is finished. Judging the answers and setting your level is not available yet.");
         setValue(LL_L.MSG_QUESTIONS_PROGRESS, "%s of %s questions written, %s left");
         setValue(LL_L.MSG_GRADE_TEST_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model writes the test.");
         setValue(LL_L.MSG_GRADE_TEST_FAILED, "The test could not be made: %s");
@@ -263,5 +278,16 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_NO_CHATS, "No chats yet. Start one with New chat.");
         setValue(LL_L.MSG_TOPIC_BY_PARTNER, "Chosen by your partner");
         setValue(LL_L.MSG_CHAT_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model is your chat partner.");
+        setValue(LL_L.MSG_NO_WORDS, "No words yet. Add one with New word.");
+        setValue(LL_L.MSG_WORD_READING_HINT, "Leave it empty when the writing says how the word is read.");
+        setValue(LL_L.MSG_GRADE_TEST_LEVEL, "The grade test puts you at %s. Your level is set to it.");
+        setValue(LL_L.MSG_GRADE_TEST_LAST, "Your last grade test put you at %s. Points by level: %s.");
+        setValue(LL_L.MSG_GRADE_TEST_RESULT_LEVEL, "Your level: %s. Points by level: %s.");
+        setValue(LL_L.MSG_NO_TESTS, "No tests yet. Take the grade test or do a lesson.");
+        setValue(LL_L.MSG_TEST_NOT_FINISHED, "Not finished");
+        setValue(LL_L.MSG_TEST_NOT_JUDGED, "Not judged");
+        setValue(LL_L.MSG_POINTS, "%s of %s points");
+        setValue(LL_L.MSG_RIGHT_OF, "%s of %s (%s partly)");
+        setValue(LL_L.MSG_JUDGING_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model judges what you wrote.");
     }
 }

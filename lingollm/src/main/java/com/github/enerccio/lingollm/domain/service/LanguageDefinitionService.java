@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 
@@ -53,6 +54,12 @@ public interface LanguageDefinitionService {
      * @return cancels the request
      */
     CancellationToken createGaugeTest(Language language, AI ai, TestCallback callback) throws Exception;
+
+    /**
+     * @return the CEFR levels of the questions of the level gauging test, in the order they are asked; for grade tests
+     * saved before the questions kept their levels
+     */
+    List<CEFR> getGaugeTestLevels();
 
     /**
      * Has the model write a test of the questions asked for, and saves it. The model writes the questions a few at a

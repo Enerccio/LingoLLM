@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849385583547">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849395357835">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849385583547" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849395357835" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849385583547" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849385583547" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849395357835" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849395357835" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,11 +196,11 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |">
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -235,7 +235,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
@@ -433,6 +433,22 @@ them back (<code translate="no" v-pre>TestQuestionHandler.setAnswer</code>, the 
 <code translate="no" v-pre>TestResultService.findUnfinished(language, TestType.GRADE)</code> finds an attempt, <code translate="no" v-pre>GradeUIComponent</code> shows <strong>Continue Grade
 Test</strong> and <strong>Discard Grade Test</strong> (a hard delete of the test, which takes its attempts and answers with it) instead of
 <strong>Take Grade Test</strong>; <code translate="no" v-pre>TestDialog.setOnClose</code> makes it look again when the dialog is closed.</p>
+<p><strong>Finish</strong> (<code translate="no" v-pre>TestDialog.setOnFinish</code>) judges the attempt as the lesson dialog does: the model is chosen with
+<code translate="no" v-pre>ModelChooser</code> (a grade test always needs it, <code translate="no" v-pre>TestJudgingService.needsModel</code>) and a <code translate="no" v-pre>TestGenerationDialog</code> titled
+<strong>Judging the answers</strong> shows the request. The judged attempt goes to <code translate="no" v-pre>GradeTestService.apply(language, result, definition)</code>, which saves the level it shows as <code translate="no" v-pre>Language.userGrade</code> and the impressions of the model as
+<code translate="no" v-pre>userGradeFineDetails</code>; <code translate="no" v-pre>LanguageUIBase.gradeSaved</code> then updates the tabs and a <code translate="no" v-pre>TestResultDialog</code> opens. When the newest
+finished grade test (<code translate="no" v-pre>TestResultService.findLatestFinished</code>) has no score (the judging failed or was stopped) <strong>Evaluate
+Grade Test</strong> judges it again; when it has one, a line under the level shows <code translate="no" v-pre>GradeTestService.evaluate</code> (the level and
+the points by level) with <strong>Show Result</strong>, which opens the dialog again.</p>
+<p><code translate="no" v-pre>TestResultDialog(test, result, evaluation)</code> (sized as <code translate="no" v-pre>TestDialog.sizeForScreen(dialog)</code>) shows the level and the points
+(the score for a test that is not a grade test, <code translate="no" v-pre>evaluation</code> null) and the impressions, then a <code translate="no" v-pre>test-result-item</code> per question: the verdict with the level of the question, the question
+rendered by its handler with the learner&#x27;s answer put back (<code translate="no" v-pre>setAnswer</code>) and the element disabled, the learner&#x27;s answer
+and the correct one as text (<code translate="no" v-pre>TestQuestionHandler.describeAnswer</code>, <code translate="no" v-pre>getCorrectAnswerText</code>) and the explanation of the
+model (<code translate="no" v-pre>TestQuestionResult.feedback</code>, in a <code translate="no" v-pre>test-result-explanation</code>).</p>
+<p>The handlers never show what the learner picks from in the order the model wrote it (the model puts the correct choice
+first, the parts of a sentence in order): <code translate="no" v-pre>TestQuestionHandler.shuffledIndexes(size)</code> gives a random order other than the
+stored one, used for the choices of <code translate="no" v-pre>SingleChoiceHandler</code> / <code translate="no" v-pre>MultipleChoiceHandler</code> (the values stay the stored indexes,
+so the answers and their judging don&#x27;t change) and the segments of <code translate="no" v-pre>WordOrderQuestionHandler</code>.</p>
 <p><code translate="no" v-pre>TestDialog</code> loads the questions (<code translate="no" v-pre>TestQuestionService.findByTest</code>), makes a handler per question with the
 <code translate="no" v-pre>TestQuestionFactoryRegistry</code>, renders each once (<code translate="no" v-pre>TestQuestionHandler.render()</code>; the handler keeps its inputs and
 <code translate="no" v-pre>getAnswer()</code> reads them) and shows one at a time with the output of <code translate="no" v-pre>TestQuestionGroupHandler.render()</code> above it. An
@@ -473,6 +489,16 @@ field only says that one is stored). <strong>Synchronize with WaniKani</strong> 
 in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>.</p>
 <p>The mass bar also has a deck (<code translate="no" v-pre>ComboBox&lt;Deck&gt;</code>, loaded when the selection mode is turned on) and <strong>Add to deck</strong>:
 <code translate="no" v-pre>DeckCardService.addToDeck</code> with a <code translate="no" v-pre>DeckCard.of(glyph)</code> per selected card.</p>
+<h3 id="the-tests-tab">The Tests tab</h3>
+<p><code translate="no" v-pre>TestsComponent</code> lists <code translate="no" v-pre>TestHistoryService.findAttempts(language)</code>: every <code translate="no" v-pre>TestResult</code> of the profile at a test that is
+not deleted, newest first (<code translate="no" v-pre>TestResultService.findAll</code>), as a <code translate="no" v-pre>TestAttempt</code> with its <code translate="no" v-pre>Test</code>, the number of questions and
+the answers judged <code translate="no" v-pre>CORRECT</code> / <code translate="no" v-pre>PARTIAL</code>: kept on the <code translate="no" v-pre>TestResult</code> by the judging (<code translate="no" v-pre>questionCount</code>, <code translate="no" v-pre>correctCount</code>,
+<code translate="no" v-pre>partialCount</code>), counted from the answers for an attempt judged before. The level of a grade test is <code translate="no" v-pre>TestResult.level</code>
+(evaluated for one without it); the evaluation for the dialog is made when <strong>Show Result</strong> is clicked. Columns: date, <code translate="no" v-pre>TestType.getLabel()</code>, name, result (<em>Not finished</em>, <em>Not
+judged</em>, the points; a judged grade test also its level), right answers, and <strong>Show
+Result</strong>, enabled for judged attempts, which opens <code translate="no" v-pre>TestResultDialog(test, result, evaluation)</code> (the evaluation is null for
+other tests: the dialog then shows the score). The impressions of a grade test are the item details of its row, shown
+from the start.</p>
 <h3 id="the-grammar-tab">The Grammar tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>GrammarComponent</code> for every language, before the Decks tab: a filter
 (pattern, reading, meaning; on a <code translate="no" v-pre>ListDataProvider</code>) and <strong>New grammar point</strong> over a <code translate="no" v-pre>Grid&lt;Grammar&gt;</code> of all the grammar
@@ -481,6 +507,18 @@ none. A click on a row, or the button, opens <code translate="no" v-pre>GrammarD
 profile through <code translate="no" v-pre>GrammarService.isDuplicate</code>; the field shows the error), reading, meaning, CEFR level, SRS level,
 explanation and examples (a <code translate="no" v-pre>TextArea</code>, one per line). Saving loads an existing grammar point again first; <strong>Delete</strong>
 asks and deletes softly. <code translate="no" v-pre>refresh()</code> loads the list again (profile changed, tab entered, dialog saved).</p>
+<h3 id="the-words-tab">The Words tab</h3>
+<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>WordsComponent</code> for every language, after the Grammar tab. Its rows are
+<code translate="no" v-pre>DeckItems.words(owner)</code> (the defaults of <code translate="no" v-pre>getDefaultWords()</code> with the stored words in their place, then the stored
+words the defaults lack, e.g. from WaniKani), sorted by <code translate="no" v-pre>WordsComponent.ORDER</code> (CEFR level, unknown last, then writing
+and reading) in a <code translate="no" v-pre>Grid&lt;Word&gt;</code> on a <code translate="no" v-pre>ListDataProvider</code>: word, reading, meanings, level, <code translate="no" v-pre>SrsBadge</code>, next review; the
+word, level, SRS and next review columns sort. Filters: text (writing, reading, any meaning), a CEFR <code translate="no" v-pre>ComboBox</code> and
+<strong>Only words I study</strong> (SRS level not <code translate="no" v-pre>NONE</code>). A click, or <strong>New word</strong>, opens <code translate="no" v-pre>WordDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) with
+the keys of the defaults: writing and reading are fixed for an existing word (they are its <code translate="no" v-pre>getKey()</code>), required and
+checked against the defaults and the stored words (<code translate="no" v-pre>ERROR_WORD_EXISTS</code>) for a new one; meanings (comma list, as in
+<code translate="no" v-pre>GlyphDialog.split</code>), CEFR level and SRS level. Saving loads a stored word again first and stores a default.
+<strong>Reset to default</strong> (<code translate="no" v-pre>WordService.reset</code>, hard delete) is offered for a stored word that has a default,
+<strong>Delete</strong> (soft, asks first) for a word of the learner&#x27;s own.</p>
 <h3 id="the-lessons-tab">The Lessons tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>LessonsComponent</code> for every language, after the Level tab. A box
 (<code translate="no" v-pre>SUBTLE_BOX</code>) shows today&#x27;s lesson: <strong>Write today&#x27;s lesson</strong> while there is none, else its title, <strong>Open</strong>, and once it

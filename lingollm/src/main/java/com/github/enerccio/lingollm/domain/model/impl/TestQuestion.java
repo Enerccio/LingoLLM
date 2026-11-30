@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
+import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionFactory;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
@@ -34,6 +35,11 @@ public class TestQuestion extends LanguageBoundEntity {
 
     // position in the group
     private Integer ordinal;
+
+    // the CEFR level the question was written for (the grade test reads the learner's level from them), may be null
+    @ExtendedAttribute
+    @Transient
+    private CEFR level;
 
     public Test getParentTest() {
         return parentTest;
@@ -76,5 +82,17 @@ public class TestQuestion extends LanguageBoundEntity {
 
     public void setCachedFactory(TestQuestionFactory cachedFactory) {
         this.cachedFactory = cachedFactory;
+    }
+
+    /**
+     * @return the CEFR level the question was written for; null for questions written without one (and for the
+     * questions of tests saved before the levels were kept)
+     */
+    public CEFR getLevel() {
+        return level;
+    }
+
+    public void setLevel(CEFR level) {
+        this.level = level;
     }
 }

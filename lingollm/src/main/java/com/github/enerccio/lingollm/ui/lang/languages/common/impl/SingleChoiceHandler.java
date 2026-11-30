@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import org.apache.commons.lang3.StringUtils;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
@@ -18,7 +19,6 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.List;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 
 /**
  * Pick one of the choices. Question types that add something to the question (a text to read) derive from it with
@@ -78,7 +78,8 @@ public class SingleChoiceHandler<D extends SingleChoiceData> extends TestQuestio
     }
 
     /**
-     * The instructions, what {@link #renderPassage(SingleChoiceData)} adds and the choices as radio buttons.
+     * The instructions, what {@link #renderPassage(SingleChoiceData)} adds and the choices as radio buttons, in a random
+     * order.
      */
     @Override
     public Component render() {
@@ -88,7 +89,9 @@ public class SingleChoiceHandler<D extends SingleChoiceData> extends TestQuestio
         choicesGroup = new RadioButtonGroup<>();
         choicesGroup.addClassName(LingoLLMCssStyles.TEST_CHOICES);
         choicesGroup.addThemeVariants(RadioGroupVariant.LUMO_VERTICAL);
-        choicesGroup.setItems(IntStream.range(0, choices.size()).boxed().toList());
+        // the values are the indexes of the choices as stored, shown in a random order (the model writes the correct
+        // one first)
+        choicesGroup.setItems(shuffledIndexes(choices.size()));
         choicesGroup.setRenderer(new ComponentRenderer<>(index -> new LanguageStringComponent(choices.get(index))));
         return renderQuestion(renderPassage(data), choicesGroup);
     }
@@ -101,6 +104,31 @@ public class SingleChoiceHandler<D extends SingleChoiceData> extends TestQuestio
      */
     protected Component renderPassage(D data) {
         return null;
+    }
+
+    @Override
+    public List<String> getChoiceTexts() {
+        D data = getTestData(getType());
+        return data.getChoices() == null ? List.of() : data.getChoices().stream().map(LanguageString::getRawString).toList();
+    }
+
+    @Override
+    public String getCorrectAnswerText() {
+        List<String> choices = getChoiceTexts();
+        int correct = getTestData(getType()).getCorrectAnswer();
+        return correct >= 0 && correct < choices.size() ? choices.get(correct) : null;
+    }
+
+    /** The text of the chosen choice. */
+    @Override
+    public String describeAnswer(String answer) {
+        List<String> choices = getChoiceTexts();
+        try {
+            int index = Integer.parseInt(StringUtils.trimToEmpty(answer));
+            return index >= 0 && index < choices.size() ? choices.get(index) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /** Right when the chosen index is the correct one. */

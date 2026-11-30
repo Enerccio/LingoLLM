@@ -22,6 +22,8 @@ public final class LingoLLMCssStyles {
     public static final String TEST_CHOICES = "test-choices";
     public static final String TEST_FOOTER = "test-footer";
     public static final String TEST_NAV_BUTTON = "test-nav-button";
+    public static final String TEST_RESULT_ITEM = "test-result-item";
+    public static final String TEST_RESULT_EXPLANATION = "test-result-explanation";
     public static final String WORD_ORDER_AREA = "word-order-area";
     public static final String WORD_ORDER_ANSWER = "word-order-answer";
     public static final String KANJI_TARGET = "kanji-target";

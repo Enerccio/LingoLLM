@@ -15,6 +15,12 @@ import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.GradeTestService;
+import com.github.enerccio.lingollm.domain.service.GradeTestService.Applied;
+import com.github.enerccio.lingollm.domain.service.GradeTestService.GradeEvaluation;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.llm.commons.loc.L;
@@ -23,6 +29,7 @@ import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import org.springframework.web.context.request.RequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.lingollm.ui.dialogs.TestResultDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestGenerationDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
@@ -43,6 +50,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 
 /**
  * The level of the language profile: the CEFR level the user says they have and their impressions (what they can and
@@ -53,6 +63,13 @@ import org.springframework.beans.factory.annotation.Configurable;
  * shows how many questions are written and stops the generation. The written test is taken in a {@link TestDialog}, which
  * records the answers as they are given; a grade test that was left unfinished is continued or discarded with the two
  * buttons that replace the one that takes the test.
+ * <p>
+ * Finishing the test has the answers judged ({@link TestJudgingService}; the model judges what the learner wrote, the
+ * model is chosen first) and the level read from them ({@link GradeTestService}) is saved as the level of the profile.
+ * For a grade test the model also explains every question and writes the impressions, which fill the impressions of
+ * the profile; a {@link TestResultDialog} then shows the result. A finished test whose judging failed or was stopped
+ * is judged again with <i>Evaluate Grade Test</i>. The level and the points by level of the last judged grade test are
+ * shown under the level, <i>Show Result</i> opens its result again.
  */
 @Configurable
 public class GradeUIComponent implements LanguageUIComponent {
@@ -69,6 +86,12 @@ public class GradeUIComponent implements LanguageUIComponent {
     @Autowired
     private TestResultService testResultService;
 
+    @Autowired
+    private TestJudgingService judgingService;
+
+    @Autowired
+    private GradeTestService gradeTestService;
+
     private static final Logger log = LoggerFactory.getLogger(GradeUIComponent.class);
 
     private final LanguageUIBase owner;
@@ -79,11 +102,19 @@ public class GradeUIComponent implements LanguageUIComponent {
     private Button takeTestButton;
     private Button continueTestButton;
     private Button discardTestButton;
+    private Button judgeTestButton;
+    private Span lastResultText;
+    private Button showResultButton;
+    private Div lastResultRow;
 
     // set while the model writes the test; the number tells the answer of a stopped generation from the current one
     private CancellationToken generation;
     private TestGenerationDialog generationDialog;
     private int generationNumber;
+
+    // set while the answers are judged
+    private CancellationToken judging;
+    private TestGenerationDialog judgingDialog;
 
     public GradeUIComponent(LanguageUIBase owner) {
         this.owner = owner;
@@ -128,8 +159,23 @@ public class GradeUIComponent implements LanguageUIComponent {
         discardTestButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
         discardTestButton.addClassName(CssStyles.FLEX_SHRINK_0);
 
-        Div gradeRow = new Div(gradeCombo, takeTestButton, continueTestButton, discardTestButton);
+        // a finished test whose answers are not judged (the judging failed or was stopped) is judged again
+        judgeTestButton = new Button(loc.getValue(LL_L.LABEL_EVALUATE_GRADE_TEST), Solid.CHECK_DOUBLE.create(),
+                event -> judgeLatest());
+        judgeTestButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        judgeTestButton.addClassName(CssStyles.FLEX_SHRINK_0);
+
+        Div gradeRow = new Div(gradeCombo, takeTestButton, continueTestButton, discardTestButton, judgeTestButton);
         gradeRow.addClassName(LingoLLMCssStyles.GRADE_ROW);
+
+        lastResultText = new Span();
+        lastResultText.addClassNames(CssStyles.HINT_TEXT, CssStyles.WHITE_SPACE_NORMAL);
+        showResultButton = new Button(loc.getValue(LL_L.LABEL_SHOW_RESULT), Solid.LIST_CHECK.create(),
+                event -> showLatestResult());
+        showResultButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        showResultButton.addClassName(CssStyles.FLEX_SHRINK_0);
+        lastResultRow = new Div(lastResultText, showResultButton);
+        lastResultRow.addClassName(LingoLLMCssStyles.GRADE_ROW);
 
         impressionsField = new TextArea(loc.getValue(LL_L.LABEL_YOUR_IMPRESSIONS));
         impressionsField.setWidthFull();
@@ -137,7 +183,7 @@ public class GradeUIComponent implements LanguageUIComponent {
 
         Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
 
-        form.add(recommendation, requiredHint, gradeRow, impressionsField, saveButton);
+        form.add(recommendation, requiredHint, gradeRow, lastResultRow, impressionsField, saveButton);
 
         // the form scrolls on its own when a phone shows the keyboard
         Div root = new Div(form);
@@ -169,15 +215,37 @@ public class GradeUIComponent implements LanguageUIComponent {
             return;
         }
         boolean unfinished = false;
+        boolean unjudged = false;
+        String lastResult = null;
         try {
             Language language = owner.getLanguage();
             unfinished = language != null && testResultService.findUnfinished(language, TestType.GRADE) != null;
+            TestResult latest = language == null ? null : testResultService.findLatestFinished(language, TestType.GRADE);
+            if (latest != null && latest.getScore() == null) {
+                unjudged = true;
+            } else if (latest != null) {
+                lastResult = describe(gradeTestService.evaluate(latest, owner.getDefinition()));
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
         takeTestButton.setVisible(!unfinished);
         continueTestButton.setVisible(unfinished);
         discardTestButton.setVisible(unfinished);
+        judgeTestButton.setVisible(!unfinished && unjudged);
+        lastResultText.setText(StringUtils.defaultString(lastResult));
+        lastResultRow.setVisible(lastResult != null);
+    }
+
+    /** The level of a judged grade test and the points of every level, for the line under the level. */
+    private String describe(GradeEvaluation evaluation) {
+        if (evaluation == null) {
+            return null;
+        }
+        String points = evaluation.levels().stream()
+                .map(level -> level.level().name() + " " + level.score() + "/" + level.maxScore())
+                .collect(Collectors.joining(", "));
+        return String.format(loc.getValue(LL_L.MSG_GRADE_TEST_LAST), loc.getValue(evaluation.level().getLabel()), points);
     }
 
     @Override
@@ -332,16 +400,151 @@ public class GradeUIComponent implements LanguageUIComponent {
     }
 
     /**
-     * Opens the test. For now the answers are only collected: judging them and setting the level comes later.
+     * Opens the test; finishing it has the answers judged.
      */
     private void openTest(Test test, TestResult result) throws Exception {
         TestDialog dialog = new TestDialog(test, result);
-        dialog.setOnFinish(answers -> Notification.warning(loc.getValue(LL_L.MSG_GRADE_TEST_NOT_AVAILABLE)));
+        dialog.setOnFinish(answers -> judge(result));
         // closed unfinished: the buttons offer to continue it
         dialog.setOnClose(this::refreshTestButtons);
         dialog.create();
         dialog.open();
         refreshTestButtons();
+    }
+
+    /** Shows the result of the newest judged grade test. */
+    private void showLatestResult() {
+        try {
+            TestResult latest = testResultService.findLatestFinished(owner.getLanguage(), TestType.GRADE);
+            GradeEvaluation evaluation = latest == null ? null : gradeTestService.evaluate(latest, owner.getDefinition());
+            if (evaluation == null) {
+                refreshTestButtons();
+                return;
+            }
+            showResult(latest, evaluation);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void showResult(TestResult result, GradeEvaluation evaluation) throws Exception {
+        TestResultDialog dialog = new TestResultDialog(testService.find(result.getTest()), result, evaluation);
+        dialog.create();
+        dialog.open();
+    }
+
+    /**
+     * Judges the newest finished grade test, whose judging failed or was stopped.
+     */
+    private void judgeLatest() {
+        try {
+            TestResult latest = testResultService.findLatestFinished(owner.getLanguage(), TestType.GRADE);
+            if (latest == null || latest.getScore() != null) {
+                refreshTestButtons();
+                return;
+            }
+            judge(latest);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Has the answers judged: by the model when some need it (the model is chosen first), else at once. */
+    void judge(TestResult result) {
+        if (judging != null) {
+            return;
+        }
+        try {
+            if (judgingService.needsModel(result)) {
+                new ModelChooser().choose(loc.getValue(LL_L.LABEL_JUDGING_ANSWERS), LL_L.MSG_JUDGING_NO_MODEL,
+                        ai -> startJudging(result, ai));
+            } else {
+                startJudging(result, null);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void startJudging(TestResult result, AI ai) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        try {
+            if (ai != null) {
+                judgingDialog = new TestGenerationDialog(LL_L.LABEL_JUDGING_ANSWERS, this::stopJudging);
+                judgingDialog.create();
+                judgingDialog.setStatus(loc.getValue(LL_L.MSG_JUDGING_ANSWERS));
+                judgingDialog.open();
+            }
+            judging = new CancellationToken();
+            CancellationToken token = judgingService.judge(owner.getLanguage(), result, ai, new JudgeCallback() {
+                @Override
+                public void onJudged(List<JudgedQuestion> judged) {
+                    access(ui, attributes, () -> {
+                        if (judging == null) {
+                            return;
+                        }
+                        stopJudging();
+                        applyLevel(result);
+                    });
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    access(ui, attributes, () -> {
+                        if (judging == null) {
+                            return;
+                        }
+                        stopJudging();
+                        refreshTestButtons();
+                        Notification.error(String.format(loc.getValue(LL_L.MSG_ANSWERS_NOT_JUDGED),
+                                InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
+                    });
+                }
+
+                @Override
+                public void onCancel() {
+                    access(ui, attributes, () -> {
+                        stopJudging();
+                        refreshTestButtons();
+                    });
+                }
+            });
+            // without the model the verdicts came already (and judging is null again)
+            if (judging != null) {
+                judging = token;
+            }
+        } catch (Exception e) {
+            stopJudging();
+            refreshTestButtons();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void stopJudging() {
+        CancellationToken token = judging;
+        judging = null;
+        if (judgingDialog != null) {
+            judgingDialog.close();
+            judgingDialog = null;
+            if (token != null) {
+                token.cancel();
+            }
+        }
+    }
+
+    /** The answers are judged: the level they show becomes the level of the profile. */
+    void applyLevel(TestResult result) {
+        try {
+            Applied applied = gradeTestService.apply(owner.getLanguage(), result, owner.getDefinition());
+            owner.gradeSaved(applied.language());
+            refresh();
+            Notification.success(String.format(loc.getValue(LL_L.MSG_GRADE_TEST_LEVEL),
+                    loc.getValue(applied.evaluation().level().getLabel())));
+            showResult(result, applied.evaluation());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /**

@@ -199,6 +199,11 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
     }
 
     @Override
+    public List<CEFR> getGaugeTestLevels() {
+        return gaugeQuestionRequests().stream().map(TestQuestionRequest::getLevel).toList();
+    }
+
+    @Override
     public CancellationToken createTest(Language language, AI ai, String name, List<TestQuestionRequest> requests,
                                         TestCallback callback) throws Exception {
         return createTest(language, ai, name, TestType.REGULAR, requests, null, callback);
@@ -784,6 +789,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
                 question.setParentTest(test);
                 question.setQuestionGroup(group);
                 question.setOrdinal(i);
+                question.setLevel(requests.get(i).getLevel());
                 question.setTestQuestionFactory(factory.getClass().getName());
                 question = questionService.save(question);
 

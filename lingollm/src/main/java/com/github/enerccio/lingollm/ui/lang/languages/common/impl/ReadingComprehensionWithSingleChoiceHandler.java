@@ -27,6 +27,13 @@ public class ReadingComprehensionWithSingleChoiceHandler extends SingleChoiceHan
         setTestData(data);
     }
 
+    /** The text the question is about. */
+    @Override
+    public String getContextText() {
+        ReadingSingleChoiceData data = getTestData(getType());
+        return data.getText() == null ? null : data.getText().getRawString();
+    }
+
     @Override
     protected Component renderPassage(ReadingSingleChoiceData data) {
         return data.getText() == null ? null : passage(data.getText());

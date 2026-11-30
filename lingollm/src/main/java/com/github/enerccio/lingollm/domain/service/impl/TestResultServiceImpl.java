@@ -55,6 +55,31 @@ public class TestResultServiceImpl extends LanguageBoundServiceImpl<TestResult, 
     }
 
     @Override
+    @CommonTxReadOnly
+    public TestResult findLatestFinished(Language language, TestType type) throws Exception {
+        List<TestResult> results = findFinished(language, type);
+        return results.isEmpty() ? null : results.getFirst();
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<TestResult> findAll(Language language) throws Exception {
+        if (language == null || language.getId() == null) {
+            return List.of();
+        }
+        return getRepository().findByLanguage(currentUser, language);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<TestResult> findFinished(Language language, TestType type) throws Exception {
+        if (language == null || language.getId() == null || type == null) {
+            return List.of();
+        }
+        return getRepository().findFinished(currentUser, language, type);
+    }
+
+    @Override
     @CommonTx
     public int deleteForTest(Test test, boolean hard) throws Exception {
         return hard ? getRepository().hardDeleteByTest(test) : getRepository().softDeleteByTest(test);

@@ -31,12 +31,36 @@ public class JpaTestResultRepository extends JpaLanguageBoundRepository<TestResu
 
     @Override
     public List<TestResult> findUnfinished(User user, Language language, TestType type) throws Exception {
+        return findByState(user, language, type, false);
+    }
+
+    @Override
+    public List<TestResult> findFinished(User user, Language language, TestType type) throws Exception {
+        return findByState(user, language, type, true);
+    }
+
+    private List<TestResult> findByState(User user, Language language, TestType type, boolean finished) throws Exception {
         List<TestResult> results = entityManager.createQuery("SELECT e FROM TestResult e WHERE e.deleted = false"
-                        + " AND e.finished = false AND e.owner.id = :owner AND e.language.id = :language"
+                        + " AND e.finished = :finished AND e.owner.id = :owner AND e.language.id = :language"
                         + " AND e.test.deleted = false AND e.test.type = :type ORDER BY e.creation DESC, e.id DESC", TestResult.class)
                 .setParameter("owner", user.getId())
                 .setParameter("language", language.getId())
                 .setParameter("type", type)
+                .setParameter("finished", finished)
+                .getResultList();
+        for (TestResult result : results) {
+            hydrate(result);
+        }
+        return results;
+    }
+
+    @Override
+    public List<TestResult> findByLanguage(User user, Language language) throws Exception {
+        List<TestResult> results = entityManager.createQuery("SELECT e FROM TestResult e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.language.id = :language AND e.test.deleted = false"
+                        + " ORDER BY e.creation DESC, e.id DESC", TestResult.class)
+                .setParameter("owner", user.getId())
+                .setParameter("language", language.getId())
                 .getResultList();
         for (TestResult result : results) {
             hydrate(result);

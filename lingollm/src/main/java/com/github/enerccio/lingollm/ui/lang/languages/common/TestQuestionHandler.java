@@ -19,6 +19,11 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.IntStream;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -144,6 +149,48 @@ public abstract class TestQuestionHandler<DATA_CLASS extends TestQuestionData> {
         return null;
     }
 
+    /**
+     * What the question is about besides its instructions (a text to read, a sentence), as plain text, for the model.
+     *
+     * @return null when there is nothing
+     */
+    public String getContextText() {
+        return null;
+    }
+
+    /**
+     * @return the choices of the question as plain text in their order, empty for a question without choices
+     */
+    public List<String> getChoiceTexts() {
+        return List.of();
+    }
+
+    /**
+     * The correct answer as plain text (the correct choices, the sentence in order, a good answer), for the result of
+     * a test and for the model. {@link #getModelAnswerKey()} by default.
+     */
+    public String getCorrectAnswerText() {
+        return getModelAnswerKey();
+    }
+
+    /**
+     * An answer as plain text, as the learner sees it (the chosen choices, the sentence they put together).
+     *
+     * @param answer see {@link #getAnswer()}, may be null
+     * @return null when it is null or chooses nothing; the answer as it is stored by default
+     */
+    public String describeAnswer(String answer) {
+        return StringUtils.trimToNull(answer);
+    }
+
+    /**
+     * @return whether an answer {@link #judge} finds wrong may still be right (a word order: another order can make a
+     * correct sentence too), so the model may accept it
+     */
+    public boolean hasOtherCorrectAnswers() {
+        return false;
+    }
+
     /** The instructions of the question as plain text, empty when there are none. */
     public String getInstructionsText() {
         DATA_CLASS data = getTestData(getType());
@@ -175,6 +222,23 @@ public abstract class TestQuestionHandler<DATA_CLASS extends TestQuestionData> {
      * @param answer see {@link #getAnswer()}, null for nothing
      */
     public void setAnswer(String answer) {
+    }
+
+    /**
+     * The indexes {@code 0 .. size - 1} in a random order that is not the stored one (unless there is one index): what
+     * the learner is offered (choices, the parts of a sentence) is never in the order the model wrote it, which puts the
+     * correct answer first or the parts in the correct order.
+     */
+    protected static List<Integer> shuffledIndexes(int size) {
+        List<Integer> order = new ArrayList<>(IntStream.range(0, size).boxed().toList());
+        List<Integer> stored = List.copyOf(order);
+        for (int attempt = 0; attempt < 10 && size > 1; attempt++) {
+            Collections.shuffle(order);
+            if (!order.equals(stored)) {
+                break;
+            }
+        }
+        return order;
     }
 
     /**

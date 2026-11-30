@@ -34,11 +34,11 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -186,6 +186,26 @@ them back (`TestQuestionHandler.setAnswer`, the opposite of `getAnswer`) and sta
 Test** and **Discard Grade Test** (a hard delete of the test, which takes its attempts and answers with it) instead of
 **Take Grade Test**; `TestDialog.setOnClose` makes it look again when the dialog is closed.
 
+**Finish** (`TestDialog.setOnFinish`) judges the attempt as the lesson dialog does: the model is chosen with
+`ModelChooser` (a grade test always needs it, `TestJudgingService.needsModel`) and a `TestGenerationDialog` titled
+**Judging the answers** shows the request. The judged attempt goes to `GradeTestService.apply(language, result,
+definition)`, which saves the level it shows as `Language.userGrade` and the impressions of the model as
+`userGradeFineDetails`; `LanguageUIBase.gradeSaved` then updates the tabs and a `TestResultDialog` opens. When the newest
+finished grade test (`TestResultService.findLatestFinished`) has no score (the judging failed or was stopped) **Evaluate
+Grade Test** judges it again; when it has one, a line under the level shows `GradeTestService.evaluate` (the level and
+the points by level) with **Show Result**, which opens the dialog again.
+
+`TestResultDialog(test, result, evaluation)` (sized as `TestDialog.sizeForScreen(dialog)`) shows the level and the points
+(the score for a test that is not a grade test, `evaluation` null) and the impressions, then a `test-result-item` per question: the verdict with the level of the question, the question
+rendered by its handler with the learner's answer put back (`setAnswer`) and the element disabled, the learner's answer
+and the correct one as text (`TestQuestionHandler.describeAnswer`, `getCorrectAnswerText`) and the explanation of the
+model (`TestQuestionResult.feedback`, in a `test-result-explanation`).
+
+The handlers never show what the learner picks from in the order the model wrote it (the model puts the correct choice
+first, the parts of a sentence in order): `TestQuestionHandler.shuffledIndexes(size)` gives a random order other than the
+stored one, used for the choices of `SingleChoiceHandler` / `MultipleChoiceHandler` (the values stay the stored indexes,
+so the answers and their judging don't change) and the segments of `WordOrderQuestionHandler`.
+
 `TestDialog` loads the questions (`TestQuestionService.findByTest`), makes a handler per question with the
 `TestQuestionFactoryRegistry`, renders each once (`TestQuestionHandler.render()`; the handler keeps its inputs and
 `getAnswer()` reads them) and shows one at a time with the output of `TestQuestionGroupHandler.render()` above it. An
@@ -234,6 +254,18 @@ in `InRequestScope` and shows the result through `ui.access`.
 The mass bar also has a deck (`ComboBox<Deck>`, loaded when the selection mode is turned on) and **Add to deck**:
 `DeckCardService.addToDeck` with a `DeckCard.of(glyph)` per selected card.
 
+### The Tests tab
+
+`TestsComponent` lists `TestHistoryService.findAttempts(language)`: every `TestResult` of the profile at a test that is
+not deleted, newest first (`TestResultService.findAll`), as a `TestAttempt` with its `Test`, the number of questions and
+the answers judged `CORRECT` / `PARTIAL`: kept on the `TestResult` by the judging (`questionCount`, `correctCount`,
+`partialCount`), counted from the answers for an attempt judged before. The level of a grade test is `TestResult.level`
+(evaluated for one without it); the evaluation for the dialog is made when **Show Result** is clicked. Columns: date, `TestType.getLabel()`, name, result (*Not finished*, *Not
+judged*, the points; a judged grade test also its level), right answers, and **Show
+Result**, enabled for judged attempts, which opens `TestResultDialog(test, result, evaluation)` (the evaluation is null for
+other tests: the dialog then shows the score). The impressions of a grade test are the item details of its row, shown
+from the start.
+
 ### The Grammar tab
 
 `LanguageUIBase.createComponents()` adds `GrammarComponent` for every language, before the Decks tab: a filter
@@ -243,6 +275,20 @@ none. A click on a row, or the button, opens `GrammarDialog` (package `ui.dialog
 profile through `GrammarService.isDuplicate`; the field shows the error), reading, meaning, CEFR level, SRS level,
 explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
 asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved).
+
+### The Words tab
+
+`LanguageUIBase.createComponents()` adds `WordsComponent` for every language, after the Grammar tab. Its rows are
+`DeckItems.words(owner)` (the defaults of `getDefaultWords()` with the stored words in their place, then the stored
+words the defaults lack, e.g. from WaniKani), sorted by `WordsComponent.ORDER` (CEFR level, unknown last, then writing
+and reading) in a `Grid<Word>` on a `ListDataProvider`: word, reading, meanings, level, `SrsBadge`, next review; the
+word, level, SRS and next review columns sort. Filters: text (writing, reading, any meaning), a CEFR `ComboBox` and
+**Only words I study** (SRS level not `NONE`). A click, or **New word**, opens `WordDialog` (package `ui.dialogs`) with
+the keys of the defaults: writing and reading are fixed for an existing word (they are its `getKey()`), required and
+checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a new one; meanings (comma list, as in
+`GlyphDialog.split`), CEFR level and SRS level. Saving loads a stored word again first and stores a default.
+**Reset to default** (`WordService.reset`, hard delete) is offered for a stored word that has a default,
+**Delete** (soft, asks first) for a word of the learner's own.
 
 ### The Lessons tab
 

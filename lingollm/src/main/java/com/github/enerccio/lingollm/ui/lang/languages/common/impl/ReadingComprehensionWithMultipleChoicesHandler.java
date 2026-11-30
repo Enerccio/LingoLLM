@@ -27,6 +27,13 @@ public class ReadingComprehensionWithMultipleChoicesHandler extends MultipleChoi
         setTestData(data);
     }
 
+    /** The text the question is about. */
+    @Override
+    public String getContextText() {
+        ReadingMultipleChoiceData data = getTestData(getType());
+        return data.getText() == null ? null : data.getText().getRawString();
+    }
+
     @Override
     protected Component renderPassage(ReadingMultipleChoiceData data) {
         return data.getText() == null ? null : passage(data.getText());

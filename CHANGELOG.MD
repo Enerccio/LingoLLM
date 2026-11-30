@@ -71,6 +71,10 @@ database starts at `V1`.
   `defaults_freeChatPrompt`; `LanguageService.getFreeChatPrompt`), filled by `FreeChatService.writeRootPrompt` with the
   learner's level and notes, the topic, known words and the items due for review. Chats of any kind are answered by
   `FreeChatService.reply` (streamed, with `ChatCallback`).
+- The **Words** tab of every profile: the default words of the language (the JLPT lists for Japanese) with the stored
+  ones and the learner's own in a sortable grid (word, reading, meanings, CEFR level, SRS level, next review), filtered by
+  text, CEFR level and **Only words I study**; `WordDialog` edits the meanings, level and SRS level, adds a word of the
+  learner's own (refused when the profile has it), resets a changed default and deletes an own word to the trash.
 - The **Grammar** tab of every profile: the grammar points of the learner in a filterable grid (CEFR level first), made
   and edited in `GrammarDialog` (pattern, reading, meaning, CEFR level, SRS level, explanation, examples). New entity
   `Grammar` (table `grammar_points` in `V1`: `name`, `level`, `srsLevel`, extended `reading`, `meaning`,
@@ -205,6 +209,33 @@ database starts at `V1`.
   choice, writing and word order questions) and **Discard Grade Test** (deletes the test with its attempt and answers).
   `TestResultService.findUnfinished(language, type)`. New texts `LABEL_CONTINUE_GRADE_TEST`, `LABEL_DISCARD_GRADE_TEST`,
   `MSG_CONFIRM_LEAVE_RECORDED_TEST`, `MSG_CONFIRM_DISCARD_GRADE_TEST`.
+- The grade test sets the level: **Finish** has the answers judged (the written ones by the model) and the level read
+  from them is saved as the level of the profile. Every question keeps the CEFR level it was written for
+  (`TestQuestion.level`, an extended attribute); a level is passed with 60 % of its points and the result is the highest
+  level passed with all below it passed (`GradeTestService`, `evaluate` / `apply` / `levelOf`). The tab *Level* shows the
+  level and the points by level of the last grade test, and **Evaluate Grade Test** judges a finished test again when its
+  judging failed. Grade tests written before take the levels of the language's test
+  (`LanguageDefinitionService.getGaugeTestLevels`). The judge prompt gets the level of every question (and for the grade
+  test none of the learner). New `TestResultService.findLatestFinished`, texts `LABEL_EVALUATE_GRADE_TEST`,
+  `MSG_GRADE_TEST_LEVEL`, `MSG_GRADE_TEST_LAST`, `MSG_JUDGING_NO_MODEL`; `MSG_GRADE_TEST_NOT_AVAILABLE` is gone.
+- The grade test is evaluated by the model in one request (new prompt `LanguageDefaults.evaluateGradeTestPrompt`,
+  `LanguageService.getEvaluateGradeTestPrompt`): it judges the written answers, accepts another correct word order,
+  explains every question (`TestQuestionResult.feedback`) and writes the impressions (new `TestResult.impressions`), which
+  fill the impressions of the profile (replacing those of an earlier grade test, below what the learner wrote). The new
+  `TestResultDialog` shows the result (every question as answered, the learner's answer, the correct one and the
+  explanation); **Show Result** in the tab *Level* opens it again. New `TestQuestionHandler.getContextText`,
+  `getChoiceTexts`, `getCorrectAnswerText`, `describeAnswer`, `hasOtherCorrectAnswers` (plugins with their own question
+  handlers can implement them), `TestResultService.findFinished`, `TestDialog.sizeForScreen(Dialog)`, texts
+  `LABEL_GRADE_TEST_RESULT`, `LABEL_SHOW_RESULT`, `LABEL_CORRECT_ANSWER`, `MSG_GRADE_TEST_RESULT_LEVEL`.
+- The **Tests** tab of every profile: every attempt at its tests (grade tests, lesson exercises, other tests), newest
+  first, with the date, the type, the name, the result (the level and the points of a grade test, the points of the
+  others) and the right answers; the impressions of a grade test under its row; **Show Result** opens the detailed
+  result (`TestResultDialog`, which shows the score of a test that is not a grade test). New
+  `TestHistoryService`, `TestResultService.findAll`, `TestType.getLabel()`, `TestResult.questionCount` /
+  `correctCount` / `partialCount` (kept by the judging) and `level` (kept by `GradeTestService.apply`, extended attributes:
+  the list loads no answers), texts `LABEL_TESTS`, `LABEL_DATE`,
+  `LABEL_RESULT`, `LABEL_RIGHT_ANSWERS`, `ENUM_TEST_TYPE_*`, `MSG_NO_TESTS`, `MSG_TEST_NOT_FINISHED`,
+  `MSG_TEST_NOT_JUDGED`, `MSG_POINTS`, `MSG_RIGHT_OF`.
 - `Test.type` (`TestType`: `GRADE`, `REGULAR`, column `test_type`): `createGaugeTest` makes a `GRADE` test, `createTest` a
   `REGULAR` one. `TestResult.finished` (column). Both are in `V1` (the database has no release yet): a development
   database needs to be created again, `dev.sql` has the column `test_type` of its test.
@@ -268,12 +299,22 @@ database starts at `V1`.
   profile leaves a chat that was deleted on its own before in the trash. Without it, such a chat's messages blocked the
   restore of the whole profile.
 
+### Fixed
+
+- The correct choice of a choice question was always the first one shown: the model writes it first and the choices
+  were shown in that order. They are now shown in a random order (`TestQuestionHandler.shuffledIndexes`, also used by
+  the word order questions); the stored data and the answers (the stored indexes) are unchanged, so tests written before
+  are fixed too.
+
+- Tests, lessons and the judging failed with Claude (the bundled `anthropic` extension): the API rejected the schema
+  of the answer (`minItems` above 1 and other limits it doesn't take). The extension now sends a schema it accepts and
+  the answers are still checked against the full one.
+
 ### Known issues
 
 - The **Permissions** dialog offers every permission of the platform, also those of features LingoLLM doesn't have
   (help assistant, agents, notifications, version history); only **Create AI** does anything.
 
-- Taking the grade test does not judge the answers yet, so the level is not set by it.
 - A test is one request with all its kinds of questions in a `oneOf` schema. Providers that do not keep the alternatives
   of a `oneOf` apart (Gemini wrote the body of one kind for all) get their answers rejected and the test fails after 3
   attempts. Small models (Claude Haiku) write reading questions without their text, which the checks do not catch.

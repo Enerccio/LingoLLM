@@ -47,7 +47,21 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   the window), so you can leave the test, or refresh the page, and come back: while a grade test is unfinished the button
   **Take Grade Test** is replaced by **Continue Grade Test**, which opens the test again at the first question you have not
   answered, with your earlier answers filled in, and **Discard Grade Test**, which deletes the test and your answers so
-  you can start a new one. Judging the answers and setting your level from them is not available yet.
+  you can start a new one.
+
+  When you click **Finish** the model evaluates the test in one request, which takes about half a minute (a window shows
+  it working, **Stop Generation** cancels it). The choices and word orders are checked by LingoLLM; the model judges what
+  you wrote, accepts a word order of yours that is also a correct sentence, explains every question and writes your
+  impressions: the level your answers show, what you can and cannot do yet, what to practise. Every question was
+  written for a level from A1 to C2; you pass a level when you get at least 60 % of its points (2 for a right answer, 1
+  for a partly right one), and your level becomes the highest one you passed with every level below it passed too (A1
+  if you did not pass A1). The level and the impressions are saved at once: the impressions replace those of an earlier
+  grade test, and what you wrote there yourself stays above them.
+
+  A window then shows the result: your level and points by level, the impressions, and every question as you answered
+  it, with your answer, the correct one and the model's explanation. The line under the level shows the result of your
+  last grade test, and **Show Result** opens the window again. You can still change the level and the impressions by
+  hand and **Save**. If the evaluation fails or you stop it, **Evaluate Grade Test** evaluates the test again.
 - **Lessons** - lessons the model writes for you. **Write today's lesson** chooses what the lesson is about from what
   you study: up to two grammar points and five words you have not learned yet (the easiest first; for Japanese the words
   of the JLPT lists), up to ten words, characters and grammar points whose review is due today, and some words you
@@ -77,6 +91,11 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
   *Correction:* line in English; you may also write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
+- **Tests** - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
+  tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
+  for the others the points, or *Not finished* / *Not judged*) and how many answers were right (and partly right). The
+  impressions of a grade test are shown under its row. **Show Result** opens the result of a judged test: every
+  question as you answered it, your answer, the correct one and the model's explanation or feedback.
 - **Free chat** - conversations in the language with a partner, the model you choose. **New chat** asks what you
   want to talk about (leave it empty and your partner chooses), then the model; the chat opens and your partner greets
   you and asks the first question. Your partner talks at your level, takes what you wrote about your level into
@@ -96,6 +115,14 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
   **Mass change** or by a WaniKani synchronization; the days split them into words, each script (for Japanese
   hiragana, katakana and kanji) and grammar.
+- **Words** - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
+  of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
+  **SRS level** and when it is next reviewed. Click a column header to sort by it. The filter finds a word by its
+  writing, reading or a meaning; the level box shows one CEFR level; **Only words I study** hides the words you have
+  not started. Click a word to change its meanings, level and SRS level (LingoLLM stores only the words you changed;
+  **Reset to default** brings back the original). **New word** adds a word of your own: its writing, its reading
+  (empty when the writing says it), meanings, level and SRS level; a word the profile has already, written and read
+  the same, is refused. **Delete** moves a word of your own to the trash.
 - **Decks** - your own sets of cards to practise together. **New deck** asks for a name and opens the deck; click a deck
   in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
   reading, meanings and your SRS level as they are now. **Add words** and **Add characters** open a list of everything
@@ -127,8 +154,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
     then says a key is stored). Only Jōyō kanji are taken over, and a synchronization changes only the level, not the
     readings or meanings you edited. Vocabulary becomes the words of the profile: a word of the JLPT lists written and
     read the same gets the level, a word the lists don't have is added with the readings and meanings of WaniKani.
-    Words you have not started on WaniKani are not stored. Words have no screen of their own yet; add them to a deck
-    in the **Decks** tab.
+    Words you have not started on WaniKani are not stored; the words are in the **Words** tab.
 
 A profile that has no level yet shows only the **Level** tab; the other tabs unlock when you save the level.
 

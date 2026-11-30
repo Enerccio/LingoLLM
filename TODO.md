@@ -4,13 +4,10 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 
 ## Learning
 
-- [ ] Evaluation of the level test: *Take Grade Test* of `GradeUIComponent` generates the test and the `TestDialog`
-      records the answers (`TestResult` / `TestQuestionResult`, `finished` is set on Finish), but `onFinish` only says the judging is not
-      available. It needs the judging of them (server judging for the choices and word order, the
-      model for `WritingQuestionHandler`) and the evaluation that sets `Language.userGrade`.
+- [ ] Grade test: try the 60 % threshold (`GradeTestService.PASS_SHARE`) with real learners.
 - [ ] Free chat: try the prompt with real models; maybe branches (the messages are a tree, the screen shows a line),
       attachments (`FreeChatMessage.attachments`) and renaming a chat.
-- [ ] Language specific screens (`ui/lang/languages/*`): exercises, vocabulary, progress in
+- [ ] Language specific screens (`ui/lang/languages/*`): exercises, progress in
       `Language.languageSpecificData`.
 - [ ] More languages (`Languages` enum, `LanguageIcons`, `ENUM_LANGUAGE_*`).
 - [ ] Editing and deleting a language profile (only creation exists), choosing the model of a profile?
