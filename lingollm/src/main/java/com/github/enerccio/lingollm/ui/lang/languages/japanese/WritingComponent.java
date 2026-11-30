@@ -237,7 +237,8 @@ public class WritingComponent implements LanguageUIComponent {
             UIUtils.internalServerError(loc, error);
             return;
         }
-        Notification.success(String.format(loc.getValue(LL_L.MSG_WANIKANI_SYNCED), result.assignments(), result.updated()));
+        Notification.success(String.format(loc.getValue(LL_L.MSG_WANIKANI_SYNCED), result.assignments(), result.updated(),
+                result.vocabularyAssignments(), result.wordsUpdated()));
         refreshLists();
         try {
             owner.updateAnnotationConcealer();

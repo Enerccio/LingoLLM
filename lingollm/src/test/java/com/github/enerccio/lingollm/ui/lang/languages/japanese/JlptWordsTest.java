@@ -72,6 +72,12 @@ class JlptWordsTest {
         assertThat(words.find("明日", "あす")).hasValueSatisfying(def -> assertThat(def.readings()).contains("あす"));
         assertThat(words.find("明日", "あした")).hasValueSatisfying(def -> assertThat(def.readings()).contains("あした"));
         assertThat(words.find("明日", null)).contains(tomorrow.getFirst());
+
+        // findExact matches a form, never a reading, and needs one of the readings
+        assertThat(words.findExact("明日", List.of("あす"))).hasValueSatisfying(def -> assertThat(def.readings()).contains("あす"));
+        assertThat(words.findExact("明日", List.of("みょうにち"))).isEmpty();
+        assertThat(words.findExact("はし", List.of("はし"))).isEmpty();
+        assertThat(words.findExact("～ごろ", List.of("ごろ"))).isPresent();
     }
 
     @Test

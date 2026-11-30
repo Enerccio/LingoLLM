@@ -10,8 +10,10 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -125,6 +127,24 @@ public final class JlptWords {
             }
         }
         return found.stream().findFirst();
+    }
+
+    /**
+     * The word written as the form (one of its forms, not a reading) and read as one of the readings; the easiest when
+     * several match. Unlike {@link #find} nothing is guessed: はし with the reading はし is no word (橋 and 箸 are
+     * written with kanji).
+     */
+    public Optional<WordDef> findExact(String form, Collection<String> readings) {
+        if (form == null) {
+            return Optional.empty();
+        }
+        String key = normalize(form);
+        Set<String> wanted = new HashSet<>();
+        readings.forEach(reading -> wanted.add(normalize(reading)));
+        return lookup(form).stream()
+                .filter(def -> def.forms().stream().anyMatch(f -> normalize(f).equals(key)))
+                .filter(def -> def.readings().stream().anyMatch(r -> wanted.contains(normalize(r))))
+                .findFirst();
     }
 
     /** The JLPT level of the word (by a form or a reading); the easiest when several words match. */

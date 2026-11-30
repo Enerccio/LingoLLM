@@ -167,7 +167,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_WORD_ORDER_HINT, "Tap the parts in the right order. Tap a part of your answer to take it back.");
         setValue(LL_L.MSG_CONFIRM_LEAVE_RECORDED_TEST, "Leave the test? Your answers are saved, you can continue it later.");
         setValue(LL_L.MSG_CONFIRM_DISCARD_GRADE_TEST, "Discard the unfinished grade test and your answers to it? This cannot be undone.");
-        setValue(LL_L.MSG_WANIKANI_SYNCED, "Synchronized with WaniKani: %s kanji assignments, %s kanji changed.");
+        setValue(LL_L.MSG_WANIKANI_SYNCED, "Synchronized with WaniKani: %s kanji assignments, %s kanji changed; %s vocabulary assignments, %s words changed.");
         setValue(LL_L.MSG_WANIKANI_NO_KEY, "Enter your WaniKani API key first.");
         setValue(LL_L.MSG_BURNED_HIDDEN, "Burned - click to show");
         setValue(LL_L.MSG_GLYPH_LIST_SEPARATOR_HINT, "Separate several values with commas.");

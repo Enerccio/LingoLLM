@@ -25,8 +25,10 @@ database starts at `V1`.
   Japanese words come from the bundled JLPT N5-N1 word lists (about 8000 words, MIT, from elzup/jlpt-word-list:
   `JlptWords`, `JapaneseWord`), their CEFR level from `JlptLevel.toCefr()` (N5 A1 ... N1 C1). Deleting a profile
   deletes its words.
-- WaniKani synchronization (`WaniKaniService`): takes the SRS levels of the Jōyō kanji over from a WaniKani account; the
-  API key is kept encrypted in the profile (`JapaneseSettings`).
+- WaniKani synchronization (`WaniKaniService`): takes the SRS levels of the Jōyō kanji and of the vocabulary (as
+  `Word`s: the JLPT word with the same form and reading, else a new word with WaniKani's readings and meanings) over
+  from a WaniKani account; the API key is kept encrypted in the profile (`JapaneseSettings`). `SyncResult` has
+  `vocabularyAssignments` and `wordsUpdated`; `JlptWords.findExact`.
 - The setting **Hide the meanings and furigana of burned kanji** of Japanese profiles: the meanings of burned kanji and
   the furigana over words whose kanji are all burned are covered until clicked. New `AnnotationConcealer` of
   `LanguageStringComponent` (`setAnnotationConcealer`, `setDefaultConcealer` per UI, `Furigana.concealBurned`) and

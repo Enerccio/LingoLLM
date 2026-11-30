@@ -5,7 +5,12 @@ import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
+import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
+import com.github.enerccio.lingollm.domain.service.WordService;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseWord;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JlptWords;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.WordDef;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Joyo;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiDef;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
@@ -28,8 +33,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class WaniKaniServiceImpl implements WaniKaniService {
 
@@ -40,9 +49,14 @@ public class WaniKaniServiceImpl implements WaniKaniService {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     /** A misbehaving server must not keep the synchronization going for ever. */
     private static final int MAX_PAGES = 100;
+    /** How many subject ids one request asks for (the ids are in the URL). */
+    private static final int IDS_PER_REQUEST = 500;
 
     @Autowired
     private GlyphService glyphService;
+
+    @Autowired
+    private WordService wordService;
 
     private String apiUrl = "https://api.wanikani.com/v2";
 
@@ -58,7 +72,15 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             throw new WaniKaniException("No WaniKani API key", true);
         }
         String key = apiKey.trim();
+        int[] kanji = synchronizeKanji(language, key);
+        int[] words = synchronizeVocabulary(language, key);
+        log.info("WaniKani synchronization of the profile {}: {} kanji assignments, {} glyphs changed, {} vocabulary"
+                + " assignments, {} words changed", language.getUuid(), kanji[0], kanji[1], words[0], words[1]);
+        return new SyncResult(kanji[0], kanji[1], words[0], words[1]);
+    }
 
+    /** The levels of the Jōyō kanji: how many kanji assignments there are and how many glyphs changed. */
+    private int[] synchronizeKanji(Language language, String key) throws Exception {
         // the characters of the kanji subjects by their id (radicals and vocabulary are not asked for)
         Map<Long, String> characters = new HashMap<>();
         for (JsonObject subject : readAll(apiUrl + "/subjects?types=kanji", key)) {
@@ -106,9 +128,115 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             changed.add(glyph);
         }
         glyphService.saveAll(changed);
-        log.info("WaniKani synchronization of the profile {}: {} kanji assignments, {} glyphs changed",
-                language.getUuid(), assignments, changed.size());
-        return new SyncResult(assignments, changed.size());
+        return new int[]{assignments, changed.size()};
+    }
+
+    /**
+     * The levels of the vocabulary (also the kana-only one): how many vocabulary assignments there are and how many words
+     * changed. Only the subjects with an assignment are read, by their ids.
+     */
+    private int[] synchronizeVocabulary(Language language, String key) throws Exception {
+        Map<Long, SrsLevel> levels = new LinkedHashMap<>();
+        for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=vocabulary,kana_vocabulary", key)) {
+            JsonObject data = assignment.getAsJsonObject("data");
+            if (data == null || data.get("subject_id") == null || data.get("srs_stage") == null) {
+                continue;
+            }
+            levels.put(data.get("subject_id").getAsLong(), SrsLevel.ofStage(data.get("srs_stage").getAsInt()));
+        }
+
+        // the word of every subject (from the JLPT lists, else made from the subject) with its level, by the key
+        Map<String, Word> words = new LinkedHashMap<>();
+        Map<String, SrsLevel> wordLevels = new HashMap<>();
+        List<Long> ids = new ArrayList<>(levels.keySet());
+        for (int from = 0; from < ids.size(); from += IDS_PER_REQUEST) {
+            String chunk = ids.subList(from, Math.min(ids.size(), from + IDS_PER_REQUEST)).stream()
+                    .map(String::valueOf).collect(Collectors.joining(","));
+            for (JsonObject subject : readAll(apiUrl + "/subjects?ids=" + chunk, key)) {
+                SrsLevel level = levels.get(subject.get("id").getAsLong());
+                Word word = level == null ? null : word(subject.getAsJsonObject("data"));
+                if (word != null) {
+                    words.put(word.getKey(), word);
+                    wordLevels.put(word.getKey(), level);
+                }
+            }
+        }
+
+        Map<String, Word> stored = new HashMap<>();
+        Set<String> names = new LinkedHashSet<>();
+        words.values().forEach(word -> names.add(word.getName()));
+        for (Word word : wordService.findByNames(language, names)) {
+            stored.putIfAbsent(word.getKey(), word);
+        }
+        List<Word> changed = new ArrayList<>();
+        for (Word candidate : words.values()) {
+            SrsLevel level = wordLevels.get(candidate.getKey());
+            Word word = stored.get(candidate.getKey());
+            if (word == null) {
+                if (level == SrsLevel.NONE) {
+                    // not learned yet: as the default, or nothing to keep for a word the lists do not have
+                    continue;
+                }
+                word = candidate;
+                word.setLanguage(language);
+            } else if (word.getSrsLevel() == level) {
+                continue;
+            }
+            word.setSrsLevel(level);
+            changed.add(word);
+        }
+        wordService.saveAll(changed);
+        return new int[]{levels.size(), changed.size()};
+    }
+
+    /**
+     * The word of a vocabulary subject: the word of the JLPT lists written as its characters and read as one of its
+     * readings, else a word of its own with the readings and meanings of WaniKani (no CEFR level). A kana-only subject
+     * has no readings, it is read as written.
+     */
+    static Word word(JsonObject data) {
+        String characters = data == null ? null : string(data.get("characters"));
+        if (characters == null) {
+            return null;
+        }
+        List<String> readings = primaryFirst(data.get("readings"), "reading");
+        if (readings.isEmpty()) {
+            readings = List.of(characters);
+        }
+        Optional<WordDef> def = JlptWords.getInstance().findExact(characters, readings);
+        if (def.isPresent()) {
+            return JapaneseWord.of(def.get());
+        }
+        Word word = new Word();
+        word.setName(characters);
+        word.setReading(readings.getFirst());
+        word.setMeanings(primaryFirst(data.get("meanings"), "meaning"));
+        JapaneseWord.setForms(word, List.of());
+        JapaneseWord.setReadings(word, readings.subList(1, readings.size()));
+        return word;
+    }
+
+    /** The values of a list of WaniKani objects ({@code readings}, {@code meanings}), the primary one first. */
+    private static List<String> primaryFirst(JsonElement list, String field) {
+        List<String> primary = new ArrayList<>();
+        List<String> others = new ArrayList<>();
+        if (list != null && list.isJsonArray()) {
+            for (JsonElement element : list.getAsJsonArray()) {
+                if (!element.isJsonObject()) {
+                    continue;
+                }
+                JsonObject object = element.getAsJsonObject();
+                String value = string(object.get(field));
+                if (value == null) {
+                    continue;
+                }
+                JsonElement isPrimary = object.get("primary");
+                (isPrimary != null && isPrimary.isJsonPrimitive() && isPrimary.getAsBoolean() ? primary : others).add(value);
+            }
+        }
+        Set<String> values = new LinkedHashSet<>(primary);
+        values.addAll(others);
+        return List.copyOf(values);
     }
 
     /** The objects of a collection of the API, all of its pages. */

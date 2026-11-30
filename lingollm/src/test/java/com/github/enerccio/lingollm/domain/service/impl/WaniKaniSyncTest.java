@@ -1,17 +1,22 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService.SyncResult;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService.WaniKaniException;
+import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.impl.languages.WaniKaniServiceImpl;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseWord;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JlptWords;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Joyo;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
 import com.sun.net.httpserver.HttpExchange;
@@ -32,7 +37,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The SRS levels of kanji come over from WaniKani: a fake API answers the subjects and assignments in two pages each.
+ * The SRS levels of kanji and vocabulary come over from WaniKani: a fake API answers the subjects and assignments (the
+ * kanji in two pages each).
  */
 class WaniKaniSyncTest extends LingoLLMTestBase {
 
@@ -43,6 +49,9 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
 
     @Autowired
     private GlyphService glyphService;
+
+    @Autowired
+    private WordService wordService;
 
     @Autowired
     private LanguageService languageService;
@@ -106,8 +115,83 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
                 + ",\"subject_type\":\"kanji\",\"srs_stage\":" + stage + "}}";
     }
 
+    private static final String VOCABULARY_ASSIGNMENTS = "/assignments?subject_types=vocabulary,kana_vocabulary";
+
+    private void noVocabulary() {
+        pages.put(VOCABULARY_ASSIGNMENTS, collection(null, ""));
+    }
+
+    private void noKanji() {
+        pages.put("/subjects?types=kanji", collection(null, ""));
+        pages.put("/assignments?subject_types=kanji", collection(null, ""));
+    }
+
+    private static String vocabulary(long id, String characters, String readings, String meanings) {
+        return "{\"id\":" + id + ",\"object\":\"vocabulary\",\"data\":{\"characters\":\"" + characters
+                + "\",\"readings\":[" + readings + "],\"meanings\":[" + meanings + "]}}";
+    }
+
+    private static String kanaVocabulary(long id, String characters) {
+        return "{\"id\":" + id + ",\"object\":\"kana_vocabulary\",\"data\":{\"characters\":\"" + characters
+                + "\",\"meanings\":[{\"meaning\":\"ah\",\"primary\":true}]}}";
+    }
+
+    private static String value(String field, String value, boolean primary) {
+        return "{\"" + field + "\":\"" + value + "\",\"primary\":" + primary + ",\"accepted_answer\":true}";
+    }
+
+    private static String vocabularyAssignment(long subject, int stage) {
+        return "{\"id\":" + (2000 + subject) + ",\"object\":\"assignment\",\"data\":{\"subject_id\":" + subject
+                + ",\"subject_type\":\"vocabulary\",\"srs_stage\":" + stage + "}}";
+    }
+
+    @Test
+    void takesTheLevelsOfTheVocabularyOver() throws Exception {
+        noKanji();
+        pages.put(VOCABULARY_ASSIGNMENTS, collection(null, String.join(",",
+                vocabularyAssignment(101, 9), vocabularyAssignment(102, 5), vocabularyAssignment(103, 1),
+                vocabularyAssignment(104, 0))));
+        pages.put("/subjects?ids=101,102,103,104", collection(null, String.join(",",
+                vocabulary(101, "会う", value("reading", "あう", true), value("meaning", "To Meet", true)),
+                kanaVocabulary(102, "ああ"),
+                vocabulary(103, "鰐蟹", value("reading", "わにかに", false) + "," + value("reading", "わにがに", true),
+                        value("meaning", "Wanikani", false) + "," + value("meaning", "Crab", true)),
+                vocabulary(104, "青", value("reading", "あお", true), value("meaning", "Blue", true)))));
+
+        SyncResult result = waniKaniService.synchronize(language, KEY);
+
+        // 青 is not learned yet (as its default): not stored
+        assertThat(result.vocabularyAssignments()).isEqualTo(4);
+        assertThat(result.wordsUpdated()).isEqualTo(3);
+        assertThat(result.assignments()).isZero();
+
+        // in the JLPT lists: the default word with the level
+        Word meet = wordService.findByNames(language, List.of("会う")).getFirst();
+        assertThat(meet.getSrsLevel()).isEqualTo(SrsLevel.BURNED);
+        assertThat(meet.getReading()).isEqualTo("あう");
+        assertThat(meet.getLevel()).isEqualTo(CEFR.A1);
+        assertThat(meet.getMeanings()).contains("to meet");
+        assertThat(wordService.findByNames(language, List.of("ああ")).getFirst().getSrsLevel()).isEqualTo(SrsLevel.GURU_1);
+        // not in the lists: a word of its own, as WaniKani has it
+        Word crab = wordService.findByNames(language, List.of("鰐蟹")).getFirst();
+        assertThat(crab.getReading()).isEqualTo("わにがに");
+        assertThat(JapaneseWord.getReadings(crab)).containsExactly("わにかに");
+        assertThat(crab.getMeanings()).containsExactly("Crab", "Wanikani");
+        assertThat(crab.getLevel()).isNull();
+        assertThat(crab.getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_1);
+        assertThat(wordService.findByNames(language, List.of("青"))).isEmpty();
+
+        // the stored words take the place of their defaults
+        Word meetDefault = JapaneseWord.of(JlptWords.getInstance().find("会う", "あう").orElseThrow());
+        assertThat(wordService.withStored(language, List.of(meetDefault)).getFirst().getId()).isEqualTo(meet.getId());
+
+        // nothing changed on WaniKani: nothing is written again
+        assertThat(waniKaniService.synchronize(language, KEY).wordsUpdated()).isZero();
+    }
+
     @Test
     void takesTheLevelsOfTheJoyoKanjiOver() throws Exception {
+        noVocabulary();
         pages.put("/subjects?types=kanji", collection("/subjects?types=kanji&page_after_id=2",
                 subject(1, "日") + "," + subject(2, "月")));
         pages.put("/subjects?types=kanji&page_after_id=2", collection(null,

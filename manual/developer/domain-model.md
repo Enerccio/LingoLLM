@@ -312,7 +312,8 @@ suffixes ignored, `find(expression, reading)`, `level(text)`); `JapaneseWord.of`
 level `NONE`) with `level` = `JlptLevel.toCefr()`: N5 A1, N4 A2, N3 B1, N2 B2, N1 C1. That mapping is an approximation:
 there is no official one, and it fits vocabulary (the sizes of the lists) better than the whole language.
 `WordService.withStored(language, defaults)` replaces the defaults by the stored words with the same name and reading;
-`setSrsLevel` and `reset` work as for glyphs.
+`setSrsLevel` and `reset` work as for glyphs. A word is also stored when a WaniKani synchronization gives it a level;
+vocabulary the JLPT lists do not have becomes a stored word of its own (no default, `level` `null`).
 
 ### The language of the session
 
