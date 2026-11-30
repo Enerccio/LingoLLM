@@ -44,6 +44,7 @@
         <class>com.github.enerccio.lingollm.domain.model.impl.DeckCard</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Grammar</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.DailyStatistic</class>
+        <class>com.github.enerccio.lingollm.domain.model.impl.Lesson</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

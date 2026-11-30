@@ -15,7 +15,7 @@ import java.util.Set;
  * stored only when it differs from that default, so the service merges the stored ones into the defaults a caller
  * gives it ({@link #withStored}).
  */
-public interface GlyphService extends LanguageBoundService<Glyph, GlyphRepository> {
+public interface GlyphService extends SrsService<Glyph, GlyphRepository> {
 
     /**
      * The glyphs as the learner has them: every default (unsaved, {@link Glyph#isStored()} false) is replaced by the

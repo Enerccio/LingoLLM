@@ -668,6 +668,8 @@ create table glyphs
     name            varchar(16),
     script          varchar(16),
     srsLevel        varchar(16),
+    nextReview      timestamp,
+    lastReviewed    timestamp,
     userId          bigint
 );
 
@@ -678,6 +680,7 @@ create table glyphs_SEQ
 INSERT INTO glyphs_SEQ (next_val) VALUES (1);
 
 create index ix_glyphs_language on glyphs (userId, language_id, script, is_deleted, name);
+create index ix_glyphs_review on glyphs (userId, language_id, is_deleted, nextReview);
 
 create table words
 (
@@ -695,6 +698,8 @@ create table words
     reading         varchar(64),
     level           varchar(16),
     srsLevel        varchar(16),
+    nextReview      timestamp,
+    lastReviewed    timestamp,
     userId          bigint
 );
 
@@ -705,6 +710,7 @@ create table words_SEQ
 INSERT INTO words_SEQ (next_val) VALUES (1);
 
 create index ix_words_language on words (userId, language_id, is_deleted, name);
+create index ix_words_review on words (userId, language_id, is_deleted, nextReview);
 
 create table decks
 (
@@ -775,6 +781,8 @@ create table grammar_points
     name            varchar(255),
     level           varchar(16),
     srsLevel        varchar(16),
+    nextReview      timestamp,
+    lastReviewed    timestamp,
     userId          bigint
 );
 
@@ -785,6 +793,7 @@ create table grammar_points_SEQ
 INSERT INTO grammar_points_SEQ (next_val) VALUES (1);
 
 create index ix_grammar_points_language on grammar_points (userId, language_id, is_deleted, name);
+create index ix_grammar_points_review on grammar_points (userId, language_id, is_deleted, nextReview);
 
 create table daily_statistics
 (
@@ -814,3 +823,31 @@ create table daily_statistics_SEQ
 INSERT INTO daily_statistics_SEQ (next_val) VALUES (1);
 
 create index ix_daily_statistics_language on daily_statistics (userId, language_id, is_deleted, day);
+
+create table lessons
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    day             varchar(10),
+    kind            varchar(16),
+    test_id         bigint,
+    chat_id         bigint,
+    finished        boolean     not null,
+    userId          bigint
+);
+
+create table lessons_SEQ
+(
+    next_val bigint
+);
+INSERT INTO lessons_SEQ (next_val) VALUES (1);
+
+create index ix_lessons_language on lessons (userId, language_id, is_deleted, day);

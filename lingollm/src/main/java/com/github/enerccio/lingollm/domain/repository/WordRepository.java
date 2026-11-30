@@ -8,7 +8,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import java.util.Collection;
 import java.util.List;
 
-public interface WordRepository extends LanguageBoundRepository<Word> {
+public interface WordRepository extends SrsRepository<Word> {
 
     /**
      * @return the stored words in the language profile of the user whose names are among the names

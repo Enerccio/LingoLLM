@@ -32,6 +32,38 @@ database starts at `V1`.
   (`LoginStatistics`, from `LanguagePart.selectLanguage`); SRS changes are counted by the new service base
   `SrsServiceImpl` for every save whose level changed (new `@MappedSuperclass` `SrsEntity`, the base of `Glyph`,
   `Word` and `Grammar`). Deleting a profile deletes its statistics.
+- Review scheduling for glyphs, words and grammar points, the groundwork of the lessons: new columns `nextReview` and
+  `lastReviewed` of `glyphs`, `words` and `grammar_points` (in `V1`, with an index each), `SrsService.review` (a right
+  answer raises the level a stage, a wrong one drops it as WaniKani does, the next review is due after the interval of
+  the level: `SrsLevel.next`, `afterMiss`, `getInterval`) and `findDue`. New `LessonItemService.pick`: the new grammar
+  points and words, the due reviews and a sample of known words a lesson is to be about. Levels set in the dialogs, by a
+  mass change or by WaniKani are not scheduled (never due) until a lesson reviews the item.
+- The **Lessons** tab of every profile: **Write today's lesson** has the model write a lesson about the items
+  `LessonItemService` picks (an explanation in Markdown, then exercises as a test, one or two per item), shown in the new
+  `LessonDialog`; finishing the exercises finishes the lesson and counts it in the statistics, then **Extra lesson**
+  writes more. New entity `Lesson` (table `lessons` in `V1`), `LessonService`, `LessonGenerationService`, `TestType.LESSON`,
+  the prompt `LanguageDefaults.createLessonPrompt` (`LanguageService.getCreateLessonPrompt`), and
+  `LanguageDefinitionService.createTest` with a test type and `instructions` (a new `{{instructions}}` block in the
+  create test prompt). Deleting a profile deletes its lessons.
+- Judging the answers of a test: `TestQuestionHandler.judge` (single and multiple choice, word order, the reading of a
+  kanji) and the new `TestJudgingService`, which has the model judge the written answers with a feedback (prompt
+  `LanguageDefaults.judgeAnswersPrompt`, `LanguageService.getJudgeAnswersPrompt`) and saves the verdicts and the score.
+  Finishing the exercises of a lesson judges them and completes the lesson (`LessonService.complete`): every item moves
+  its SRS level and gets its next review; the lesson dialog shows the score, the level changes and the feedback
+  (`Lesson.getOutcomes`, `LessonItemOutcome`), and **Judge the answers** retries a failed judging.
+- Practising lessons again: a finished lesson has **Repeat the exercises** (a new attempt at the same exercises,
+  judged and scored) and **New exercises** (`LessonGenerationService.createPractice`: a lesson of the new kind
+  `PRACTICE` with the same items and explanation, the model writes only the exercises); the Lessons tab has
+  **Practise my mistakes** when items were answered wrong in the last 14 days (`LessonService.findMistakes`,
+  `LessonGenerationService.createMistakesLesson`: a lesson of the new kind `MISTAKES` whose explanation explains them
+  again, a `{{mistakes}}` block in the lesson prompt). Practice doesn't move SRS levels (`LessonKind.movesSrs`). New
+  `LessonItemService.resolve` finds the items of a lesson; profiles with their own lesson prompt need the
+  `{{mistakes}}` block added to get the mistakes explained.
+- A chat with a tutor after a lesson: **Talk about it** on a finished lesson opens `LessonChatDialog`, where the model
+  (streamed) talks with the learner in the language at their level about the items of the lesson, gives the ones they
+  got wrong another go and corrects mistakes in a "Correction:" line. New `LessonChatService`, the prompt
+  `LanguageDefaults.lessonChatPrompt` (`LanguageService.getLessonChatPrompt`), the column `lessons.chat_id` in `V1`
+  (`Lesson.chat`, deleted with the lesson) and the extended attribute `FreeChatMessage.role` (`USER` / `ASSISTANT`).
 - The **Grammar** tab of every profile: the grammar points of the learner in a filterable grid (CEFR level first), made
   and edited in `GrammarDialog` (pattern, reading, meaning, CEFR level, SRS level, explanation, examples). New entity
   `Grammar` (table `grammar_points` in `V1`: `name`, `level`, `srsLevel`, extended `reading`, `meaning`,

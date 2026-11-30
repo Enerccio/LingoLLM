@@ -10,7 +10,7 @@ import java.util.Optional;
  * The grammar points of the learner. They have no static data: all of them are stored. The pattern
  * ({@link Grammar#getName()}) is unique within a profile.
  */
-public interface GrammarService extends LanguageBoundService<Grammar, GrammarRepository> {
+public interface GrammarService extends SrsService<Grammar, GrammarRepository> {
 
     /**
      * @return the grammar point of the profile with the pattern (trimmed), if there is one

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class JpaGlyphRepository extends JpaLanguageBoundRepository<Glyph> implements GlyphRepository {
+public class JpaGlyphRepository extends JpaSrsRepository<Glyph> implements GlyphRepository {
 
     private static final String WHERE = " e WHERE e.deleted = false AND e.owner.id = :owner AND e.language.id = :language"
             + " AND e.script = :script";

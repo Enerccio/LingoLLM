@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 
 import com.github.enerccio.lingollm.domain.model.ImageAttachment;
@@ -43,6 +44,11 @@ public class FreeChatMessage extends LanguageBoundEntity {
     @Transient
     private String contents;
 
+    /** Who wrote it: {@code USER} (the learner) or {@code ASSISTANT} (the model); null counts as the learner. */
+    @ExtendedAttribute
+    @Transient
+    private String role;
+
     // JSON array of ImageAttachment, extended attributes are plain strings
     @ExtendedAttribute
     @Transient
@@ -65,6 +71,17 @@ public class FreeChatMessage extends LanguageBoundEntity {
 
     public void setParent(FreeChatMessage parent) {
         this.parent = parent;
+    }
+
+    /**
+     * @return who wrote the message: {@link LLMRole#USER} for the learner, {@link LLMRole#ASSISTANT} for the model
+     */
+    public LLMRole getRole() {
+        return role == null ? LLMRole.USER : LLMRole.valueOf(role);
+    }
+
+    public void setRole(LLMRole role) {
+        this.role = role == null ? null : role.name();
     }
 
     public String getContents() {

@@ -108,6 +108,26 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_LOGIN_STREAK, "Login streak");
         setValue(LL_L.LABEL_DAYS_ACTIVE, "Days active");
         setValue(LL_L.LABEL_PERIOD, "Period");
+        setValue(LL_L.LABEL_TODAYS_LESSON, "Today's lesson");
+        setValue(LL_L.LABEL_WRITE_TODAYS_LESSON, "Write today's lesson");
+        setValue(LL_L.LABEL_EXTRA_LESSON, "Extra lesson");
+        setValue(LL_L.LABEL_GENERATING_LESSON, "Writing the lesson");
+        setValue(LL_L.LABEL_START_EXERCISES, "Start the exercises");
+        setValue(LL_L.LABEL_CONTINUE_EXERCISES, "Continue the exercises");
+        setValue(LL_L.LABEL_TITLE, "Title");
+        setValue(LL_L.LABEL_KIND, "Kind");
+        setValue(LL_L.LABEL_FINISHED, "Finished");
+        setValue(LL_L.LABEL_LESSON_ITEM_NEW, "New");
+        setValue(LL_L.LABEL_LESSON_ITEM_REVIEW, "Review");
+        setValue(LL_L.LABEL_JUDGE_ANSWERS, "Judge the answers");
+        setValue(LL_L.LABEL_JUDGING_ANSWERS, "Judging the answers");
+        setValue(LL_L.LABEL_REPEAT_EXERCISES, "Repeat the exercises");
+        setValue(LL_L.LABEL_NEW_EXERCISES, "New exercises");
+        setValue(LL_L.LABEL_PRACTISE_MISTAKES, "Practise my mistakes");
+        setValue(LL_L.LABEL_LESSON_CHAT, "Talk about it");
+        setValue(LL_L.LABEL_SEND, "Send");
+        setValue(LL_L.LABEL_LEARNER, "You");
+        setValue(LL_L.LABEL_TUTOR, "Tutor");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -153,6 +173,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_DOMAIN_DECK_CARD, "Card");
         setValue(LL_L.ENUM_DOMAIN_GRAMMAR, "Grammar point");
         setValue(LL_L.ENUM_DOMAIN_DAILY_STATISTIC, "Daily statistics");
+        setValue(LL_L.ENUM_DOMAIN_LESSON, "Lesson");
+        setValue(LL_L.ENUM_LESSON_KIND_DAILY, "Daily");
+        setValue(LL_L.ENUM_LESSON_KIND_EXTRA, "Extra");
+        setValue(LL_L.ENUM_LESSON_KIND_PRACTICE, "Practice");
+        setValue(LL_L.ENUM_LESSON_KIND_MISTAKES, "Mistakes");
+        setValue(LL_L.ENUM_VERDICT_CORRECT, "Right");
+        setValue(LL_L.ENUM_VERDICT_PARTIAL, "Partly right");
+        setValue(LL_L.ENUM_VERDICT_WRONG, "Wrong");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -210,5 +238,23 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_EXAMPLES_HINT, "One example per line.");
         setValue(LL_L.MSG_LAST_DAYS, "Last %s days");
         setValue(LL_L.MSG_NO_ACTIVITY, "Nothing happened in this period yet.");
+        setValue(LL_L.MSG_LESSON_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model writes the lessons.");
+        setValue(LL_L.MSG_LESSON_FAILED, "The lesson could not be written: %s");
+        setValue(LL_L.MSG_NOTHING_TO_LEARN, "There is nothing to learn or review: add grammar points or words, or wait until reviews are due.");
+        setValue(LL_L.MSG_LESSON_FINISHED, "Lesson finished.");
+        setValue(LL_L.MSG_NO_LESSONS, "No lessons yet.");
+        setValue(LL_L.MSG_TODAYS_LESSON_NOT_WRITTEN, "The model writes a lesson of new grammar points and words and the reviews that are due.");
+        setValue(LL_L.MSG_WRITING_EXPLANATION, "Writing the explanation of the lesson");
+        setValue(LL_L.MSG_JUDGING_ANSWERS, "The model judges what you wrote");
+        setValue(LL_L.MSG_ANSWERS_NOT_JUDGED, "The answers could not be judged: %s");
+        setValue(LL_L.MSG_LESSON_SCORE, "Score: %s of %s points");
+        setValue(LL_L.MSG_SRS_CHANGE, "%s → %s");
+        setValue(LL_L.MSG_ATTEMPT_SCORE, "Attempt %s – score: %s of %s points");
+        setValue(LL_L.MSG_PRACTICE_KEEPS_SRS, "This is practice: it doesn't change the SRS levels.");
+        setValue(LL_L.MSG_MISTAKES_COUNT, "You got %s items wrong in the last %s days.");
+        setValue(LL_L.MSG_NO_MISTAKES, "You got nothing wrong in the last days.");
+        setValue(LL_L.MSG_CHAT_FAILED, "The tutor could not answer: %s");
+        setValue(LL_L.MSG_CHAT_HINT, "Answer the tutor; Ctrl+Enter sends.");
+        setValue(LL_L.MSG_TUTOR_WRITING, "The tutor is writing…");
     }
 }

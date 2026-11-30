@@ -6,7 +6,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 
-public interface GrammarRepository extends LanguageBoundRepository<Grammar> {
+public interface GrammarRepository extends SrsRepository<Grammar> {
 
     /**
      * @return the grammar points of the language profile of the user with the name (not deleted)

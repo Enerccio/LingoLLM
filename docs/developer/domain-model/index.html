@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849380236137">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849384498410">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849380236137" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849384498410" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849380236137" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849384498410" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -594,7 +594,7 @@ session, see below.</p>
 <retype-table copy-text="| Entity | Table | Fields |
 |---|---|---|
 | `FreeChat` | `free_chats` | `rootPrompt`, `prompt` (extended attributes). |
-| `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `contents` and `attachments` (extended attributes). |">
+| `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `role` (`LLMRole` `USER`, the learner, or `ASSISTANT`, the model; null reads as `USER`), `contents` and `attachments` (extended attributes). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -613,7 +613,7 @@ session, see below.</p>
 <tr>
 <td><code translate="no" v-pre>FreeChatMessage</code></td>
 <td><code translate="no" v-pre>free_chat_messages</code></td>
-<td><code translate="no" v-pre>parentChat</code> (<code translate="no" v-pre>OWNED_BY</code>; a column that cleanup sets to null before the purge, so it is nullable), <code translate="no" v-pre>parent</code> (the message it answers, <code translate="no" v-pre>OWNED_BY</code>; null for the first message), <code translate="no" v-pre>contents</code> and <code translate="no" v-pre>attachments</code> (extended attributes).</td>
+<td><code translate="no" v-pre>parentChat</code> (<code translate="no" v-pre>OWNED_BY</code>; a column that cleanup sets to null before the purge, so it is nullable), <code translate="no" v-pre>parent</code> (the message it answers, <code translate="no" v-pre>OWNED_BY</code>; null for the first message), <code translate="no" v-pre>role</code> (<code translate="no" v-pre>LLMRole</code> <code translate="no" v-pre>USER</code>, the learner, or <code translate="no" v-pre>ASSISTANT</code>, the model; null reads as <code translate="no" v-pre>USER</code>), <code translate="no" v-pre>contents</code> and <code translate="no" v-pre>attachments</code> (extended attributes).</td>
 </tr>
 </tbody>
 </table>
@@ -872,6 +872,13 @@ services extend <code translate="no" v-pre>SrsServiceImpl</code>, whose <code tr
 <code translate="no" v-pre>StatisticsService.recordSrsChange</code>, then takes the new level as the saved one (<code translate="no" v-pre>srsLevelSaved</code>). So every way of
 changing a level is counted the same: the dialogs, <code translate="no" v-pre>setSrsLevel</code> (a mass change), a WaniKani synchronization; storing a
 default without a level (only its reading changed) is not a change.</p>
+<p><code translate="no" v-pre>SrsEntity</code> also has the columns <code translate="no" v-pre>nextReview</code> and <code translate="no" v-pre>lastReviewed</code> (timestamps). A review in a lesson
+(<code translate="no" v-pre>SrsService.review(language, item, correct)</code>) moves the level, a right answer one stage up (<code translate="no" v-pre>SrsLevel.next</code>, <code translate="no" v-pre>NONE</code>
+starts at <code translate="no" v-pre>APPRENTICE_1</code>), a wrong one down as WaniKani does (<code translate="no" v-pre>afterMiss</code>: an apprentice level one stage, guru and above
+two, never below <code translate="no" v-pre>APPRENTICE_1</code>), and schedules the next review after the interval of the new level
+(<code translate="no" v-pre>SrsLevel.getInterval</code>: 4 hours at <code translate="no" v-pre>APPRENTICE_1</code> up to 120 days at <code translate="no" v-pre>ENLIGHTENED</code>; none for <code translate="no" v-pre>NONE</code> and <code translate="no" v-pre>BURNED</code>). An item
+whose level was set any other way (dialogs, mass change, WaniKani) has no <code translate="no" v-pre>nextReview</code>: it counts as known at its level
+but is never due until a lesson reviews it. The time comes from the clock of <code translate="no" v-pre>StatisticsService</code>.</p>
 <p>A <code translate="no" v-pre>DailyStatistic</code> is one day of one profile: <code translate="no" v-pre>day</code> (a <code translate="no" v-pre>LocalDate</code> stored as ISO text by the platform&#x27;s
 <code translate="no" v-pre>LocalDateConverter</code>), <code translate="no" v-pre>logins</code>, <code translate="no" v-pre>lessons</code>, <code translate="no" v-pre>wordSrsChanges</code>, <code translate="no" v-pre>glyphSrsChanges</code>, <code translate="no" v-pre>grammarSrsChanges</code> (columns), and the
 glyph changes per script in <code translate="no" v-pre>details</code> (<code translate="no" v-pre>glyphSrsChanges_KANJI</code>...). <code translate="no" v-pre>StatisticsService</code> makes the row of the day on its
@@ -879,6 +886,32 @@ first event (<code translate="no" v-pre>recordLogin</code>, <code translate="no"
 every day of the period with zeros for the days without a row (rows of one day are added up), <code translate="no" v-pre>loginStreak</code> the days
 with logins in a row up to today, or up to yesterday while today has none. The day comes from the service&#x27;s <code translate="no" v-pre>Clock</code>
 (the server&#x27;s zone; tests set a fixed one).</p>
+<h3 id="lesson"><code translate="no" v-pre>Lesson</code></h3>
+<p>A <code translate="no" v-pre>Lesson</code> (table <code translate="no" v-pre>lessons</code>) is a lesson the model wrote: <code translate="no" v-pre>day</code> (<code translate="no" v-pre>LocalDate</code>, <code translate="no" v-pre>LocalDateConverter</code>), <code translate="no" v-pre>kind</code>
+(<code translate="no" v-pre>LessonKind</code>: <code translate="no" v-pre>DAILY</code>, one per day, <code translate="no" v-pre>EXTRA</code>, <code translate="no" v-pre>PRACTICE</code> (new exercises of an earlier lesson) or <code translate="no" v-pre>MISTAKES</code>; only
+<code translate="no" v-pre>DAILY</code> and <code translate="no" v-pre>EXTRA</code> <code translate="no" v-pre>movesSrs()</code>), <code translate="no" v-pre>chat</code> (the <code translate="no" v-pre>FreeChat</code> with the tutor after the lesson, null until it starts,
+<code translate="no" v-pre>@CleanupReference(OWNS)</code>), <code translate="no" v-pre>test</code> (the exercises, a <code translate="no" v-pre>Test</code> of the type <code translate="no" v-pre>TestType.LESSON</code>,
+<code translate="no" v-pre>@CleanupReference(OWNS)</code>), <code translate="no" v-pre>finished</code> (columns); <code translate="no" v-pre>title</code>, <code translate="no" v-pre>explanation</code> (Markdown) and the injected <code translate="no" v-pre>details</code> (extended
+attributes). <code translate="no" v-pre>details</code> holds <code translate="no" v-pre>items</code>, what the lesson is about as loose links (<code translate="no" v-pre>LessonItemRef</code>: <code translate="no" v-pre>type</code> <code translate="no" v-pre>WORD</code> / <code translate="no" v-pre>GLYPH</code>
+/ <code translate="no" v-pre>GRAMMAR</code>, <code translate="no" v-pre>role</code> <code translate="no" v-pre>NEW</code> / <code translate="no" v-pre>REVIEW</code>, <code translate="no" v-pre>script</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>reading</code>, <code translate="no" v-pre>meaning</code>; as a deck card, not a foreign key), and
+<code translate="no" v-pre>questionItems</code>, for every question of the test by its ordinal the index of the item it practises, and once finished
+<code translate="no" v-pre>outcomes</code> (<code translate="no" v-pre>LessonItemOutcome</code>: <code translate="no" v-pre>correct</code>, the SRS level <code translate="no" v-pre>before</code> and <code translate="no" v-pre>after</code>, in the order of the items). <code translate="no" v-pre>LessonService</code>
+finds today&#x27;s daily lesson (<code translate="no" v-pre>findToday</code>) and the lessons newest first; <code translate="no" v-pre>complete(lesson, judged, defaultWords)</code> finds
+the items (<code translate="no" v-pre>LessonItemService.resolve</code>: a new word that is not stored comes from its default in <code translate="no" v-pre>defaultWords</code>, a glyph
+or grammar point that is gone is <code translate="no" v-pre>null</code> and has a <code translate="no" v-pre>null</code> outcome), reviews every item when the kind <code translate="no" v-pre>movesSrs()</code>
+(<code translate="no" v-pre>SrsService.review</code>; right when none of its questions is <code translate="no" v-pre>WRONG</code>, so <code translate="no" v-pre>PARTIAL</code> counts as right; practice keeps the
+level, <code translate="no" v-pre>before</code> equals <code translate="no" v-pre>after</code>), keeps the outcomes, sets <code translate="no" v-pre>finished</code> and counts the lesson with
+<code translate="no" v-pre>StatisticsService.recordLesson</code>; a finished lesson is left alone, so a repeated attempt at its test changes nothing.
+<code translate="no" v-pre>findMistakes(language, limit)</code> goes through the finished lessons of the last <code translate="no" v-pre>MISTAKE_DAYS</code> (14) days newest first: the
+newest outcome of an item decides, the wrong ones are returned as <code translate="no" v-pre>REVIEW</code> refs. <code translate="no" v-pre>finish</code> only finishes and counts.
+Deleting a lesson deletes its test and its chat.</p>
+<p>The answers of a test are judged by <code translate="no" v-pre>TestJudgingService</code> (<a href="../services/">Services</a>): <code translate="no" v-pre>TestQuestionHandler.judge(answer)</code>
+compares with the stored answer (<code translate="no" v-pre>SingleChoiceHandler</code> and its subclasses: the index; <code translate="no" v-pre>MultipleChoiceHandler</code>: the
+exact set is <code translate="no" v-pre>CORRECT</code>, some correct ones <code translate="no" v-pre>PARTIAL</code>; <code translate="no" v-pre>WordOrderQuestionHandler</code>: the placed segments read as the
+sentence), <code translate="no" v-pre>null</code> means the model judges it against <code translate="no" v-pre>getModelAnswerKey()</code> (<code translate="no" v-pre>WritingQuestionHandler</code>: the sample
+answer). The verdicts go to <code translate="no" v-pre>TestQuestionResult.verdict</code> / <code translate="no" v-pre>gradedBy</code> (<code translate="no" v-pre>SERVER</code>, <code translate="no" v-pre>LLM</code>) / <code translate="no" v-pre>feedback</code>, the score
+(2 points <code translate="no" v-pre>CORRECT</code>, 1 <code translate="no" v-pre>PARTIAL</code>) to <code translate="no" v-pre>TestResult.score</code> / <code translate="no" v-pre>maxScore</code>. Lessons are written by
+<code translate="no" v-pre>LessonGenerationService</code>, see <a href="../services/">Services</a>.</p>
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
 <p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> extended attribute) is a set of cards the learner puts together in a profile. A
 <code translate="no" v-pre>DeckCard</code> is one card: <code translate="no" v-pre>parentDeck</code> (<code translate="no" v-pre>@CleanupReference(OWNED_BY)</code>), <code translate="no" v-pre>ordinal</code>, and a <strong>loose link</strong> to what it stands

@@ -194,17 +194,20 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
 
     @Override
     public CancellationToken createGaugeTest(Language language, AI ai, TestCallback callback) throws Exception {
-        return createTest(language, ai, loc.getValue(LL_L.LABEL_LEVEL_TEST), TestType.GRADE, gaugeQuestionRequests(), callback);
+        return createTest(language, ai, loc.getValue(LL_L.LABEL_LEVEL_TEST), TestType.GRADE, gaugeQuestionRequests(),
+                null, callback);
     }
 
     @Override
     public CancellationToken createTest(Language language, AI ai, String name, List<TestQuestionRequest> requests,
                                         TestCallback callback) throws Exception {
-        return createTest(language, ai, name, TestType.REGULAR, requests, callback);
+        return createTest(language, ai, name, TestType.REGULAR, requests, null, callback);
     }
 
-    private CancellationToken createTest(Language language, AI ai, String name, TestType type,
-                                         List<TestQuestionRequest> requests, TestCallback callback) throws Exception {
+    @Override
+    public CancellationToken createTest(Language language, AI ai, String name, TestType type,
+                                        List<TestQuestionRequest> requests, String instructions,
+                                        TestCallback callback) throws Exception {
         if (language == null || ai == null || callback == null || requests == null || requests.isEmpty()) {
             throw new IllegalArgumentException("A language, an AI, questions and a callback are required");
         }
@@ -221,7 +224,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             requests.get(i).setNumber(i + 1);
         }
 
-        TestGeneration generation = new TestGeneration(profile, ai, name, type, requests, kinds, callback);
+        TestGeneration generation = new TestGeneration(profile, ai, name, type, requests, kinds, instructions, callback);
         callback.onProgress(0, requests.size());
         generation.sendQuestions();
         return generation.token;
@@ -239,6 +242,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         final TestType type;
         final List<TestQuestionRequest> requests;
         final Map<String, TestQuestionFactory> kinds;
+        final String instructions;
         final TestCallback callback;
         // the answer is handled on a thread of the inference, which does not know who started it
         final RequestAttributes attributes = ThreadCopyRequestAttributes.create();
@@ -252,13 +256,14 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         volatile CancellationToken current;
 
         TestGeneration(Language profile, AI ai, String name, TestType type, List<TestQuestionRequest> requests,
-                       Map<String, TestQuestionFactory> kinds, TestCallback callback) {
+                       Map<String, TestQuestionFactory> kinds, String instructions, TestCallback callback) {
             this.profile = profile;
             this.ai = ai;
             this.name = name;
             this.type = type;
             this.requests = requests;
             this.kinds = kinds;
+            this.instructions = instructions;
             this.callback = callback;
             token.onCancel(() -> {
                 CancellationToken inner = current;
@@ -271,8 +276,10 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         /** Asks the model for all the questions of the test. */
         void sendQuestions() throws Exception {
             List<TestQuestionRequest> asked = requests;
+            Map<String, Object> variables = promptVariables(asked, kindsOf(asked), problems);
+            variables.put("instructions", StringUtils.defaultString(instructions));
             String prompt = templateService.processTemplate(languageService.getCreateTestPrompt(profile),
-                    "createTestPrompt", new PromptData(promptVariables(asked, kindsOf(asked), problems)));
+                    "createTestPrompt", new PromptData(variables));
             if (StringUtils.isBlank(prompt)) {
                 throw new IllegalStateException("There is no prompt for the tests of " + language);
             }

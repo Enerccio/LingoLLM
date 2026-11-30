@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import java.util.Collection;
 import java.util.List;
 
-public interface GlyphRepository extends LanguageBoundRepository<Glyph> {
+public interface GlyphRepository extends SrsRepository<Glyph> {
 
     /**
      * @return the stored glyphs of the script in the language profile of the user

@@ -53,6 +53,13 @@ public class WritingQuestionHandler extends TestQuestionHandler<WritingQuestionD
         setTestData(data);
     }
 
+    /** The sample answer: the model judges what the learner wrote against it. */
+    @Override
+    public String getModelAnswerKey() {
+        WritingQuestionData data = getTestData(getType());
+        return data.getSampleAnswer() == null ? null : data.getSampleAnswer().getRawString();
+    }
+
     @Override
     public Component render() {
         answerField = new TextArea(loc.getValue(LL_L.LABEL_YOUR_ANSWER));

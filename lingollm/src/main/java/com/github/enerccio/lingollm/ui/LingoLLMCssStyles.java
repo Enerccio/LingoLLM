@@ -48,4 +48,8 @@ public final class LingoLLMCssStyles {
     public static final String SRS_MASTER = "srs-master";
     public static final String SRS_ENLIGHTENED = "srs-enlightened";
     public static final String SRS_BURNED = "srs-burned";
+    public static final String CHAT_MESSAGES = "chat-messages";
+    public static final String CHAT_MESSAGE = "chat-message";
+    public static final String CHAT_MESSAGE_LEARNER = "chat-message-learner";
+    public static final String CHAT_MESSAGE_TUTOR = "chat-message-tutor";
 }

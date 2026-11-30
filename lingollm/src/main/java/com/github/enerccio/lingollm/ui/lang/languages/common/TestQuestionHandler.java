@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common;
 
+import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -121,6 +123,31 @@ public abstract class TestQuestionHandler<DATA_CLASS extends TestQuestionData> {
             testQuestion.getAttributes().remove(TEST_DATA);
             testQuestion.getAttributes().add(TEST_DATA, gson.toJsonTree(testData));
         }
+    }
+
+    /**
+     * Judges an answer by comparing it with the stored correct answer.
+     *
+     * @param answer see {@link #getAnswer()}, not null
+     * @return the verdict, null when the server can't judge it (a text the learner wrote: the model judges it, see
+     * {@link #getModelAnswerKey()})
+     */
+    public TestVerdict judge(String answer) {
+        return null;
+    }
+
+    /**
+     * What the model gets to judge an answer the server can't ({@link #judge} is null): a good answer to the question,
+     * null when there is none.
+     */
+    public String getModelAnswerKey() {
+        return null;
+    }
+
+    /** The instructions of the question as plain text, empty when there are none. */
+    public String getInstructionsText() {
+        DATA_CLASS data = getTestData(getType());
+        return data.getInstructions() == null ? "" : data.getInstructions().getRawString();
     }
 
     /**

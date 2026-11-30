@@ -5,6 +5,7 @@ import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -28,6 +29,7 @@ public class TestGenerationDialog extends Dialog {
     private Localization loc;
 
     private final Runnable onStop;
+    private final LocalizationKey title;
 
     private ProgressBar progress;
     private Span counts;
@@ -37,11 +39,20 @@ public class TestGenerationDialog extends Dialog {
      * @param onStop called when the user presses the button; the dialog is closed by the caller
      */
     public TestGenerationDialog(Runnable onStop) {
+        this(LL_L.LABEL_GENERATING_TEST, onStop);
+    }
+
+    /**
+     * @param title  the title of the dialog
+     * @param onStop called when the user presses the button; the dialog is closed by the caller
+     */
+    public TestGenerationDialog(LocalizationKey title, Runnable onStop) {
+        this.title = title;
         this.onStop = onStop;
     }
 
     public void create() {
-        setHeaderTitle(loc.getValue(LL_L.LABEL_GENERATING_TEST));
+        setHeaderTitle(loc.getValue(title));
         setModality(ModalityMode.STRICT);
         setCloseOnEsc(false);
         setCloseOnOutsideClick(false);
@@ -69,6 +80,11 @@ public class TestGenerationDialog extends Dialog {
         });
         stopButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
         getFooter().add(stopButton);
+    }
+
+    /** Says what is being written while there are no questions to count yet. */
+    public void setStatus(String status) {
+        counts.setText(status);
     }
 
     /**

@@ -233,7 +233,7 @@ session, see below.
 | Entity | Table | Fields |
 |---|---|---|
 | `FreeChat` | `free_chats` | `rootPrompt`, `prompt` (extended attributes). |
-| `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `contents` and `attachments` (extended attributes). |
+| `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `role` (`LLMRole` `USER`, the learner, or `ASSISTANT`, the model; null reads as `USER`), `contents` and `attachments` (extended attributes). |
 
 Tests are language bound too:
 
@@ -351,6 +351,14 @@ services extend `SrsServiceImpl`, whose `save` counts a save whose level changed
 changing a level is counted the same: the dialogs, `setSrsLevel` (a mass change), a WaniKani synchronization; storing a
 default without a level (only its reading changed) is not a change.
 
+`SrsEntity` also has the columns `nextReview` and `lastReviewed` (timestamps). A review in a lesson
+(`SrsService.review(language, item, correct)`) moves the level, a right answer one stage up (`SrsLevel.next`, `NONE`
+starts at `APPRENTICE_1`), a wrong one down as WaniKani does (`afterMiss`: an apprentice level one stage, guru and above
+two, never below `APPRENTICE_1`), and schedules the next review after the interval of the new level
+(`SrsLevel.getInterval`: 4 hours at `APPRENTICE_1` up to 120 days at `ENLIGHTENED`; none for `NONE` and `BURNED`). An item
+whose level was set any other way (dialogs, mass change, WaniKani) has no `nextReview`: it counts as known at its level
+but is never due until a lesson reviews it. The time comes from the clock of `StatisticsService`.
+
 A `DailyStatistic` is one day of one profile: `day` (a `LocalDate` stored as ISO text by the platform's
 `LocalDateConverter`), `logins`, `lessons`, `wordSrsChanges`, `glyphSrsChanges`, `grammarSrsChanges` (columns), and the
 glyph changes per script in `details` (`glyphSrsChanges_KANJI`...). `StatisticsService` makes the row of the day on its
@@ -358,6 +366,35 @@ first event (`recordLogin`, `recordLesson` for the lessons to come, `recordSrsCh
 every day of the period with zeros for the days without a row (rows of one day are added up), `loginStreak` the days
 with logins in a row up to today, or up to yesterday while today has none. The day comes from the service's `Clock`
 (the server's zone; tests set a fixed one).
+
+### `Lesson`
+
+A `Lesson` (table `lessons`) is a lesson the model wrote: `day` (`LocalDate`, `LocalDateConverter`), `kind`
+(`LessonKind`: `DAILY`, one per day, `EXTRA`, `PRACTICE` (new exercises of an earlier lesson) or `MISTAKES`; only
+`DAILY` and `EXTRA` `movesSrs()`), `chat` (the `FreeChat` with the tutor after the lesson, null until it starts,
+`@CleanupReference(OWNS)`), `test` (the exercises, a `Test` of the type `TestType.LESSON`,
+`@CleanupReference(OWNS)`), `finished` (columns); `title`, `explanation` (Markdown) and the injected `details` (extended
+attributes). `details` holds `items`, what the lesson is about as loose links (`LessonItemRef`: `type` `WORD` / `GLYPH`
+/ `GRAMMAR`, `role` `NEW` / `REVIEW`, `script`, `name`, `reading`, `meaning`; as a deck card, not a foreign key), and
+`questionItems`, for every question of the test by its ordinal the index of the item it practises, and once finished
+`outcomes` (`LessonItemOutcome`: `correct`, the SRS level `before` and `after`, in the order of the items). `LessonService`
+finds today's daily lesson (`findToday`) and the lessons newest first; `complete(lesson, judged, defaultWords)` finds
+the items (`LessonItemService.resolve`: a new word that is not stored comes from its default in `defaultWords`, a glyph
+or grammar point that is gone is `null` and has a `null` outcome), reviews every item when the kind `movesSrs()`
+(`SrsService.review`; right when none of its questions is `WRONG`, so `PARTIAL` counts as right; practice keeps the
+level, `before` equals `after`), keeps the outcomes, sets `finished` and counts the lesson with
+`StatisticsService.recordLesson`; a finished lesson is left alone, so a repeated attempt at its test changes nothing.
+`findMistakes(language, limit)` goes through the finished lessons of the last `MISTAKE_DAYS` (14) days newest first: the
+newest outcome of an item decides, the wrong ones are returned as `REVIEW` refs. `finish` only finishes and counts.
+Deleting a lesson deletes its test and its chat.
+
+The answers of a test are judged by `TestJudgingService` ([Services](services.md)): `TestQuestionHandler.judge(answer)`
+compares with the stored answer (`SingleChoiceHandler` and its subclasses: the index; `MultipleChoiceHandler`: the
+exact set is `CORRECT`, some correct ones `PARTIAL`; `WordOrderQuestionHandler`: the placed segments read as the
+sentence), `null` means the model judges it against `getModelAnswerKey()` (`WritingQuestionHandler`: the sample
+answer). The verdicts go to `TestQuestionResult.verdict` / `gradedBy` (`SERVER`, `LLM`) / `feedback`, the score
+(2 points `CORRECT`, 1 `PARTIAL`) to `TestResult.score` / `maxScore`. Lessons are written by
+`LessonGenerationService`, see [Services](services.md).
 
 ### `Deck` and `DeckCard`
 

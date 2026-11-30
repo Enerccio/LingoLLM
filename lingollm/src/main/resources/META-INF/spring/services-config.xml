@@ -284,6 +284,22 @@
         <property name="repository" ref="dailyStatisticRepository" />
     </bean>
 
+    <bean id="lessonItemService" class="com.github.enerccio.lingollm.domain.service.impl.LessonItemServiceImpl" />
+
+    <bean id="lessonRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaLessonRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.lingollm.domain.service.impl.LessonServiceImpl">
+        <property name="repository" ref="lessonRepository" />
+    </bean>
+
+    <bean id="lessonGenerationService" class="com.github.enerccio.lingollm.domain.service.impl.LessonGenerationServiceImpl" />
+
+    <bean id="testJudgingService" class="com.github.enerccio.lingollm.domain.service.impl.TestJudgingServiceImpl" />
+
+    <bean id="lessonChatService" class="com.github.enerccio.lingollm.domain.service.impl.LessonChatServiceImpl" />
+
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionFactoryRegistryImpl" />
 
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionGroupFactoryRegistryImpl" />

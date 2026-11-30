@@ -18,7 +18,8 @@ public class LanguageDefaults {
      * each with the {@code name} the model writes as the type and the {@code description} the handler of the kind gives,
      * see {@code TestQuestionHandler.getLlmDescription}; a template writes it {@code {{this.description}}}, a plain
      * {@code {{description}}} is the platform's macro) and {@code problems} (what was wrong with the last answer when
-     * the questions are asked again, empty otherwise). The whole test is asked for in one request.
+     * the questions are asked again, empty otherwise), {@code instructions} (about the test as a whole, e.g. the lesson
+     * it belongs to; empty for most tests). The whole test is asked for in one request.
      * <p>
      * The prompt is not about any kind of test: what the test is for is in the questions asked.
      */
@@ -45,6 +46,10 @@ public class LanguageDefaults {
             {{/each}}
 
             The questions make one test: give them different topics and words.
+            {{#if instructions}}
+
+            {{instructions}}
+            {{/if}}
 
             The questions to write:
             {{questions}}
@@ -96,12 +101,147 @@ public class LanguageDefaults {
             Answer only with the JSON.
             """;
 
+    /**
+     * The lesson the model writes (the explanation; the exercises are a test, see {@link #getCreateTestPrompt()}).
+     * Variables: {@code language}, {@code level} and {@code levelDescription} (the CEFR level of the learner),
+     * {@code newGrammar}, {@code newWords}, {@code reviews} and {@code mistakes} (lists of the items as text:
+     * {@code the word 猫 (ねこ): cat}; {@code mistakes} only in a lesson of mistakes, which has no {@code reviews}),
+     * {@code knownWords} (words the learner knows, separated by commas, may be empty) and {@code problems} (as for the
+     * create test prompt). The answer is {@code {"title": ..., "explanation": ...}}.
+     */
+    private static final String CREATE_LESSON_PROMPT = """
+            You are an experienced {{language}} teacher. Write today's lesson for a learner of {{language}} at the CEFR
+            level {{level}}: {{levelDescription}}
+            {{#if newGrammar}}
+
+            The new grammar points of the lesson:
+            {{#each newGrammar}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            {{#if newWords}}
+
+            The new words of the lesson:
+            {{#each newWords}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            {{#if reviews}}
+
+            What the learner reviews today (learned before):
+            {{#each reviews}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            {{#if mistakes}}
+
+            What the learner got wrong in recent lessons:
+            {{#each mistakes}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Write a JSON object with:
+            - "title": a short title of the lesson, in English.
+            - "explanation": the lesson in Markdown, in simple English with {{language}} examples. Explain every new grammar
+              point: what it means, how it is formed and when it is used, with two or three example sentences and their
+              English translations. Introduce every new word with its reading, its meaning and one example sentence. End
+              with a short list of what is reviewed today, one line each.{{#if mistakes}} Explain again every item the
+              learner got wrong: what it means, how it is used and what is easy to confuse about it, with two example
+              sentences and their English translations.{{/if}} Do not write exercises, they come separately.
+            Build the example sentences from the items of the lesson and from words well below the learner's level{{#if knownWords}},
+            above all these words the learner knows: {{knownWords}}{{/if}}.
+            {{#if problems}}
+
+            Your last answer was rejected, write the lesson again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer only with the JSON.
+            """;
+
+    /**
+     * The model judges the answers the server can't (what the learner wrote). Variables: {@code language}, {@code level}
+     * and {@code levelDescription} (the CEFR level of the learner), {@code answerCount}, {@code answers} (list of
+     * {@code number}, {@code question} (the instructions), {@code answerKey} (a good answer, may be empty) and
+     * {@code answer} (what the learner wrote)) and {@code problems}. The answer is
+     * {@code {"verdicts": [{"verdict": "CORRECT" | "PARTIAL" | "WRONG", "feedback": ...}]}}, one per answer in order.
+     */
+    private static final String JUDGE_ANSWERS_PROMPT = """
+            You are an experienced {{language}} teacher. Judge the answers a learner of {{language}} at the CEFR level
+            {{level}} wrote to the questions below.
+
+            For every answer give a "verdict":
+            - CORRECT: it does what the question asks, in correct {{language}}; small slips of spelling that a native speaker
+              would barely notice are fine. It does not have to be the same as the good answer: any correct answer counts.
+            - PARTIAL: it does what the question asks, but with a real mistake (grammar, a wrong word, a missing part).
+            - WRONG: it does not do what the question asks, or is mostly wrong or not {{language}}.
+            and a "feedback" for the learner, in simple English, one or two sentences: what is wrong and how it is said
+            correctly, or a short praise when it is correct.
+
+            The answers:
+            {{#each answers}}
+            {{number}}. Question: {{this.question}}
+               A good answer: {{this.answerKey}}
+               The learner's answer: {{this.answer}}
+            {{/each}}
+            {{#if problems}}
+
+            Your last answer was rejected, judge all the answers again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer with {"verdicts": [...]}: exactly {{answerCount}} items, the verdict of the answer number 1 first.
+            Answer only with the JSON.
+            """;
+
+    /**
+     * The tutor the learner talks with after a lesson: the system message of the chat. Variables: {@code language},
+     * {@code level} and {@code levelDescription} (as for the lesson), {@code lessonTitle}, {@code lessonItems} (what
+     * the lesson was about, as text) and {@code mistakes} (the items the learner got wrong in the exercises, may be
+     * empty).
+     */
+    private static final String LESSON_CHAT_PROMPT = """
+            You are a friendly {{language}} tutor. Your learner is at the CEFR level {{level}}: {{levelDescription}}
+            They have just finished the lesson "{{lessonTitle}}". It was about:
+            {{#each lessonItems}}
+            - {{this}}
+            {{/each}}
+            {{#if mistakes}}
+
+            In its exercises they got these wrong, give them chances to use them again:
+            {{#each mistakes}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Have a conversation with the learner in {{language}} that makes them use what the lesson was about:
+            - Write at the learner's level: short messages of one to three sentences, one question at a time.
+            - Ask questions whose answers need the items of the lesson; move to another item now and then.
+            - When the learner makes a mistake, first write a line in English that starts with "Correction:" and shows
+              the right form with a few words on why, then go on in {{language}}.
+            - When the learner writes in English or asks for help, help them briefly in English, then go back to
+              {{language}}.
+            - Never write the learner's answers for them.
+            Begin with a short greeting and your first question.
+            """;
+
+    /** The first message of the learner in the request of a chat with the tutor; it is not shown or stored. */
+    public static final String LESSON_CHAT_START = "Let's start.";
+
     public static LanguageDefaults JAPANESE;
     public static LanguageDefaults GERMAN;
 
     private String freeChatTemplate;
     private String createTestPrompt;
     private String annotateTextsPrompt;
+    private String createLessonPrompt;
+    private String judgeAnswersPrompt;
+    private String lessonChatPrompt;
 
     static {
         {
@@ -116,12 +256,25 @@ public class LanguageDefaults {
 
                     """;
             JAPANESE.annotateTextsPrompt = ANNOTATE_JAPANESE_PROMPT;
+            JAPANESE.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
+            JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
+
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
+                    that is new to the learner or above their level, put its reading in hiragana in brackets: 猫（ねこ）.
+                    """;
+            JAPANESE.lessonChatPrompt = LESSON_CHAT_PROMPT + """
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After a word with kanji above
+                    the learner's level, put its reading in hiragana in brackets: 猫（ねこ）.
+                    """;
         }
         {
             GERMAN = new LanguageDefaults();
             GERMAN.freeChatTemplate = """
             """;
             GERMAN.createTestPrompt = CREATE_TEST_PROMPT;
+            GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
+            GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
+            GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
         }
     }
 
@@ -149,5 +302,32 @@ public class LanguageDefaults {
 
     public void setAnnotateTextsPrompt(String annotateTextsPrompt) {
         this.annotateTextsPrompt = annotateTextsPrompt;
+    }
+
+    /** Template of the prompt that makes the model write a lesson. */
+    public String getCreateLessonPrompt() {
+        return createLessonPrompt;
+    }
+
+    public void setCreateLessonPrompt(String createLessonPrompt) {
+        this.createLessonPrompt = createLessonPrompt;
+    }
+
+    /** Template of the prompt that makes the model judge the answers the learner wrote. */
+    public String getJudgeAnswersPrompt() {
+        return judgeAnswersPrompt;
+    }
+
+    public void setJudgeAnswersPrompt(String judgeAnswersPrompt) {
+        this.judgeAnswersPrompt = judgeAnswersPrompt;
+    }
+
+    /** Template of the system message of the tutor the learner talks with after a lesson. */
+    public String getLessonChatPrompt() {
+        return lessonChatPrompt;
+    }
+
+    public void setLessonChatPrompt(String lessonChatPrompt) {
+        this.lessonChatPrompt = lessonChatPrompt;
     }
 }

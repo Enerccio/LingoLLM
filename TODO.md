@@ -9,7 +9,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       available. It needs the judging of them (server judging for the choices and word order, the
       model for `WritingQuestionHandler`) and the evaluation that sets `Language.userGrade`.
 - [ ] Free chat screen in the `Learning` tab (the inference layer, `stream` and function calls, is ready): a list of the chats of the selected profile
-- [ ] Prompts: `FreeChat.rootPrompt` and `prompt` are stored but unused; decide on templates (Handlebars as in
+      (without the chats of lessons, `Lesson.chat`; `LessonChatDialog` can serve as a start)
+- [ ] Prompts: `FreeChat.rootPrompt` (used by the lesson chats) and `prompt` (unused) are stored; decide on templates (Handlebars as in
       Marginalia?) and fill `LanguageDefaults.freeChatTemplate` for Japanese and German.
 - [ ] Language specific screens (`ui/lang/languages/*`): exercises, vocabulary, progress in
       `Language.languageSpecificData`.

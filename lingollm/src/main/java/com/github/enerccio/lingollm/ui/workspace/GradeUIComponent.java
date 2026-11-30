@@ -11,13 +11,10 @@ import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
-import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
-import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.llm.commons.loc.L;
@@ -26,7 +23,6 @@ import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import org.springframework.web.context.request.RequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.llm.commons.ui.dialogs.ListSelectDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestGenerationDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
@@ -47,7 +43,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
-import java.util.List;
 
 /**
  * The level of the language profile: the CEFR level the user says they have and their impressions (what they can and
@@ -67,12 +62,6 @@ public class GradeUIComponent implements LanguageUIComponent {
 
     @Autowired
     private LanguageService languageService;
-
-    @Autowired
-    private AIService aiService;
-
-    @Autowired
-    private SettingService settingService;
 
     @Autowired
     private TestService testService;
@@ -207,34 +196,11 @@ public class GradeUIComponent implements LanguageUIComponent {
             return;
         }
         try {
-            List<AI> models = aiService.findAllForUser();
-            if (models.isEmpty()) {
-                Notification.warning(loc.getValue(LL_L.MSG_GRADE_TEST_NO_MODEL));
-                return;
-            }
-            AI preferred = findDefaultModel(models);
-            if (preferred != null) {
-                generate(preferred);
-            } else if (models.size() == 1) {
-                generate(models.getFirst());
-            } else {
-                ListSelectDialog<AI> dialog = new ListSelectDialog<>(loc.getValue(LL_L.LABEL_TAKE_GRADE_TEST),
-                        loc.getValue(LL_L.LABEL_MODELS), AI::getName, this::generate);
-                dialog.create();
-                dialog.setItems(models);
-                dialog.open();
-            }
+            new ModelChooser().choose(loc.getValue(LL_L.LABEL_TAKE_GRADE_TEST), LL_L.MSG_GRADE_TEST_NO_MODEL,
+                    this::generate);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
-    }
-
-    /**
-     * The default model of the user, null when they have none or it is not among the models they can use.
-     */
-    private AI findDefaultModel(List<AI> models) throws Exception {
-        Long id = settingService.getOrCreate(UserSetting.class).getDefaultModel();
-        return id == null ? null : models.stream().filter(model -> id.equals(model.getId())).findFirst().orElse(null);
     }
 
     private void generate(AI ai) {

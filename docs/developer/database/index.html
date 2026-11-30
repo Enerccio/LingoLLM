@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849380236137">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849384498410">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849380236137" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849384498410" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849380236137" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849384498410" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849384498410" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -335,7 +335,7 @@ fails is rolled back and stops the startup.</p>
 <h2 id="migrations">Migrations</h2>
 <retype-table copy-text="| Version | File | Change |
 |---|---|---|
-| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points` and `daily_statistics`, each with its `&lt;table&gt;_SEQ` id table and the indexes of the lookups. |">
+| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics` and `lessons`, each with its `&lt;table&gt;_SEQ` id table and the indexes of the lookups. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -349,7 +349,7 @@ fails is rolled back and stops the startup.</p>
 <tr>
 <td>V1</td>
 <td><code translate="no" v-pre>V1__initial.sql</code></td>
-<td>The initial schema: first the platform&#x27;s tables (its <code translate="no" v-pre>V1__platform.sql</code> and the later platform migrations: <code translate="no" v-pre>users</code>, <code translate="no" v-pre>permissions</code>, <code translate="no" v-pre>settings</code>, <code translate="no" v-pre>ais</code>, <code translate="no" v-pre>usages</code>, <code translate="no" v-pre>resources</code>, ...), then LingoLLM&#x27;s: <code translate="no" v-pre>languages</code>, <code translate="no" v-pre>free_chats</code>, <code translate="no" v-pre>free_chat_messages</code>, the tables of the tests, <code translate="no" v-pre>glyphs</code>, <code translate="no" v-pre>words</code>, <code translate="no" v-pre>decks</code>, <code translate="no" v-pre>deck_cards</code>, <code translate="no" v-pre>grammar_points</code> and <code translate="no" v-pre>daily_statistics</code>, each with its <code translate="no" v-pre>&lt;table&gt;_SEQ</code> id table and the indexes of the lookups.</td>
+<td>The initial schema: first the platform&#x27;s tables (its <code translate="no" v-pre>V1__platform.sql</code> and the later platform migrations: <code translate="no" v-pre>users</code>, <code translate="no" v-pre>permissions</code>, <code translate="no" v-pre>settings</code>, <code translate="no" v-pre>ais</code>, <code translate="no" v-pre>usages</code>, <code translate="no" v-pre>resources</code>, ...), then LingoLLM&#x27;s: <code translate="no" v-pre>languages</code>, <code translate="no" v-pre>free_chats</code>, <code translate="no" v-pre>free_chat_messages</code>, the tables of the tests, <code translate="no" v-pre>glyphs</code>, <code translate="no" v-pre>words</code>, <code translate="no" v-pre>decks</code>, <code translate="no" v-pre>deck_cards</code>, <code translate="no" v-pre>grammar_points</code>, <code translate="no" v-pre>daily_statistics</code> and <code translate="no" v-pre>lessons</code>, each with its <code translate="no" v-pre>&lt;table&gt;_SEQ</code> id table and the indexes of the lookups.</td>
 </tr>
 </tbody>
 </table>
@@ -496,7 +496,9 @@ Hibernate only validates the schema and never creates them. Name them <code tran
 | `glyphs (userId, language_id, script, is_deleted, name)` | The stored glyphs of a script in a profile, by name (`GlyphService.withStored`, `burned`). |
 | `words (userId, language_id, is_deleted, name)` | The stored words of a profile, by name (`WordService.withStored`, `findByNames`). |
 | `daily_statistics (userId, language_id, is_deleted, day)` | The days of a profile (`StatisticsService`). |
+| `lessons (userId, language_id, is_deleted, day)` | The lessons of a profile, today's (`LessonService`). |
 | `grammar_points (userId, language_id, is_deleted, name)` | The grammar points of a profile, by pattern (`GrammarService.findByName`). |
+| `glyphs`, `words`, `grammar_points (userId, language_id, is_deleted, nextReview)` | The items due for a review (`SrsService.findDue`). |
 | `decks (userId, language_id, is_deleted)` | The decks of a profile. |
 | `deck_cards (parentDeck_id, ordinal)`, `deck_cards (userId, language_id, is_deleted)` | The cards of a deck in order; the counts of the decks of a profile. |
 | `free_chat_messages (parentChat_id, creation)`, `free_chat_messages (parent_id)` | Messages of a chat in order, children of a message. |
@@ -536,8 +538,16 @@ Hibernate only validates the schema and never creates them. Name them <code tran
 <td>The days of a profile (<code translate="no" v-pre>StatisticsService</code>).</td>
 </tr>
 <tr>
+<td><code translate="no" v-pre>lessons (userId, language_id, is_deleted, day)</code></td>
+<td>The lessons of a profile, today&#x27;s (<code translate="no" v-pre>LessonService</code>).</td>
+</tr>
+<tr>
 <td><code translate="no" v-pre>grammar_points (userId, language_id, is_deleted, name)</code></td>
 <td>The grammar points of a profile, by pattern (<code translate="no" v-pre>GrammarService.findByName</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>glyphs</code>, <code translate="no" v-pre>words</code>, <code translate="no" v-pre>grammar_points (userId, language_id, is_deleted, nextReview)</code></td>
+<td>The items due for a review (<code translate="no" v-pre>SrsService.findDue</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>decks (userId, language_id, is_deleted)</code></td>

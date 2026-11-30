@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -69,6 +70,16 @@ public interface LanguageDefinitionService {
      */
     CancellationToken createTest(Language language, AI ai, String name, List<TestQuestionRequest> requests,
                                  TestCallback callback) throws Exception;
+
+    /**
+     * {@link #createTest(Language, AI, String, List, TestCallback)} for a test of the type, with instructions for the
+     * model about the test as a whole (what it is for, which words to use), added to the prompt as
+     * {@code instructions}.
+     *
+     * @param instructions English text for the model, null for none
+     */
+    CancellationToken createTest(Language language, AI ai, String name, TestType type, List<TestQuestionRequest> requests,
+                                 String instructions, TestCallback callback) throws Exception;
 
     interface TestCallback {
 

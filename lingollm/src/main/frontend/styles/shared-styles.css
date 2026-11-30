@@ -292,3 +292,28 @@
     flex-wrap: wrap;
     width: 100%;
 }
+
+/* The chat with the tutor after a lesson: the learner's messages at the right, the tutor's at the left */
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-xs);
+}
+
+.chat-message {
+    max-width: 85%;
+    padding: var(--lumo-space-xs) var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-l);
+    box-sizing: border-box;
+}
+
+.chat-message-learner {
+    align-self: flex-end;
+    background: var(--lumo-primary-color-10pct);
+}
+
+.chat-message-tutor {
+    align-self: flex-start;
+    background: var(--lumo-contrast-5pct);
+}

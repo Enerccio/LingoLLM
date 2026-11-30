@@ -1,18 +1,27 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
-import com.github.enerccio.lingollm.domain.repository.LanguageBoundRepository;
+import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.repository.SrsRepository;
+import com.github.enerccio.lingollm.domain.service.SrsService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
 
 /**
  * Base of the services of what the learner practises with SRS levels (glyphs, words, grammar points): a save whose
  * level changed is counted in the statistics of the day ({@link StatisticsService#recordSrsChange}), whichever way it
- * was saved (the dialog, a mass change, a synchronization).
+ * was saved (the dialog, a mass change, a synchronization, a review). The reviews use the clock of the statistics.
  */
-public abstract class SrsServiceImpl<T extends SrsEntity, R extends LanguageBoundRepository<T>>
-        extends LanguageBoundServiceImpl<T, R> {
+public abstract class SrsServiceImpl<T extends SrsEntity, R extends SrsRepository<T>>
+        extends LanguageBoundServiceImpl<T, R> implements SrsService<T, R> {
 
     @Autowired
     private StatisticsService statisticsService;
@@ -28,6 +37,38 @@ public abstract class SrsServiceImpl<T extends SrsEntity, R extends LanguageBoun
             statisticsService.recordSrsChange(saved);
         }
         return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<T> findDue(Language language, Date by, int limit) throws Exception {
+        if (language == null || language.getId() == null) {
+            return List.of();
+        }
+        return getRepository().findDue(currentUser, language, by, limit);
+    }
+
+    @Override
+    @CommonTx
+    public T review(Language language, T item, boolean correct) throws Exception {
+        T target = item.getId() != null ? find(item.getId()) : item;
+        if (target == null) {
+            throw new IllegalArgumentException("The item to review no longer exists");
+        }
+        if (target.getLanguage() == null) {
+            target.setLanguage(language);
+        }
+        Instant now = now();
+        SrsLevel level = correct ? target.getSrsLevel().next() : target.getSrsLevel().afterMiss();
+        Duration interval = level.getInterval();
+        target.setSrsLevel(level);
+        target.setLastReviewed(Date.from(now));
+        target.setNextReview(interval == null ? null : Date.from(now.plus(interval)));
+        return save(target);
+    }
+
+    private Instant now() {
+        return statisticsService.getClock().instant();
     }
 
 }

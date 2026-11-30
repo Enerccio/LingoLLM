@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class JpaWordRepository extends JpaLanguageBoundRepository<Word> implements WordRepository {
+public class JpaWordRepository extends JpaSrsRepository<Word> implements WordRepository {
 
     private static final String WHERE = " e WHERE e.deleted = false AND e.owner.id = :owner AND e.language.id = :language";
 

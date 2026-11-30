@@ -41,11 +41,11 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `LessonChatDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -176,7 +176,7 @@ them through `getGlyphScripts()`, `getDefaultGlyphs(script)` and `getDefaultWord
 
 ### The grade test and the test dialog
 
-`GradeUIComponent.takeGradeTest()` picks the AI (`UserSetting.defaultModel` if the user can use it, the only AI, or a
+`GradeUIComponent.takeGradeTest()` picks the AI with `ModelChooser` (`UserSetting.defaultModel` if the user can use it, the only AI, or a
 `ListSelectDialog`), then `generate`: it opens the modal `TestGenerationDialog` (it blocks the rest of the UI; a progress
 bar, "written / left" and **Stop Generation**) and calls `LanguageDefinitionService.createGaugeTest` (one request
 for the whole test; `TestCallback.onProgress(done, total)` counts questions, 0 at the start and all when they are accepted, and moves the bar; the definition comes
@@ -250,6 +250,41 @@ none. A click on a row, or the button, opens `GrammarDialog` (package `ui.dialog
 profile through `GrammarService.isDuplicate`; the field shows the error), reading, meaning, CEFR level, SRS level,
 explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
 asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved).
+
+### The Lessons tab
+
+`LanguageUIBase.createComponents()` adds `LessonsComponent` for every language, after the Level tab. A box
+(`SUBTLE_BOX`) shows today's lesson: **Write today's lesson** while there is none, else its title, **Open**, and once it
+is finished **Extra lesson**, and when `LessonService.findMistakes` has some, their number and **Practise my mistakes**
+(`createMistakesLesson`); below, a `Grid` of `LessonService.findNewestFirst` (day, kind, title, finished), a click
+opens the lesson. Writing picks the model with `ModelChooser` (the default model, the only one or a `ListSelectDialog`;
+the grade test uses it too), then calls `LessonGenerationService.createLesson` with `getDefaultWords()` of the language
+and shows a `TestGenerationDialog` titled **Writing the lesson** (`setStatus` while the explanation is written, then the
+progress of the exercises); the callbacks go through `ui.access` and a generation number as for the grade test, and a
+lesson that arrives after **Stop Generation** is deleted. `NothingToLearnException` becomes a warning. The three ways of
+writing (`createLesson`, `createPractice` from the dialog, `createMistakesLesson`) share this through a small `Writer`
+interface.
+
+`LessonDialog` shows the explanation (Vaadin `Markdown`), the items with a **New** / **Review** badge (`srs-badge`), and
+**Start the exercises** / **Continue the exercises** (the newest `TestResult` of the lesson's test while it is unfinished,
+else `TestResultService.start`), which opens a `TestDialog`. Its `onFinish` judges the attempt: when
+`TestJudgingService.needsModel` the model is chosen with `ModelChooser` and a `TestGenerationDialog` titled **Judging the
+answers** shows the request (Stop cancels it), else it is judged at once; the callback runs directly when the thread
+holds the session, through `ui.access` otherwise. The judged questions go to `LessonService.complete`, and the dialog
+shows the items with **Right** / **Wrong** and the levels before and after, the score and the model's feedback. A lesson
+whose newest attempt is finished but not judged (the judging failed or was stopped) shows **Judge the answers**. A
+finished lesson shows **Repeat the exercises** (a new `TestResult`; once judged, `complete` leaves the finished lesson
+alone and the dialog shows the score as *Attempt n*) and **New exercises** (closes the dialog and calls the
+`onPractise` consumer, `LessonsComponent.writePractice`). For a kind that doesn't `movesSrs()` the dialog says it is
+practice and shows only **Right** / **Wrong**.
+
+**Talk about it** (finished lessons) chooses the model with `ModelChooser` and opens `LessonChatDialog`: the messages
+in a `Scroller` (`chat-messages`; each a `chat-message` bubble, `chat-message-learner` at the right as plain text,
+`chat-message-tutor` at the left as `Markdown`), a status line while the tutor writes, and a `TextArea` with **Send**
+(Ctrl+Enter). It calls `LessonChatService.reply`: with no text when it opens on a chat whose last word isn't the
+tutor's (the tutor begins, or answers a message whose answer failed), the chunks go to `Markdown.appendContent` of a
+new bubble (through `ui.access`, or directly when the thread holds the session), `onReply` sets the saved text, and a
+failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the answer.
 
 ### The Statistics tab
 

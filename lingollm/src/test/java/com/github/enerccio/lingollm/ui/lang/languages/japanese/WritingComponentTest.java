@@ -101,12 +101,15 @@ class WritingComponentTest extends LingoLLMTestBase {
         japanese.setLanguage(language);
         WritingComponent writing = new WritingComponent(japanese);
         Set<String> chosen = Joyo.getInstance().all().stream().limit(3).map(KanjiDef::kanji).collect(Collectors.toSet());
-        UI.setCurrent(new UI());
+        // the variable keeps the UI, the current UI is only weakly referenced
+        UI ui = new UI();
+        UI.setCurrent(ui);
         try {
             writing.create();
             writing.massChange(2, card -> chosen.contains(card.getGlyph().getName()), SrsLevel.GURU_1);
         } finally {
             UI.setCurrent(null);
+            java.lang.ref.Reference.reachabilityFence(ui);
         }
 
         // the two defaults are stored with the level now, the stored one keeps what else it had

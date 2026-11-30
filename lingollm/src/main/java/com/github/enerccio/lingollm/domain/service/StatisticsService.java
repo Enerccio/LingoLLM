@@ -5,6 +5,7 @@ import com.github.enerccio.lingollm.domain.model.impl.DailyStatistic;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.DailyStatisticRepository;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -18,6 +19,9 @@ public interface StatisticsService extends LanguageBoundService<DailyStatistic, 
 
     /** The day as the statistics count it now. */
     LocalDate today();
+
+    /** The clock of the learning side: the days of the statistics and the times of the SRS reviews. */
+    Clock getClock();
 
     /** Counts a login (a session that opened the profile) today. */
     void recordLogin(Language language) throws Exception;

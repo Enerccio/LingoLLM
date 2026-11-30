@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 
 import com.github.enerccio.lingollm.domain.model.impl.Test;
@@ -121,6 +123,27 @@ public class MultipleChoiceHandler<D extends MultipleChoiceData> extends TestQue
      */
     protected Component renderPassage(D data) {
         return null;
+    }
+
+    /**
+     * Right when exactly the correct choices are chosen, partly right when some correct ones are among them, else
+     * wrong.
+     */
+    @Override
+    public TestVerdict judge(String answer) {
+        Set<Integer> chosen = new TreeSet<>();
+        try {
+            for (JsonElement index : JsonParser.parseString(answer).getAsJsonArray()) {
+                chosen.add(index.getAsInt());
+            }
+        } catch (RuntimeException e) {
+            return TestVerdict.WRONG;
+        }
+        Set<Integer> correct = new TreeSet<>(getTestData(getType()).getCorrectAnswers());
+        if (chosen.equals(correct)) {
+            return TestVerdict.CORRECT;
+        }
+        return chosen.stream().anyMatch(correct::contains) ? TestVerdict.PARTIAL : TestVerdict.WRONG;
     }
 
     /**

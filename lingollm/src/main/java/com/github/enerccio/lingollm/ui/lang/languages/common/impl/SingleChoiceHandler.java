@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 
 import com.github.enerccio.lingollm.domain.model.impl.Test;
@@ -99,6 +101,17 @@ public class SingleChoiceHandler<D extends SingleChoiceData> extends TestQuestio
      */
     protected Component renderPassage(D data) {
         return null;
+    }
+
+    /** Right when the chosen index is the correct one. */
+    @Override
+    public TestVerdict judge(String answer) {
+        try {
+            return Integer.parseInt(answer.strip()) == getTestData(getType()).getCorrectAnswer()
+                    ? TestVerdict.CORRECT : TestVerdict.WRONG;
+        } catch (NumberFormatException e) {
+            return TestVerdict.WRONG;
+        }
     }
 
     /**

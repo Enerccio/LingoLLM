@@ -7,7 +7,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 
-public class JpaGrammarRepository extends JpaLanguageBoundRepository<Grammar> implements GrammarRepository {
+public class JpaGrammarRepository extends JpaSrsRepository<Grammar> implements GrammarRepository {
 
     @Override
     protected Class<Grammar> getEntityClass() {

@@ -23,4 +23,22 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
      */
     String getAnnotateTextsPrompt(Language language);
 
+    /**
+     * The template of the prompt that makes the model write a lesson ({@code LanguageDefaults.getCreateLessonPrompt}),
+     * same rules as {@link #getCreateTestPrompt}.
+     */
+    String getCreateLessonPrompt(Language language);
+
+    /**
+     * The template of the prompt that makes the model judge the answers the learner wrote
+     * ({@code LanguageDefaults.getJudgeAnswersPrompt}), same rules as {@link #getCreateTestPrompt}.
+     */
+    String getJudgeAnswersPrompt(Language language);
+
+    /**
+     * The template of the system message of the tutor after a lesson ({@code LanguageDefaults.getLessonChatPrompt}),
+     * same rules as {@link #getCreateTestPrompt}.
+     */
+    String getLessonChatPrompt(Language language);
+
 }

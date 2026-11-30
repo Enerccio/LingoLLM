@@ -2,6 +2,8 @@ package com.github.enerccio.lingollm.domain.collections;
 
 import com.github.enerccio.lingollm.loc.LL_L;
 
+import java.time.Duration;
+
 /**
  * How well a learner knows a glyph, as a spaced repetition system (SRS) counts it: the stages of WaniKani, so its levels
  * can be taken over as they are. {@link #NONE} is not learned yet (WaniKani: locked or waiting in the lessons), then
@@ -42,6 +44,39 @@ public enum SrsLevel {
 
     public boolean isBurned() {
         return this == BURNED;
+    }
+
+    /**
+     * How long after a review at this level the item is due again, as WaniKani waits (4 hours at
+     * {@link #APPRENTICE_1} up to 4 months at {@link #ENLIGHTENED}); {@code null} for {@link #NONE} (not learned) and
+     * {@link #BURNED} (no longer reviewed).
+     */
+    public Duration getInterval() {
+        return switch (this) {
+            case NONE, BURNED -> null;
+            case APPRENTICE_1 -> Duration.ofHours(4);
+            case APPRENTICE_2 -> Duration.ofHours(8);
+            case APPRENTICE_3 -> Duration.ofDays(1);
+            case APPRENTICE_4 -> Duration.ofDays(2);
+            case GURU_1 -> Duration.ofDays(7);
+            case GURU_2 -> Duration.ofDays(14);
+            case MASTER -> Duration.ofDays(30);
+            case ENLIGHTENED -> Duration.ofDays(120);
+        };
+    }
+
+    /** The level after a right answer: one stage up ({@link #NONE} starts at {@link #APPRENTICE_1}). */
+    public SrsLevel next() {
+        return this == BURNED ? BURNED : ofStage(stage + 1);
+    }
+
+    /**
+     * The level after a wrong answer, as WaniKani drops it: an apprentice level one stage, guru and above two stages,
+     * never below {@link #APPRENTICE_1}.
+     */
+    public SrsLevel afterMiss() {
+        int drop = stage >= GURU_1.stage ? 2 : 1;
+        return ofStage(Math.max(APPRENTICE_1.stage, stage - drop));
     }
 
     /** The key of the name of the level on the screen. */

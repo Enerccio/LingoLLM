@@ -13,7 +13,7 @@ import java.util.List;
  * and a {@link Word} is stored only when it differs from that default, so the service merges the stored ones into the
  * defaults a caller gives it ({@link #withStored}). A word is its name with its reading ({@link Word#getKey()}).
  */
-public interface WordService extends LanguageBoundService<Word, WordRepository> {
+public interface WordService extends SrsService<Word, WordRepository> {
 
     /**
      * The words as the learner has them: every default (unsaved, {@link Word#isStored()} false) is replaced by the

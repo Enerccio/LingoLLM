@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.lang.languages.common.impl;
 
+import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 
@@ -111,6 +113,28 @@ public class WordOrderQuestionHandler extends TestQuestionHandler<WordOrderQuest
         if (data.getSegments().stream().anyMatch(s -> s == null || s.getRawString().isBlank())) {
             throw new IllegalArgumentException("A segment can't be empty");
         }
+    }
+
+    /**
+     * Right when the segments the learner placed make the sentence (compared as text: two segments that read the same
+     * may be swapped).
+     */
+    @Override
+    public TestVerdict judge(String answer) {
+        List<LanguageString> correct = getTestData(getType()).getSegments();
+        if (correct == null) {
+            return TestVerdict.WRONG;
+        }
+        List<String> order = new ArrayList<>();
+        try {
+            for (JsonElement index : JsonParser.parseString(answer).getAsJsonArray()) {
+                order.add(correct.get(index.getAsInt()).getRawString());
+            }
+        } catch (RuntimeException e) {
+            return TestVerdict.WRONG;
+        }
+        List<String> expected = correct.stream().map(LanguageString::getRawString).toList();
+        return order.equals(expected) ? TestVerdict.CORRECT : TestVerdict.WRONG;
     }
 
     /**

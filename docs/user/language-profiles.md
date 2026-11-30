@@ -48,6 +48,35 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   **Take Grade Test** is replaced by **Continue Grade Test**, which opens the test again at the first question you have not
   answered, with your earlier answers filled in, and **Discard Grade Test**, which deletes the test and your answers so
   you can start a new one. Judging the answers and setting your level from them is not available yet.
+- **Lessons** - lessons the model writes for you. **Write today's lesson** chooses what the lesson is about from what
+  you study: up to two grammar points and five words you have not learned yet (the easiest first; for Japanese the words
+  of the JLPT lists), up to ten words, characters and grammar points whose review is due today, and some words you
+  already know well, which the model uses to build its sentences. The model then writes the lesson, an explanation of the
+  new grammar and words with examples, and its exercises (two for a new grammar point, one for each new word and review),
+  which takes a minute or two; a window shows the progress and **Stop Generation** cancels it. If there is nothing new
+  and nothing due, you are told so. The lesson opens in a window: the explanation, what the lesson is about (**New** and
+  **Review**), and **Start the exercises**, which opens them like the grade test (your answers are saved as you go;
+  **Continue the exercises** goes on where you left). When you finish the exercises your answers are judged: the
+  choices and the word orders at once, what you wrote by the model (a window shows it; it gives a short feedback on
+  each). Then the lesson is finished and counted in the statistics, and every item of the lesson moves its SRS level:
+  one stage up when none of your answers about it was wrong (a partly right one counts as right), down when one was (an
+  apprentice level one stage, guru and above two, as WaniKani does), and its next review is set by the new level (4
+  hours at Apprentice 1 up to 4 months at Enlightened). A new item starts at Apprentice 1 either way. The lesson window
+  then shows the score, **Right** or **Wrong** with the level before and after for every item, and the feedback. If
+  the judging fails, **Judge the answers** tries again. Levels you set by hand, by **Mass change** or by WaniKani are
+  not scheduled: such an item comes up for review only after a lesson has reviewed it. Once today's lesson is finished,
+  **Extra lesson** writes another one. A finished lesson can be practised again: **Repeat the exercises** gives you
+  the same exercises once more (judged and scored, the window then shows the score of the newest attempt), **New
+  exercises** has the model write new exercises for the same items, with the same explanation, as a lesson of the kind
+  *Practice*. When you answered something wrong in the lessons of the last 14 days, the tab says how many items and
+  **Practise my mistakes** writes a lesson of the kind *Mistakes* that explains them again, with exercises for each.
+  An item you then get right is no longer counted as a mistake. Practice never changes SRS levels (the lesson window
+  says so and shows only **Right** or **Wrong**), so you can't push an item up by practising it before its review is
+  due; it still counts as a lesson in the statistics. **Talk about it** (on a finished lesson) opens a chat with a
+  tutor, the model you choose: it greets you and asks questions in the language, at your level, that make you use what
+  the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
+  *Correction:* line in English; you may also write in English or ask for help. Its answer appears as it is written;
+  **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
 - **Free chat** - not available yet.
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
@@ -55,7 +84,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.
 - **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
   active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
-  the logins, the lessons you finished (lessons are still to come) and the **SRS changes**, then the active days
+  the logins, the lessons you finished and the **SRS changes**, then the active days
   newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
   page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
   **Mass change** or by a WaniKani synchronization; the days split them into words, each script (for Japanese
@@ -98,4 +127,4 @@ A profile that has no level yet shows only the **Level** tab; the other tabs unl
 
 The language screens are still being built. The data model for **free chats** exists - a conversation is a tree of
 messages, and attachments are links to your [resources](resources.md) that survive the deletion of the resource - but
-there is no chat screen yet.
+the only chat screen so far is the chat with the tutor after a lesson (**Talk about it** in the **Lessons** tab).
