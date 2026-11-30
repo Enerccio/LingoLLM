@@ -224,20 +224,22 @@ name for the kind (`getLlmTypeName()`, the simple class name). `TestDefinitionSc
 of the questions; groups are not part of the schema yet.
 
 `Test.reasoning` (extended attribute) keeps what the model reasoned while it wrote the test, for debugging or a curious
-user. `BaseLanguageDefinitionService.createTest` writes a test in phases and `createGaugeTest` is the level gauging test
+user. `BaseLanguageDefinitionService.createTest` writes a test and `createGaugeTest` is the level gauging test
 (`gaugeQuestionRequests`: 6 reading and 15 other questions, subclasses add more through `questionsBetweenSections` /
 `questionsAtEnd`). Every `TestQuestionRequest` has a kind and a CEFR `level` (spread evenly over A1-C2 in a section by
-`spreadLevels`). The requests are grouped by their kind and cut into batches of at most three of one kind (the schema has no choice between kinds, and the questions keep their places); for each batch the generic prompt of `LanguageDefaults`
+`spreadLevels`). The whole test is one request, so the model sees it at once (different topics, rising levels) and the
+instructions are sent once: the generic prompt of `LanguageDefaults`
 (`getCreateTestPrompt`) is rendered with `TemplateService.processTemplate` (Handlebars; `` the description each handler gives of its kind, `` is the JSON list
-of the batch, `` the questions written so far, `` what was wrong with the last answer), and
-the platform's `InferenceService.stream` is called with the schema of the kinds in the batch and exactly three items. The answer is
-checked (schema, the kind and order asked for, `setLlmData` of the handler, the rules of the language); a batch that fails
-is asked again up to `MAX_ATTEMPTS` times, then the test fails. A language whose texts need more than the plain text
-(Japanese: furigana) has a second pass: after a batch is accepted, the texts that `needsAnnotation` go to the model with the
+of the requests, `` what was wrong with the last answer), and
+the platform's `InferenceService.stream` is called with the schema of the kinds of the test (a `oneOf` when there are
+several) and exactly as many items as requests. The answer is
+checked (schema, the kind and order asked for, `setLlmData` of the handler, the rules of the language); an answer that fails
+is asked for again up to `MAX_ATTEMPTS` times, then the test fails. A language whose texts need more than the plain text
+(Japanese: furigana) has a second pass: after the questions are accepted, the texts that `needsAnnotation` go to the model with the
 prompt `LanguageDefaults.getAnnotateTextsPrompt` and the schema `annotatedTextSchema` (Japanese: every text again in
 kana, `{"reading": "..."}`, with only the kanji replaced by their reading), `readAnnotatedText` checks them (Japanese:
 `KanaAlignment` lines the reading up with the text, everything that is not a kanji is an anchor, and every run of kanji
-gets the kana between its anchors as furigana; the `wholeWords`, the `targetKanji` of the questions, are one run each) and puts the metadata into the texts, and only then the next batch is asked for. When all batches are accepted they are saved as a `Test`,
+gets the kana between its anchors as furigana; the `wholeWords`, the `targetKanji` of the questions, are one run each) and puts the metadata into the texts. Then the questions are saved as a `Test`,
 one `TestQuestionGroup` and the `TestQuestion`s; a failed or cancelled generation saves nothing.
 
 `findByTest` / `findByTestResult` of the services list the children (they refuse a parent of another user). The deletes cascade

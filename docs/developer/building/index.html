@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849309840033">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849358911478">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849309840033" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849358911478" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849358911478" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849309840033" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849358911478" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849358911478" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -512,6 +512,16 @@ must not be deployed).</p>
 <p>Load the JAR in <em>Admin → Extensions</em> of your running instance, or copy it into <code translate="no" v-pre>.lingollm/extensions</code> of your
 development home before starting. Rebuild an extension whenever you change classes it uses. See
 <a href="../plugins/">Plugin development</a>.</p>
+<p><code translate="no" v-pre>install-extensions.sh</code> in the root does both for a development server (Linux and macOS, JDK 25+ in <code translate="no" v-pre>JAVA_HOME</code>): it
+installs the platform of the submodule into <code translate="no" v-pre>~/.m2</code>, builds the extensions clean (so they are always woven) and copies
+their JARs into the extensions folder, replacing only older JARs of the same extensions. Restart the server afterwards.</p>
+<div id="building-the-extensions-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">./install-extensions.sh                    # the model providers: anthropic, google-genai, grok
+./install-extensions.sh gemma4toolsfix     # the named ones (folder names of the submodule)
+./install-extensions.sh --all              # every extension of the submodule
+LINGOLLM_EXTENSIONS=/path/to/dev-home/.lingollm/extensions ./install-extensions.sh   # another development home</code></pre>
+</doc-codeblock></div>
+<p>The folder is <code translate="no" v-pre>$LINGOLLM_EXTENSIONS</code>, else <code translate="no" v-pre>~/.lingollm/extensions</code>.</p>
 <h2 id="database-schema-changes">Database schema changes</h2>
 <p>The schema (the platform&#x27;s tables and LingoLLM&#x27;s) is created by Flyway from <code translate="no" v-pre>src/main/resources/migration/V1__initial.sql</code>; Hibernate only
 validates it (<code translate="no" v-pre>hibernate.hbm2ddl.auto=validate</code>), so an entity change without a migration makes the application fail

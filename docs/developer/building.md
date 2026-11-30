@@ -261,6 +261,19 @@ Load the JAR in *Admin → Extensions* of your running instance, or copy it into
 development home before starting. Rebuild an extension whenever you change classes it uses. See
 [Plugin development](plugins/index.md).
 
+`install-extensions.sh` in the root does both for a development server (Linux and macOS, JDK 25+ in `JAVA_HOME`): it
+installs the platform of the submodule into `~/.m2`, builds the extensions clean (so they are always woven) and copies
+their JARs into the extensions folder, replacing only older JARs of the same extensions. Restart the server afterwards.
+
+```sh
+./install-extensions.sh                    # the model providers: anthropic, google-genai, grok
+./install-extensions.sh gemma4toolsfix     # the named ones (folder names of the submodule)
+./install-extensions.sh --all              # every extension of the submodule
+LINGOLLM_EXTENSIONS=/path/to/dev-home/.lingollm/extensions ./install-extensions.sh   # another development home
+```
+
+The folder is `$LINGOLLM_EXTENSIONS`, else `~/.lingollm/extensions`.
+
 ## Database schema changes
 
 The schema (the platform's tables and LingoLLM's) is created by Flyway from `src/main/resources/migration/V1__initial.sql`; Hibernate only

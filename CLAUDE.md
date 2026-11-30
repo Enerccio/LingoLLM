@@ -27,6 +27,7 @@ mvn test -Dtest='*CrudTest'                   # pattern
 export MAVEN_OPTS="-Duser.home=/path/to/dev-home -Dmaven.repo.local=$HOME/.m2/repository"
 mvn -DskipTests jetty:run    # dev mode at http://localhost:8080/
 docker compose up --build    # from repo root (builds the platform from the submodule); data in ./data
+./install-extensions.sh      # from repo root: build the provider extensions into ~/.lingollm/extensions (--all, names; $LINGOLLM_EXTENSIONS)
 ```
 
 Use a separate `-Duser.home` for dev runs: data lives in `~/.lingollm` (also the desktop app's folder). Note `user.home` also moves Maven's repo; add `-Dmaven.repo.local=$HOME/.m2/repository`.
