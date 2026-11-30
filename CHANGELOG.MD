@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 First development version, built on the platform [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons)
-1.0.0 (split out of [Marginalia](https://github.com/Enerccio/Marginalia), git submodule `llm-vaadin-commons`); the
+1.1.0 (split out of [Marginalia](https://github.com/Enerccio/Marginalia), git submodule `llm-vaadin-commons`); the
 database starts at `V1`.
 
 ### Added
