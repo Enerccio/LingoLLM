@@ -17,9 +17,8 @@ public class LanguageDefaults {
      * asked for, in order: the type and the CEFR {@code level} of each), {@code kinds} (the kinds of the questions asked for,
      * each with the {@code name} the model writes as the type and the {@code description} the handler of the kind gives,
      * see {@code TestQuestionHandler.getLlmDescription}; a template writes it {@code {{this.description}}}, a plain
-     * {@code {{description}}} is the platform's macro), {@code previous} (the questions of the test
-     * written so far, one line each, empty for the first request) and {@code problems} (what was wrong with the last
-     * answer when the same questions are asked again, empty otherwise).
+     * {@code {{description}}} is the platform's macro) and {@code problems} (what was wrong with the last answer when
+     * the questions are asked again, empty otherwise). The whole test is asked for in one request.
      * <p>
      * The prompt is not about any kind of test: what the test is for is in the questions asked.
      */
@@ -40,17 +39,12 @@ public class LanguageDefaults {
 
             {{languageStringRules}}
 
-            The kind of question:
+            The kinds of questions:
             {{#each kinds}}
             - {{name}}: {{this.description}}
             {{/each}}
-            {{#if previous}}
 
-            The test has these questions already, write different ones (other topics, other words):
-            {{#each previous}}
-            - {{this}}
-            {{/each}}
-            {{/if}}
+            The questions make one test: give them different topics and words.
 
             The questions to write:
             {{questions}}

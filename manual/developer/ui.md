@@ -176,8 +176,8 @@ place to add exercises. To add a language: a constant in `Languages` (flag from 
 
 `GradeUIComponent.takeGradeTest()` picks the AI (`UserSetting.defaultModel` if the user can use it, the only AI, or a
 `ListSelectDialog`), then `generate`: it opens the modal `TestGenerationDialog` (it blocks the rest of the UI; a progress
-bar, "written / left" and **Stop Generation**) and calls `LanguageDefinitionService.createGaugeTest` (written batch by
-batch; `TestCallback.onProgress(done, total)` counts questions, first with 0, and moves the bar; the definition comes
+bar, "written / left" and **Stop Generation**) and calls `LanguageDefinitionService.createGaugeTest` (one request
+for the whole test; `TestCallback.onProgress(done, total)` counts questions, 0 at the start and all when they are accepted, and moves the bar; the definition comes
 from `LanguageUIBase.getDefinition()`). The callbacks run on a thread of the inference, so they go through `ui.access`
 inside `InRequestScope`; a generation number makes the answer of a stopped generation harmless (a test that arrives after
 the stop is deleted).

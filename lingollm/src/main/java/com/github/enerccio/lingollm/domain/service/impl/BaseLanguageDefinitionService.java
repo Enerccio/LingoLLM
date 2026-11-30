@@ -64,7 +64,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -75,11 +74,10 @@ import java.util.Set;
  * Base of the definitions of the languages: keeps the language and holds what all of them share, above all the
  * writing of tests by the model.
  * <p>
- * A test is written in phases: the questions asked for are grouped by their kind and cut into batches of at most
- * {@value #BATCH_SIZE} of one kind, and the model writes one batch at a time, so a weaker model has a short answer to get
- * right and a schema of one kind (a schema that offers several is not kept apart by every provider). Every question asked for has the CEFR
- * level it is written for. A batch that is not what was asked is asked again (with what was wrong), up to
- * {@value #MAX_ATTEMPTS} times; the accepted batches are stitched into one test at the end.
+ * The model writes a whole test in one request: every question asked for, of all the kinds, each with the CEFR level it
+ * is written for, so that it sees the test at once (the topics differ, the levels rise) and the instructions are sent
+ * once. An answer that is not what was asked is asked for again (with what was wrong), up to {@value #MAX_ATTEMPTS}
+ * times; the language's second pass over the texts (Japanese: furigana) follows, then the test is saved.
  * <p>
  * The level gauging test has {@value #READING_QUESTIONS} questions about a text ({@link #SECTION_READING}) and
  * {@value #OTHER_QUESTIONS} others ({@link #SECTION_OTHER}), all in one group, the levels of each section spread evenly
@@ -97,15 +95,10 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
     public static final String SECTION_OTHER = "other";
     public static final int READING_QUESTIONS = 6;
     public static final int OTHER_QUESTIONS = 15;
-    /** How many questions the model writes in one request. */
-    public static final int BATCH_SIZE = 3;
     /** The list of the texts in the answer of the second pass. */
     private static final String TEXTS = "texts";
-    /** How many times the model is asked for the same batch before the test fails. */
+    /** How many times the model is asked for the questions (and for the second pass) before the test fails. */
     public static final int MAX_ATTEMPTS = 3;
-
-    /** The longest text of a written question repeated to the model in the next requests. */
-    private static final int SUMMARY_LENGTH = 100;
 
     private final Languages language;
 
@@ -230,13 +223,14 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
 
         TestGeneration generation = new TestGeneration(profile, ai, name, type, requests, kinds, callback);
         callback.onProgress(0, requests.size());
-        generation.sendBatch();
+        generation.sendQuestions();
         return generation.token;
     }
 
     /**
-     * The writing of a test, batch after batch. The first request is sent by the thread that starts it, the next ones
-     * by the thread the previous answer came on, in the request scope of the user who started it.
+     * The writing of a test: the questions, then the second pass over their texts. The first request is sent by the
+     * thread that starts it, the next ones by the thread the previous answer came on, in the request scope of the user
+     * who started it.
      */
     private final class TestGeneration {
         final Language profile;
@@ -248,17 +242,11 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         final TestCallback callback;
         // the answer is handled on a thread of the inference, which does not know who started it
         final RequestAttributes attributes = ThreadCopyRequestAttributes.create();
-        final List<List<TestQuestionRequest>> batches = new ArrayList<>();
         final CancellationToken token = new CancellationToken();
-        // the accepted questions at the place of their requests, null for the ones not written yet
-        final JsonObject[] slots;
-        int done;
-        final List<String> reasoning = new ArrayList<>();
 
-        int batch;
         int attempt;
         List<String> problems = List.of();
-        // the second pass over the texts of the batch
+        // the second pass over the texts of the questions
         int annotationAttempt;
         List<String> annotationProblems = List.of();
         volatile CancellationToken current;
@@ -272,16 +260,6 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             this.requests = requests;
             this.kinds = kinds;
             this.callback = callback;
-            slots = new JsonObject[requests.size()];
-            // a batch is of one kind: a schema that offers several kinds at once is not kept apart by every provider (the
-            // model writes the body of one of them for all), and a schema of one kind is easier for any model
-            Map<String, List<TestQuestionRequest>> byKind = new LinkedHashMap<>();
-            requests.forEach(request -> byKind.computeIfAbsent(request.getType(), kind -> new ArrayList<>()).add(request));
-            byKind.values().forEach(sameKind -> {
-                for (int i = 0; i < sameKind.size(); i += BATCH_SIZE) {
-                    batches.add(sameKind.subList(i, Math.min(i + BATCH_SIZE, sameKind.size())));
-                }
-            });
             token.onCancel(() -> {
                 CancellationToken inner = current;
                 if (inner != null) {
@@ -290,33 +268,22 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             });
         }
 
-        /** Asks the model for the current batch. */
-        void sendBatch() throws Exception {
-            List<TestQuestionRequest> asked = batches.get(batch);
+        /** Asks the model for all the questions of the test. */
+        void sendQuestions() throws Exception {
+            List<TestQuestionRequest> asked = requests;
             String prompt = templateService.processTemplate(languageService.getCreateTestPrompt(profile),
-                    "createTestPrompt", new PromptData(promptVariables(asked, kindsOf(asked), previousQuestions(), problems)));
+                    "createTestPrompt", new PromptData(promptVariables(asked, kindsOf(asked), problems)));
             if (StringUtils.isBlank(prompt)) {
                 throw new IllegalStateException("There is no prompt for the tests of " + language);
             }
-            JsonNode schema = batchSchema(asked);
-            log.debug("Asking for the questions {} of {} (attempt {})", numbers(asked), requests.size(), attempt + 1);
+            JsonNode schema = questionsSchema(asked);
+            log.debug("Asking for the {} questions of the test of {} (attempt {})", asked.size(), language, attempt + 1);
 
             current = inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null, schema,
-                    null, new BatchCallback(asked, schema));
+                    null, new QuestionsCallback(asked, schema));
             if (token.isCancelled()) {
                 current.cancel();
             }
-        }
-
-        /** The questions written so far, one line each, so that the next ones are about something else. */
-        List<String> previousQuestions() {
-            List<String> previous = new ArrayList<>();
-            for (int i = 0; i < slots.length; i++) {
-                if (slots[i] != null) {
-                    previous.add(requests.get(i).getNumber() + ". " + summaryOf(slots[i]));
-                }
-            }
-            return previous;
         }
 
         /** The handlers of the kinds of the questions asked for, each once. */
@@ -328,7 +295,7 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             return new ArrayList<>(used.values());
         }
 
-        JsonNode batchSchema(List<TestQuestionRequest> asked) {
+        JsonNode questionsSchema(List<TestQuestionRequest> asked) {
             ObjectNode schema = TestDefinitionSchemaGenerator.generate(kindsOf(asked), BaseLanguageDefinitionService.this);
             // exactly the questions asked for
             ((ObjectNode) schema.get("properties").get(TestDefinitionSchemaGenerator.QUESTIONS))
@@ -354,14 +321,11 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             }
         }
 
-        /**
-         * The questions of the batch are right; the texts that need more (Japanese: furigana) go to the second pass
-         * before the next batch is asked for.
-         */
-        void checked(List<TestQuestionRequest> asked, JsonArray written, String batchReasoning) throws Exception {
+        /** The questions are right; the texts that need more (Japanese: furigana) go to the second pass. */
+        void checked(List<TestQuestionRequest> asked, JsonArray written, String questionsReasoning) throws Exception {
             annotationAttempt = 0;
             annotationProblems = List.of();
-            annotate(asked, written, batchReasoning);
+            annotate(asked, written, questionsReasoning);
         }
 
         /** The texts of the questions that need the second pass, the same text once; the objects with that text. */
@@ -378,11 +342,11 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             return texts;
         }
 
-        void annotate(List<TestQuestionRequest> asked, JsonArray written, String batchReasoning) throws Exception {
+        void annotate(List<TestQuestionRequest> asked, JsonArray written, String questionsReasoning) throws Exception {
             Map<String, List<JsonObject>> texts = textsToAnnotate(written);
             String template = languageService.getAnnotateTextsPrompt(profile);
             if (texts.isEmpty() || StringUtils.isBlank(template)) {
-                accepted(asked, written, batchReasoning);
+                accepted(asked, written, questionsReasoning);
                 return;
             }
             List<Map<String, Object>> numbered = new ArrayList<>();
@@ -406,62 +370,40 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             schema.putArray("required").add(TEXTS);
             schema.put("additionalProperties", false);
 
-            log.debug("Asking for the second pass over {} texts of the questions {} (attempt {})", numbered.size(),
-                    numbers(asked), annotationAttempt + 1);
+            log.debug("Asking for the second pass over {} texts of the test of {} (attempt {})", numbered.size(),
+                    language, annotationAttempt + 1);
             current = inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null, schema,
-                    null, new AnnotationCallback(asked, written, batchReasoning, texts, schema));
+                    null, new AnnotationCallback(asked, written, questionsReasoning, texts, schema));
             if (token.isCancelled()) {
                 current.cancel();
             }
         }
 
-        void annotationRejected(List<TestQuestionRequest> asked, JsonArray written, String batchReasoning,
+        void annotationRejected(List<TestQuestionRequest> asked, JsonArray written, String questionsReasoning,
                                 StructuredOutputException e) throws Exception {
-            log.warn("The second pass over the texts of the questions {} of the test of {} was rejected (attempt {} of {}): {}",
-                    numbers(asked), language, annotationAttempt + 1, MAX_ATTEMPTS,
-                    e.getErrors());
+            log.warn("The second pass over the texts of the test of {} was rejected (attempt {} of {}): {}",
+                    language, annotationAttempt + 1, MAX_ATTEMPTS, e.getErrors());
             if (++annotationAttempt >= MAX_ATTEMPTS) {
                 throw e;
             }
             annotationProblems = e.getErrors();
-            annotate(asked, written, batchReasoning);
+            annotate(asked, written, questionsReasoning);
         }
 
-        /** The accepted questions in the order of the requests. */
-        JsonArray allQuestions() {
-            JsonArray all = new JsonArray();
-            Arrays.stream(slots).forEach(all::add);
-            return all;
+        void accepted(List<TestQuestionRequest> asked, JsonArray written, String questionsReasoning) throws Exception {
+            callback.onProgress(asked.size(), requests.size());
+            Test test = saveTest(profile, name, type, requests, kinds, written,
+                    StringUtils.defaultString(questionsReasoning));
+            callback.onTest(test);
         }
 
-        void accepted(List<TestQuestionRequest> asked, JsonArray written, String batchReasoning) throws Exception {
-            for (int i = 0; i < asked.size(); i++) {
-                slots[asked.get(i).getNumber() - 1] = written.get(i).getAsJsonObject();
-            }
-            done += asked.size();
-            if (StringUtils.isNotBlank(batchReasoning)) {
-                reasoning.add("Questions " + numbers(asked) + ":\n" + batchReasoning);
-            }
-            batch++;
-            attempt = 0;
-            problems = List.of();
-            callback.onProgress(done, requests.size());
-
-            if (batch < batches.size()) {
-                sendBatch();
-            } else {
-                Test test = saveTest(profile, name, type, requests, kinds, allQuestions(), String.join("\n\n", reasoning));
-                callback.onTest(test);
-            }
-        }
-
-        void rejected(List<TestQuestionRequest> asked, StructuredOutputException e) throws Exception {
-            log.warn("The questions {} of the test of {} were rejected (attempt {} of {}): {}", numbers(asked), language, attempt + 1, MAX_ATTEMPTS, e.getErrors());
+        void rejected(StructuredOutputException e) throws Exception {
+            log.warn("The questions of the test of {} were rejected (attempt {} of {}): {}", language, attempt + 1, MAX_ATTEMPTS, e.getErrors());
             if (++attempt >= MAX_ATTEMPTS) {
                 throw e;
             }
             problems = e.getErrors();
-            sendBatch();
+            sendQuestions();
         }
 
         /**
@@ -526,18 +468,18 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
             abstract void onResult(String text, SchemaCheck check);
         }
 
-        private final class BatchCallback extends StructuredAnswer {
+        private final class QuestionsCallback extends StructuredAnswer {
             private final List<TestQuestionRequest> asked;
-            private String batchReasoning;
+            private String questionsReasoning;
 
-            BatchCallback(List<TestQuestionRequest> asked, JsonNode schema) {
+            QuestionsCallback(List<TestQuestionRequest> asked, JsonNode schema) {
                 super(schema);
                 this.asked = asked;
             }
 
             @Override
             void onReasoning(String reasoning) {
-                this.batchReasoning = reasoning;
+                this.questionsReasoning = reasoning;
             }
 
             @Override
@@ -555,10 +497,10 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
                         written = readQuestions(text, asked);
                         checkQuestions(text, asked, kinds, written);
                     } catch (StructuredOutputException e) {
-                        rejected(asked, e);
+                        rejected(e);
                         return;
                     }
-                    checked(asked, written, batchReasoning);
+                    checked(asked, written, questionsReasoning);
                 });
             }
 
@@ -585,15 +527,15 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         private final class AnnotationCallback extends StructuredAnswer {
             private final List<TestQuestionRequest> asked;
             private final JsonArray written;
-            private final String batchReasoning;
+            private final String questionsReasoning;
             private final Map<String, List<JsonObject>> texts;
 
-            AnnotationCallback(List<TestQuestionRequest> asked, JsonArray written, String batchReasoning,
+            AnnotationCallback(List<TestQuestionRequest> asked, JsonArray written, String questionsReasoning,
                                Map<String, List<JsonObject>> texts, JsonNode schema) {
                 super(schema);
                 this.asked = asked;
                 this.written = written;
-                this.batchReasoning = batchReasoning;
+                this.questionsReasoning = questionsReasoning;
                 this.texts = texts;
             }
 
@@ -611,14 +553,14 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
                         }
                         read = readAnnotations(text);
                     } catch (StructuredOutputException e) {
-                        annotationRejected(asked, written, batchReasoning, e);
+                        annotationRejected(asked, written, questionsReasoning, e);
                         return;
                     }
                     read.forEach((raw, string) -> {
                         JsonElement metadata = new Gson().toJsonTree(string).getAsJsonObject().get(LanguageStrings.METADATA);
                         texts.get(raw).forEach(object -> object.add(LanguageStrings.METADATA, metadata.deepCopy()));
                     });
-                    accepted(asked, written, batchReasoning);
+                    accepted(asked, written, questionsReasoning);
                 });
             }
 
@@ -676,11 +618,6 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
                 fail(exception);
             }
         }
-    }
-
-    /** The numbers of the questions of a batch: 1, 3, 5 (they are not next to each other when the kinds are mixed). */
-    private static String numbers(List<TestQuestionRequest> asked) {
-        return asked.stream().map(request -> String.valueOf(request.getNumber())).collect(java.util.stream.Collectors.joining(", "));
     }
 
     private interface Step {
@@ -788,11 +725,9 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
      *
      * @param asked    the questions of this request
      * @param kinds    the handlers of the kinds of the questions asked for, each once
-     * @param previous the questions written already
      * @param problems what was wrong with the last answer to the same request, empty for the first one
      */
     protected Map<String, Object> promptVariables(List<TestQuestionRequest> asked, List<TestQuestionHandler<?>> kinds,
-                                                  List<String> previous,
                                                   List<String> problems) throws Exception {
         List<Map<String, String>> levels = new ArrayList<>();
         for (CEFR level : CEFR.values()) {
@@ -809,28 +744,8 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
         variables.put("kinds", kindDescriptions);
         variables.put("questionCount", asked.size());
         variables.put("questions", JSON.writerWithDefaultPrettyPrinter().writeValueAsString(asked));
-        variables.put("previous", previous);
         variables.put("problems", problems);
         return variables;
-    }
-
-    /** One line about a written question: its kind and the texts and words that tell it from the others. */
-    private static String summaryOf(JsonObject question) {
-        List<String> parts = new ArrayList<>();
-        for (Map.Entry<String, JsonElement> entry : question.entrySet()) {
-            JsonElement value = entry.getValue();
-            if (TestDefinitionSchemaGenerator.TYPE.equals(entry.getKey())) {
-                continue;
-            }
-            if (value.isJsonObject() && value.getAsJsonObject().has(LanguageStrings.RAW_STRING)
-                    && value.getAsJsonObject().get(LanguageStrings.RAW_STRING).isJsonPrimitive()) {
-                parts.add(StringUtils.abbreviate(value.getAsJsonObject().get(LanguageStrings.RAW_STRING).getAsString(), SUMMARY_LENGTH));
-            } else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
-                parts.add(entry.getKey() + " " + StringUtils.abbreviate(value.getAsString(), SUMMARY_LENGTH));
-            }
-        }
-        JsonElement type = question.get(TestDefinitionSchemaGenerator.TYPE);
-        return (type == null ? "" : type.getAsString() + ": ") + String.join(" | ", parts);
     }
 
     // --- from the answer to the entities ---

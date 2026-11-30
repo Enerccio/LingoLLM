@@ -45,8 +45,8 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   Click **Save** to keep it.
 
   **Take Grade Test** has the model write a test of 21 questions (31 for Japanese, which adds 10 questions about the
-  reading of a kanji in a sentence), covering all the levels from A1 to C2. The model writes them three at a time, so it
-  takes a while. A window shows how many questions are written and how many are left; **Stop Generation** cancels
+  reading of a kanji in a sentence), covering all the levels from A1 to C2. The model writes the whole test at once, which
+  takes a minute or two. A window shows how many questions are written and how many are left; **Stop Generation** cancels
   it. If you have a default model in the settings it writes the test, otherwise you choose one. The test opens in a window (the whole screen on a phone) with one
   question at a time, **Previous** / **Next**, and **Finish** at the last one. Tick **I don't know** under a question
   you cannot answer instead of guessing. Your answers are saved as you go (when you move to another question or close

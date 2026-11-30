@@ -37,18 +37,20 @@ database starts at `V1`.
   `LingoLLMConfiguration` wipes the content of the application folder (not `secret.key` and not the launcher's `desktop/` folder), Flyway creates and
   migrates the database, the SQL file is run on it in one transaction, and the application continues. Nothing is deleted
   when the file is not readable. `BEGIN`/`COMMIT` lines of the file (a `sqlite3` dump) are ignored.
-- Tests are written by the model in phases: `LanguageDefinitionService.createTest(language, ai, name, requests, callback)`
+- Tests are written by the model: `LanguageDefinitionService.createTest(language, ai, name, requests, callback)`
   (any test) and `createGaugeTest(language, ai, callback)` (the level gauging test) are asynchronous, return a
-  `CancellationToken` and ask the model for the questions three at a time (`BaseLanguageDefinitionService.BATCH_SIZE`),
-  each request telling it what was written already; a batch that is not what was asked (wrong kinds or order, an invalid
-  question, no furigana in Japanese...) is asked again with the problems, up to 3 times, and the accepted batches are
-  stitched into one `Test` in one group, with its `TestQuestion`s, saved only when all of them are valid. The callback
-  (`LanguageDefinitionService.TestCallback`, was `GaugeTestCallback`) also gets `onProgress(done, total)`.
+  `CancellationToken` and ask the model for the whole test in one request (all the kinds of questions in one schema, so
+  the model sees the test at once and the instructions are sent once: with Claude Sonnet a level test costs about 40%
+  less and takes about a third less time than three questions per request); an answer that is not what was asked
+  (wrong kinds or order, an invalid question, no furigana in Japanese...) is asked for again with the problems, up to 3
+  times, and the test is saved as one `Test` in one group, with its `TestQuestion`s, only when all of them are valid.
+  The callback (`LanguageDefinitionService.TestCallback`, was `GaugeTestCallback`) also gets `onProgress(done, total)`
+  (0 at the start, all when the questions are accepted).
   Every `TestQuestionRequest` has the CEFR `level` of the question; the level gauging test is 21 questions (6 about a text,
   15 others: single and multiple choice, writing and word order), the levels of each section spread evenly over A1-C2
   (`spreadLevels`). Languages can add questions between the sections and at the end (`questionsBetweenSections`,
   `questionsAtEnd`, `questionKinds` in `BaseLanguageDefinitionService`). The reasoning of the model is kept in
-  `Test.reasoning`, per batch (the answer is streamed, so the reasoning comes with it).
+  `Test.reasoning` (the answer is streamed, so the reasoning comes with it).
 - New kinds of questions: `WritingQuestionFactory` (the learner writes an answer, the model gives a sample one) and
   `WordOrderQuestionFactory` (the model gives the segments of a sentence in the correct order, the code shuffles them).
 - Prompts are Handlebars templates (`{{variable}}`), rendered by the platform's `TemplateService` with its macros
@@ -146,8 +148,7 @@ database starts at `V1`.
 
 - Japanese furigana is no longer part of the generation of the questions: the model writes the questions as plain texts
   (`getLanguageStringSchema()` of Japanese has only `rawString`, the furigana check of `checkLanguageString` is gone) and
-  after every accepted batch a pass of its own adds the furigana to the texts that have kanji, before the next batch is
-  asked for. The model sees only those texts (the same text once) and writes each of them again in kana,
+  after the questions are accepted a pass of its own adds the furigana to the texts that have kanji. The model sees only those texts (the same text once) and writes each of them again in kana,
   `{"reading": "..."}`: the text with every kanji replaced by its reading in hiragana, everything else copied. The new
   `KanaAlignment` lines the reading up with the text (what is not a kanji is an anchor; katakana, full width and the
   particles は/へ/を written as they sound still match) and every run of kanji gets the kana between its anchors as
@@ -167,11 +168,12 @@ database starts at `V1`.
   `TestQuestionHandler.normalizeLlmData(JsonObject)` (does nothing by default, called on what the model wrote before it is
   read; question kinds of extensions can use it for a simpler form too).
 
-- The model is asked for questions of one kind at a time: `BaseLanguageDefinitionService` groups the requests of a test by
-  their kind and cuts every group into batches of at most `BATCH_SIZE` (the questions keep their places in the test), so the
-  schema of a request has no choice between kinds (providers like Gemini do not keep the `type` and the body of the
-  alternatives of a `oneOf` together and wrote the body of one kind for all). The log and the reasoning of the test name the
-  questions of a batch (`Questions 1, 3, 5`).
+- The model writes a whole test in one request instead of three questions of one kind at a time
+  (`BaseLanguageDefinitionService.BATCH_SIZE` is gone, and so is the prompt variable `previous`, the questions written so
+  far): the schema offers all the kinds of the test (`oneOf`), the model sees the whole test at once and the instructions
+  are sent once. Measured with Claude Sonnet: a German level test 1 request instead of 7 (about 40% cheaper, 70 s instead
+  of 106 s), a Japanese one 2 instead of 22 (questions and furigana). A rejected answer means the whole test is written
+  again, and the progress bar moves only at the start and the end.
 - The prompt of the test no longer lists the kinds of questions itself: every handler describes its kind
   (`TestQuestionHandler.getLlmDescription()`, empty by default, so kinds of extensions keep working) and the prompt
   inserts the description of the kind asked for (`{{#each kinds}}`, variable `kinds` with `name` and `description`;
@@ -195,6 +197,9 @@ database starts at `V1`.
   (help assistant, agents, notifications, version history); only **Create AI** does anything.
 
 - Taking the grade test does not judge the answers yet, so the level is not set by it.
+- A test is one request with all its kinds of questions in a `oneOf` schema. Providers that do not keep the alternatives
+  of a `oneOf` apart (Gemini wrote the body of one kind for all) get their answers rejected and the test fails after 3
+  attempts. Small models (Claude Haiku) write reading questions without their text, which the checks do not catch.
 - The test dialog and the rendering of the questions are checked by tests of the component tree only, not in a browser.
 - There is no chat or lesson screen: nothing in the application sends requests yet (the inference layer is there and
   tested), so no token limit is applied and no usage is counted in practice.

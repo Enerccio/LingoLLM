@@ -54,7 +54,7 @@ import java.util.List;
  * cannot do). The user is led to take the grade test, which measures the level better than a guess; the fields are for
  * those who are sure. A profile without a level has all other tabs of {@link LanguageUIBase} frozen until this is saved.
  * <p>
- * Taking the test has the model write it, batch by batch, which takes a while: a modal {@link TestGenerationDialog}
+ * Taking the test has the model write it in one request, which takes a while: a modal {@link TestGenerationDialog}
  * shows how many questions are written and stops the generation. The written test is taken in a {@link TestDialog}, which
  * records the answers as they are given; a grade test that was left unfinished is continued or discarded with the two
  * buttons that replace the one that takes the test.
