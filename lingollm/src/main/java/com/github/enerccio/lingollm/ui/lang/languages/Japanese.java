@@ -5,7 +5,13 @@ import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationConcealer;
+import com.github.enerccio.lingollm.domain.model.impl.Glyph;
+import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseWord;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Joyo;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Kana;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.WritingComponent;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUIComponent;
@@ -45,6 +51,27 @@ public class Japanese extends LanguageUIBase {
         List<LanguageUIComponent> components = super.createComponents();
         components.add(new WritingComponent(this));
         return components;
+    }
+
+    @Override
+    public List<GlyphScript> getGlyphScripts() {
+        return List.of(GlyphScript.HIRAGANA, GlyphScript.KATAKANA, GlyphScript.KANJI);
+    }
+
+    /** The kana tables and the Jōyō kanji. */
+    @Override
+    public List<Glyph> getDefaultGlyphs(GlyphScript script) {
+        return switch (script) {
+            case HIRAGANA, KATAKANA -> Kana.of(script).stream().map(def -> Kana.glyph(script, def)).toList();
+            case KANJI -> Joyo.getInstance().all().stream().map(KanjiGlyph::of).toList();
+            default -> List.of();
+        };
+    }
+
+    /** The JLPT word lists. */
+    @Override
+    public List<Word> getDefaultWords() {
+        return JapaneseWord.all();
     }
 
     /**

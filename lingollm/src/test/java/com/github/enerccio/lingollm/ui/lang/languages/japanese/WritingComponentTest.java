@@ -3,8 +3,12 @@ package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.model.impl.Deck;
+import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.service.DeckCardService;
+import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
@@ -32,6 +36,12 @@ class WritingComponentTest extends LingoLLMTestBase {
 
     @Autowired
     private GlyphService glyphService;
+
+    @Autowired
+    private DeckService deckService;
+
+    @Autowired
+    private DeckCardService deckCardService;
 
     private Language language;
 
@@ -118,5 +128,32 @@ class WritingComponentTest extends LingoLLMTestBase {
 
         assertThat(glyphService.setSrsLevel(language, List.of(first), SrsLevel.NONE)).isZero();
         assertThat(glyphService.findAllForUser(language, GlyphScript.KANJI)).isEmpty();
+    }
+
+    @Test
+    void selectedCardsAreAddedToADeck() throws Exception {
+        Deck deck = new Deck();
+        deck.setName("kana");
+        deck.setLanguage(language);
+        deck = deckService.save(deck);
+
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WritingComponent writing = new WritingComponent(japanese);
+        writing.create();
+        // the notification needs a UI
+        UI.setCurrent(new UI());
+        try {
+            writing.addToDeck(0, card -> Set.of("あ", "い").contains(card.getGlyph().getName()), deck);
+            writing.addToDeck(0, card -> Set.of("い", "う").contains(card.getGlyph().getName()), deck);
+        } finally {
+            UI.setCurrent(null);
+        }
+
+        assertThat(deckCardService.findByDeck(deck)).extracting(DeckCard::getName).containsExactly("あ", "い", "う");
+        assertThat(deckCardService.findByDeck(deck)).allSatisfy(card -> assertThat(card.getScript())
+                .isEqualTo(GlyphScript.HIRAGANA));
+        // adding a glyph to a deck does not store it
+        assertThat(glyphService.findAllForUser(language, GlyphScript.HIRAGANA)).isEmpty();
     }
 }

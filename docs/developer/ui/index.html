@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849376761917">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849378475908">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849376761917" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849378475908" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849376761917" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849376761917" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849376761917" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849378475908" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `DecksComponent`), `DeckItems`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>).</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>DecksComponent</code>), <code translate="no" v-pre>DeckItems</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -412,7 +412,9 @@ profile changed (<code translate="no" v-pre>onTabClosed</code> of the previous o
 </ul>
 <p>A <code translate="no" v-pre>LanguageUI</code> (<code translate="no" v-pre>getIcon</code>, <code translate="no" v-pre>getLanguage</code>, <code translate="no" v-pre>setLanguage</code>, plus the <code translate="no" v-pre>WorkspaceComponent</code> methods) is the screen set of one
 language. <code translate="no" v-pre>LanguageUIBase</code> supplies the plumbing (a tab per <code translate="no" v-pre>LanguageUIComponent</code> of <code translate="no" v-pre>createComponents()</code>); <code translate="no" v-pre>Japanese</code> and <code translate="no" v-pre>German</code>
-extend it and are the place to add exercises (<code translate="no" v-pre>Japanese</code> adds the Writing tab). To add a language: a constant in <code translate="no" v-pre>Languages</code> (flag from <code translate="no" v-pre>LanguageIcons</code>, defaults from
+extend it and are the place to add exercises (<code translate="no" v-pre>Japanese</code> adds the Writing tab). A language with words or glyphs gives
+them through <code translate="no" v-pre>getGlyphScripts()</code>, <code translate="no" v-pre>getDefaultGlyphs(script)</code> and <code translate="no" v-pre>getDefaultWords()</code> (the static data, none by default;
+<code translate="no" v-pre>Japanese</code>: the kana, the Jōyō kanji and the JLPT words), which the Decks tab offers. To add a language: a constant in <code translate="no" v-pre>Languages</code> (flag from <code translate="no" v-pre>LanguageIcons</code>, defaults from
 <code translate="no" v-pre>LanguageDefaults</code>, the <code translate="no" v-pre>LanguageUI</code> constructor, its label key), its <code translate="no" v-pre>ENUM_LANGUAGE_*</code> key in <code translate="no" v-pre>LL_L</code> and its text in
 <code translate="no" v-pre>LingoLLMLocalizationBundleEN</code>, and a <code translate="no" v-pre>LanguageDefinitionService</code> bean.</p>
 <h3 id="the-grade-test-and-the-test-dialog">The grade test and the test dialog</h3>
@@ -469,6 +471,24 @@ stays on until the button is clicked again; the selection is dropped when the li
 and the WaniKani API key (<code translate="no" v-pre>wanikaniApiKey</code>, encrypted with <code translate="no" v-pre>Configuration.encrypt</code>; never sent back to the browser, the
 field only says that one is stored). <strong>Synchronize with WaniKani</strong> runs <code translate="no" v-pre>WaniKaniService.synchronize</code> on a virtual thread
 in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>.</p>
+<p>The mass bar also has a deck (<code translate="no" v-pre>ComboBox&lt;Deck&gt;</code>, loaded when the selection mode is turned on) and <strong>Add to deck</strong>:
+<code translate="no" v-pre>DeckCardService.addToDeck</code> with a <code translate="no" v-pre>DeckCard.of(glyph)</code> per selected card.</p>
+<h3 id="the-decks-tab">The Decks tab</h3>
+<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>DecksComponent</code> for every language. It has two views in one layout: the list
+of the decks of the profile (a <code translate="no" v-pre>Grid&lt;Deck&gt;</code> with the number of cards from <code translate="no" v-pre>DeckCardService.countByDeck</code>, rename and
+delete buttons whose clicks do not reach the row; a click on a row opens the deck), and an open deck (<strong>All decks</strong>,
+its name, <strong>Rename</strong>, <strong>Add words</strong> / <strong>Add characters</strong> when the language has words / glyph scripts, and a
+<code translate="no" v-pre>Grid&lt;DeckItem&gt;</code> of its cards with a remove button). <strong>New deck</strong> is the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code>, deleting asks
+with <code translate="no" v-pre>ConfirmDialog</code> and deletes softly (the cards go with the deck); removing a card deletes it hard (it is only a link).
+<code translate="no" v-pre>refresh()</code> (profile changed, tab entered) shows the open deck again, or the list when the profile is another one.</p>
+<p><code translate="no" v-pre>DeckItems</code> gives the words and glyphs as the learner has them: the defaults of the language with the stored ones by
+key in their place and the stored ones without a default (WaniKani&#x27;s extra words) after them (<code translate="no" v-pre>words</code>, <code translate="no" v-pre>glyphs</code>; one
+<code translate="no" v-pre>findAllForUser</code> per kind, no paging: a few thousand rows), and <code translate="no" v-pre>resolve(owner, cards)</code> the items of the cards of a deck
+in their order (a card whose word or glyph is unknown shows what the card says). A <code translate="no" v-pre>DeckItem</code> is a <code translate="no" v-pre>Word</code> or a <code translate="no" v-pre>Glyph</code>
+with its card; <code translate="no" v-pre>newCard()</code> makes the card. <code translate="no" v-pre>DeckPickerDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) is the picker: a filter (text,
+reading, meanings) over a multi-select <code translate="no" v-pre>Grid</code> on a <code translate="no" v-pre>ListDataProvider</code>, whose rows load lazily; <strong>Add selected</strong> passes the
+picked items in list order. The open deck offers only what it does not have. The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
+the SRS level is the <code translate="no" v-pre>SrsBadge</code> component (<code translate="no" v-pre>ui.components</code>, also used by <code translate="no" v-pre>GlyphCard</code>).</p>
 <h3 id="platform-widgets-and-dialogs">Platform widgets and dialogs</h3>
 <p>The lists, grids and dialogs that are not about learning come from the platform: <code translate="no" v-pre>BackendTableProviderBase</code> (lazy
 grids over ids), <code translate="no" v-pre>HTabSheet</code>, <code translate="no" v-pre>LanguageSelector</code> (language of the <strong>interface</strong>), <code translate="no" v-pre>TextAreaPopoverComponent</code>,

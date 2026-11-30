@@ -3,7 +3,10 @@ package com.github.enerccio.lingollm.ui.workspace;
 import com.github.enerccio.lingollm.loc.LL_L;
 
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.model.impl.Glyph;
+import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -26,7 +29,7 @@ import java.util.Map;
 
 /**
  * Base of the UI of a language: what the workspace shows for the language profile the user works with, a tab sheet
- * of {@link LanguageUIComponent}s (the level, the free chat). Until the profile has a level
+ * of {@link LanguageUIComponent}s (the level, the free chat, the decks). Until the profile has a level
  * ({@link Language#getUserGrade()}) only the {@link GradeUIComponent} is usable, the other tabs are frozen. It works
  * on a phone and on a desktop, the tabs scroll sideways when they do not fit. A language with its own exercises
  * extends it and adds its tabs in {@link #createComponents()}.
@@ -84,7 +87,31 @@ public abstract class LanguageUIBase implements LanguageUI {
         List<LanguageUIComponent> components = new ArrayList<>();
         components.add(gradeComponent);
         components.add(new FreeChatComponent(this));
+        components.add(new DecksComponent(this));
         return components;
+    }
+
+    /**
+     * The scripts whose glyphs the learner practises in this language (the cards of a deck can be their glyphs), none
+     * by default.
+     */
+    public List<GlyphScript> getGlyphScripts() {
+        return List.of();
+    }
+
+    /**
+     * The glyphs of the script as the static data of the language has them (not stored, see
+     * {@code GlyphService.withStored}), none by default.
+     */
+    public List<Glyph> getDefaultGlyphs(GlyphScript script) {
+        return List.of();
+    }
+
+    /**
+     * The words of the static data of the language (not stored, see {@code WordService.withStored}), none by default.
+     */
+    public List<Word> getDefaultWords() {
+        return List.of();
     }
 
     /**

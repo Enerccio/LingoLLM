@@ -41,7 +41,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `DecksComponent`), `DeckItems`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -168,7 +168,9 @@ that the template of the selected profile creates, `Languages.create(workspace)`
 
 A `LanguageUI` (`getIcon`, `getLanguage`, `setLanguage`, plus the `WorkspaceComponent` methods) is the screen set of one
 language. `LanguageUIBase` supplies the plumbing (a tab per `LanguageUIComponent` of `createComponents()`); `Japanese` and `German`
-extend it and are the place to add exercises (`Japanese` adds the Writing tab). To add a language: a constant in `Languages` (flag from `LanguageIcons`, defaults from
+extend it and are the place to add exercises (`Japanese` adds the Writing tab). A language with words or glyphs gives
+them through `getGlyphScripts()`, `getDefaultGlyphs(script)` and `getDefaultWords()` (the static data, none by default;
+`Japanese`: the kana, the Jōyō kanji and the JLPT words), which the Decks tab offers. To add a language: a constant in `Languages` (flag from `LanguageIcons`, defaults from
 `LanguageDefaults`, the `LanguageUI` constructor, its label key), its `ENUM_LANGUAGE_*` key in `LL_L` and its text in
 `LingoLLMLocalizationBundleEN`, and a `LanguageDefinitionService` bean.
 
@@ -235,6 +237,28 @@ The Kanji tab has the settings of the profile on top, kept in `Language.language
 and the WaniKani API key (`wanikaniApiKey`, encrypted with `Configuration.encrypt`; never sent back to the browser, the
 field only says that one is stored). **Synchronize with WaniKani** runs `WaniKaniService.synchronize` on a virtual thread
 in `InRequestScope` and shows the result through `ui.access`.
+
+The mass bar also has a deck (`ComboBox<Deck>`, loaded when the selection mode is turned on) and **Add to deck**:
+`DeckCardService.addToDeck` with a `DeckCard.of(glyph)` per selected card.
+
+### The Decks tab
+
+`LanguageUIBase.createComponents()` adds `DecksComponent` for every language. It has two views in one layout: the list
+of the decks of the profile (a `Grid<Deck>` with the number of cards from `DeckCardService.countByDeck`, rename and
+delete buttons whose clicks do not reach the row; a click on a row opens the deck), and an open deck (**All decks**,
+its name, **Rename**, **Add words** / **Add characters** when the language has words / glyph scripts, and a
+`Grid<DeckItem>` of its cards with a remove button). **New deck** is the platform's `TextInputDialog`, deleting asks
+with `ConfirmDialog` and deletes softly (the cards go with the deck); removing a card deletes it hard (it is only a link).
+`refresh()` (profile changed, tab entered) shows the open deck again, or the list when the profile is another one.
+
+`DeckItems` gives the words and glyphs as the learner has them: the defaults of the language with the stored ones by
+key in their place and the stored ones without a default (WaniKani's extra words) after them (`words`, `glyphs`; one
+`findAllForUser` per kind, no paging: a few thousand rows), and `resolve(owner, cards)` the items of the cards of a deck
+in their order (a card whose word or glyph is unknown shows what the card says). A `DeckItem` is a `Word` or a `Glyph`
+with its card; `newCard()` makes the card. `DeckPickerDialog` (package `ui.dialogs`) is the picker: a filter (text,
+reading, meanings) over a multi-select `Grid` on a `ListDataProvider`, whose rows load lazily; **Add selected** passes the
+picked items in list order. The open deck offers only what it does not have. The text of a card uses `deck-card-text`,
+the SRS level is the `SrsBadge` component (`ui.components`, also used by `GlyphCard`).
 
 ### Platform widgets and dialogs
 

@@ -1,0 +1,361 @@
+package com.github.enerccio.lingollm.ui.workspace;
+
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.lingollm.domain.model.impl.Deck;
+import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
+import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.service.DeckCardService;
+import com.github.enerccio.lingollm.domain.service.DeckService;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.components.SrsBadge;
+import com.github.enerccio.lingollm.ui.dialogs.DeckPickerDialog;
+import com.github.enerccio.lingollm.ui.workspace.DeckItems.DeckItem;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.TextInputDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * The tab Decks of a language profile: the decks of the learner ({@link Deck}), a new one, and in an open deck its
+ * cards with **Add words** and **Add characters** (the {@link DeckPickerDialog} over the words and glyphs of the
+ * language, {@link DeckItems}). A language without words or glyphs (no static data, nothing stored) has no such
+ * button. The Writing tab adds glyphs to a deck too.
+ */
+@Configurable
+public class DecksComponent implements LanguageUIComponent {
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private DeckService deckService;
+
+    @Autowired
+    private DeckCardService deckCardService;
+
+    @Autowired
+    private LanguageService languageService;
+
+    private final LanguageUIBase owner;
+    private final DeckItems deckItems = new DeckItems();
+
+    private VerticalLayout content;
+    /** The open deck, {@code null} when the list of decks is shown. */
+    private Deck openDeck;
+    private Long openDeckLanguageId;
+    private Grid<Deck> deckGrid;
+    private Grid<DeckItem> cardGrid;
+
+    public DecksComponent(LanguageUIBase owner) {
+        this.owner = owner;
+    }
+
+    @Override
+    public String getName() {
+        return loc.getValue(LL_L.LABEL_DECKS);
+    }
+
+    @Override
+    public Component create() {
+        content = new VerticalLayout();
+        content.addClassName(CssStyles.FULL_SIZE);
+        content.setPadding(false);
+        showDecks();
+        return content;
+    }
+
+    private Long languageId() {
+        Language language = owner.getLanguage();
+        return language == null ? null : language.getId();
+    }
+
+    /** Shows the list of the decks of the profile. */
+    void showDecks() {
+        openDeck = null;
+        openDeckLanguageId = null;
+        cardGrid = null;
+        content.removeAll();
+
+        Button newButton = new Button(loc.getValue(LL_L.LABEL_NEW_DECK), Solid.PLUS.create(), event -> askNewDeck());
+        newButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        newButton.setEnabled(languageId() != null);
+        content.add(newButton);
+
+        try {
+            Language language = owner.getLanguage();
+            List<Deck> decks = languageId() == null ? List.of() : deckService.findAllForUser(language);
+            if (decks.isEmpty()) {
+                content.add(new Span(loc.getValue(LL_L.MSG_NO_DECKS)));
+                deckGrid = null;
+                return;
+            }
+            Map<Long, Integer> counts = deckCardService.countByDeck(language);
+            deckGrid = new Grid<>();
+            deckGrid.addClassName(CssStyles.FULL_SIZE);
+            deckGrid.addColumn(Deck::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1);
+            deckGrid.addColumn(deck -> counts.getOrDefault(deck.getId(), 0)).setHeader(loc.getValue(LL_L.LABEL_CARDS))
+                    .setAutoWidth(true).setFlexGrow(0);
+            deckGrid.addColumn(new ComponentRenderer<>(this::deckActions)).setAutoWidth(true).setFlexGrow(0);
+            deckGrid.setItems(decks);
+            deckGrid.addItemClickListener(event -> showDeck(event.getItem()));
+            content.add(deckGrid);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private Component deckActions(Deck deck) {
+        Button rename = new Button(Solid.PEN.create(), event -> askRename(deck));
+        rename.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        rename.setTooltipText(loc.getValue(L.LABEL_RENAME));
+        Button delete = new Button(Solid.TRASH.create(), event -> askDelete(deck));
+        delete.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+        delete.setTooltipText(loc.getValue(L.LABEL_DELETE));
+        // the buttons do not open the deck
+        rename.getElement().addEventListener("click", event -> {
+        }).stopPropagation();
+        delete.getElement().addEventListener("click", event -> {
+        }).stopPropagation();
+        return new HorizontalLayout(rename, delete);
+    }
+
+    /** Shows the cards of the deck. */
+    void showDeck(Deck deck) {
+        try {
+            Deck loaded = deckService.find(deck.getId());
+            if (loaded == null || loaded.isDeleted()) {
+                showDecks();
+                return;
+            }
+            openDeck = loaded;
+            openDeckLanguageId = languageId();
+            content.removeAll();
+
+            Button back = new Button(loc.getValue(LL_L.LABEL_ALL_DECKS), Solid.ARROW_LEFT.create(), event -> showDecks());
+            back.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            H3 title = new H3(loaded.getName());
+            Button rename = new Button(loc.getValue(L.LABEL_RENAME), Solid.PEN.create(), event -> askRename(loaded));
+            HorizontalLayout toolbar = new HorizontalLayout(back, title, rename);
+            toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
+            toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+            if (!owner.getDefaultWords().isEmpty()) {
+                toolbar.add(new Button(loc.getValue(LL_L.LABEL_ADD_WORDS), Solid.PLUS.create(), event -> pickWords()));
+            }
+            if (!owner.getGlyphScripts().isEmpty()) {
+                toolbar.add(new Button(loc.getValue(LL_L.LABEL_ADD_GLYPHS), Solid.PLUS.create(), event -> pickGlyphs()));
+            }
+            content.add(toolbar);
+
+            List<DeckItem> items = deckItems.resolve(owner, deckCardService.findByDeck(loaded));
+            if (items.isEmpty()) {
+                content.add(new Span(loc.getValue(LL_L.MSG_DECK_EMPTY)));
+                cardGrid = null;
+                return;
+            }
+            cardGrid = new Grid<>();
+            cardGrid.addClassName(CssStyles.FULL_SIZE);
+            cardGrid.addColumn(new ComponentRenderer<>(item -> {
+                Span text = new Span(item.text());
+                text.addClassName(LingoLLMCssStyles.DECK_CARD_TEXT);
+                return text;
+            })).setHeader(loc.getValue(LL_L.LABEL_GLYPH)).setAutoWidth(true).setFlexGrow(0);
+            cardGrid.addColumn(this::kind).setHeader(loc.getValue(L.LABEL_TYPE)).setAutoWidth(true).setFlexGrow(0);
+            cardGrid.addColumn(item -> StringUtils.defaultString(item.reading()))
+                    .setHeader(loc.getValue(LL_L.LABEL_READING)).setAutoWidth(true).setFlexGrow(0);
+            cardGrid.addColumn(item -> String.join(", ", item.meanings())).setHeader(loc.getValue(LL_L.LABEL_MEANINGS))
+                    .setFlexGrow(1);
+            cardGrid.addColumn(new ComponentRenderer<>(item -> new SrsBadge(loc, item.level())))
+                    .setHeader(loc.getValue(LL_L.LABEL_SRS_LEVEL)).setAutoWidth(true).setFlexGrow(0);
+            cardGrid.addColumn(new ComponentRenderer<>(item -> {
+                Button remove = new Button(Solid.XMARK.create(), event -> remove(item));
+                remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+                remove.setTooltipText(loc.getValue(L.LABEL_REMOVE));
+                return remove;
+            })).setAutoWidth(true).setFlexGrow(0);
+            cardGrid.setItems(items);
+            content.add(cardGrid);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The kind of an item on the screen: the script of a glyph, "Word" for a word. */
+    private String kind(DeckItem item) {
+        return item.script() != null ? loc.getValue(item.script().getLabel()) : loc.getValue(LL_L.ENUM_DOMAIN_WORD);
+    }
+
+    private void askNewDeck() {
+        new TextInputDialog.Builder(loc.getValue(LL_L.LABEL_NEW_DECK), this::createDeck)
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .messageRequired()
+                .showCancel(true)
+                .build().open();
+    }
+
+    /** Creates the deck in the profile and opens it. */
+    void createDeck(String name) {
+        try {
+            Deck deck = new Deck();
+            deck.setName(name.trim());
+            deck.setLanguage(languageService.find(owner.getLanguage()));
+            showDeck(deckService.save(deck));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void askRename(Deck deck) {
+        new TextInputDialog.Builder(loc.getValue(L.LABEL_RENAME), name -> rename(deck, name))
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(deck.getName())
+                .messageRequired()
+                .showCancel(true)
+                .build().open();
+    }
+
+    private void rename(Deck deck, String name) {
+        try {
+            Deck loaded = deckService.find(deck.getId());
+            if (loaded != null) {
+                loaded.setName(name.trim());
+                deckService.save(loaded);
+            }
+            refresh();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void askDelete(Deck deck) {
+        ConfirmDialog.show(loc.getValue(L.MSG_CONFIRM_DELETE), () -> delete(deck));
+    }
+
+    /** Deletes the deck with its cards (to the trash) and shows the list. */
+    void delete(Deck deck) {
+        try {
+            Deck loaded = deckService.find(deck.getId());
+            if (loaded != null) {
+                deckService.delete(loaded, false);
+            }
+            showDecks();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void pickWords() {
+        try {
+            pick(loc.getValue(LL_L.LABEL_ADD_WORDS), deckItems.words(owner));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void pickGlyphs() {
+        try {
+            pick(loc.getValue(LL_L.LABEL_ADD_GLYPHS), deckItems.glyphs(owner));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Opens the picker over the items the open deck does not have yet. */
+    private void pick(String title, List<DeckItem> items) throws Exception {
+        Set<String> onDeck = deckCardService.findByDeck(openDeck).stream().map(DeckCard::getKey)
+                .collect(Collectors.toSet());
+        List<DeckItem> available = items.stream().filter(item -> !onDeck.contains(item.key())).toList();
+        DeckPickerDialog dialog = new DeckPickerDialog(title, available, this::kind, this::addItems);
+        dialog.create();
+        dialog.open();
+    }
+
+    /** Adds the items to the open deck. */
+    void addItems(List<DeckItem> items) {
+        try {
+            int added = deckCardService.addToDeck(openDeck, items.stream().map(DeckItem::newCard).toList());
+            Notification.success(String.format(loc.getValue(LL_L.MSG_CARDS_ADDED), added, openDeck.getName()));
+            showDeck(openDeck);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void remove(DeckItem item) {
+        try {
+            DeckCard card = deckCardService.find(item.card().getId());
+            if (card != null) {
+                // only a link: nothing for the trash to keep
+                deckCardService.delete(card, true);
+            }
+            showDeck(openDeck);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Shows the open deck again, or the list when there is none or the profile changed. */
+    @Override
+    public void refresh() {
+        if (content == null) {
+            return;
+        }
+        if (openDeck != null && Objects.equals(openDeckLanguageId, languageId())) {
+            showDeck(openDeck);
+        } else {
+            showDecks();
+        }
+    }
+
+    @Override
+    public void onEnter() {
+        refresh();
+    }
+
+    @Override
+    public void onLeave() {
+    }
+
+    /** Only for the tests: the open deck, {@code null} for the list. */
+    Deck getOpenDeck() {
+        return openDeck;
+    }
+
+    /** Only for the tests: the decks of the list. */
+    Grid<Deck> getDeckGrid() {
+        return deckGrid;
+    }
+
+    /** Only for the tests: the cards of the open deck. */
+    Grid<DeckItem> getCardGrid() {
+        return cardGrid;
+    }
+
+    /** Only for the tests: what the pickers offer. */
+    DeckItems getDeckItems() {
+        return deckItems;
+    }
+}

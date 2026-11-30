@@ -705,3 +705,57 @@ create table words_SEQ
 INSERT INTO words_SEQ (next_val) VALUES (1);
 
 create index ix_words_language on words (userId, language_id, is_deleted, name);
+
+create table decks
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    name            varchar(255),
+    userId          bigint
+);
+
+create table decks_SEQ
+(
+    next_val bigint
+);
+INSERT INTO decks_SEQ (next_val) VALUES (1);
+
+create index ix_decks_language on decks (userId, language_id, is_deleted);
+
+create table deck_cards
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    parentDeck_id   bigint,
+    type            varchar(16),
+    script          varchar(16),
+    name            varchar(64),
+    reading         varchar(64),
+    ordinal         integer,
+    userId          bigint
+);
+
+create table deck_cards_SEQ
+(
+    next_val bigint
+);
+INSERT INTO deck_cards_SEQ (next_val) VALUES (1);
+
+create index ix_deck_cards_deck on deck_cards (parentDeck_id, ordinal);
+create index ix_deck_cards_language on deck_cards (userId, language_id, is_deleted);

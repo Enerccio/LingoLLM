@@ -40,6 +40,8 @@
         <class>com.github.enerccio.lingollm.domain.model.impl.TestQuestionResult</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Glyph</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Word</class>
+        <class>com.github.enerccio.lingollm.domain.model.impl.Deck</class>
+        <class>com.github.enerccio.lingollm.domain.model.impl.DeckCard</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

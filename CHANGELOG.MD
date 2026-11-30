@@ -25,6 +25,12 @@ database starts at `V1`.
   Japanese words come from the bundled JLPT N5-N1 word lists (about 8000 words, MIT, from elzup/jlpt-word-list:
   `JlptWords`, `JapaneseWord`), their CEFR level from `JlptLevel.toCefr()` (N5 A1 ... N1 C1). Deleting a profile
   deletes its words.
+- The **Decks** tab of every profile: decks of cards (new, rename, delete) with **Add words** / **Add characters**
+  (`DeckPickerDialog` over the words and glyphs of the language, `DeckItems`); the Writing tab's mass change adds the
+  selected characters to a deck. New entities `Deck` and `DeckCard` (tables `decks`, `deck_cards` in `V1`; a card is a
+  loose link to a word by name and reading or a glyph by script and name), `DeckService`, `DeckCardService`; deleting a
+  deck deletes its cards, deleting a profile its decks. `LanguageUIBase.getGlyphScripts` / `getDefaultGlyphs` /
+  `getDefaultWords`, `Glyph.getMeanings`, the `SrsBadge` component.
 - WaniKani synchronization (`WaniKaniService`): takes the SRS levels of the Jōyō kanji and of the vocabulary (as
   `Word`s: the JLPT word with the same form and reading, else a new word with WaniKani's readings and meanings) over
   from a WaniKani account; the API key is kept encrypted in the profile (`JapaneseSettings`). `SyncResult` has

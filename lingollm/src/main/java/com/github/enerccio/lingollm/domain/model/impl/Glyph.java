@@ -12,6 +12,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
+import com.google.gson.JsonElement;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -91,6 +95,20 @@ public class Glyph extends LanguageBoundEntity {
 
     public void setDetails(JsonObject details) {
         this.details = details == null ? new JsonObject() : details;
+    }
+
+    /** The meanings of the glyph: the {@code meanings} list of {@link #getDetails()}, empty for a kana. */
+    public List<String> getMeanings() {
+        List<String> meanings = new ArrayList<>();
+        JsonElement element = details.get("meanings");
+        if (element != null && element.isJsonArray()) {
+            for (JsonElement value : element.getAsJsonArray()) {
+                if (value.isJsonPrimitive()) {
+                    meanings.add(value.getAsString());
+                }
+            }
+        }
+        return meanings;
     }
 
     /**

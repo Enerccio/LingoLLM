@@ -1,6 +1,8 @@
 package com.github.enerccio.lingollm.loc;
 
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
+import com.github.enerccio.lingollm.domain.model.impl.Deck;
+import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
@@ -30,5 +32,7 @@ public class LingoLLMLocalizationImpl extends LocalizationImpl {
         putDomainObject(TestQuestionResult.class, LL_L.ENUM_DOMAIN_TEST_QUESTION_RESULT);
         putDomainObject(Glyph.class, LL_L.ENUM_DOMAIN_GLYPH);
         putDomainObject(Word.class, LL_L.ENUM_DOMAIN_WORD);
+        putDomainObject(Deck.class, LL_L.ENUM_DOMAIN_DECK);
+        putDomainObject(DeckCard.class, LL_L.ENUM_DOMAIN_DECK_CARD);
     }
 }

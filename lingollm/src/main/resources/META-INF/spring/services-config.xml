@@ -252,6 +252,22 @@
         <property name="repository" ref="wordRepository" />
     </bean>
 
+    <bean id="deckRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaDeckRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.lingollm.domain.service.impl.DeckServiceImpl">
+        <property name="repository" ref="deckRepository" />
+    </bean>
+
+    <bean id="deckCardRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaDeckCardRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.lingollm.domain.service.impl.DeckCardServiceImpl">
+        <property name="repository" ref="deckCardRepository" />
+    </bean>
+
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionFactoryRegistryImpl" />
 
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionGroupFactoryRegistryImpl" />

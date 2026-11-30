@@ -212,6 +212,10 @@
     line-height: 1.1;
 }
 
+.deck-card-text {
+    font-size: var(--lumo-font-size-xl);
+}
+
 .glyph-card-text {
     max-width: 100%;
     overflow: hidden;

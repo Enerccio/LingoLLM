@@ -14,7 +14,8 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Languages` (enum) | - | Language (the template of a profile) |
 | `FreeChat`, `FreeChatMessage` | `free_chats`, `free_chat_messages` | Free chat, message |
 | `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
-| `Word` | `words` | A word of the vocabulary (no UI yet) |
+| `Word` | `words` | A word of the vocabulary (on the cards of decks) |
+| `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -42,6 +43,10 @@ erDiagram
     Language ||--o{ Test : "language"
     Language ||--o{ Glyph : "language"
     Language ||--o{ Word : "language"
+    Language ||--o{ Deck : "language"
+    Deck ||--o{ DeckCard : "parentDeck"
+    DeckCard }o..o| Word : "name + reading"
+    DeckCard }o..o| Glyph : "script + name"
     Test ||--o{ TestQuestionGroup : "parentTest"
     Test ||--o{ TestQuestion : "parentTest"
     TestQuestionGroup ||--o{ TestQuestion : "questionGroup"
@@ -97,6 +102,8 @@ classDiagram
     LanguageBoundEntity <|-- TestQuestionResult
     LanguageBoundEntity <|-- Glyph
     LanguageBoundEntity <|-- Word
+    LanguageBoundEntity <|-- Deck
+    LanguageBoundEntity <|-- DeckCard
     AI <|-- OpenAICompatible
     Setting <|-- AppSettings
     Setting <|-- UserSetting
@@ -125,7 +132,7 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s and `Word`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s and `DeckCard`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -305,6 +312,18 @@ there is no official one, and it fits vocabulary (the sizes of the lists) better
 `WordService.withStored(language, defaults)` replaces the defaults by the stored words with the same name and reading;
 `setSrsLevel` and `reset` work as for glyphs. A word is also stored when a WaniKani synchronization gives it a level;
 vocabulary the JLPT lists do not have becomes a stored word of its own (no default, `level` `null`).
+
+### `Deck` and `DeckCard`
+
+A `Deck` (`name` column, `description` extended attribute) is a set of cards the learner puts together in a profile. A
+`DeckCard` is one card: `parentDeck` (`@CleanupReference(OWNED_BY)`), `ordinal`, and a **loose link** to what it stands
+for, `type` (`DeckCardType`: `WORD` or `GLYPH`) with `name` and `reading` for a word or `script` and `name` for a glyph.
+Not a foreign key: words and glyphs are usually defaults of the language with no row, and a card keeps pointing at its
+word or glyph when the learner changes or resets it. `DeckCard.of(word)` / `of(glyph)` make a card, `getKey()` is what
+it links to (unsaved cards compare by it). `DeckCardService.addToDeck(deck, cards)` appends cards in one transaction and
+leaves out the ones the deck has (by key, also twice among the new ones); `findByDeck` lists them in order,
+`countByDeck(language)` counts the cards of every deck in one query. Deleting a deck deletes its cards, soft or hard
+like the deck (`DeckServiceImpl.delete`); a single card is removed hard.
 
 ### The language of the session
 

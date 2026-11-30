@@ -49,6 +49,13 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   answered, with your earlier answers filled in, and **Discard Grade Test**, which deletes the test and your answers so
   you can start a new one. Judging the answers and setting your level from them is not available yet.
 - **Free chat** - not available yet.
+- **Decks** - your own sets of cards to practise together. **New deck** asks for a name and opens the deck; click a deck
+  in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
+  reading, meanings and your SRS level as they are now. **Add words** and **Add characters** open a list of everything
+  the language has (for Japanese the JLPT words with the words WaniKani brought, and the kana and Jōyō kanji) without
+  what the deck has already: filter it, tick what you want and click **Add selected**. The cross on a card removes it
+  from the deck. A deck never has the same word or character twice; the words and characters themselves don't change
+  when you add or remove them. Characters can also be added from the **Writing** tab.
 - **Writing** (Japanese profiles) - the characters of the language, in three tabs: **Hiragana** and **Katakana** (the 71
   kana each, with their romanization) and **Kanji** (the 2136 Jōyō kanji with their on and kun readings and meanings).
   Every character is a card with its readings (for a kanji also its first meanings) and your **SRS level**, from
@@ -57,7 +64,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
   To give many characters the same level at once, click **Mass change**: every card gets a check box (a click on a card
   ticks it), **Select all** / **Select none** select the cards shown so far, and **Set SRS level** gives the selected
-  ones the level you chose. Click **Mass change** again to leave it.
+  ones the level you chose, or choose a deck and click **Add to deck**. Click **Mass change** again to leave it.
 
   Click a card to change the reading, the level and, for a kanji, its readings, meanings and the words you know with it; **Reset to default** brings back the original data. LingoLLM stores only the characters you
   changed.
@@ -73,7 +80,8 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
     then says a key is stored). Only Jōyō kanji are taken over, and a synchronization changes only the level, not the
     readings or meanings you edited. Vocabulary becomes the words of the profile: a word of the JLPT lists written and
     read the same gets the level, a word the lists don't have is added with the readings and meanings of WaniKani.
-    Words you have not started on WaniKani are not stored. There is no screen for words yet.
+    Words you have not started on WaniKani are not stored. Words have no screen of their own yet; add them to a deck
+    in the **Decks** tab.
 
 A profile that has no level yet shows only the **Level** tab; the other tabs unlock when you save the level.
 

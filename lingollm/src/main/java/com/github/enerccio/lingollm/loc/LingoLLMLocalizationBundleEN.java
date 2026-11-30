@@ -86,6 +86,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_SHOW_MORE, "Show more");
         setValue(LL_L.LABEL_MASS_CHANGE, "Mass change");
         setValue(LL_L.LABEL_SET_SRS_LEVEL, "Set SRS level");
+        setValue(LL_L.LABEL_DECKS, "Decks");
+        setValue(LL_L.LABEL_NEW_DECK, "New deck");
+        setValue(LL_L.LABEL_CARDS, "Cards");
+        setValue(LL_L.LABEL_ADD_WORDS, "Add words");
+        setValue(LL_L.LABEL_ADD_GLYPHS, "Add characters");
+        setValue(LL_L.LABEL_ADD_TO_DECK, "Add to deck");
+        setValue(LL_L.LABEL_ALL_DECKS, "All decks");
+        setValue(LL_L.LABEL_ADD_SELECTED, "Add selected");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -127,6 +135,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_SRS_ENLIGHTENED, "Enlightened");
         setValue(LL_L.ENUM_SRS_BURNED, "Burned");
         setValue(LL_L.ENUM_DOMAIN_WORD, "Word");
+        setValue(LL_L.ENUM_DOMAIN_DECK, "Deck");
+        setValue(LL_L.ENUM_DOMAIN_DECK_CARD, "Card");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -175,5 +185,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_GLYPHS_SELECTED, "%s selected");
         setValue(LL_L.MSG_SELECT_GLYPHS_AND_LEVEL, "Select the characters and the SRS level to give them.");
         setValue(LL_L.MSG_SRS_LEVELS_CHANGED, "SRS level changed for %s characters.");
+        setValue(LL_L.MSG_NO_DECKS, "No decks yet. Create one with New deck.");
+        setValue(LL_L.MSG_DECK_EMPTY, "The deck has no cards yet.");
+        setValue(LL_L.MSG_CARDS_ADDED, "%s cards added to %s.");
+        setValue(LL_L.MSG_SELECT_GLYPHS_AND_DECK, "Select the characters and the deck to add them to.");
     }
 }

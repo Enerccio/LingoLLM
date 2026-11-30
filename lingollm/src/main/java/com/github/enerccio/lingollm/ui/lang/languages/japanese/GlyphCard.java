@@ -5,6 +5,7 @@ import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.components.SrsBadge;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
@@ -71,9 +72,7 @@ public class GlyphCard extends Div {
         }
 
         SrsLevel level = glyph.getSrsLevel();
-        Span badge = new Span(loc.getValue(level.getLabel()));
-        badge.addClassNames(LingoLLMCssStyles.SRS_BADGE, badgeClass(level));
-        add(badge);
+        add(new SrsBadge(loc, level));
         tooltip.add(loc.getValue(LL_L.LABEL_SRS_LEVEL) + ": " + loc.getValue(level.getLabel()));
 
         setTitle(String.join("\n", tooltip));
@@ -152,17 +151,5 @@ public class GlyphCard extends Div {
         if (!values.isEmpty()) {
             lines.add(label + ": " + String.join(", ", values));
         }
-    }
-
-    /** The colour of the badge: one per group of stages, as WaniKani colours them. */
-    static String badgeClass(SrsLevel level) {
-        return switch (level) {
-            case NONE -> LingoLLMCssStyles.SRS_NONE;
-            case APPRENTICE_1, APPRENTICE_2, APPRENTICE_3, APPRENTICE_4 -> LingoLLMCssStyles.SRS_APPRENTICE;
-            case GURU_1, GURU_2 -> LingoLLMCssStyles.SRS_GURU;
-            case MASTER -> LingoLLMCssStyles.SRS_MASTER;
-            case ENLIGHTENED -> LingoLLMCssStyles.SRS_ENLIGHTENED;
-            case BURNED -> LingoLLMCssStyles.SRS_BURNED;
-        };
     }
 }

@@ -76,6 +76,14 @@ public enum LL_L implements LocalizationKey {
     LABEL_SHOW_MORE,
     LABEL_MASS_CHANGE,
     LABEL_SET_SRS_LEVEL,
+    LABEL_DECKS,
+    LABEL_NEW_DECK,
+    LABEL_CARDS,
+    LABEL_ADD_WORDS,
+    LABEL_ADD_GLYPHS,
+    LABEL_ADD_TO_DECK,
+    LABEL_ALL_DECKS,
+    LABEL_ADD_SELECTED,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -117,6 +125,8 @@ public enum LL_L implements LocalizationKey {
     ENUM_SRS_ENLIGHTENED,
     ENUM_SRS_BURNED,
     ENUM_DOMAIN_WORD,
+    ENUM_DOMAIN_DECK,
+    ENUM_DOMAIN_DECK_CARD,
 
     // --- ERROR ---
     ERROR_EXTENSION_INSTALL_FAILED,
@@ -165,6 +175,10 @@ public enum LL_L implements LocalizationKey {
     MSG_GLYPHS_SELECTED,
     MSG_SELECT_GLYPHS_AND_LEVEL,
     MSG_SRS_LEVELS_CHANGED,
+    MSG_NO_DECKS,
+    MSG_DECK_EMPTY,
+    MSG_CARDS_ADDED,
+    MSG_SELECT_GLYPHS_AND_DECK,
 
     ;
 }
