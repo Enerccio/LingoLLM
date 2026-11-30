@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.domain.service.TrashService.DeleteResult;
 import com.github.enerccio.llm.commons.domain.service.TrashService.RestoreResult;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import org.junit.jupiter.api.BeforeEach;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -161,6 +162,23 @@ class CleanupTrashTest extends LingoLLMTestBase {
     }
 
     @Test
+    void restoringAProfileLeavesWhatWasDeletedBeforeItInTheTrash() throws Exception {
+        Language language = profile();
+        FreeChat kept = chat(language);
+        FreeChatMessage keptMessage = message(kept, null, "kept");
+        FreeChat earlier = chat(language);
+        FreeChatMessage earlierMessage = message(earlier, null, "earlier");
+        chatService.delete(chatService.find(earlier.getId()), false);
+        languageService.delete(languageService.find(language.getId()), false);
+
+        RestoreResult result = trashService.restore(List.of(key(Language.class, language)));
+
+        assertThat(result.isBlocked()).isFalse();
+        assertThat(chatService.findAllIdsForUser()).contains(kept.getId()).doesNotContain(earlier.getId());
+        assertThat(messageService.findAllIdsForUser()).contains(keptMessage.getId()).doesNotContain(earlierMessage.getId());
+    }
+
+    @Test
     void aMessageCannotBeRestoredWithoutItsDeletedProfile() throws Exception {
         Language language = profile();
         FreeChat chat = chat(language);
@@ -202,13 +220,16 @@ class CleanupTrashTest extends LingoLLMTestBase {
 
     @Test
     void usersSeeOnlyTheirOwnDeletedObjectsInTheTrash() throws Exception {
+        User owner = loginAdmin();
         Language language = profile();
         languageService.delete(languageService.find(language.getId()), false);
         login();
 
         assertThat(trashService.find(TrashService.TrashFilter.all(), 0, 1000))
                 .extracting(item -> item.key().id()).doesNotContain(language.getId());
-        assertThatThrownBy(() -> trashService.restore(List.of(key(Language.class, language))))
-                .isInstanceOf(SecurityException.class);
+        // another user's key is skipped like a missing one
+        assertThat(trashService.restore(List.of(key(Language.class, language))).getRestored()).isEmpty();
+        loginAs(owner);
+        assertThat(languageService.find(language.getId()).isDeleted()).isTrue();
     }
 }

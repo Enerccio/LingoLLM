@@ -14,6 +14,9 @@ listed below; how to write one is described in the [developer manual](../../deve
 | [Gemma 4 tools fix](gemma-4-tools-fix.md) | Function calls work with Gemma 4 models whose API expects the role `tool_responses`. |
 | Anthropic, Google Gemini, xAI Grok | More types of [inference providers](../inference-providers.md): the APIs of these companies. |
 | Chinese localization | Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM's own texts stay English). |
+| Name generator, Name provider | Names for the model to use instead of inventing them: made-up names that sound like a category, or real first names and surnames of many countries. |
+| Place provider | Real places of the Earth (mountains, ports, bays...) for the model to look up. |
+| Prompt history | The last requests your session sent to the models, with the answers and the reasoning, in your extension settings. |
 
 They come from [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) (the folder
 of the same name in the repository), which describes each of them.

@@ -5,7 +5,6 @@ import com.github.enerccio.lingollm.domain.model.impl.TestQuestionResult;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.repository.TestQuestionResultRepository;
 
-import java.util.Date;
 import java.util.List;
 
 public class JpaTestQuestionResultRepository extends JpaLanguageBoundRepository<TestQuestionResult>
@@ -31,8 +30,8 @@ public class JpaTestQuestionResultRepository extends JpaLanguageBoundRepository<
     }
 
     @Override
-    public int softDeleteByTestResult(TestResult result) {
-        return softDelete("e.testResult.id = :id", result == null ? null : result.getId());
+    public int softDeleteByTestResult(TestResult result) throws Exception {
+        return softDeleteWhere("e.testResult.id = :id", result == null ? null : result.getId());
     }
 
     @Override
@@ -41,24 +40,13 @@ public class JpaTestQuestionResultRepository extends JpaLanguageBoundRepository<
     }
 
     @Override
-    public int softDeleteByTest(Test test) {
-        return softDelete(OF_TEST, test == null ? null : test.getId());
+    public int softDeleteByTest(Test test) throws Exception {
+        return softDeleteWhere(OF_TEST, test == null ? null : test.getId());
     }
 
     @Override
     public int hardDeleteByTest(Test test) {
         return hardDelete(OF_TEST, test == null ? null : test.getId());
-    }
-
-    private int softDelete(String condition, Long id) {
-        if (id == null) {
-            return 0;
-        }
-        return entityManager.createQuery("UPDATE TestQuestionResult e SET e.deleted = true, e.modification = :now"
-                        + " WHERE " + condition + " AND e.deleted = false")
-                .setParameter("now", new Date())
-                .setParameter("id", id)
-                .executeUpdate();
     }
 
     private int hardDelete(String condition, Long id) {

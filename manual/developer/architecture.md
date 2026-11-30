@@ -22,7 +22,7 @@ LingoLLM is an application of **[LLM Vaadin Commons](https://enerccio.github.io/
 submodule `llm-vaadin-commons`, package `com.github.enerccio.llm.commons`). The platform has users and logins, settings,
 inference providers (AIs) and their limits, inference, prompt templates, resources, trash and cleanup, database backups,
 extensions with `@Extendable` hooks, localization and the generic UI (login, administration, provider dialogs...). Its
-[manual](https://enerccio.github.io/llm-vaadin-commons/) and [Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/)
+[manual](https://enerccio.github.io/llm-vaadin-commons/) and [Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/)
 describe all of that; this page describes what LingoLLM adds and how it is wired to the platform.
 
 ```mermaid

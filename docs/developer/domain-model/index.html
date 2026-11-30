@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849290417989">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849309840033">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849290417989" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849309840033" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849290417989" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849290417989" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849290417989" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849309840033" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -360,10 +360,10 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <a href="https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references">cleanup references</a>), so the trash and the cleanup see the whole group deleted:</p>
 <retype-table copy-text="| Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s (`LanguageBoundService.softDeleteForLanguage`, bulk updates) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
-| `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services, bulk) |
+| `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
 | `TestResult` | its `TestQuestion`s, soft or hard (`TestQuestionResultService.deleteForTestResult`) |
 | `AI` | its `Usage`s |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -377,7 +377,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <tbody>
 <tr>
 <td><code translate="no" v-pre>Language</code></td>
-<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s and <code translate="no" v-pre>TestQuestionResult</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>, bulk updates)</td>
+<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s and <code translate="no" v-pre>TestQuestionResult</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
@@ -389,7 +389,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code></td>
-<td>its <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s and <code translate="no" v-pre>TestQuestionResult</code>s, soft or hard like the test (<code translate="no" v-pre>deleteForTest</code> of their services, bulk)</td>
+<td>its <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s and <code translate="no" v-pre>TestQuestionResult</code>s, soft or hard like the test (<code translate="no" v-pre>deleteForTest</code> of their services)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>TestResult</code></td>
@@ -644,7 +644,11 @@ kana, <code translate="no" v-pre>{&quot;reading&quot;: &quot;...&quot;}</code>, 
 gets the kana between its anchors as furigana; the <code translate="no" v-pre>wholeWords</code>, the <code translate="no" v-pre>targetKanji</code> of the questions, are one run each) and puts the metadata into the texts, and only then the next batch is asked for. When all batches are accepted they are saved as a <code translate="no" v-pre>Test</code>,
 one <code translate="no" v-pre>TestQuestionGroup</code> and the <code translate="no" v-pre>TestQuestion</code>s; a failed or cancelled generation saves nothing.</p>
 <p><code translate="no" v-pre>findByTest</code> / <code translate="no" v-pre>findByTestResult</code> of the services list the children (they refuse a parent of another user). The deletes cascade
-as in the table above, hard or soft, with bulk statements.</p>
+as in the table above, hard or soft. A hard delete is a bulk statement; a soft delete loads the rows that are not deleted
+yet and deletes them one by one (<code translate="no" v-pre>JpaLanguageBoundRepository.softDeleteWhere</code>), so each gets the platform&#x27;s restore point
+of the transaction (<code translate="no" v-pre>ExtendableEntity.deletedIn</code>, <code translate="no" v-pre>RestorePoints</code>), which a bulk <code translate="no" v-pre>UPDATE</code> can&#x27;t write into the
+extended content. A restore brings back the rows of the same restore point: a chat deleted on its own before its profile
+stays in the trash when the profile comes back (without a mark its messages would block the restore).</p>
 <p><code translate="no" v-pre>FreeChatMessage</code> attachments are <strong>loose</strong>: the JSON holds <code translate="no" v-pre>ImageAttachment(resource uuid, caption)</code>, there is no foreign key to <code translate="no" v-pre>Resource</code>,
 so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a
 tree through <code translate="no" v-pre>parent</code> like the parts of a Marginalia story; deleting a message permanently moves its children to its parent

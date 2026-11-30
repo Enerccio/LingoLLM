@@ -8,7 +8,6 @@ import com.github.enerccio.lingollm.domain.repository.TestResultRepository;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
 
-import java.util.Date;
 import java.util.List;
 
 public class JpaTestResultRepository extends JpaLanguageBoundRepository<TestResult> implements TestResultRepository {
@@ -46,15 +45,8 @@ public class JpaTestResultRepository extends JpaLanguageBoundRepository<TestResu
     }
 
     @Override
-    public int softDeleteByTest(Test test) {
-        if (test == null || test.getId() == null) {
-            return 0;
-        }
-        return entityManager.createQuery("UPDATE TestResult e SET e.deleted = true, e.modification = :now"
-                        + " WHERE e.test.id = :test AND e.deleted = false")
-                .setParameter("now", new Date())
-                .setParameter("test", test.getId())
-                .executeUpdate();
+    public int softDeleteByTest(Test test) throws Exception {
+        return softDeleteWhere("e.test.id = :id", test == null ? null : test.getId());
     }
 
     @Override

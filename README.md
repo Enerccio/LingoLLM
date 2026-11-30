@@ -116,7 +116,7 @@ model. *Test Connection* checks the connection and lists the models the provider
 
 Extensions are OSGi bundles (JAR files). Administrators install them in *Admin → Extensions*; they are stored in
 `~/.lingollm/extensions`. The extensions that come with LingoLLM (the Gemma 4 tools fix, Anthropic, Gemini and Grok
-providers...) are those of [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions)
+providers, name and place providers, prompt history...) are those of [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions)
 (the folder of the same name, built by `mvn package` in the root); how to write one is described in the
 [developer manual](manual/developer/plugins/index.md).
 

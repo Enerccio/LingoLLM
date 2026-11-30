@@ -47,7 +47,7 @@ LingoLLM/
 | `.dockerignore` | Excludes the `target/` folders, `lingollm/node_modules/` and `.idea/` from the Docker build context. |
 
 The platform has its own [manual](https://enerccio.github.io/llm-vaadin-commons/) and
-[Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/); the extensions are described in the README of their
+[Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/); the extensions are described in the README of their
 repository.
 
 ## The application (`lingollm/`)

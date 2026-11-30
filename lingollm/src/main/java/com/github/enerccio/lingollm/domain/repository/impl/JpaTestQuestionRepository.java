@@ -4,7 +4,6 @@ import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.domain.repository.TestQuestionRepository;
 
-import java.util.Date;
 import java.util.List;
 
 public class JpaTestQuestionRepository extends JpaLanguageBoundRepository<TestQuestion> implements TestQuestionRepository {
@@ -27,15 +26,8 @@ public class JpaTestQuestionRepository extends JpaLanguageBoundRepository<TestQu
     }
 
     @Override
-    public int softDeleteByTest(Test test) {
-        if (test == null || test.getId() == null) {
-            return 0;
-        }
-        return entityManager.createQuery("UPDATE TestQuestion e SET e.deleted = true, e.modification = :now"
-                        + " WHERE e.parentTest.id = :test AND e.deleted = false")
-                .setParameter("now", new Date())
-                .setParameter("test", test.getId())
-                .executeUpdate();
+    public int softDeleteByTest(Test test) throws Exception {
+        return softDeleteWhere("e.parentTest.id = :id", test == null ? null : test.getId());
     }
 
     @Override

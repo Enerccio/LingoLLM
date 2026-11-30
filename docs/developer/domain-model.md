@@ -119,10 +119,10 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s (`LanguageBoundService.softDeleteForLanguage`, bulk updates) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
-| `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services, bulk) |
+| `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
 | `TestResult` | its `TestQuestion`s, soft or hard (`TestQuestionResultService.deleteForTestResult`) |
 | `AI` | its `Usage`s |
 
@@ -241,7 +241,11 @@ gets the kana between its anchors as furigana; the `wholeWords`, the `targetKanj
 one `TestQuestionGroup` and the `TestQuestion`s; a failed or cancelled generation saves nothing.
 
 `findByTest` / `findByTestResult` of the services list the children (they refuse a parent of another user). The deletes cascade
-as in the table above, hard or soft, with bulk statements.
+as in the table above, hard or soft. A hard delete is a bulk statement; a soft delete loads the rows that are not deleted
+yet and deletes them one by one (`JpaLanguageBoundRepository.softDeleteWhere`), so each gets the platform's restore point
+of the transaction (`ExtendableEntity.deletedIn`, `RestorePoints`), which a bulk `UPDATE` can't write into the
+extended content. A restore brings back the rows of the same restore point: a chat deleted on its own before its profile
+stays in the trash when the profile comes back (without a mark its messages would block the restore).
 
 `FreeChatMessage` attachments are **loose**: the JSON holds `ImageAttachment(resource uuid, caption)`, there is no foreign key to `Resource`,
 so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a

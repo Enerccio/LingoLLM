@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849290417989">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849309840033">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849290417989" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849309840033" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849290417989" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849290417989" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849290417989" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849309840033" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -231,7 +231,7 @@ mvn test -Dtest='LocalizationTest#name'      # one method</code></pre>
 <retype-table copy-text="| Package | Tests | What they check |
 |---|---|---|
 | `crud` | `*CrudTest`, `TestCascadeTest` | Create, update, soft and hard delete, owner isolation and extended attributes of LingoLLM's entities (on the platform's `OwnedCrudContract` / `ExtendableCrudContract`); a new chat gets the language of the session; `languageSpecificData`; loose attachments and the parent chain of messages; deleting a test deletes its questions, attempts and answers. |
-| `cleanup` | `CleanupTrashTest` | The soft delete cascade (profile → chats → messages), the purge, restore with and without the deleted parent, permanent delete of messages moving their replies to the parent (`ChatTrashPolicy`). |
+| `cleanup` | `CleanupTrashTest` | The soft delete cascade (profile → chats → messages), the purge, restore with and without the deleted parent, restore points (what was deleted before the profile stays deleted), permanent delete of messages moving their replies to the parent (`ChatTrashPolicy`). |
 | `db` | `ReinitializeWithSqlTest` | `-Dreinitialize-with-sql`: the wipe, what stays, the script, refusals that delete nothing. |
 | `domain`, `domain.service.impl` | `LevelGaugeTestTest`, `TestAttemptTest`, `TestDefinitionSchemaGeneratorTest`, `TestQuestion*Test`, `GaugeTestRequestsTest`, `JapaneseAnnotationTest` | Writing a test with the mock model (batches, schema problems, stopping), attempts, the schema of the questions, the question factories and handlers, the annotations of Japanese text. |
 | `loc` | `LocalizationTest` | LingoLLM's texts on top of the platform's, every `LL_L` key has an English text, `UserSetting` is LingoLLM's, the names of the languages, levels and entities. |
@@ -255,7 +255,7 @@ mvn test -Dtest='LocalizationTest#name'      # one method</code></pre>
 <tr>
 <td><code translate="no" v-pre>cleanup</code></td>
 <td><code translate="no" v-pre>CleanupTrashTest</code></td>
-<td>The soft delete cascade (profile → chats → messages), the purge, restore with and without the deleted parent, permanent delete of messages moving their replies to the parent (<code translate="no" v-pre>ChatTrashPolicy</code>).</td>
+<td>The soft delete cascade (profile → chats → messages), the purge, restore with and without the deleted parent, restore points (what was deleted before the profile stays deleted), permanent delete of messages moving their replies to the parent (<code translate="no" v-pre>ChatTrashPolicy</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>db</code></td>

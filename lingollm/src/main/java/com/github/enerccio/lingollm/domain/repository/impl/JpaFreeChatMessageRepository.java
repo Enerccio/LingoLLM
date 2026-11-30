@@ -4,7 +4,6 @@ import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
 import com.github.enerccio.lingollm.domain.repository.FreeChatMessageRepository;
 
-import java.util.Date;
 import java.util.List;
 
 public class JpaFreeChatMessageRepository extends JpaLanguageBoundRepository<FreeChatMessage> implements FreeChatMessageRepository {
@@ -15,15 +14,8 @@ public class JpaFreeChatMessageRepository extends JpaLanguageBoundRepository<Fre
     }
 
     @Override
-    public int softDeleteByChat(FreeChat chat) {
-        if (chat == null || chat.getId() == null) {
-            return 0;
-        }
-        return entityManager.createQuery("UPDATE FreeChatMessage e SET e.deleted = true, e.modification = :now"
-                        + " WHERE e.parentChat.id = :chat AND e.deleted = false")
-                .setParameter("now", new Date())
-                .setParameter("chat", chat.getId())
-                .executeUpdate();
+    public int softDeleteByChat(FreeChat chat) throws Exception {
+        return softDeleteWhere("e.parentChat.id = :id", chat == null ? null : chat.getId());
     }
 
     @Override

@@ -177,6 +177,17 @@ database starts at `V1`.
   inserts the description of the kind asked for (`{{#each kinds}}`, variable `kinds` with `name` and `description`;
   `promptVariables` takes the handlers of the kinds). The Japanese prompt lost its paragraph about kanji questions, it is
   the description of `KanjiReadingHandler` now.
+- llm-vaadin-commons updated to the state after its audit of November 2026 (still 1.0.0, no schema change). Among what
+  users notice: a restore brings back only what the same delete took, logins are checked as folder names, a reload no
+  longer logs the user out, *Save login* is no longer offered (and old saved logins are refused) when the configuration doesn't allow saved
+  logins, and the trash skips
+  another user's object instead of failing. Extensions import `ExtensionService` from `extensions` and `UIPushGuard`
+  from `ui` (see the platform's CHANGELOG). llm-vaadin-commons-extensions updated with it; it now also has the name
+  generator, name provider, place provider and prompt history extensions (moved from Marginalia).
+- The soft delete of a profile, a chat or a test deletes what belongs to it row by row instead of with one bulk
+  update, so every row gets the restore point of the delete (`JpaLanguageBoundRepository.softDeleteWhere`): restoring a
+  profile leaves a chat that was deleted on its own before in the trash. Without it, such a chat's messages blocked the
+  restore of the whole profile.
 
 ### Known issues
 

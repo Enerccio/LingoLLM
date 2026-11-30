@@ -31,7 +31,8 @@ are back in their lists, exactly as they were deleted, and the other tabs are re
 Deleting an object deletes what belongs to it, and restoring it brings that back: a language profile takes its chats
 and their messages with it, a chat its messages, an inference provider its usage numbers. You don't need to tick them:
 restore the profile, and its chats come with it. They show up in the table as separate rows; restoring one of them
-alone only works when the object it belongs to is not deleted.
+alone only works when the object it belongs to is not deleted. A restore brings back only what the same delete took:
+a chat you deleted on its own before you deleted its profile stays in the trash when you restore the profile.
 
 Some objects can't live without another object: a chat and a message need their language profile, a message needs its
 chat. An object whose profile or chat is deleted **can only be restored together with it**: tick both. If you tick only

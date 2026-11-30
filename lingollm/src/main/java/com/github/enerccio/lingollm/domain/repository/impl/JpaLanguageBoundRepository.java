@@ -7,7 +7,6 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageBoundRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 
-import java.util.Date;
 import java.util.List;
 
 public abstract class JpaLanguageBoundRepository<T extends LanguageBoundEntity> extends JpaExtendableRepository<T>
@@ -27,15 +26,30 @@ public abstract class JpaLanguageBoundRepository<T extends LanguageBoundEntity> 
     }
 
     @Override
-    public int softDeleteByLanguage(Language language) {
-        if (language == null || language.getId() == null) {
+    public int softDeleteByLanguage(Language language) throws Exception {
+        return softDeleteWhere("e.language.id = :id", language == null ? null : language.getId());
+    }
+
+    /**
+     * Soft deletes the rows of the condition (with the parameter {@code :id}) that are not deleted yet, one by one: each gets
+     * the restore point of the transaction ({@code RestorePoints}), which a bulk {@code UPDATE} can't write into the extended
+     * content. So a restore brings back what this delete took and leaves what was deleted before it in the trash.
+     *
+     * @return how many rows were deleted
+     */
+    protected int softDeleteWhere(String condition, Long id) throws Exception {
+        if (id == null) {
             return 0;
         }
-        return entityManager.createQuery("UPDATE " + getEntityType() + " e SET e.deleted = true, e.modification = :now"
-                        + " WHERE e.language.id = :language AND e.deleted = false")
-                .setParameter("now", new Date())
-                .setParameter("language", language.getId())
-                .executeUpdate();
+        List<T> rows = entityManager.createQuery("SELECT e FROM " + getEntityType() + " e WHERE " + condition
+                        + " AND e.deleted = false", getEntityClass())
+                .setParameter("id", id)
+                .getResultList();
+        for (T row : rows) {
+            hydrate(row);
+            delete(row, false);
+        }
+        return rows.size();
     }
 
     @Override

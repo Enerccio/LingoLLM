@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849290417989">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849309840033">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849290417989" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849309840033" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849290417989" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849290417989" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849309840033" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -171,7 +171,10 @@ listed below; how to write one is described in the <a href="../../developer/plug
 |---|---|
 | [Gemma 4 tools fix](gemma-4-tools-fix.md) | Function calls work with Gemma 4 models whose API expects the role `tool_responses`. |
 | Anthropic, Google Gemini, xAI Grok | More types of [inference providers](../inference-providers.md): the APIs of these companies. |
-| Chinese localization | Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM's own texts stay English). |">
+| Chinese localization | Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM's own texts stay English). |
+| Name generator, Name provider | Names for the model to use instead of inventing them: made-up names that sound like a category, or real first names and surnames of many countries. |
+| Place provider | Real places of the Earth (mountains, ports, bays...) for the model to look up. |
+| Prompt history | The last requests your session sent to the models, with the answers and the reasoning, in your extension settings. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -192,6 +195,18 @@ listed below; how to write one is described in the <a href="../../developer/plug
 <tr>
 <td>Chinese localization</td>
 <td>Simplified Chinese for the texts LingoLLM shares with its platform (LingoLLM&#x27;s own texts stay English).</td>
+</tr>
+<tr>
+<td>Name generator, Name provider</td>
+<td>Names for the model to use instead of inventing them: made-up names that sound like a category, or real first names and surnames of many countries.</td>
+</tr>
+<tr>
+<td>Place provider</td>
+<td>Real places of the Earth (mountains, ports, bays...) for the model to look up.</td>
+</tr>
+<tr>
+<td>Prompt history</td>
+<td>The last requests your session sent to the models, with the answers and the reasoning, in your extension settings.</td>
 </tr>
 </tbody>
 </table>
