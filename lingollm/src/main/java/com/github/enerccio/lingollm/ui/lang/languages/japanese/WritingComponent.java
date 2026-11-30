@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
@@ -28,6 +29,8 @@ import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -300,8 +303,14 @@ public class WritingComponent implements LanguageUIComponent {
         private final TextField filterField = new TextField();
         private final Div cards = new Div();
         private final Button moreButton = new Button();
+        private final Button massChangeButton = new Button();
+        private final HorizontalLayout massBar = new HorizontalLayout();
+        private final Span selectedCount = new Span();
+        private final ComboBox<SrsLevel> levelCombo = new ComboBox<>();
+        private final List<GlyphCard> shownCards = new ArrayList<>();
         private List<Glyph> filtered = List.of();
         private int shown;
+        private boolean selectionMode;
 
         GlyphList(GlyphScript script, Function<String, List<Glyph>> defaults) {
             this.script = script;
@@ -321,7 +330,14 @@ public class WritingComponent implements LanguageUIComponent {
             filterField.setValueChangeMode(ValueChangeMode.LAZY);
             filterField.setPrefixComponent(Solid.MAGNIFYING_GLASS.create());
             filterField.addValueChangeListener(event -> refresh());
-            layout.add(filterField);
+
+            massChangeButton.setText(loc.getValue(LL_L.LABEL_MASS_CHANGE));
+            massChangeButton.setIcon(Solid.LIST_CHECK.create());
+            massChangeButton.addClickListener(event -> setSelectionMode(!selectionMode));
+            HorizontalLayout toolbar = new HorizontalLayout(filterField, massChangeButton);
+            toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
+            toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+            layout.add(toolbar, createMassBar());
 
             cards.addClassName(LingoLLMCssStyles.GLYPH_CARDS);
             if (script == GlyphScript.KANJI) {
@@ -335,12 +351,64 @@ public class WritingComponent implements LanguageUIComponent {
             return layout;
         }
 
-        /** Shows the first page of the list as the filter has it. */
+        /** The bar of the selection mode: select all or none of the shown cards, and give the selected a level. */
+        private Component createMassBar() {
+            Button allButton = new Button(loc.getValue(L.LABEL_SELECT_ALL), event -> shownCards.forEach(card -> card.setSelected(true)));
+            Button noneButton = new Button(loc.getValue(L.LABEL_SELECT_NONE), event -> shownCards.forEach(card -> card.setSelected(false)));
+            levelCombo.setItems(SrsLevel.values());
+            levelCombo.setItemLabelGenerator(level -> loc.getValue(level.getLabel()));
+            levelCombo.setPlaceholder(loc.getValue(LL_L.LABEL_SRS_LEVEL));
+            levelCombo.setAriaLabel(loc.getValue(LL_L.LABEL_SRS_LEVEL));
+            Button applyButton = new Button(loc.getValue(LL_L.LABEL_SET_SRS_LEVEL), event -> applyLevel());
+            applyButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            massBar.add(selectedCount, allButton, noneButton, levelCombo, applyButton);
+            massBar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
+            massBar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+            massBar.setVisible(false);
+            return massBar;
+        }
+
+        void setSelectionMode(boolean selectionMode) {
+            this.selectionMode = selectionMode;
+            massChangeButton.setThemeName(selectionMode ? ButtonVariant.LUMO_PRIMARY.getVariantName() : null);
+            massBar.setVisible(selectionMode);
+            shownCards.forEach(card -> card.setSelectionMode(selectionMode));
+            updateSelectedCount();
+        }
+
+        private List<GlyphCard> selected() {
+            return shownCards.stream().filter(GlyphCard::isSelected).toList();
+        }
+
+        private void updateSelectedCount() {
+            selectedCount.setText(String.format(loc.getValue(LL_L.MSG_GLYPHS_SELECTED), selected().size()));
+        }
+
+        void applyLevel() {
+            List<Glyph> glyphs = selected().stream().map(GlyphCard::getGlyph).toList();
+            SrsLevel level = levelCombo.getValue();
+            if (glyphs.isEmpty() || level == null) {
+                Notification.warning(loc.getValue(LL_L.MSG_SELECT_GLYPHS_AND_LEVEL));
+                return;
+            }
+            try {
+                Language language = languageService.find(owner.getLanguage());
+                int changed = glyphService.setSrsLevel(language, glyphs, level);
+                Notification.success(String.format(loc.getValue(LL_L.MSG_SRS_LEVELS_CHANGED), changed));
+                glyphChanged();
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        }
+
+        /** Shows the first page of the list as the filter has it; a selection is dropped. */
         void refresh() {
             filtered = defaults.apply(StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT));
             shown = 0;
             cards.removeAll();
+            shownCards.clear();
             showMore();
+            updateSelectedCount();
         }
 
         private void showMore() {
@@ -349,7 +417,11 @@ public class WritingComponent implements LanguageUIComponent {
                 List<Glyph> page = glyphService.withStored(owner.getLanguage(), script, filtered.subList(shown, to));
                 boolean hide = isHideBurned();
                 for (Glyph glyph : page) {
-                    cards.add(new GlyphCard(loc, glyph, hide && glyph.getSrsLevel().isBurned(), () -> edit(glyph)));
+                    GlyphCard card = new GlyphCard(loc, glyph, hide && glyph.getSrsLevel().isBurned(), () -> edit(glyph),
+                            this::updateSelectedCount);
+                    card.setSelectionMode(selectionMode);
+                    shownCards.add(card);
+                    cards.add(card);
                 }
             } catch (Exception e) {
                 UIUtils.internalServerError(loc, e);
@@ -368,5 +440,14 @@ public class WritingComponent implements LanguageUIComponent {
     /** Only for the tests: the cards of the scripts. */
     List<Div> cardGrids() {
         return lists.stream().map(list -> list.cards).toList();
+    }
+
+    /** Only for the tests: selects the cards of a script, as the mass change does. */
+    void massChange(int list, java.util.function.Predicate<GlyphCard> select, SrsLevel level) {
+        GlyphList glyphs = lists.get(list);
+        glyphs.setSelectionMode(true);
+        glyphs.shownCards.forEach(card -> card.setSelected(select.test(card)));
+        glyphs.levelCombo.setValue(level);
+        glyphs.applyLevel();
     }
 }

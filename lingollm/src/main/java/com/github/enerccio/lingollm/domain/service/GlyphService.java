@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.service;
 
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.GlyphRepository;
@@ -42,6 +43,16 @@ public interface GlyphService extends LanguageBoundService<Glyph, GlyphRepositor
      * session).
      */
     List<Glyph> saveAll(Collection<Glyph> glyphs) throws Exception;
+
+    /**
+     * Gives the glyphs the level (the mass change of the Writing tab). A stored glyph is loaded again and saved when its
+     * level differs; a default one is stored with the level, unless the level is {@link SrsLevel#NONE}, which the
+     * default has already.
+     *
+     * @param language the profile a default glyph is stored in
+     * @return how many glyphs changed
+     */
+    int setSrsLevel(Language language, Collection<Glyph> glyphs, SrsLevel level) throws Exception;
 
     /**
      * Goes back to the default of the glyph: the stored glyph is removed for good (it is only a copy of the static

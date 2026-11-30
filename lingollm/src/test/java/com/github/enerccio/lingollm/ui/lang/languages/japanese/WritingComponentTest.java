@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
+import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
@@ -9,12 +10,15 @@ import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.lingollm.ui.lang.languages.Japanese;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -73,5 +77,46 @@ class WritingComponentTest extends LingoLLMTestBase {
         assertThat(kanji.get(1).getElement().getChild(2).getClassList()).contains(LingoLLMCssStyles.CONCEALED);
         assertThat(kanji.get(0).getElement().getChild(2).getClassList()).doesNotContain(LingoLLMCssStyles.CONCEALED);
         assertThat(kanji.get(1).getElement().getChild(3).getClassList()).contains(LingoLLMCssStyles.SRS_BURNED);
+    }
+
+    @Test
+    void massChangeGivesTheSelectedCardsALevel() throws Exception {
+        Glyph stored = KanjiGlyph.of(Joyo.getInstance().all().get(2));
+        stored.setLanguage(language);
+        stored.setSrsLevel(SrsLevel.APPRENTICE_2);
+        KanjiGlyph.setWords(stored, List.of("word"));
+        glyphService.save(stored);
+
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WritingComponent writing = new WritingComponent(japanese);
+        Set<String> chosen = Joyo.getInstance().all().stream().limit(3).map(KanjiDef::kanji).collect(Collectors.toSet());
+        UI.setCurrent(new UI());
+        try {
+            writing.create();
+            writing.massChange(2, card -> chosen.contains(card.getGlyph().getName()), SrsLevel.GURU_1);
+        } finally {
+            UI.setCurrent(null);
+        }
+
+        // the two defaults are stored with the level now, the stored one keeps what else it had
+        List<Glyph> glyphs = glyphService.findAllForUser(language, GlyphScript.KANJI);
+        assertThat(glyphs).extracting(Glyph::getName).containsExactlyInAnyOrderElementsOf(chosen);
+        assertThat(glyphs).extracting(Glyph::getSrsLevel).containsOnly(SrsLevel.GURU_1);
+        assertThat(glyphs).filteredOn(glyph -> glyph.getId().equals(stored.getId()))
+                .singleElement().satisfies(glyph -> assertThat(KanjiGlyph.getWords(glyph)).containsExactly("word"));
+        // the list shows the new levels, the selection mode stays for the next change
+        List<GlyphCard> kanji = cards(writing.cardGrids().get(2));
+        assertThat(kanji.subList(0, 3)).allSatisfy(card -> assertThat(card.getGlyph().getSrsLevel()).isEqualTo(SrsLevel.GURU_1));
+        assertThat(kanji.get(3).getGlyph().isStored()).isFalse();
+        assertThat(kanji).noneMatch(GlyphCard::isSelected);
+    }
+
+    @Test
+    void notLearnedIsNotStoredForADefault() throws Exception {
+        Glyph first = KanjiGlyph.of(Joyo.getInstance().all().getFirst());
+
+        assertThat(glyphService.setSrsLevel(language, List.of(first), SrsLevel.NONE)).isZero();
+        assertThat(glyphService.findAllForUser(language, GlyphScript.KANJI)).isEmpty();
     }
 }

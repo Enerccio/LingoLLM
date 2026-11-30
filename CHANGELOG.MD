@@ -15,7 +15,8 @@ database starts at `V1`.
 
 - The **Writing** tab of Japanese profiles: the hiragana, katakana (71 each) and the 2136 Jōyō kanji with their
   readings, meanings and the SRS level of the learner as a grid of cards (`GlyphCard`), filterable, editable in the new
-  `GlyphDialog`. New entity `Glyph`
+  `GlyphDialog`; **Mass change** selects cards (check boxes, Select all / none) and gives them an SRS level at once
+  (`GlyphService.setSrsLevel`). New entity `Glyph`
   (table `glyphs` in `V1`: `name`, `script` (`GlyphScript`), `srsLevel` (`SrsLevel`, the WaniKani stages), `reading` and
   the injected `details`), stored only when it differs from the static data (`GlyphService.withStored`, `burned`,
   `reset`); deleting a profile deletes its glyphs.

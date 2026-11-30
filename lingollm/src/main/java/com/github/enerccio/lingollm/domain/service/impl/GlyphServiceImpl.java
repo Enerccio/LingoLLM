@@ -73,6 +73,26 @@ public class GlyphServiceImpl extends LanguageBoundServiceImpl<Glyph, GlyphRepos
 
     @Override
     @CommonTx
+    public int setSrsLevel(Language language, Collection<Glyph> glyphs, SrsLevel level) throws Exception {
+        int changed = 0;
+        for (Glyph glyph : glyphs) {
+            Glyph target = glyph.isStored() ? find(glyph.getId()) : glyph;
+            if (target == null || target.getSrsLevel() == level) {
+                // reset meanwhile, or nothing to change (a default has no level)
+                continue;
+            }
+            if (target.getLanguage() == null) {
+                target.setLanguage(language);
+            }
+            target.setSrsLevel(level);
+            save(target);
+            changed++;
+        }
+        return changed;
+    }
+
+    @Override
+    @CommonTx
     public void reset(Glyph glyph) throws Exception {
         if (glyph != null && glyph.getId() != null) {
             delete(find(glyph.getId()), true);

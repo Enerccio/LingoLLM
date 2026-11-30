@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374277977">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374502941">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849374277977" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849374502941" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374502941" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374277977" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849374277977" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374502941" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849374502941" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -459,6 +459,11 @@ first meanings, and the SRS level as a badge coloured by its group of stages (<c
 tooltip has all of it. A click or Enter opens <code translate="no" v-pre>GlyphDialog</code> (reading, SRS level, for a kanji also on, kun, meanings and
 words; <strong>Reset to default</strong> for a stored glyph). An unstored glyph has no id, so <code translate="no" v-pre>Glyph.equals</code> compares the script and
 the character instead (<code translate="no" v-pre>BaseEntity</code> compares ids, which would make all the defaults equal).</p>
+<p><strong>Mass change</strong> (next to the filter) turns on the selection mode of the list: every card shows a check box in its corner
+(<code translate="no" v-pre>GlyphCard.setSelectionMode</code>; a click on the card ticks it instead of opening the editor, the selected cards are
+framed) and a bar shows how many are selected, <strong>Select all</strong> / <strong>Select none</strong> (the cards shown so far) and an SRS level
+with <strong>Set SRS level</strong>, which calls <code translate="no" v-pre>GlyphService.setSrsLevel(language, glyphs, level)</code> and loads the list again. The mode
+stays on until the button is clicked again; the selection is dropped when the list is loaded again (filter, change).</p>
 <p>The Kanji tab has the settings of the profile on top, kept in <code translate="no" v-pre>Language.languageSpecificData</code> by <code translate="no" v-pre>JapaneseSettings</code>:
 <strong>Hide the meanings and furigana of burned kanji</strong> (<code translate="no" v-pre>hideBurned</code>; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
 and the WaniKani API key (<code translate="no" v-pre>wanikaniApiKey</code>, encrypted with <code translate="no" v-pre>Configuration.encrypt</code>; never sent back to the browser, the

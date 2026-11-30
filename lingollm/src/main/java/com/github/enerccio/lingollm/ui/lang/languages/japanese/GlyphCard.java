@@ -6,6 +6,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import org.apache.commons.lang3.StringUtils;
@@ -17,8 +18,9 @@ import java.util.stream.Stream;
 /**
  * One glyph of the Writing tab, condensed: the character, its readings (a kana: the romanization; a kanji: the first
  * on and kun readings), for a kanji its first meanings, and the SRS level as a coloured badge. The whole of it is in
- * the tooltip. A click (or Enter) opens the editor. The meanings of a burned kanji can be covered until the learner
- * clicks them.
+ * the tooltip. A click (or Enter) opens the editor; in the selection mode of a mass change
+ * ({@link #setSelectionMode}) it ticks the check box of the card instead. The meanings of a burned kanji can be covered
+ * until the learner clicks them.
  */
 public class GlyphCard extends Div {
 
@@ -26,19 +28,22 @@ public class GlyphCard extends Div {
     private static final int SHOWN = 2;
 
     private final Glyph glyph;
+    private final Checkbox selectBox = new Checkbox();
+    private boolean selectionMode;
 
     /**
      * @param concealMeanings whether the meanings are covered until clicked (a burned kanji of a profile that hides
      *                        them)
      * @param onOpen          opens the editor of the glyph
+     * @param onSelection     called when the card is selected or unselected
      */
-    public GlyphCard(Localization loc, Glyph glyph, boolean concealMeanings, Runnable onOpen) {
+    public GlyphCard(Localization loc, Glyph glyph, boolean concealMeanings, Runnable onOpen, Runnable onSelection) {
         this.glyph = glyph;
         addClassName(LingoLLMCssStyles.GLYPH_CARD);
         getElement().setAttribute("tabindex", "0");
         getElement().setAttribute("role", "button");
-        addClickListener(event -> onOpen.run());
-        getElement().addEventListener("keydown", event -> onOpen.run()).setFilter("event.key === 'Enter'");
+        addClickListener(event -> activate(onOpen));
+        getElement().addEventListener("keydown", event -> activate(onOpen)).setFilter("event.key === 'Enter'");
 
         Span character = new Span(glyph.getName());
         character.addClassName(LingoLLMCssStyles.GLYPH_CARD_CHAR);
@@ -72,6 +77,46 @@ public class GlyphCard extends Div {
         tooltip.add(loc.getValue(LL_L.LABEL_SRS_LEVEL) + ": " + loc.getValue(level.getLabel()));
 
         setTitle(String.join("\n", tooltip));
+
+        // last, so the parts above keep their places; the click on the box is not a click on the card
+        selectBox.addClassName(LingoLLMCssStyles.GLYPH_CARD_SELECT);
+        selectBox.setAriaLabel(glyph.getName());
+        selectBox.setVisible(false);
+        selectBox.getElement().addEventListener("click", event -> {
+        }).stopPropagation();
+        selectBox.addValueChangeListener(event -> {
+            setClassName(LingoLLMCssStyles.GLYPH_CARD_SELECTED, event.getValue());
+            onSelection.run();
+        });
+        add(selectBox);
+    }
+
+    private void activate(Runnable onOpen) {
+        if (selectionMode) {
+            selectBox.setValue(!selectBox.getValue());
+        } else {
+            onOpen.run();
+        }
+    }
+
+    /**
+     * Shows the check box of the card (a click selects the card instead of opening the editor), or hides it and
+     * unselects the card.
+     */
+    public void setSelectionMode(boolean selectionMode) {
+        this.selectionMode = selectionMode;
+        selectBox.setVisible(selectionMode);
+        if (!selectionMode) {
+            setSelected(false);
+        }
+    }
+
+    public boolean isSelected() {
+        return selectionMode && selectBox.getValue();
+    }
+
+    public void setSelected(boolean selected) {
+        selectBox.setValue(selected);
     }
 
     public Glyph getGlyph() {

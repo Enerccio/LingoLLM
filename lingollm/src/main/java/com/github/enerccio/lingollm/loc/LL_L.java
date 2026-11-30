@@ -74,6 +74,8 @@ public enum LL_L implements LocalizationKey {
     LABEL_WANIKANI_API_KEY,
     LABEL_SYNC_WANIKANI,
     LABEL_SHOW_MORE,
+    LABEL_MASS_CHANGE,
+    LABEL_SET_SRS_LEVEL,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -159,6 +161,9 @@ public enum LL_L implements LocalizationKey {
     MSG_BURNED_HIDDEN,
     MSG_GLYPH_LIST_SEPARATOR_HINT,
     MSG_WANIKANI_KEY_STORED,
+    MSG_GLYPHS_SELECTED,
+    MSG_SELECT_GLYPHS_AND_LEVEL,
+    MSG_SRS_LEVELS_CHANGED,
 
     ;
 }

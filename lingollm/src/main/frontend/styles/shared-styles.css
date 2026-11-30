@@ -191,6 +191,22 @@
     outline: none;
 }
 
+/* The mass change: a check box in the corner of every card, the selected ones framed */
+.glyph-card {
+    position: relative;
+}
+
+.glyph-card-select {
+    position: absolute;
+    top: 0;
+    left: var(--lumo-space-xs);
+}
+
+.glyph-card.glyph-card-selected {
+    border-color: var(--lumo-primary-color);
+    background: var(--lumo-primary-color-10pct);
+}
+
 .glyph-card-char {
     font-size: calc(var(--lumo-font-size-xxxl) * 1.1);
     line-height: 1.1;

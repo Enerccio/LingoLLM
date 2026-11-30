@@ -217,6 +217,12 @@ tooltip has all of it. A click or Enter opens `GlyphDialog` (reading, SRS level,
 words; **Reset to default** for a stored glyph). An unstored glyph has no id, so `Glyph.equals` compares the script and
 the character instead (`BaseEntity` compares ids, which would make all the defaults equal).
 
+**Mass change** (next to the filter) turns on the selection mode of the list: every card shows a check box in its corner
+(`GlyphCard.setSelectionMode`; a click on the card ticks it instead of opening the editor, the selected cards are
+framed) and a bar shows how many are selected, **Select all** / **Select none** (the cards shown so far) and an SRS level
+with **Set SRS level**, which calls `GlyphService.setSrsLevel(language, glyphs, level)` and loads the list again. The mode
+stays on until the button is clicked again; the selection is dropped when the list is loaded again (filter, change).
+
 The Kanji tab has the settings of the profile on top, kept in `Language.languageSpecificData` by `JapaneseSettings`:
 **Hide the meanings and furigana of burned kanji** (`hideBurned`; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
 and the WaniKani API key (`wanikaniApiKey`, encrypted with `Configuration.encrypt`; never sent back to the browser, the

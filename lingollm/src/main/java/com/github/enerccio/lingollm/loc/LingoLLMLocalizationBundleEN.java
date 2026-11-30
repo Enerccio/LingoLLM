@@ -84,6 +84,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_WANIKANI_API_KEY, "WaniKani API key");
         setValue(LL_L.LABEL_SYNC_WANIKANI, "Synchronize with WaniKani");
         setValue(LL_L.LABEL_SHOW_MORE, "Show more");
+        setValue(LL_L.LABEL_MASS_CHANGE, "Mass change");
+        setValue(LL_L.LABEL_SET_SRS_LEVEL, "Set SRS level");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -169,5 +171,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_BURNED_HIDDEN, "Burned - click to show");
         setValue(LL_L.MSG_GLYPH_LIST_SEPARATOR_HINT, "Separate several values with commas.");
         setValue(LL_L.MSG_WANIKANI_KEY_STORED, "A key is stored - enter another one to replace it");
+        setValue(LL_L.MSG_GLYPHS_SELECTED, "%s selected");
+        setValue(LL_L.MSG_SELECT_GLYPHS_AND_LEVEL, "Select the characters and the SRS level to give them.");
+        setValue(LL_L.MSG_SRS_LEVELS_CHANGED, "SRS level changed for %s characters.");
     }
 }
