@@ -25,6 +25,13 @@ database starts at `V1`.
   Japanese words come from the bundled JLPT N5-N1 word lists (about 8000 words, MIT, from elzup/jlpt-word-list:
   `JlptWords`, `JapaneseWord`), their CEFR level from `JlptLevel.toCefr()` (N5 A1 ... N1 C1). Deleting a profile
   deletes its words.
+- The **Statistics** tab of every profile: days active, login streak, logins, lessons and SRS changes for the last
+  7/30/90/365 days, and the active days split into words, each glyph script and grammar. New entity `DailyStatistic`
+  (table `daily_statistics` in `V1`) and `StatisticsService` (`recordLogin`, `recordLesson` for the lessons to come,
+  `recordSrsChange`, `lastDays`, `loginStreak`). A login is counted once per session, profile and day
+  (`LoginStatistics`, from `LanguagePart.selectLanguage`); SRS changes are counted by the new service base
+  `SrsServiceImpl` for every save whose level changed (new `@MappedSuperclass` `SrsEntity`, the base of `Glyph`,
+  `Word` and `Grammar`). Deleting a profile deletes its statistics.
 - The **Grammar** tab of every profile: the grammar points of the learner in a filterable grid (CEFR level first), made
   and edited in `GrammarDialog` (pattern, reading, meaning, CEFR level, SRS level, explanation, examples). New entity
   `Grammar` (table `grammar_points` in `V1`: `name`, `level`, `srsLevel`, extended `reading`, `meaning`,

@@ -140,12 +140,13 @@ administrator-only, what they check) are in the platform's
 
 | Service | Responsible for |
 |---|---|
-| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks and grammar. |
+| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks, grammar and statistics. |
 | `FreeChatService`, `FreeChatMessageService` | Free chats and their messages (`findByChat`: the messages of a chat, oldest first). |
 | `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in one request, see [Domain model](domain-model.md)). Built on `BaseLanguageDefinitionService`. |
 | `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers. |
 | `GlyphService` | The glyphs (kana, kanji) of a profile: only the ones that differ from the static data of the language are stored. `withStored(language, script, defaults)` puts the stored glyphs in the place of their defaults, `burned(language, script)` names the burned ones, `saveAll` saves several in one transaction, `setSrsLevel(language, glyphs, level)` gives several glyphs a level in one transaction (a default is stored only when the level is not `NONE`; a stored glyph is loaded again and keeps its other changes), `reset` removes a stored glyph for good. |
 | `WordService` | The words of a profile, as `GlyphService`: only those that differ from the static data are stored. `withStored(language, defaults)` puts the stored words (same name and reading) in the place of their defaults, `findByNames`, `findBySrsLevel`, `saveAll`, `setSrsLevel(language, words, level)`, `reset`. |
+| `StatisticsService` | The daily statistics of a profile: `recordLogin`, `recordLesson`, `recordSrsChange` (called by `SrsServiceImpl.save`, the base of the glyph, word and grammar services, when a level changed), `lastDays(language, days)`, `loginStreak(language)`, `today()` (bean property `clock`). |
 | `GrammarService` | The grammar points of a profile (all stored): `findByName(language, name)` (trimmed), `isDuplicate(language, grammar)` (another one has its pattern). |
 | `DeckService` | The decks of a profile; deleting one deletes its cards (soft or hard, like the deck). |
 | `DeckCardService` | The cards of the decks: `findByDeck`, `countByDeck(language)`, `addToDeck(deck, cards)` (appends, leaves out what the deck has; the language of the deck), `deleteForDeck`. |

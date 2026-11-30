@@ -1,8 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
-import com.github.enerccio.lingollm.domain.collections.SrsLevel;
-import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -32,7 +31,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "words")
-public class Word extends LanguageBoundEntity {
+public class Word extends SrsEntity {
 
     /** The key of the meanings in {@link #getDetails()}. */
     public static final String MEANINGS = "meanings";
@@ -50,9 +49,6 @@ public class Word extends LanguageBoundEntity {
     @Column(length = 16)
     private CEFR level;
 
-    @Enumerated(EnumType.STRING)
-    @Column(length = 16)
-    private SrsLevel srsLevel = SrsLevel.NONE;
 
     /**
      * The meanings ({@value #MEANINGS}) and what the language adds to a word (for Japanese see {@code JapaneseWord}),
@@ -86,13 +82,6 @@ public class Word extends LanguageBoundEntity {
         this.level = level;
     }
 
-    public SrsLevel getSrsLevel() {
-        return srsLevel == null ? SrsLevel.NONE : srsLevel;
-    }
-
-    public void setSrsLevel(SrsLevel srsLevel) {
-        this.srsLevel = srsLevel == null ? SrsLevel.NONE : srsLevel;
-    }
 
     public JsonObject getDetails() {
         return details;

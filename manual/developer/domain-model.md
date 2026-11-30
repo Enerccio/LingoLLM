@@ -26,6 +26,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Word` | `words` | A word of the vocabulary (on the cards of decks) |
 | `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
 | `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
+| `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -56,6 +57,7 @@ erDiagram
     Language ||--o{ Deck : "language"
     Deck ||--o{ DeckCard : "parentDeck"
     Language ||--o{ Grammar : "language"
+    Language ||--o{ DailyStatistic : "language"
     DeckCard }o..o| Word : "name + reading"
     DeckCard }o..o| Glyph : "script + name"
     Test ||--o{ TestQuestionGroup : "parentTest"
@@ -111,11 +113,13 @@ classDiagram
     LanguageBoundEntity <|-- TestQuestion
     LanguageBoundEntity <|-- TestResult
     LanguageBoundEntity <|-- TestQuestionResult
-    LanguageBoundEntity <|-- Glyph
-    LanguageBoundEntity <|-- Word
+    LanguageBoundEntity <|-- SrsEntity
+    SrsEntity <|-- Glyph
+    SrsEntity <|-- Word
+    SrsEntity <|-- Grammar
+    LanguageBoundEntity <|-- DailyStatistic
     LanguageBoundEntity <|-- Deck
     LanguageBoundEntity <|-- DeckCard
-    LanguageBoundEntity <|-- Grammar
     AI <|-- OpenAICompatible
     Setting <|-- AppSettings
     Setting <|-- UserSetting
@@ -144,7 +148,7 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s and `Grammar` points (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s, `Grammar` points and `DailyStatistic`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -337,6 +341,23 @@ stored (made by the learner, later imported) and deleted softly to the trash.
 | `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
 | `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
 | `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array) and what a language or an import adds. |
+
+### SRS levels and `DailyStatistic`
+
+`Glyph`, `Word` and `Grammar` extend `SrsEntity` (a `@MappedSuperclass` of `LanguageBoundEntity`): the `srsLevel`
+column, and the level the row was loaded with (`@PostLoad`; `NONE` for a new one, the level of a default). Their
+services extend `SrsServiceImpl`, whose `save` counts a save whose level changed (`isSrsLevelChanged`) with
+`StatisticsService.recordSrsChange`, then takes the new level as the saved one (`srsLevelSaved`). So every way of
+changing a level is counted the same: the dialogs, `setSrsLevel` (a mass change), a WaniKani synchronization; storing a
+default without a level (only its reading changed) is not a change.
+
+A `DailyStatistic` is one day of one profile: `day` (a `LocalDate` stored as ISO text by the platform's
+`LocalDateConverter`), `logins`, `lessons`, `wordSrsChanges`, `glyphSrsChanges`, `grammarSrsChanges` (columns), and the
+glyph changes per script in `details` (`glyphSrsChanges_KANJI`...). `StatisticsService` makes the row of the day on its
+first event (`recordLogin`, `recordLesson` for the lessons to come, `recordSrsChange`); `lastDays(language, n)` gives
+every day of the period with zeros for the days without a row (rows of one day are added up), `loginStreak` the days
+with logins in a row up to today, or up to yesterday while today has none. The day comes from the service's `Clock`
+(the server's zone; tests set a fixed one).
 
 ### `Deck` and `DeckCard`
 

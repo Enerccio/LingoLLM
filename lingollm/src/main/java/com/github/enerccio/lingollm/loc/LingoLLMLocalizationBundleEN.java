@@ -100,6 +100,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_MEANING, "Meaning");
         setValue(LL_L.LABEL_EXPLANATION, "Explanation");
         setValue(LL_L.LABEL_EXAMPLES, "Examples");
+        setValue(LL_L.LABEL_STATISTICS, "Statistics");
+        setValue(LL_L.LABEL_DAY, "Day");
+        setValue(LL_L.LABEL_LOGINS, "Logins");
+        setValue(LL_L.LABEL_LESSONS, "Lessons");
+        setValue(LL_L.LABEL_SRS_CHANGES, "SRS changes");
+        setValue(LL_L.LABEL_LOGIN_STREAK, "Login streak");
+        setValue(LL_L.LABEL_DAYS_ACTIVE, "Days active");
+        setValue(LL_L.LABEL_PERIOD, "Period");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -144,6 +152,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_DOMAIN_DECK, "Deck");
         setValue(LL_L.ENUM_DOMAIN_DECK_CARD, "Card");
         setValue(LL_L.ENUM_DOMAIN_GRAMMAR, "Grammar point");
+        setValue(LL_L.ENUM_DOMAIN_DAILY_STATISTIC, "Daily statistics");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -199,5 +208,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_SELECT_GLYPHS_AND_DECK, "Select the characters and the deck to add them to.");
         setValue(LL_L.MSG_NO_GRAMMAR, "No grammar points yet. Add one with New grammar point.");
         setValue(LL_L.MSG_EXAMPLES_HINT, "One example per line.");
+        setValue(LL_L.MSG_LAST_DAYS, "Last %s days");
+        setValue(LL_L.MSG_NO_ACTIVITY, "Nothing happened in this period yet.");
     }
 }

@@ -212,6 +212,31 @@
     line-height: 1.1;
 }
 
+.stat-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 8em;
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-contrast-5pct);
+}
+
+.stat-value {
+    font-size: var(--lumo-font-size-xxl);
+    font-weight: 600;
+}
+
+.stat-label {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
 .deck-card-text {
     font-size: var(--lumo-font-size-xl);
 }

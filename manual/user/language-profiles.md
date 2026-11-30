@@ -59,6 +59,13 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
   point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.
+- **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
+  active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
+  the logins, the lessons you finished (lessons are still to come) and the **SRS changes**, then the active days
+  newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
+  page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
+  **Mass change** or by a WaniKani synchronization; the days split them into words, each script (for Japanese
+  hiragana, katakana and kanji) and grammar.
 - **Decks** - your own sets of cards to practise together. **New deck** asks for a name and opens the deck; click a deck
   in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
   reading, meanings and your SRS level as they are now. **Add words** and **Add characters** open a list of everything

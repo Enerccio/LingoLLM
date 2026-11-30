@@ -276,6 +276,14 @@
         <property name="repository" ref="grammarRepository" />
     </bean>
 
+    <bean id="dailyStatisticRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaDailyStatisticRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="statisticsService" class="com.github.enerccio.lingollm.domain.service.impl.StatisticsServiceImpl">
+        <property name="repository" ref="dailyStatisticRepository" />
+    </bean>
+
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionFactoryRegistryImpl" />
 
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionGroupFactoryRegistryImpl" />

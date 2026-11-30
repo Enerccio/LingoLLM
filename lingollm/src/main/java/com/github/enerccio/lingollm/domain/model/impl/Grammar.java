@@ -1,8 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
-import com.github.enerccio.lingollm.domain.collections.SrsLevel;
-import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -30,7 +29,7 @@ import java.util.List;
  */
 @Entity
 @Table(name = "grammar_points")
-public class Grammar extends LanguageBoundEntity {
+public class Grammar extends SrsEntity {
 
     /** The key of the examples in {@link #getDetails()}. */
     public static final String EXAMPLES = "examples";
@@ -44,9 +43,6 @@ public class Grammar extends LanguageBoundEntity {
     @Column(length = 16)
     private CEFR level;
 
-    @Enumerated(EnumType.STRING)
-    @Column(length = 16)
-    private SrsLevel srsLevel = SrsLevel.NONE;
 
     /** How the pattern is read (for Japanese the kana), empty when the writing says it. */
     @ExtendedAttribute
@@ -87,13 +83,6 @@ public class Grammar extends LanguageBoundEntity {
         this.level = level;
     }
 
-    public SrsLevel getSrsLevel() {
-        return srsLevel == null ? SrsLevel.NONE : srsLevel;
-    }
-
-    public void setSrsLevel(SrsLevel srsLevel) {
-        this.srsLevel = srsLevel == null ? SrsLevel.NONE : srsLevel;
-    }
 
     public String getReading() {
         return reading;

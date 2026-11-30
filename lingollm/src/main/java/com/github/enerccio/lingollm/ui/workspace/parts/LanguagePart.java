@@ -6,6 +6,8 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.ui.workspace.LoginStatistics;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
@@ -47,6 +49,9 @@ public class LanguagePart implements WorkspaceComponent {
 
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private StatisticsService statisticsService;
 
     @Autowired
     private Language currentLanguage;
@@ -210,6 +215,7 @@ public class LanguagePart implements WorkspaceComponent {
             }
 
             selectSessionLanguage(language);
+            LoginStatistics.record(statisticsService, language);
             boolean sameProfile = selectedLanguage != null && selectedLanguage.getId().equals(language.getId());
             selectedLanguage = language;
             if (!sameProfile || languageUI == null) {

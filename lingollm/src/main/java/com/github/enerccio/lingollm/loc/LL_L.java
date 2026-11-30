@@ -90,6 +90,14 @@ public enum LL_L implements LocalizationKey {
     LABEL_MEANING,
     LABEL_EXPLANATION,
     LABEL_EXAMPLES,
+    LABEL_STATISTICS,
+    LABEL_DAY,
+    LABEL_LOGINS,
+    LABEL_LESSONS,
+    LABEL_SRS_CHANGES,
+    LABEL_LOGIN_STREAK,
+    LABEL_DAYS_ACTIVE,
+    LABEL_PERIOD,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -134,6 +142,7 @@ public enum LL_L implements LocalizationKey {
     ENUM_DOMAIN_DECK,
     ENUM_DOMAIN_DECK_CARD,
     ENUM_DOMAIN_GRAMMAR,
+    ENUM_DOMAIN_DAILY_STATISTIC,
 
     // --- ERROR ---
     ERROR_EXTENSION_INSTALL_FAILED,
@@ -189,6 +198,8 @@ public enum LL_L implements LocalizationKey {
     MSG_SELECT_GLYPHS_AND_DECK,
     MSG_NO_GRAMMAR,
     MSG_EXAMPLES_HINT,
+    MSG_LAST_DAYS,
+    MSG_NO_ACTIVITY,
 
     ;
 }

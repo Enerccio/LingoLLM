@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849379577744">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849380236137">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849379577744" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849380236137" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849379577744" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849380236137" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -181,6 +181,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `Word` | `words` | A word of the vocabulary (on the cards of decks) |
 | `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
 | `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
+| `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -231,6 +232,11 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>Grammar</code></td>
 <td><code translate="no" v-pre>grammar_points</code></td>
 <td>Grammar point (Grammar tab)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>DailyStatistic</code></td>
+<td><code translate="no" v-pre>daily_statistics</code></td>
+<td>A day of the Statistics tab</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code>, <code translate="no" v-pre>TestQuestionGroup</code>, <code translate="no" v-pre>TestQuestion</code>, <code translate="no" v-pre>TestResult</code>, <code translate="no" v-pre>TestQuestionResult</code></td>
@@ -286,6 +292,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
     Language ||--o{ Deck : &quot;language&quot;
     Deck ||--o{ DeckCard : &quot;parentDeck&quot;
     Language ||--o{ Grammar : &quot;language&quot;
+    Language ||--o{ DailyStatistic : &quot;language&quot;
     DeckCard }o..o| Word : &quot;name + reading&quot;
     DeckCard }o..o| Glyph : &quot;script + name&quot;
     Test ||--o{ TestQuestionGroup : &quot;parentTest&quot;
@@ -336,11 +343,13 @@ uuids of its attachments in its extended content, and <code translate="no" v-pre
     LanguageBoundEntity &lt;|-- TestQuestion
     LanguageBoundEntity &lt;|-- TestResult
     LanguageBoundEntity &lt;|-- TestQuestionResult
-    LanguageBoundEntity &lt;|-- Glyph
-    LanguageBoundEntity &lt;|-- Word
+    LanguageBoundEntity &lt;|-- SrsEntity
+    SrsEntity &lt;|-- Glyph
+    SrsEntity &lt;|-- Word
+    SrsEntity &lt;|-- Grammar
+    LanguageBoundEntity &lt;|-- DailyStatistic
     LanguageBoundEntity &lt;|-- Deck
     LanguageBoundEntity &lt;|-- DeckCard
-    LanguageBoundEntity &lt;|-- Grammar
     AI &lt;|-- OpenAICompatible
     Setting &lt;|-- AppSettings
     Setting &lt;|-- UserSetting</pre></div>
@@ -396,7 +405,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <a href="https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references">cleanup references</a>), so the trash and the cleanup see the whole group deleted:</p>
 <retype-table copy-text="| Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s and `Grammar` points (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s, `Grammar` points and `DailyStatistic`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -413,7 +422,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <tbody>
 <tr>
 <td><code translate="no" v-pre>Language</code></td>
-<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s, <code translate="no" v-pre>Word</code>s, <code translate="no" v-pre>Deck</code>s, <code translate="no" v-pre>DeckCard</code>s and <code translate="no" v-pre>Grammar</code> points (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
+<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s, <code translate="no" v-pre>Word</code>s, <code translate="no" v-pre>Deck</code>s, <code translate="no" v-pre>DeckCard</code>s, <code translate="no" v-pre>Grammar</code> points and <code translate="no" v-pre>DailyStatistic</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
@@ -856,6 +865,20 @@ stored (made by the learner, later imported) and deleted softly to the trash.</p
 </table>
 </div>
 </retype-table>
+<h3 id="srs-levels-and-dailystatistic">SRS levels and <code translate="no" v-pre>DailyStatistic</code></h3>
+<p><code translate="no" v-pre>Glyph</code>, <code translate="no" v-pre>Word</code> and <code translate="no" v-pre>Grammar</code> extend <code translate="no" v-pre>SrsEntity</code> (a <code translate="no" v-pre>@MappedSuperclass</code> of <code translate="no" v-pre>LanguageBoundEntity</code>): the <code translate="no" v-pre>srsLevel</code>
+column, and the level the row was loaded with (<code translate="no" v-pre>@PostLoad</code>; <code translate="no" v-pre>NONE</code> for a new one, the level of a default). Their
+services extend <code translate="no" v-pre>SrsServiceImpl</code>, whose <code translate="no" v-pre>save</code> counts a save whose level changed (<code translate="no" v-pre>isSrsLevelChanged</code>) with
+<code translate="no" v-pre>StatisticsService.recordSrsChange</code>, then takes the new level as the saved one (<code translate="no" v-pre>srsLevelSaved</code>). So every way of
+changing a level is counted the same: the dialogs, <code translate="no" v-pre>setSrsLevel</code> (a mass change), a WaniKani synchronization; storing a
+default without a level (only its reading changed) is not a change.</p>
+<p>A <code translate="no" v-pre>DailyStatistic</code> is one day of one profile: <code translate="no" v-pre>day</code> (a <code translate="no" v-pre>LocalDate</code> stored as ISO text by the platform&#x27;s
+<code translate="no" v-pre>LocalDateConverter</code>), <code translate="no" v-pre>logins</code>, <code translate="no" v-pre>lessons</code>, <code translate="no" v-pre>wordSrsChanges</code>, <code translate="no" v-pre>glyphSrsChanges</code>, <code translate="no" v-pre>grammarSrsChanges</code> (columns), and the
+glyph changes per script in <code translate="no" v-pre>details</code> (<code translate="no" v-pre>glyphSrsChanges_KANJI</code>...). <code translate="no" v-pre>StatisticsService</code> makes the row of the day on its
+first event (<code translate="no" v-pre>recordLogin</code>, <code translate="no" v-pre>recordLesson</code> for the lessons to come, <code translate="no" v-pre>recordSrsChange</code>); <code translate="no" v-pre>lastDays(language, n)</code> gives
+every day of the period with zeros for the days without a row (rows of one day are added up), <code translate="no" v-pre>loginStreak</code> the days
+with logins in a row up to today, or up to yesterday while today has none. The day comes from the service&#x27;s <code translate="no" v-pre>Clock</code>
+(the server&#x27;s zone; tests set a fixed one).</p>
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
 <p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> extended attribute) is a set of cards the learner puts together in a profile. A
 <code translate="no" v-pre>DeckCard</code> is one card: <code translate="no" v-pre>parentDeck</code> (<code translate="no" v-pre>@CleanupReference(OWNED_BY)</code>), <code translate="no" v-pre>ordinal</code>, and a <strong>loose link</strong> to what it stands

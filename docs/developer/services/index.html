@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849379577744">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849380236137">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849379577744" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849380236137" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849379577744" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849380236137" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849380236137" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -381,12 +381,13 @@ administrator-only, what they check) are in the platform&#x27;s
 <h3 id="lingollms-services">LingoLLM&#x27;s services</h3>
 <retype-table copy-text="| Service | Responsible for |
 |---|---|
-| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks and grammar. |
+| `LanguageService` | Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks, grammar and statistics. |
 | `FreeChatService`, `FreeChatMessageService` | Free chats and their messages (`findByChat`: the messages of a chat, oldest first). |
 | `LanguageDefinitionService` | One per learnable language (`japaneseLanguageDefinitionService`, `germanLanguageDefinitionService`): the language string schema, `createTest` / `createGaugeTest` (the model writes a test in one request, see [Domain model](domain-model.md)). Built on `BaseLanguageDefinitionService`. |
 | `TestService`, `TestQuestionGroupService`, `TestQuestionService`, `TestResultService`, `TestQuestionResultService` | Tests, their questions, attempts and answers. |
 | `GlyphService` | The glyphs (kana, kanji) of a profile: only the ones that differ from the static data of the language are stored. `withStored(language, script, defaults)` puts the stored glyphs in the place of their defaults, `burned(language, script)` names the burned ones, `saveAll` saves several in one transaction, `setSrsLevel(language, glyphs, level)` gives several glyphs a level in one transaction (a default is stored only when the level is not `NONE`; a stored glyph is loaded again and keeps its other changes), `reset` removes a stored glyph for good. |
 | `WordService` | The words of a profile, as `GlyphService`: only those that differ from the static data are stored. `withStored(language, defaults)` puts the stored words (same name and reading) in the place of their defaults, `findByNames`, `findBySrsLevel`, `saveAll`, `setSrsLevel(language, words, level)`, `reset`. |
+| `StatisticsService` | The daily statistics of a profile: `recordLogin`, `recordLesson`, `recordSrsChange` (called by `SrsServiceImpl.save`, the base of the glyph, word and grammar services, when a level changed), `lastDays(language, days)`, `loginStreak(language)`, `today()` (bean property `clock`). |
 | `GrammarService` | The grammar points of a profile (all stored): `findByName(language, name)` (trimmed), `isDuplicate(language, grammar)` (another one has its pattern). |
 | `DeckService` | The decks of a profile; deleting one deletes its cards (soft or hard, like the deck). |
 | `DeckCardService` | The cards of the decks: `findByDeck`, `countByDeck(language)`, `addToDeck(deck, cards)` (appends, leaves out what the deck has; the language of the deck), `deleteForDeck`. |
@@ -404,7 +405,7 @@ administrator-only, what they check) are in the platform&#x27;s
 <tbody>
 <tr>
 <td><code translate="no" v-pre>LanguageService</code></td>
-<td>Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks and grammar.</td>
+<td>Language profiles of the current user. Deleting one deletes its chats, messages, tests, glyphs, words, decks, grammar and statistics.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChatService</code>, <code translate="no" v-pre>FreeChatMessageService</code></td>
@@ -425,6 +426,10 @@ administrator-only, what they check) are in the platform&#x27;s
 <tr>
 <td><code translate="no" v-pre>WordService</code></td>
 <td>The words of a profile, as <code translate="no" v-pre>GlyphService</code>: only those that differ from the static data are stored. <code translate="no" v-pre>withStored(language, defaults)</code> puts the stored words (same name and reading) in the place of their defaults, <code translate="no" v-pre>findByNames</code>, <code translate="no" v-pre>findBySrsLevel</code>, <code translate="no" v-pre>saveAll</code>, <code translate="no" v-pre>setSrsLevel(language, words, level)</code>, <code translate="no" v-pre>reset</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>StatisticsService</code></td>
+<td>The daily statistics of a profile: <code translate="no" v-pre>recordLogin</code>, <code translate="no" v-pre>recordLesson</code>, <code translate="no" v-pre>recordSrsChange</code> (called by <code translate="no" v-pre>SrsServiceImpl.save</code>, the base of the glyph, word and grammar services, when a level changed), <code translate="no" v-pre>lastDays(language, days)</code>, <code translate="no" v-pre>loginStreak(language)</code>, <code translate="no" v-pre>today()</code> (bean property <code translate="no" v-pre>clock</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>GrammarService</code></td>

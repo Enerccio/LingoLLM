@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class GlyphServiceImpl extends LanguageBoundServiceImpl<Glyph, GlyphRepository> implements GlyphService {
+public class GlyphServiceImpl extends SrsServiceImpl<Glyph, GlyphRepository> implements GlyphService {
 
     @Override
     @CommonTxReadOnly

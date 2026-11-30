@@ -41,7 +41,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`), `DeckItems`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -250,6 +250,17 @@ none. A click on a row, or the button, opens `GrammarDialog` (package `ui.dialog
 profile through `GrammarService.isDuplicate`; the field shows the error), reading, meaning, CEFR level, SRS level,
 explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
 asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved).
+
+### The Statistics tab
+
+`LanguageUIBase.createComponents()` adds `StatisticsComponent` for every language, after the Decks tab: a period
+(`ComboBox` of 7, 30, 90, 365 days, default 30), tiles (`stat-tiles` / `stat-tile` / `stat-value` / `stat-label`) with
+the days active, `StatisticsService.loginStreak`, the logins, lessons and SRS changes of the period, and a `Grid` of the
+active days of `StatisticsService.lastDays`, newest first. The SRS columns (words, one per `getGlyphScripts()` of the
+language, grammar) are joined under a header row and made once in `create()`.
+
+Logins are counted by `LanguagePart.selectLanguage` through `LoginStatistics.record`: once per Vaadin session, profile
+and day (a set in a session attribute), so switching profiles or reloading does not count again.
 
 ### The Decks tab
 

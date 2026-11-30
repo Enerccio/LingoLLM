@@ -10,7 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Objects;
 import java.util.Optional;
 
-public class GrammarServiceImpl extends LanguageBoundServiceImpl<Grammar, GrammarRepository> implements GrammarService {
+public class GrammarServiceImpl extends SrsServiceImpl<Grammar, GrammarRepository> implements GrammarService {
 
     @Override
     @CommonTxReadOnly

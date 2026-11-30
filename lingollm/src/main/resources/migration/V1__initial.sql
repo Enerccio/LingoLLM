@@ -785,3 +785,32 @@ create table grammar_points_SEQ
 INSERT INTO grammar_points_SEQ (next_val) VALUES (1);
 
 create index ix_grammar_points_language on grammar_points (userId, language_id, is_deleted, name);
+
+create table daily_statistics
+(
+    id                bigint      not null
+        primary key,
+    creation          timestamp,
+    is_deleted        boolean     not null,
+    modification      timestamp,
+    uuid              varchar(36) not null
+        unique,
+    extendedContent   blob,
+    _fulltext         clob,
+    language_id       bigint,
+    day               varchar(10),
+    logins            integer     not null,
+    lessons           integer     not null,
+    wordSrsChanges    integer     not null,
+    glyphSrsChanges   integer     not null,
+    grammarSrsChanges integer     not null,
+    userId            bigint
+);
+
+create table daily_statistics_SEQ
+(
+    next_val bigint
+);
+INSERT INTO daily_statistics_SEQ (next_val) VALUES (1);
+
+create index ix_daily_statistics_language on daily_statistics (userId, language_id, is_deleted, day);

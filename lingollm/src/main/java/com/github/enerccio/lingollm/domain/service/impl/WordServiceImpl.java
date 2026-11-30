@@ -15,7 +15,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
-public class WordServiceImpl extends LanguageBoundServiceImpl<Word, WordRepository> implements WordService {
+public class WordServiceImpl extends SrsServiceImpl<Word, WordRepository> implements WordService {
 
     @Override
     @CommonTxReadOnly

@@ -1,8 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
-import com.github.enerccio.lingollm.domain.collections.SrsLevel;
-import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonObject;
 import jakarta.persistence.Column;
@@ -30,7 +29,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "glyphs")
-public class Glyph extends LanguageBoundEntity {
+public class Glyph extends SrsEntity {
 
     /** The character, also the key of the glyph within a profile and a script. */
     @Column(length = 16)
@@ -40,9 +39,6 @@ public class Glyph extends LanguageBoundEntity {
     @Column(length = 16)
     private GlyphScript script;
 
-    @Enumerated(EnumType.STRING)
-    @Column(length = 16)
-    private SrsLevel srsLevel = SrsLevel.NONE;
 
     /** The main reading: the romanization of a kana, a reading of a kanji. */
     @ExtendedAttribute
@@ -73,13 +69,6 @@ public class Glyph extends LanguageBoundEntity {
         this.script = script;
     }
 
-    public SrsLevel getSrsLevel() {
-        return srsLevel == null ? SrsLevel.NONE : srsLevel;
-    }
-
-    public void setSrsLevel(SrsLevel srsLevel) {
-        this.srsLevel = srsLevel == null ? SrsLevel.NONE : srsLevel;
-    }
 
     public String getReading() {
         return reading;
