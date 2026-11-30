@@ -29,7 +29,7 @@ import java.util.Map;
 
 /**
  * Base of the UI of a language: what the workspace shows for the language profile the user works with, a tab sheet
- * of {@link LanguageUIComponent}s (the level, the free chat, the decks). Until the profile has a level
+ * of {@link LanguageUIComponent}s (the level, the free chat, the grammar, the decks). Until the profile has a level
  * ({@link Language#getUserGrade()}) only the {@link GradeUIComponent} is usable, the other tabs are frozen. It works
  * on a phone and on a desktop, the tabs scroll sideways when they do not fit. A language with its own exercises
  * extends it and adds its tabs in {@link #createComponents()}.
@@ -87,6 +87,7 @@ public abstract class LanguageUIBase implements LanguageUI {
         List<LanguageUIComponent> components = new ArrayList<>();
         components.add(gradeComponent);
         components.add(new FreeChatComponent(this));
+        components.add(new GrammarComponent(this));
         components.add(new DecksComponent(this));
         return components;
     }

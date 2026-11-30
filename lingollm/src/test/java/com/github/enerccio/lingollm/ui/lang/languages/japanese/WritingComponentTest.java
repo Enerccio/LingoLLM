@@ -141,13 +141,15 @@ class WritingComponentTest extends LingoLLMTestBase {
         japanese.setLanguage(language);
         WritingComponent writing = new WritingComponent(japanese);
         writing.create();
-        // the notification needs a UI
-        UI.setCurrent(new UI());
+        // the notification needs a UI (the variable keeps it, the current UI is only weakly referenced)
+        UI ui = new UI();
+        UI.setCurrent(ui);
         try {
             writing.addToDeck(0, card -> Set.of("あ", "い").contains(card.getGlyph().getName()), deck);
             writing.addToDeck(0, card -> Set.of("い", "う").contains(card.getGlyph().getName()), deck);
         } finally {
             UI.setCurrent(null);
+            java.lang.ref.Reference.reachabilityFence(ui);
         }
 
         assertThat(deckCardService.findByDeck(deck)).extracting(DeckCard::getName).containsExactly("あ", "い", "う");

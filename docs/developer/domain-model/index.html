@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849378475908">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849379577744">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849378475908" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849379577744" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849378475908" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849379577744" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -180,6 +180,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
 | `Word` | `words` | A word of the vocabulary (on the cards of decks) |
 | `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
+| `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -225,6 +226,11 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>Deck</code>, <code translate="no" v-pre>DeckCard</code></td>
 <td><code translate="no" v-pre>decks</code>, <code translate="no" v-pre>deck_cards</code></td>
 <td>Deck, a card of a deck (Decks tab)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Grammar</code></td>
+<td><code translate="no" v-pre>grammar_points</code></td>
+<td>Grammar point (Grammar tab)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code>, <code translate="no" v-pre>TestQuestionGroup</code>, <code translate="no" v-pre>TestQuestion</code>, <code translate="no" v-pre>TestResult</code>, <code translate="no" v-pre>TestQuestionResult</code></td>
@@ -279,6 +285,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
     Language ||--o{ Word : &quot;language&quot;
     Language ||--o{ Deck : &quot;language&quot;
     Deck ||--o{ DeckCard : &quot;parentDeck&quot;
+    Language ||--o{ Grammar : &quot;language&quot;
     DeckCard }o..o| Word : &quot;name + reading&quot;
     DeckCard }o..o| Glyph : &quot;script + name&quot;
     Test ||--o{ TestQuestionGroup : &quot;parentTest&quot;
@@ -333,6 +340,7 @@ uuids of its attachments in its extended content, and <code translate="no" v-pre
     LanguageBoundEntity &lt;|-- Word
     LanguageBoundEntity &lt;|-- Deck
     LanguageBoundEntity &lt;|-- DeckCard
+    LanguageBoundEntity &lt;|-- Grammar
     AI &lt;|-- OpenAICompatible
     Setting &lt;|-- AppSettings
     Setting &lt;|-- UserSetting</pre></div>
@@ -388,7 +396,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <a href="https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references">cleanup references</a>), so the trash and the cleanup see the whole group deleted:</p>
 <retype-table copy-text="| Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s and `DeckCard`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s and `Grammar` points (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -405,7 +413,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <tbody>
 <tr>
 <td><code translate="no" v-pre>Language</code></td>
-<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s, <code translate="no" v-pre>Word</code>s, <code translate="no" v-pre>Deck</code>s and <code translate="no" v-pre>DeckCard</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
+<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s, <code translate="no" v-pre>Word</code>s, <code translate="no" v-pre>Deck</code>s, <code translate="no" v-pre>DeckCard</code>s and <code translate="no" v-pre>Grammar</code> points (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
@@ -799,6 +807,55 @@ there is no official one, and it fits vocabulary (the sizes of the lists) better
 <code translate="no" v-pre>WordService.withStored(language, defaults)</code> replaces the defaults by the stored words with the same name and reading;
 <code translate="no" v-pre>setSrsLevel</code> and <code translate="no" v-pre>reset</code> work as for glyphs. A word is also stored when a WaniKani synchronization gives it a level;
 vocabulary the JLPT lists do not have becomes a stored word of its own (no default, <code translate="no" v-pre>level</code> <code translate="no" v-pre>null</code>).</p>
+<h3 id="grammar-grammar-points"><code translate="no" v-pre>Grammar</code> (grammar points)</h3>
+<p>A <code translate="no" v-pre>Grammar</code> is one grammar point of a profile. Unlike words and glyphs there is no static data: every grammar point is
+stored (made by the learner, later imported) and deleted softly to the trash.</p>
+<retype-table copy-text="| Field | Stored | |
+|---|---|---|
+| `name` | column | The pattern, unique within a profile (`GrammarService.findByName`, `isDuplicate`; the dialog checks it, the database does not). |
+| `level` | column (by name) | `CEFR`, `null` when not known. |
+| `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
+| `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
+| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array) and what a language or an import adds. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Field</th>
+<th>Stored</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>name</code></td>
+<td>column</td>
+<td>The pattern, unique within a profile (<code translate="no" v-pre>GrammarService.findByName</code>, <code translate="no" v-pre>isDuplicate</code>; the dialog checks it, the database does not).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>level</code></td>
+<td>column (by name)</td>
+<td><code translate="no" v-pre>CEFR</code>, <code translate="no" v-pre>null</code> when not known.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>srsLevel</code></td>
+<td>column (by name)</td>
+<td><code translate="no" v-pre>SrsLevel</code>, as for glyphs and words.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>reading</code>, <code translate="no" v-pre>meaning</code>, <code translate="no" v-pre>explanation</code></td>
+<td>extended attributes</td>
+<td>How the pattern is read (for Japanese the kana), what it means (short), how it is used.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>details</code></td>
+<td>injected <code translate="no" v-pre>JsonObject</code> (<code translate="no" v-pre>details_*</code>)</td>
+<td>The <code translate="no" v-pre>examples</code> (<code translate="no" v-pre>getExamples</code>, string array) and what a language or an import adds.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
 <p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> extended attribute) is a set of cards the learner puts together in a profile. A
 <code translate="no" v-pre>DeckCard</code> is one card: <code translate="no" v-pre>parentDeck</code> (<code translate="no" v-pre>@CleanupReference(OWNED_BY)</code>), <code translate="no" v-pre>ordinal</code>, and a <strong>loose link</strong> to what it stands

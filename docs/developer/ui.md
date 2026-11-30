@@ -34,7 +34,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `DecksComponent`), `DeckItems`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`), `DeckItems`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -233,6 +233,16 @@ in `InRequestScope` and shows the result through `ui.access`.
 
 The mass bar also has a deck (`ComboBox<Deck>`, loaded when the selection mode is turned on) and **Add to deck**:
 `DeckCardService.addToDeck` with a `DeckCard.of(glyph)` per selected card.
+
+### The Grammar tab
+
+`LanguageUIBase.createComponents()` adds `GrammarComponent` for every language, before the Decks tab: a filter
+(pattern, reading, meaning; on a `ListDataProvider`) and **New grammar point** over a `Grid<Grammar>` of all the grammar
+points of the profile (`GrammarComponent.ORDER`: CEFR level, unknown last, then the pattern), or a hint when there are
+none. A click on a row, or the button, opens `GrammarDialog` (package `ui.dialogs`): pattern (required, unique in the
+profile through `GrammarService.isDuplicate`; the field shows the error), reading, meaning, CEFR level, SRS level,
+explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
+asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved).
 
 ### The Decks tab
 

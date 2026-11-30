@@ -25,6 +25,11 @@ database starts at `V1`.
   Japanese words come from the bundled JLPT N5-N1 word lists (about 8000 words, MIT, from elzup/jlpt-word-list:
   `JlptWords`, `JapaneseWord`), their CEFR level from `JlptLevel.toCefr()` (N5 A1 ... N1 C1). Deleting a profile
   deletes its words.
+- The **Grammar** tab of every profile: the grammar points of the learner in a filterable grid (CEFR level first), made
+  and edited in `GrammarDialog` (pattern, reading, meaning, CEFR level, SRS level, explanation, examples). New entity
+  `Grammar` (table `grammar_points` in `V1`: `name`, `level`, `srsLevel`, extended `reading`, `meaning`,
+  `explanation` and the injected `details` with the examples) and `GrammarService` (`findByName`, `isDuplicate`; the
+  pattern is unique in a profile); deleting a profile deletes its grammar points.
 - The **Decks** tab of every profile: decks of cards (new, rename, delete) with **Add words** / **Add characters**
   (`DeckPickerDialog` over the words and glyphs of the language, `DeckItems`); the Writing tab's mass change adds the
   selected characters to a deck. New entities `Deck` and `DeckCard` (tables `decks`, `deck_cards` in `V1`; a card is a

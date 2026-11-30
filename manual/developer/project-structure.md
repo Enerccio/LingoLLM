@@ -85,13 +85,13 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 | Package | Files |
 |---|---|
 | `ui.main` | `WebappApplicationInitializer` (creates the Spring context, the session cookie, `/health`), `LingoLLMServlet` (the `VaadinServlet`), `AppShellConfig` (push, theme, global CSS), `Main` (route `/`, a `LoginCheckRoute` of the platform: login, autologin, the workspace). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace` for LingoLLM's workspaces), `DesktopWorkspace` (tabbed, with the footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `GradeUIComponent`, `FreeChatComponent` and `DecksComponent`; `DeckItems`, the words and glyphs a deck can hold). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace` for LingoLLM's workspaces), `DesktopWorkspace` (tabbed, with the footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `GradeUIComponent`, `FreeChatComponent`, `GrammarComponent` and `DecksComponent`; `DeckItems`, the words and glyphs a deck can hold). |
 | `ui.workspace.phone`, `ui.workspace.phone.parts` | `PhoneWorkspace` (an `AppLayout` with a drawer instead of the left-hand tabs), `PhoneAIPart`, `PhoneSettingsPart`, `PhoneTrashPart`. |
 | `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`). |
 | `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
 | `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the JLPT word lists (`JlptWords`, `WordDef`, `JapaneseWord`), the kanji reading question. |
-| `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`, `GlyphDialog`, `GrammarDialog`, `DeckPickerDialog`. |
 | `ui.components` | `MessageImages` (images of attachments), `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem` (flag + name of a language or profile). |
 | `ui` | `LingoLLMCssStyles` - LingoLLM's CSS class names (the platform's are `CssStyles`). |

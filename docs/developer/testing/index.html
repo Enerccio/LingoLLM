@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849378475908">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849379577744">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849378475908" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849379577744" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849378475908" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849379577744" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -235,7 +235,7 @@ mvn test -Dtest='LocalizationTest#name'      # one method</code></pre>
 | `db` | `ReinitializeWithSqlTest` | `-Dreinitialize-with-sql`: the wipe, what stays, the script, refusals that delete nothing. |
 | `domain`, `domain.service.impl` | `LevelGaugeTestTest`, `TestAttemptTest`, `TestDefinitionSchemaGeneratorTest`, `TestQuestion*Test`, `GaugeTestRequestsTest`, `JapaneseAnnotationTest` | Writing a test with the mock model (the request, schema problems, stopping), attempts, the schema of the questions, the question factories and handlers, the annotations of Japanese text. |
 | `loc` | `LocalizationTest` | LingoLLM's texts on top of the platform's, every `LL_L` key has an English text, `UserSetting` is LingoLLM's, the names of the languages, levels and entities. |
-| `ui`, `ui.lang.languages` | `LanguageStringComponentTest`, `TestRenderingTest`, `LanguageStringTest`, `FuriganaTest`, `JoyoTest`, `JlptWordsTest`, `WritingComponentTest`, `DecksComponentTest` | Language strings and their annotations, the components of test questions, the Jōyō list, the JLPT word lists, the Writing tab, the Decks tab. |
+| `ui`, `ui.lang.languages` | `LanguageStringComponentTest`, `TestRenderingTest`, `LanguageStringTest`, `FuriganaTest`, `JoyoTest`, `JlptWordsTest`, `WritingComponentTest`, `DecksComponentTest`, `GrammarComponentTest`, `GrammarDialogTest` | Language strings and their annotations, the components of test questions, the Jōyō list, the JLPT word lists, the Writing tab, the Decks tab, the Grammar tab and its dialog. |
 | `instruct` | `PublicAPISignatureTest` | The [`@PublicAPI`](plugins/extendable.md#the-public-api) of every method of LingoLLM's `@Extendable` classes (the platform's `PublicAPISignatureContract`). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -274,8 +274,8 @@ mvn test -Dtest='LocalizationTest#name'      # one method</code></pre>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui</code>, <code translate="no" v-pre>ui.lang.languages</code></td>
-<td><code translate="no" v-pre>LanguageStringComponentTest</code>, <code translate="no" v-pre>TestRenderingTest</code>, <code translate="no" v-pre>LanguageStringTest</code>, <code translate="no" v-pre>FuriganaTest</code>, <code translate="no" v-pre>JoyoTest</code>, <code translate="no" v-pre>JlptWordsTest</code>, <code translate="no" v-pre>WritingComponentTest</code>, <code translate="no" v-pre>DecksComponentTest</code></td>
-<td>Language strings and their annotations, the components of test questions, the Jōyō list, the JLPT word lists, the Writing tab, the Decks tab.</td>
+<td><code translate="no" v-pre>LanguageStringComponentTest</code>, <code translate="no" v-pre>TestRenderingTest</code>, <code translate="no" v-pre>LanguageStringTest</code>, <code translate="no" v-pre>FuriganaTest</code>, <code translate="no" v-pre>JoyoTest</code>, <code translate="no" v-pre>JlptWordsTest</code>, <code translate="no" v-pre>WritingComponentTest</code>, <code translate="no" v-pre>DecksComponentTest</code>, <code translate="no" v-pre>GrammarComponentTest</code>, <code translate="no" v-pre>GrammarDialogTest</code></td>
+<td>Language strings and their annotations, the components of test questions, the Jōyō list, the JLPT word lists, the Writing tab, the Decks tab, the Grammar tab and its dialog.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>instruct</code></td>

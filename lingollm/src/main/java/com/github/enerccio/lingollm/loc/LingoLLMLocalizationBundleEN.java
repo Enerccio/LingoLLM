@@ -94,6 +94,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_ADD_TO_DECK, "Add to deck");
         setValue(LL_L.LABEL_ALL_DECKS, "All decks");
         setValue(LL_L.LABEL_ADD_SELECTED, "Add selected");
+        setValue(LL_L.LABEL_GRAMMAR, "Grammar");
+        setValue(LL_L.LABEL_NEW_GRAMMAR, "New grammar point");
+        setValue(LL_L.LABEL_PATTERN, "Pattern");
+        setValue(LL_L.LABEL_MEANING, "Meaning");
+        setValue(LL_L.LABEL_EXPLANATION, "Explanation");
+        setValue(LL_L.LABEL_EXAMPLES, "Examples");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -137,6 +143,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_DOMAIN_WORD, "Word");
         setValue(LL_L.ENUM_DOMAIN_DECK, "Deck");
         setValue(LL_L.ENUM_DOMAIN_DECK_CARD, "Card");
+        setValue(LL_L.ENUM_DOMAIN_GRAMMAR, "Grammar point");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -147,6 +154,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ERROR_EXTENSION_STOP_FAILED, "Failed to stop extension: %s");
         setValue(LL_L.ERROR_WANIKANI_UNAUTHORIZED, "WaniKani refused the API key. Check it in the WaniKani settings (API Tokens).");
         setValue(LL_L.ERROR_WANIKANI_FAILED, "The synchronization with WaniKani failed: %s");
+        setValue(LL_L.ERROR_GRAMMAR_EXISTS, "The profile already has the grammar point %s.");
 
         // --- MSG ---
         setValue(LL_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -189,5 +197,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_DECK_EMPTY, "The deck has no cards yet.");
         setValue(LL_L.MSG_CARDS_ADDED, "%s cards added to %s.");
         setValue(LL_L.MSG_SELECT_GLYPHS_AND_DECK, "Select the characters and the deck to add them to.");
+        setValue(LL_L.MSG_NO_GRAMMAR, "No grammar points yet. Add one with New grammar point.");
+        setValue(LL_L.MSG_EXAMPLES_HINT, "One example per line.");
     }
 }

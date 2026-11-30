@@ -1,0 +1,154 @@
+package com.github.enerccio.lingollm.domain.model.impl;
+
+import com.github.enerccio.lingollm.domain.collections.CEFR;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * One grammar point the learner practises in a language profile: its {@link #getName() pattern} (〜ている, "the
+ * present perfect"), how it is read where the writing does not say it, its {@link #getMeaning() meaning}, an
+ * {@link #getExplanation() explanation} and {@link #getExamples() examples}, how hard it is ({@link #getLevel()}, a
+ * CEFR level) and how well the learner knows it ({@link #getSrsLevel()}).
+ * <p>
+ * Unlike {@link Word} and {@link Glyph} there is no static data of grammar: every grammar point is stored, made by
+ * the learner (or later imported), and deleted to the trash. Within a profile the pattern is unique
+ * ({@code GrammarService.findByName}). What a language or an import adds is in {@link #getDetails()}.
+ */
+@Entity
+@Table(name = "grammar_points")
+public class Grammar extends LanguageBoundEntity {
+
+    /** The key of the examples in {@link #getDetails()}. */
+    public static final String EXAMPLES = "examples";
+
+    /** The pattern, the name of the grammar point. */
+    @Column(length = 255)
+    private String name;
+
+    /** How hard the grammar point is, {@code null} when not known. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private CEFR level;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private SrsLevel srsLevel = SrsLevel.NONE;
+
+    /** How the pattern is read (for Japanese the kana), empty when the writing says it. */
+    @ExtendedAttribute
+    @Transient
+    private String reading;
+
+    /** What it means or does, short. */
+    @ExtendedAttribute
+    @Transient
+    private String meaning;
+
+    /** How it is used, as long as the learner wants. */
+    @ExtendedAttribute
+    @Transient
+    private String explanation;
+
+    /**
+     * The examples ({@value #EXAMPLES}) and what a language or an import adds, stored as {@code details_*} attributes
+     * of the extended content.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "details")
+    @Transient
+    private JsonObject details = new JsonObject();
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public CEFR getLevel() {
+        return level;
+    }
+
+    public void setLevel(CEFR level) {
+        this.level = level;
+    }
+
+    public SrsLevel getSrsLevel() {
+        return srsLevel == null ? SrsLevel.NONE : srsLevel;
+    }
+
+    public void setSrsLevel(SrsLevel srsLevel) {
+        this.srsLevel = srsLevel == null ? SrsLevel.NONE : srsLevel;
+    }
+
+    public String getReading() {
+        return reading;
+    }
+
+    public void setReading(String reading) {
+        this.reading = reading;
+    }
+
+    public String getMeaning() {
+        return meaning;
+    }
+
+    public void setMeaning(String meaning) {
+        this.meaning = meaning;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String explanation) {
+        this.explanation = explanation;
+    }
+
+    public JsonObject getDetails() {
+        return details;
+    }
+
+    public void setDetails(JsonObject details) {
+        this.details = details == null ? new JsonObject() : details;
+    }
+
+    /** The example sentences, in their order. */
+    public List<String> getExamples() {
+        List<String> examples = new ArrayList<>();
+        JsonElement element = details.get(EXAMPLES);
+        if (element != null && element.isJsonArray()) {
+            for (JsonElement value : element.getAsJsonArray()) {
+                if (value.isJsonPrimitive()) {
+                    examples.add(value.getAsString());
+                }
+            }
+        }
+        return examples;
+    }
+
+    /** Sets the example sentences (blank ones left out, the rest trimmed). */
+    public void setExamples(Collection<String> examples) {
+        JsonArray array = new JsonArray();
+        for (String example : examples) {
+            if (example != null && !example.isBlank()) {
+                array.add(example.trim());
+            }
+        }
+        details.add(EXAMPLES, array);
+    }
+}

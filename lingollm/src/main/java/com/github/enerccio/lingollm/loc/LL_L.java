@@ -84,6 +84,12 @@ public enum LL_L implements LocalizationKey {
     LABEL_ADD_TO_DECK,
     LABEL_ALL_DECKS,
     LABEL_ADD_SELECTED,
+    LABEL_GRAMMAR,
+    LABEL_NEW_GRAMMAR,
+    LABEL_PATTERN,
+    LABEL_MEANING,
+    LABEL_EXPLANATION,
+    LABEL_EXAMPLES,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -127,6 +133,7 @@ public enum LL_L implements LocalizationKey {
     ENUM_DOMAIN_WORD,
     ENUM_DOMAIN_DECK,
     ENUM_DOMAIN_DECK_CARD,
+    ENUM_DOMAIN_GRAMMAR,
 
     // --- ERROR ---
     ERROR_EXTENSION_INSTALL_FAILED,
@@ -137,6 +144,7 @@ public enum LL_L implements LocalizationKey {
     ERROR_EXTENSION_STOP_FAILED,
     ERROR_WANIKANI_UNAUTHORIZED,
     ERROR_WANIKANI_FAILED,
+    ERROR_GRAMMAR_EXISTS,
 
     // --- MSG ---
     MSG_EXTENSION_INSTALLED_SUCCESS,
@@ -179,6 +187,8 @@ public enum LL_L implements LocalizationKey {
     MSG_DECK_EMPTY,
     MSG_CARDS_ADDED,
     MSG_SELECT_GLYPHS_AND_DECK,
+    MSG_NO_GRAMMAR,
+    MSG_EXAMPLES_HINT,
 
     ;
 }

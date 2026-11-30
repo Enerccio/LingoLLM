@@ -55,6 +55,10 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   answered, with your earlier answers filled in, and **Discard Grade Test**, which deletes the test and your answers so
   you can start a new one. Judging the answers and setting your level from them is not available yet.
 - **Free chat** - not available yet.
+- **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
+  example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
+  SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
+  point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.
 - **Decks** - your own sets of cards to practise together. **New deck** asks for a name and opens the deck; click a deck
   in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
   reading, meanings and your SRS level as they are now. **Add words** and **Add characters** open a list of everything

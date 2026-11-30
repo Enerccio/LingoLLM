@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849378475908">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849379577744">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849378475908" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849379577744" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849378475908" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849378475908" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849379577744" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849379577744" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `DecksComponent`), `DeckItems`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `FreeChatComponent`, `GrammarComponent`, `DecksComponent`), `DeckItems`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>DecksComponent</code>), <code translate="no" v-pre>DeckItems</code>.</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>DecksComponent</code>), <code translate="no" v-pre>DeckItems</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -473,6 +473,14 @@ field only says that one is stored). <strong>Synchronize with WaniKani</strong> 
 in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>.</p>
 <p>The mass bar also has a deck (<code translate="no" v-pre>ComboBox&lt;Deck&gt;</code>, loaded when the selection mode is turned on) and <strong>Add to deck</strong>:
 <code translate="no" v-pre>DeckCardService.addToDeck</code> with a <code translate="no" v-pre>DeckCard.of(glyph)</code> per selected card.</p>
+<h3 id="the-grammar-tab">The Grammar tab</h3>
+<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>GrammarComponent</code> for every language, before the Decks tab: a filter
+(pattern, reading, meaning; on a <code translate="no" v-pre>ListDataProvider</code>) and <strong>New grammar point</strong> over a <code translate="no" v-pre>Grid&lt;Grammar&gt;</code> of all the grammar
+points of the profile (<code translate="no" v-pre>GrammarComponent.ORDER</code>: CEFR level, unknown last, then the pattern), or a hint when there are
+none. A click on a row, or the button, opens <code translate="no" v-pre>GrammarDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>): pattern (required, unique in the
+profile through <code translate="no" v-pre>GrammarService.isDuplicate</code>; the field shows the error), reading, meaning, CEFR level, SRS level,
+explanation and examples (a <code translate="no" v-pre>TextArea</code>, one per line). Saving loads an existing grammar point again first; <strong>Delete</strong>
+asks and deletes softly. <code translate="no" v-pre>refresh()</code> loads the list again (profile changed, tab entered, dialog saved).</p>
 <h3 id="the-decks-tab">The Decks tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>DecksComponent</code> for every language. It has two views in one layout: the list
 of the decks of the profile (a <code translate="no" v-pre>Grid&lt;Deck&gt;</code> with the number of cards from <code translate="no" v-pre>DeckCardService.countByDeck</code>, rename and

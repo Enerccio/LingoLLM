@@ -25,6 +25,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
 | `Word` | `words` | A word of the vocabulary (on the cards of decks) |
 | `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
+| `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -54,6 +55,7 @@ erDiagram
     Language ||--o{ Word : "language"
     Language ||--o{ Deck : "language"
     Deck ||--o{ DeckCard : "parentDeck"
+    Language ||--o{ Grammar : "language"
     DeckCard }o..o| Word : "name + reading"
     DeckCard }o..o| Glyph : "script + name"
     Test ||--o{ TestQuestionGroup : "parentTest"
@@ -113,6 +115,7 @@ classDiagram
     LanguageBoundEntity <|-- Word
     LanguageBoundEntity <|-- Deck
     LanguageBoundEntity <|-- DeckCard
+    LanguageBoundEntity <|-- Grammar
     AI <|-- OpenAICompatible
     Setting <|-- AppSettings
     Setting <|-- UserSetting
@@ -141,7 +144,7 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s and `DeckCard`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s and `Grammar` points (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -321,6 +324,19 @@ there is no official one, and it fits vocabulary (the sizes of the lists) better
 `WordService.withStored(language, defaults)` replaces the defaults by the stored words with the same name and reading;
 `setSrsLevel` and `reset` work as for glyphs. A word is also stored when a WaniKani synchronization gives it a level;
 vocabulary the JLPT lists do not have becomes a stored word of its own (no default, `level` `null`).
+
+### `Grammar` (grammar points)
+
+A `Grammar` is one grammar point of a profile. Unlike words and glyphs there is no static data: every grammar point is
+stored (made by the learner, later imported) and deleted softly to the trash.
+
+| Field | Stored | |
+|---|---|---|
+| `name` | column | The pattern, unique within a profile (`GrammarService.findByName`, `isDuplicate`; the dialog checks it, the database does not). |
+| `level` | column (by name) | `CEFR`, `null` when not known. |
+| `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
+| `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
+| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array) and what a language or an import adds. |
 
 ### `Deck` and `DeckCard`
 

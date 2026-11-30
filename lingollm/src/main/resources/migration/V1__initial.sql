@@ -759,3 +759,29 @@ INSERT INTO deck_cards_SEQ (next_val) VALUES (1);
 
 create index ix_deck_cards_deck on deck_cards (parentDeck_id, ordinal);
 create index ix_deck_cards_language on deck_cards (userId, language_id, is_deleted);
+
+create table grammar_points
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    name            varchar(255),
+    level           varchar(16),
+    srsLevel        varchar(16),
+    userId          bigint
+);
+
+create table grammar_points_SEQ
+(
+    next_val bigint
+);
+INSERT INTO grammar_points_SEQ (next_val) VALUES (1);
+
+create index ix_grammar_points_language on grammar_points (userId, language_id, is_deleted, name);

@@ -52,12 +52,14 @@ class DecksComponentTest extends LingoLLMTestBase {
 
     private Language language;
     private Japanese japanese;
+    private UI ui;
 
     @BeforeEach
     void profile() throws Exception {
         login();
-        // the notifications need a UI
-        UI.setCurrent(new UI());
+        // the notifications need a UI; the field keeps it (the current UI is only weakly referenced)
+        ui = new UI();
+        UI.setCurrent(ui);
         Language l = new Language();
         l.setLanguage(Languages.JAPANESE);
         language = languageService.save(l);
