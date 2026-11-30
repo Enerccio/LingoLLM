@@ -20,6 +20,11 @@ database starts at `V1`.
   (table `glyphs` in `V1`: `name`, `script` (`GlyphScript`), `srsLevel` (`SrsLevel`, the WaniKani stages), `reading` and
   the injected `details`), stored only when it differs from the static data (`GlyphService.withStored`, `burned`,
   `reset`); deleting a profile deletes its glyphs.
+- New entity `Word` (table `words` in `V1`: `name`, `reading`, `level` (`CEFR`), `srsLevel` and the injected `details`
+  with the meanings) and `WordService`, stored only when it differs from the static data, as `Glyph`; no UI yet.
+  Japanese words come from the bundled JLPT N5-N1 word lists (about 8000 words, MIT, from elzup/jlpt-word-list:
+  `JlptWords`, `JapaneseWord`), their CEFR level from `JlptLevel.toCefr()` (N5 A1 ... N1 C1). Deleting a profile
+  deletes its words.
 - WaniKani synchronization (`WaniKaniService`): takes the SRS levels of the Jōyō kanji over from a WaniKani account; the
   API key is kept encrypted in the profile (`JapaneseSettings`).
 - The setting **Hide the meanings and furigana of burned kanji** of Japanese profiles: the meanings of burned kanji and

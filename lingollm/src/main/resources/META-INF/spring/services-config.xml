@@ -244,6 +244,14 @@
         <property name="repository" ref="glyphRepository" />
     </bean>
 
+    <bean id="wordRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaWordRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.lingollm.domain.service.impl.WordServiceImpl">
+        <property name="repository" ref="wordRepository" />
+    </bean>
+
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionFactoryRegistryImpl" />
 
     <bean class="com.github.enerccio.lingollm.domain.service.impl.TestQuestionGroupFactoryRegistryImpl" />

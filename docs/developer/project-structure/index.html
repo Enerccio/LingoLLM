@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374502941">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849375997994">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849374502941" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849375997994" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374502941" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849375997994" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374502941" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849375997994" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -233,7 +233,7 @@ repository.</p>
 ├── src/main/java/                application code
 ├── src/main/resources/           Spring XML, the Flyway migration, logback.xml, build info
 ├── src/main/resources-release/   WAR-only resources: the release logback.xml
-├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`)
+├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`, `japanese/jlpt-words.csv`)
 ├── src/main/webapp/config/       configuration.properties, persistence.xml
 ├── src/main/frontend/            CSS for the Vaadin frontend
 ├── src/desktop/                  desktop launcher and launch scripts (not part of the WAR)
@@ -284,7 +284,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 | `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`). |
 | `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
-| `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the kanji reading question. |
+| `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the JLPT word lists (`JlptWords`, `WordDef`, `JapaneseWord`), the kanji reading question. |
 | `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`. |
 | `ui.components` | `MessageImages` (images of attachments), `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem` (flag + name of a language or profile). |
@@ -324,7 +324,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.lang.languages.japanese</code></td>
-<td><code translate="no" v-pre>Furigana</code>, <code translate="no" v-pre>KanaAlignment</code> (the furigana from the reading of a text in kana), the Jōyō kanji list (<code translate="no" v-pre>Joyo</code>, <code translate="no" v-pre>KanjiDef</code>, <code translate="no" v-pre>JlptLevel</code>, <code translate="no" v-pre>SchoolGrade</code>), the kanji reading question.</td>
+<td><code translate="no" v-pre>Furigana</code>, <code translate="no" v-pre>KanaAlignment</code> (the furigana from the reading of a text in kana), the Jōyō kanji list (<code translate="no" v-pre>Joyo</code>, <code translate="no" v-pre>KanjiDef</code>, <code translate="no" v-pre>JlptLevel</code>, <code translate="no" v-pre>SchoolGrade</code>), the JLPT word lists (<code translate="no" v-pre>JlptWords</code>, <code translate="no" v-pre>WordDef</code>, <code translate="no" v-pre>JapaneseWord</code>), the kanji reading question.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>

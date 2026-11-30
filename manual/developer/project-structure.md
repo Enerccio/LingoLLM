@@ -58,7 +58,7 @@ lingollm/
 ├── src/main/java/                application code
 ├── src/main/resources/           Spring XML, the Flyway migration, logback.xml, build info
 ├── src/main/resources-release/   WAR-only resources: the release logback.xml
-├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`)
+├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`, `japanese/jlpt-words.csv`)
 ├── src/main/webapp/config/       configuration.properties, persistence.xml
 ├── src/main/frontend/            CSS for the Vaadin frontend
 ├── src/desktop/                  desktop launcher and launch scripts (not part of the WAR)
@@ -90,7 +90,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 | `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`). |
 | `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
-| `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the kanji reading question. |
+| `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the JLPT word lists (`JlptWords`, `WordDef`, `JapaneseWord`), the kanji reading question. |
 | `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`. |
 | `ui.components` | `MessageImages` (images of attachments), `LanguageStringComponent`. |
 | `ui.widgets` | `LanguageItem` (flag + name of a language or profile). |

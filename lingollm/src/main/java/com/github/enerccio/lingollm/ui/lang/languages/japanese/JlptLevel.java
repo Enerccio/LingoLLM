@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
+import com.github.enerccio.lingollm.domain.collections.CEFR;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +22,21 @@ public enum JlptLevel {
     /** The number in the level name (5 for N5). */
     public int number() {
         return number;
+    }
+
+    /**
+     * The CEFR level the JLPT level roughly matches for vocabulary: N5 A1, N4 A2, N3 B1, N2 B2, N1 C1. There is no
+     * official mapping; the JLPT tests only reading and listening, so for the whole language a learner is often half a
+     * level lower, but the sizes of the word lists fit these levels.
+     */
+    public CEFR toCefr() {
+        return switch (this) {
+            case N5 -> CEFR.A1;
+            case N4 -> CEFR.A2;
+            case N3 -> CEFR.B1;
+            case N2 -> CEFR.B2;
+            case N1 -> CEFR.C1;
+        };
     }
 
     /** The level for a number 1-5. */

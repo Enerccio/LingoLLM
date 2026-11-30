@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849374502941">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849375997994">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849374502941" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849375997994" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849374502941" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849375997994" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849374502941" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849374502941" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849375997994" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849375997994" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -178,6 +178,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `Languages` (enum) | - | Language (the template of a profile) |
 | `FreeChat`, `FreeChatMessage` | `free_chats`, `free_chat_messages` | Free chat, message |
 | `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
+| `Word` | `words` | A word of the vocabulary (no UI yet) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -213,6 +214,11 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>Glyph</code></td>
 <td><code translate="no" v-pre>glyphs</code></td>
 <td>A character (kana, kanji) in the Writing tab</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Word</code></td>
+<td><code translate="no" v-pre>words</code></td>
+<td>A word of the vocabulary (no UI yet)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code>, <code translate="no" v-pre>TestQuestionGroup</code>, <code translate="no" v-pre>TestQuestion</code>, <code translate="no" v-pre>TestResult</code>, <code translate="no" v-pre>TestQuestionResult</code></td>
@@ -264,6 +270,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
     FreeChatMessage }o..o{ Resource : &quot;attachments (uuid in JSON)&quot;
     Language ||--o{ Test : &quot;language&quot;
     Language ||--o{ Glyph : &quot;language&quot;
+    Language ||--o{ Word : &quot;language&quot;
     Test ||--o{ TestQuestionGroup : &quot;parentTest&quot;
     Test ||--o{ TestQuestion : &quot;parentTest&quot;
     TestQuestionGroup ||--o{ TestQuestion : &quot;questionGroup&quot;
@@ -313,6 +320,7 @@ uuids of its attachments in its extended content, and <code translate="no" v-pre
     LanguageBoundEntity &lt;|-- TestResult
     LanguageBoundEntity &lt;|-- TestQuestionResult
     LanguageBoundEntity &lt;|-- Glyph
+    LanguageBoundEntity &lt;|-- Word
     AI &lt;|-- OpenAICompatible
     Setting &lt;|-- AppSettings
     Setting &lt;|-- UserSetting</pre></div>
@@ -368,7 +376,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <a href="https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references">cleanup references</a>), so the trash and the cleanup see the whole group deleted:</p>
 <retype-table copy-text="| Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s and `Glyph`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s and `Word`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -385,7 +393,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <tbody>
 <tr>
 <td><code translate="no" v-pre>Language</code></td>
-<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s and <code translate="no" v-pre>Glyph</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
+<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s and <code translate="no" v-pre>Word</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
@@ -719,6 +727,65 @@ by the stored glyphs of the same name, so the UI merges one page of the list at 
 is stored when the learner edits it (<code translate="no" v-pre>GlyphDialog</code>) or a WaniKani synchronization gives it a level; <code translate="no" v-pre>GlyphService.reset</code>
 removes it <strong>hard</strong> (it is only a copy of the static data, so the trash has nothing to keep) and the default shows again.
 <code translate="no" v-pre>WaniKaniService.synchronize</code> stores only the kanji whose level changes.</p>
+<h3 id="word-vocabulary"><code translate="no" v-pre>Word</code> (vocabulary)</h3>
+<p>A <code translate="no" v-pre>Word</code> is one word of the vocabulary of a profile. It follows <code translate="no" v-pre>Glyph</code>: the words come from the static data of the
+language and a word is stored only when the learner changed it. There is no UI for words yet.</p>
+<retype-table copy-text="| Field | Stored | |
+|---|---|---|
+| `name` | column | How the word is written (for Japanese the usual form, 足 for 足; 脚). |
+| `reading` | column | How it is read (for Japanese the usual kana reading), empty for a language written as it is read. With `name` the key of a word within a profile (`getKey()`): 明日 is two words, あした and あす. |
+| `level` | column (by name) | `CEFR`, how hard the word is; `null` when not known. A column, so the words of a level can be queried. |
+| `srsLevel` | column (by name) | `SrsLevel`, as for glyphs. |
+| `details` | injected `JsonObject` (`details_*`) | The `meanings` (`getMeanings`, string array) and what the language adds: a Japanese word keeps its other `forms`, other `readings` and its `jlpt` level (1-5); `JapaneseWord` reads and writes them. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Field</th>
+<th>Stored</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>name</code></td>
+<td>column</td>
+<td>How the word is written (for Japanese the usual form, 足 for 足; 脚).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>reading</code></td>
+<td>column</td>
+<td>How it is read (for Japanese the usual kana reading), empty for a language written as it is read. With <code translate="no" v-pre>name</code> the key of a word within a profile (<code translate="no" v-pre>getKey()</code>): 明日 is two words, あした and あす.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>level</code></td>
+<td>column (by name)</td>
+<td><code translate="no" v-pre>CEFR</code>, how hard the word is; <code translate="no" v-pre>null</code> when not known. A column, so the words of a level can be queried.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>srsLevel</code></td>
+<td>column (by name)</td>
+<td><code translate="no" v-pre>SrsLevel</code>, as for glyphs.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>details</code></td>
+<td>injected <code translate="no" v-pre>JsonObject</code> (<code translate="no" v-pre>details_*</code>)</td>
+<td>The <code translate="no" v-pre>meanings</code> (<code translate="no" v-pre>getMeanings</code>, string array) and what the language adds: a Japanese word keeps its other <code translate="no" v-pre>forms</code>, other <code translate="no" v-pre>readings</code> and its <code translate="no" v-pre>jlpt</code> level (1-5); <code translate="no" v-pre>JapaneseWord</code> reads and writes them.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p><strong>Japanese words</strong> come from the JLPT word lists in <code translate="no" v-pre>resources-raw/japanese/jlpt-words.csv</code> (N5 to N1, about 8000 words;
+MIT, taken from <a href="https://github.com/elzup/jlpt-word-list">elzup/jlpt-word-list</a>, unofficial lists derived from Jonathan
+Waller&#x27;s, see <code translate="no" v-pre>jlpt-words.LICENSE</code>). The five lists are merged into one file with a <code translate="no" v-pre>jlpt</code> column; a word in several
+lists keeps its easiest level, and rows with the same usual form and reading are one word (キロ as kilogram and
+kilometre). <code translate="no" v-pre>JlptWords</code> loads it lazily (<code translate="no" v-pre>all</code>, <code translate="no" v-pre>byLevel</code>, <code translate="no" v-pre>lookup(text)</code> by any form or reading with the <code translate="no" v-pre>～</code> of
+suffixes ignored, <code translate="no" v-pre>find(expression, reading)</code>, <code translate="no" v-pre>level(text)</code>); <code translate="no" v-pre>JapaneseWord.of</code> makes the default word (not stored,
+level <code translate="no" v-pre>NONE</code>) with <code translate="no" v-pre>level</code> = <code translate="no" v-pre>JlptLevel.toCefr()</code>: N5 A1, N4 A2, N3 B1, N2 B2, N1 C1. That mapping is an approximation:
+there is no official one, and it fits vocabulary (the sizes of the lists) better than the whole language.
+<code translate="no" v-pre>WordService.withStored(language, defaults)</code> replaces the defaults by the stored words with the same name and reading;
+<code translate="no" v-pre>setSrsLevel</code> and <code translate="no" v-pre>reset</code> work as for glyphs.</p>
 <h3 id="the-language-of-the-session">The language of the session</h3>
 <p>The session-scoped bean <code translate="no" v-pre>language</code> (type <code translate="no" v-pre>Language</code>, <code translate="no" v-pre>scope=&quot;session&quot;</code> with a scoped proxy in <code translate="no" v-pre>container-config.xml</code>, like
 the <code translate="no" v-pre>user</code> bean) is only a <strong>reference</strong>: <code translate="no" v-pre>LanguagePart</code> fills id, uuid, template and name when the user picks a profile and

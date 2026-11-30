@@ -116,6 +116,7 @@ public enum LL_L implements LocalizationKey {
     ENUM_SRS_MASTER,
     ENUM_SRS_ENLIGHTENED,
     ENUM_SRS_BURNED,
+    ENUM_DOMAIN_WORD,
 
     // --- ERROR ---
     ERROR_EXTENSION_INSTALL_FAILED,

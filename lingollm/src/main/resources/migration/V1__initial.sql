@@ -678,3 +678,30 @@ create table glyphs_SEQ
 INSERT INTO glyphs_SEQ (next_val) VALUES (1);
 
 create index ix_glyphs_language on glyphs (userId, language_id, script, is_deleted, name);
+
+create table words
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    name            varchar(64),
+    reading         varchar(64),
+    level           varchar(16),
+    srsLevel        varchar(16),
+    userId          bigint
+);
+
+create table words_SEQ
+(
+    next_val bigint
+);
+INSERT INTO words_SEQ (next_val) VALUES (1);
+
+create index ix_words_language on words (userId, language_id, is_deleted, name);

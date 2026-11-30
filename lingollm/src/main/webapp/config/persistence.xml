@@ -39,6 +39,7 @@
         <class>com.github.enerccio.lingollm.domain.model.impl.TestResult</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.TestQuestionResult</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Glyph</class>
+        <class>com.github.enerccio.lingollm.domain.model.impl.Word</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

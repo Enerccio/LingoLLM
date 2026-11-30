@@ -14,6 +14,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Languages` (enum) | - | Language (the template of a profile) |
 | `FreeChat`, `FreeChatMessage` | `free_chats`, `free_chat_messages` | Free chat, message |
 | `Glyph` | `glyphs` | A character (kana, kanji) in the Writing tab |
+| `Word` | `words` | A word of the vocabulary (no UI yet) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -40,6 +41,7 @@ erDiagram
     FreeChatMessage }o..o{ Resource : "attachments (uuid in JSON)"
     Language ||--o{ Test : "language"
     Language ||--o{ Glyph : "language"
+    Language ||--o{ Word : "language"
     Test ||--o{ TestQuestionGroup : "parentTest"
     Test ||--o{ TestQuestion : "parentTest"
     TestQuestionGroup ||--o{ TestQuestion : "questionGroup"
@@ -94,6 +96,7 @@ classDiagram
     LanguageBoundEntity <|-- TestResult
     LanguageBoundEntity <|-- TestQuestionResult
     LanguageBoundEntity <|-- Glyph
+    LanguageBoundEntity <|-- Word
     AI <|-- OpenAICompatible
     Setting <|-- AppSettings
     Setting <|-- UserSetting
@@ -122,7 +125,7 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s and `Glyph`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s and `Word`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -277,6 +280,30 @@ by the stored glyphs of the same name, so the UI merges one page of the list at 
 is stored when the learner edits it (`GlyphDialog`) or a WaniKani synchronization gives it a level; `GlyphService.reset`
 removes it **hard** (it is only a copy of the static data, so the trash has nothing to keep) and the default shows again.
 `WaniKaniService.synchronize` stores only the kanji whose level changes.
+
+### `Word` (vocabulary)
+
+A `Word` is one word of the vocabulary of a profile. It follows `Glyph`: the words come from the static data of the
+language and a word is stored only when the learner changed it. There is no UI for words yet.
+
+| Field | Stored | |
+|---|---|---|
+| `name` | column | How the word is written (for Japanese the usual form, 足 for 足; 脚). |
+| `reading` | column | How it is read (for Japanese the usual kana reading), empty for a language written as it is read. With `name` the key of a word within a profile (`getKey()`): 明日 is two words, あした and あす. |
+| `level` | column (by name) | `CEFR`, how hard the word is; `null` when not known. A column, so the words of a level can be queried. |
+| `srsLevel` | column (by name) | `SrsLevel`, as for glyphs. |
+| `details` | injected `JsonObject` (`details_*`) | The `meanings` (`getMeanings`, string array) and what the language adds: a Japanese word keeps its other `forms`, other `readings` and its `jlpt` level (1-5); `JapaneseWord` reads and writes them. |
+
+**Japanese words** come from the JLPT word lists in `resources-raw/japanese/jlpt-words.csv` (N5 to N1, about 8000 words;
+MIT, taken from [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list), unofficial lists derived from Jonathan
+Waller's, see `jlpt-words.LICENSE`). The five lists are merged into one file with a `jlpt` column; a word in several
+lists keeps its easiest level, and rows with the same usual form and reading are one word (キロ as kilogram and
+kilometre). `JlptWords` loads it lazily (`all`, `byLevel`, `lookup(text)` by any form or reading with the `～` of
+suffixes ignored, `find(expression, reading)`, `level(text)`); `JapaneseWord.of` makes the default word (not stored,
+level `NONE`) with `level` = `JlptLevel.toCefr()`: N5 A1, N4 A2, N3 B1, N2 B2, N1 C1. That mapping is an approximation:
+there is no official one, and it fits vocabulary (the sizes of the lists) better than the whole language.
+`WordService.withStored(language, defaults)` replaces the defaults by the stored words with the same name and reading;
+`setSrsLevel` and `reset` work as for glyphs.
 
 ### The language of the session
 

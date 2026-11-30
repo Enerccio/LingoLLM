@@ -7,6 +7,7 @@ import com.github.enerccio.lingollm.domain.repository.LanguageRepository;
 import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
+import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
@@ -27,6 +28,9 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
 
     @Autowired
     private GlyphService glyphService;
+
+    @Autowired
+    private WordService wordService;
 
     @Autowired
     private FreeChatMessageService messageService;
@@ -81,6 +85,7 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
             testQuestionGroupService.softDeleteForLanguage(language);
             testService.softDeleteForLanguage(language);
             glyphService.softDeleteForLanguage(language);
+            wordService.softDeleteForLanguage(language);
         }
         return super.delete(language, hard);
     }

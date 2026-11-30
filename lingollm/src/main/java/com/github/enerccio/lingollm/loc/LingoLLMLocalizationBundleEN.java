@@ -126,6 +126,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_SRS_MASTER, "Master");
         setValue(LL_L.ENUM_SRS_ENLIGHTENED, "Enlightened");
         setValue(LL_L.ENUM_SRS_BURNED, "Burned");
+        setValue(LL_L.ENUM_DOMAIN_WORD, "Word");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
