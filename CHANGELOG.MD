@@ -330,6 +330,11 @@ database starts at `V1`.
   another user's object instead of failing. Extensions import `ExtensionService` from `extensions` and `UIPushGuard`
   from `ui` (see the platform's CHANGELOG). llm-vaadin-commons-extensions updated with it; it now also has the name
   generator, name provider, place provider and prompt history extensions (moved from Marginalia).
+- llm-vaadin-commons updated to its card arbiter of a GPU (*Admin → GPUs*): a GPU can take turns with other programs
+  through gpu-control's `/gpu/lease`, and a GPU lock names the models and containers the card must hold for it. `V1`
+  gets the platform's columns `gpus.arbiter_url`, `gpus.arbiter_token`, `gpu_locks.card_models` and
+  `gpu_locks.card_containers` (its test migration `V5`); llm-vaadin-commons-extensions updated with it (the Chinese
+  texts of the arbiter).
 - The soft delete of a profile, a chat or a test deletes what belongs to it row by row instead of with one bulk
   update, so every row gets the restore point of the delete (`JpaLanguageBoundRepository.softDeleteWhere`): restoring a
   profile leaves a chat that was deleted on its own before in the trash. Without it, such a chat's messages blocked the
