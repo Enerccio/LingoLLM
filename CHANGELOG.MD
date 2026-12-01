@@ -382,7 +382,8 @@ database starts at `V1`.
 
 ### Fixed
 
-- Enter pressed twice in the topic of a new free chat started two chats.
+- Enter pressed twice in the topic of a new free chat started two chats (fixed in llm-vaadin-commons
+  `TextInputDialog`).
 - In a chat, *You* ran into the text of the learner's message.
 - The tests of Czech and German could not be written with Claude (the Anthropic extension): the API rejected the schema
   as a grammar too large, because every text in it had an optional `metadata` list of annotations. A text the model

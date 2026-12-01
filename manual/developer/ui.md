@@ -489,8 +489,7 @@ for is not a correction and stays in the answer.
 
 `FreeChatComponent` (the Free chat tab) lists `FreeChatService.findFreeNewestFirst` in a `Grid` (created, topic
 (`FreeChat.prompt`, else *Chosen by your partner*), a bin with `ConfirmDialog` that deletes the chat to the trash).
-**New chat** asks for the topic with the platform's `TextInputDialog` (empty allowed; the dialog starts one chat only,
-as Enter pressed twice clicks its button twice before it closes), then the model
+**New chat** asks for the topic with the platform's `TextInputDialog` (empty allowed), then the model
 (`ModelChooser`), makes the chat with `createFreeChat(language, topic, getDefaultWords())` and opens it; a click on a
 row chooses the model and opens it. The model is named **Partner**.
 
