@@ -13,6 +13,13 @@ database starts at `V1`.
 
 ### Added
 
+- Lessons always have new material: the model chooses at least one new grammar point and two new words for every daily
+  or extra lesson itself (fitting the level, not what the profile has or the learner knows), next to up to one grammar
+  point and three words of what is offered (the Grammar tab, the word lists of the language). What it chose that the
+  profile lacks is stored in the Grammar and Words tabs with the lesson. A new Czech or German profile gets lessons
+  right away instead of "nothing to learn". The schema of the explanation has `newGrammar` and `newWords`; the lesson
+  prompt the variables `suggest`, `suggestGrammar`, `suggestWords`, `knownGrammar` and `avoidedWords`
+  (`LessonGenerationServiceImpl.SUGGESTED_GRAMMAR` / `SUGGESTED_WORDS`).
 - **Random test** in the Writing tab (every script): characters chosen at random by SRS level, direction, days since
   the last practice and number, studied as in the Study tab without moving any level (`RandomTestDialog`,
   `StudyDialog.setPractice`, `StudySession.failedCards`). At the end the failed ones can have their level lowered or

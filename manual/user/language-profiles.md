@@ -80,13 +80,16 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   it, with your answer, the correct one and the model's explanation. The line under the level shows the result of your
   last grade test, and **Show Result** opens the window again. You can still change the level and the impressions by
   hand and **Save**. If the evaluation fails or you stop it, **Evaluate Grade Test** evaluates the test again.
-- **Lessons** - lessons the model writes for you. **Write today's lesson** chooses what the lesson is about from what
-  you study: up to two grammar points and five words you have not learned yet (the easiest first; for Japanese the words
-  of the JLPT lists), up to ten words, characters and grammar points whose review is due today, and some words you
+- **Lessons** - lessons the model writes for you. A lesson has two new grammar points and five new words. **Write
+  today's lesson** takes up to one grammar point and three words you have not learned yet from what is offered (your
+  **Grammar** tab and words, the easiest first; for Japanese the words of the JLPT lists), and the model chooses the
+  rest itself: at least one grammar point and two words that fit your level and that you don't have yet (it is told the
+  grammar points of the profile and the words you know, and what it picks anyway is left out). What it chose is added to
+  your **Grammar** and **Words** tabs, not learned yet, when the lesson is saved, so a new profile has lessons right
+  away. The lesson also has up to ten words, characters and grammar points whose review is due today, and some words you
   already know well, which the model uses to build its sentences. The model then writes the lesson, an explanation of the
   new grammar and words with examples, and its exercises (two for a new grammar point, one for each new word and review),
-  which takes a minute or two; a window shows the progress and **Stop Generation** cancels it. If there is nothing new
-  and nothing due, you are told so. The lesson opens in a window: the explanation, what the lesson is about (**New** and
+  which takes a minute or two; a window shows the progress and **Stop Generation** cancels it. The lesson opens in a window: the explanation, what the lesson is about (**New** and
   **Review**), and **Start the exercises**, which opens them like the grade test (your answers are saved as you go;
   **Continue the exercises** goes on where you left). When you finish the exercises your answers are judged: the
   choices and the word orders at once, what you wrote by the model (a window shows it; it gives a short feedback on

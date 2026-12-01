@@ -159,6 +159,9 @@ class LessonCompletionTest extends LingoLLMTestBase {
         JsonObject explanation = new JsonObject();
         explanation.addProperty("title", "Weil");
         explanation.addProperty("explanation", "text");
+        // the model chooses nothing of its own here
+        explanation.add("newGrammar", new JsonArray());
+        explanation.add("newWords", new JsonArray());
         llm.enqueue(MockLLMResponse.text(explanation.toString()));
         JsonArray questions = new JsonArray();
         for (String type : List.of(WORD_ORDER, SINGLE, SINGLE, SINGLE, WORD_ORDER, WRITING)) {

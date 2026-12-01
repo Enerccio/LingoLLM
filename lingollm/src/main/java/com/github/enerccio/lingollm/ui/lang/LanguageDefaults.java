@@ -106,8 +106,11 @@ public class LanguageDefaults {
      * Variables: {@code language}, {@code level} and {@code levelDescription} (the CEFR level of the learner),
      * {@code newGrammar}, {@code newWords}, {@code reviews} and {@code mistakes} (lists of the items as text:
      * {@code the word 猫 (ねこ): cat}; {@code mistakes} only in a lesson of mistakes, which has no {@code reviews}),
-     * {@code knownWords} (words the learner knows, separated by commas, may be empty) and {@code problems} (as for the
-     * create test prompt). The answer is {@code {"title": ..., "explanation": ...}}.
+     * {@code knownWords} (words the learner knows, separated by commas, may be empty), {@code suggest} (whether the model
+     * chooses new items itself), {@code suggestGrammar} and {@code suggestWords} (how many), {@code knownGrammar} and
+     * {@code avoidedWords} (the grammar points of the profile and words the learner knows, separated by commas, not to
+     * choose) and {@code problems} (as for the create test prompt). The answer is
+     * {@code {"title": ..., "explanation": ...}}, with {@code "newGrammar"} and {@code "newWords"} when {@code suggest}.
      */
     private static final String CREATE_LESSON_PROMPT = """
             You are an experienced {{language}} teacher. Write today's lesson for a learner of {{language}} at the CEFR
@@ -140,6 +143,14 @@ public class LanguageDefaults {
             - {{this}}
             {{/each}}
             {{/if}}
+            {{#if suggest}}
+
+            Choose new material for the lesson yourself as well: {{suggestGrammar}} new grammar point(s) and {{suggestWords}}
+            new word(s) that fit the learner's level and the rest of the lesson, are common and useful, and that the
+            learner does not know yet. Teach them in the lesson like the other new items.{{#if knownGrammar}} Do not choose
+            these grammar points, the learner has them already: {{knownGrammar}}.{{/if}}{{#if avoidedWords}} Do not choose
+            these words, the learner knows them: {{avoidedWords}}.{{/if}}
+            {{/if}}
 
             Write a JSON object with:
             - "title": a short title of the lesson, in English.
@@ -149,6 +160,16 @@ public class LanguageDefaults {
               with a short list of what is reviewed today, one line each.{{#if mistakes}} Explain again every item the
               learner got wrong: what it means, how it is used and what is easy to confuse about it, with two example
               sentences and their English translations.{{/if}} Do not write exercises, they come separately.
+            {{#if suggest}}
+            - "newGrammar": the {{suggestGrammar}} new grammar point(s) you chose, each an object with "name" (the pattern as
+              it is written in {{language}}), "reading" (how the pattern is read when the writing does not show it, e.g.
+              in kana for Japanese; empty otherwise), "meaning" (what it means, in short English), "level" (its CEFR
+              level, A1 to C2), "explanation" (how it is formed and used, two or three sentences in English) and
+              "examples" (two example sentences in {{language}}, each followed by its English translation).
+            - "newWords": the {{suggestWords}} new word(s) you chose, each an object with "name" (the word as a dictionary
+              lists it), "reading" (how it is read when the writing does not show it, e.g. in kana for Japanese; empty
+              otherwise), "meanings" (up to three short English meanings) and "level" (its CEFR level, A1 to C2).
+            {{/if}}
             Build the example sentences from the items of the lesson and from words well below the learner's level{{#if knownWords}},
             above all these words the learner knows: {{knownWords}}{{/if}}.
             {{#if problems}}

@@ -351,7 +351,7 @@ opens the lesson. Writing picks the model with `ModelChooser` (the default model
 the grade test uses it too), then calls `LessonGenerationService.createLesson` with `getDefaultWords()` of the language
 and shows a `TestGenerationDialog` titled **Writing the lesson** (`setStatus` while the explanation is written, then the
 progress of the exercises); the callbacks go through `ui.access` and a generation number as for the grade test, and a
-lesson that arrives after **Stop Generation** is deleted. `NothingToLearnException` becomes a warning. The three ways of
+lesson that arrives after **Stop Generation** is deleted. `NothingToLearnException` (only a practice or a lesson of mistakes; a daily lesson always has what the model chooses) becomes a warning. The three ways of
 writing (`createLesson`, `createPractice` from the dialog, `createMistakesLesson`) share this through a small `Writer`
 interface.
 

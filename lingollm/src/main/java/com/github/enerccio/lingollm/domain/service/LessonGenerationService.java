@@ -21,12 +21,14 @@ public interface LessonGenerationService {
     /**
      * Starts writing a lesson. The call returns at once (the first request is sent from the calling thread, so a
      * missing prompt or a limit of the user fails here); the callback gets the lesson or the failure later, on another
-     * thread.
+     * thread. The new items are the vetted ones (the grammar points of the profile and the words of the language not
+     * learned yet) and those the model chooses itself, at least {@code SUGGESTED_GRAMMAR} grammar points and
+     * {@code SUGGESTED_WORDS} words; what it chose that the profile doesn't have is stored with the lesson. So there is
+     * always something to learn.
      *
      * @param kind         the daily lesson or an extra one
      * @param defaultWords the words of the static data of the language ({@code LanguageUI.getDefaultWords()})
      * @return cancels the writing
-     * @throws NothingToLearnException when there is nothing new and nothing due
      */
     CancellationToken createLesson(Language language, AI ai, LessonKind kind, List<Word> defaultWords,
                                    LessonCallback callback) throws Exception;

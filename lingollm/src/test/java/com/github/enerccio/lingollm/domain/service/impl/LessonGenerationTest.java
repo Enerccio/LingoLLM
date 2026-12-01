@@ -16,7 +16,6 @@ import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService.LessonCallback;
-import com.github.enerccio.lingollm.domain.service.LessonGenerationService.NothingToLearnException;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.WordService;
@@ -36,7 +35,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * {@code LessonGenerationService}: the model writes the explanation of the chosen items, then the exercises, one or two
@@ -170,10 +168,49 @@ class LessonGenerationTest extends LingoLLMTestBase {
     }
 
     private void enqueueExplanation(String title, String explanation) {
+        enqueueExplanation(title, explanation, new JsonArray(), new JsonArray());
+    }
+
+    /** The explanation with the grammar points and words the model chose itself. */
+    private void enqueueExplanation(String title, String explanation, JsonArray grammar, JsonArray words) {
         JsonObject answer = new JsonObject();
         answer.addProperty("title", title);
         answer.addProperty("explanation", explanation);
+        answer.add("newGrammar", grammar);
+        answer.add("newWords", words);
         llm.enqueue(MockLLMResponse.text(answer.toString()));
+    }
+
+    private static JsonObject suggestedGrammar(String name, String meaning) {
+        JsonObject point = new JsonObject();
+        point.addProperty("name", name);
+        point.addProperty("reading", "");
+        point.addProperty("meaning", meaning);
+        point.addProperty("level", "A2");
+        point.addProperty("explanation", "How " + name + " is used.");
+        JsonArray examples = new JsonArray();
+        examples.add("Example with " + name + ". (Translation.)");
+        point.add("examples", examples);
+        return point;
+    }
+
+    private static JsonObject suggestedWord(String name, String meaning) {
+        JsonObject word = new JsonObject();
+        word.addProperty("name", name);
+        word.addProperty("reading", "");
+        JsonArray meanings = new JsonArray();
+        meanings.add(meaning);
+        word.add("meanings", meanings);
+        word.addProperty("level", "A1");
+        return word;
+    }
+
+    private static JsonArray array(JsonObject... elements) {
+        JsonArray array = new JsonArray();
+        for (JsonObject element : elements) {
+            array.add(element);
+        }
+        return array;
     }
 
     @org.junit.jupiter.api.Test
@@ -241,10 +278,71 @@ class LessonGenerationTest extends LingoLLMTestBase {
     }
 
     @org.junit.jupiter.api.Test
-    void anEmptyLessonIsNotWritten() {
-        assertThatThrownBy(() -> generationService.createLesson(language, createAI(), LessonKind.DAILY, List.of(),
-                new Collect())).isInstanceOf(NothingToLearnException.class);
-        assertThat(llm.getCompletionRequests()).isEmpty();
+    void theModelChoosesNewItemsAndWhatTheProfileLacksIsStored() throws Exception {
+        // nothing in the profile; the language offers the word Haus
+        List<Word> defaults = List.of(word("Haus", CEFR.A1));
+        enqueueExplanation("Deshalb", "## deshalb",
+                array(suggestedGrammar("deshalb", "therefore"), suggestedGrammar("trotzdem", "nevertheless"),
+                        suggestedGrammar("obwohl", "although")),
+                array(suggestedWord("Haus", "house"), suggestedWord("Baum", "tree"), suggestedWord(" ", "blank"),
+                        suggestedWord("baum", "tree again"), suggestedWord("Tisch", "table")));
+        enqueueExercises(WORD_ORDER, SINGLE, WORD_ORDER, SINGLE, SINGLE, SINGLE, SINGLE);
+
+        Collect collect = new Collect();
+        generationService.createLesson(language, createAI(), LessonKind.DAILY, defaults, collect);
+        Lesson lesson = collect.await();
+
+        String prompt = llm.getCompletionRequests().get(0).getPromptText();
+        assertThat(prompt).contains("Choose new material for the lesson yourself")
+                .contains("2 new grammar point(s) and 4")
+                .contains("- the word Haus: haus meaning")
+                .doesNotContain("the learner has them already").doesNotContain("{{");
+        // no grammar point of its own, so the model chooses both (the third is one too many); Haus is the vetted one
+        // already, the blank and the second Baum are left out
+        assertThat(lesson.getItems()).extracting(LessonItemRef::name)
+                .containsExactly("deshalb", "trotzdem", "Haus", "Baum", "Tisch");
+        assertThat(lesson.getQuestionItems()).containsExactly(0, 0, 1, 1, 2, 3, 4);
+        Grammar deshalb = grammarService.findByName(language, "deshalb").orElseThrow();
+        assertThat(deshalb.getMeaning()).isEqualTo("therefore");
+        assertThat(deshalb.getLevel()).isEqualTo(CEFR.A2);
+        assertThat(deshalb.getExamples()).hasSize(1);
+        assertThat(deshalb.getSrsLevel()).isEqualTo(SrsLevel.NONE);
+        assertThat(grammarService.findByName(language, "trotzdem")).isPresent();
+        assertThat(grammarService.findByName(language, "obwohl")).isEmpty();
+        assertThat(wordService.findByNames(language, List.of("Baum", "Tisch")))
+                .extracting(Word::getName).containsExactlyInAnyOrder("Baum", "Tisch");
+        assertThat(wordService.findByNames(language, List.of("Haus"))).as("a default stays a default").isEmpty();
+    }
+
+    @org.junit.jupiter.api.Test
+    void choosingOnlyWhatTheLearnerHasIsAskedForAgain() throws Exception {
+        Grammar weil = new Grammar();
+        weil.setName("weil");
+        weil.setMeaning("because");
+        weil.setLanguage(language);
+        weil.setSrsLevel(SrsLevel.GURU_1);
+        grammarService.save(weil);
+        Word hund = word("Hund", CEFR.A1);
+        hund.setLanguage(language);
+        hund.setSrsLevel(SrsLevel.GURU_1);
+        wordService.save(hund);
+
+        enqueueExplanation("Weil", "text", array(suggestedGrammar("Weil", "because")), array(suggestedWord("Hund", "dog")));
+        enqueueExplanation("Obwohl", "text", array(suggestedGrammar("obwohl", "although")), new JsonArray());
+        enqueueExercises(WORD_ORDER, SINGLE);
+
+        Collect collect = new Collect();
+        generationService.createLesson(language, createAI(), LessonKind.DAILY, List.of(), collect);
+        Lesson lesson = collect.await();
+
+        assertThat(llm.getCompletionRequests().get(0).getPromptText())
+                .contains("the learner has them already: weil")
+                .contains("the learner knows them: Hund");
+        assertThat(llm.getCompletionRequests().get(1).getPromptText())
+                .contains("choose at least one new grammar point or word the learner does not know yet");
+        assertThat(lesson.getItems()).extracting(LessonItemRef::name).containsExactly("obwohl");
+        assertThat(grammarService.findAllForUser(language)).extracting(Grammar::getName)
+                .containsExactlyInAnyOrder("weil", "obwohl");
     }
 
     @org.junit.jupiter.api.Test

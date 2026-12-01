@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849460764276">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849467066034">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849460764276" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849467066034" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849460764276" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849467066034" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849460764276" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849460764276" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849467066034" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849467066034" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -579,7 +579,7 @@ opens the lesson. Writing picks the model with <code translate="no" v-pre>ModelC
 the grade test uses it too), then calls <code translate="no" v-pre>LessonGenerationService.createLesson</code> with <code translate="no" v-pre>getDefaultWords()</code> of the language
 and shows a <code translate="no" v-pre>TestGenerationDialog</code> titled <strong>Writing the lesson</strong> (<code translate="no" v-pre>setStatus</code> while the explanation is written, then the
 progress of the exercises); the callbacks go through <code translate="no" v-pre>ui.access</code> and a generation number as for the grade test, and a
-lesson that arrives after <strong>Stop Generation</strong> is deleted. <code translate="no" v-pre>NothingToLearnException</code> becomes a warning. The three ways of
+lesson that arrives after <strong>Stop Generation</strong> is deleted. <code translate="no" v-pre>NothingToLearnException</code> (only a practice or a lesson of mistakes; a daily lesson always has what the model chooses) becomes a warning. The three ways of
 writing (<code translate="no" v-pre>createLesson</code>, <code translate="no" v-pre>createPractice</code> from the dialog, <code translate="no" v-pre>createMistakesLesson</code>) share this through a small <code translate="no" v-pre>Writer</code>
 interface.</p>
 <p><code translate="no" v-pre>LessonDialog</code> shows the explanation (Vaadin <code translate="no" v-pre>Markdown</code>), the items with a <strong>New</strong> / <strong>Review</strong> badge (<code translate="no" v-pre>srs-badge</code>), and

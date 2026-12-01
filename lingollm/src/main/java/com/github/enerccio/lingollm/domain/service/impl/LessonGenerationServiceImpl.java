@@ -25,7 +25,10 @@ import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService;
 import com.github.enerccio.lingollm.domain.service.LessonItemService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
@@ -46,6 +49,9 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
 import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.commons.lang3.StringUtils;
@@ -55,7 +61,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -70,6 +80,17 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
     /** The section of the exercises in the requests of the test. */
     public static final String SECTION = "lesson";
 
+    /**
+     * How many of the new grammar points and words of a lesson the model always chooses itself (the vetted ones, from
+     * the Grammar tab and the word lists of the language, fill the rest of {@link LessonItemRequest#DAILY}).
+     */
+    public static final int SUGGESTED_GRAMMAR = 1;
+    public static final int SUGGESTED_WORDS = 2;
+    /** How many of the words the learner knows the prompt names as words not to choose. */
+    static final int AVOIDED_WORDS = 300;
+    /** The longest name of a word (its column). */
+    static final int MAX_WORD_NAME = 64;
+
     private static final String SINGLE = typeOf(new SingleChoiceFactory());
     private static final String WORD_ORDER = typeOf(new WordOrderQuestionFactory());
     private static final String WRITING = typeOf(new WritingQuestionFactory());
@@ -83,6 +104,12 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
 
     @Autowired
     private LanguageService languageService;
+
+    @Autowired
+    private GrammarService grammarService;
+
+    @Autowired
+    private WordService wordService;
 
     @Autowired
     private TestService testService;
@@ -104,15 +131,23 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
     public CancellationToken createLesson(Language language, AI ai, LessonKind kind, List<Word> defaultWords,
                                           LessonCallback callback) throws Exception {
         Language profile = profileOf(language, ai, callback);
-        LessonItems picked = lessonItemService.pick(profile, defaults(defaultWords), LessonItemRequest.DAILY);
-        if (picked.isEmpty()) {
-            throw new NothingToLearnException();
-        }
+        LessonItemRequest daily = LessonItemRequest.DAILY;
+        // the vetted items leave room for what the model chooses itself
+        LessonItemRequest vetted = new LessonItemRequest(Math.max(0, daily.newGrammar() - SUGGESTED_GRAMMAR),
+                Math.max(0, daily.newWords() - SUGGESTED_WORDS), daily.reviews(), daily.knownWords());
+        LessonItems picked = lessonItemService.pick(profile, defaults(defaultWords), vetted);
         Generation generation = new Generation(profile, ai, kind == null ? LessonKind.DAILY : kind, callback);
         picked.newGrammar().forEach(item -> generation.add(item, Role.NEW));
         picked.newWords().forEach(item -> generation.add(item, Role.NEW));
         picked.reviews().forEach(review -> generation.add(review.item(), Role.REVIEW, review.direction()));
         generation.knownWords = picked.knownWords().stream().map(Word::getName).toList();
+        generation.suggestGrammar = daily.newGrammar() - picked.newGrammar().size();
+        generation.suggestWords = daily.newWords() - picked.newWords().size();
+        generation.defaultWords = defaults(defaultWords);
+        generation.knownGrammar = grammarService.findAllForUser(profile).stream().map(Grammar::getName).toList();
+        generation.avoidedWords = wordService.findAllForUser(profile).stream()
+                .filter(word -> word.getSrsLevel() != SrsLevel.NONE)
+                .map(Word::getName).distinct().limit(AVOIDED_WORDS).toList();
         generation.sendExplanation();
         return generation.token;
     }
@@ -191,14 +226,61 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
 
     /** The schema of the explanation: a title and the text. */
     static ObjectNode explanationSchema() {
+        return explanationSchema(false);
+    }
+
+    /**
+     * The schema of the explanation, with the new grammar points ({@value #NEW_GRAMMAR}) and words ({@value #NEW_WORDS})
+     * the model chose itself when {@code suggestions}. Every property is required (strict structured outputs).
+     */
+    static ObjectNode explanationSchema(boolean suggestions) {
         ObjectNode schema = JSON.createObjectNode();
         schema.put("type", "object");
         ObjectNode properties = schema.putObject("properties");
         properties.putObject("title").put("type", "string").put("minLength", 1);
         properties.putObject("explanation").put("type", "string").put("minLength", 1);
-        schema.putArray("required").add("title").add("explanation");
+        ArrayNode required = schema.putArray("required").add("title").add("explanation");
+        if (suggestions) {
+            ObjectNode grammar = item(properties.putObject(NEW_GRAMMAR), "The new grammar points you chose");
+            ObjectNode grammarProperties = grammar.putObject("properties");
+            grammarProperties.putObject("name").put("type", "string").put("minLength", 1);
+            grammarProperties.putObject("reading").put("type", "string");
+            grammarProperties.putObject("meaning").put("type", "string");
+            levelProperty(grammarProperties);
+            grammarProperties.putObject("explanation").put("type", "string");
+            grammarProperties.putObject("examples").put("type", "array").putObject("items").put("type", "string");
+            grammar.putArray("required").add("name").add("reading").add("meaning").add("level").add("explanation")
+                    .add("examples");
+            ObjectNode word = item(properties.putObject(NEW_WORDS), "The new words you chose");
+            ObjectNode wordProperties = word.putObject("properties");
+            wordProperties.putObject("name").put("type", "string").put("minLength", 1).put("maxLength", MAX_WORD_NAME);
+            wordProperties.putObject("reading").put("type", "string");
+            wordProperties.putObject("meanings").put("type", "array").putObject("items").put("type", "string");
+            levelProperty(wordProperties);
+            word.putArray("required").add("name").add("reading").add("meanings").add("level");
+            required.add(NEW_GRAMMAR).add(NEW_WORDS);
+        }
         schema.put("additionalProperties", false);
         return schema;
+    }
+
+    static final String NEW_GRAMMAR = "newGrammar";
+    static final String NEW_WORDS = "newWords";
+
+    /** Makes the property an array of objects and returns the schema of its items. */
+    private static ObjectNode item(ObjectNode property, String description) {
+        property.put("type", "array").put("description", description);
+        ObjectNode items = property.putObject("items");
+        items.put("type", "object");
+        items.put("additionalProperties", false);
+        return items;
+    }
+
+    private static void levelProperty(ObjectNode properties) {
+        ArrayNode levels = properties.putObject("level").put("type", "string").putArray("enum");
+        for (CEFR level : CEFR.values()) {
+            levels.add(level.name());
+        }
     }
 
     /**
@@ -273,6 +355,15 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         final List<LessonItemRef> items = new ArrayList<>();
         final List<SrsEntity> entities = new ArrayList<>();
         List<String> knownWords = List.of();
+        // what the model chooses itself (only a lesson of new items): how many, what it must not choose
+        int suggestGrammar;
+        int suggestWords;
+        List<Word> defaultWords = List.of();
+        List<String> knownGrammar = List.of();
+        List<String> avoidedWords = List.of();
+        // the items it chose that are not stored yet, stored with the lesson
+        final List<Grammar> newGrammar = new ArrayList<>();
+        final List<Word> newWords = new ArrayList<>();
         final LessonCallback callback;
         final RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         final CancellationToken token = new CancellationToken();
@@ -338,6 +429,11 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
             variables.put("reviews", mistakes ? List.of() : described(Role.REVIEW, false));
             variables.put("mistakes", mistakes ? described(Role.REVIEW, false) : List.of());
             variables.put("knownWords", String.join(", ", knownWords));
+            variables.put("suggest", isSuggesting());
+            variables.put("suggestGrammar", suggestGrammar);
+            variables.put("suggestWords", suggestWords);
+            variables.put("knownGrammar", String.join(", ", knownGrammar));
+            variables.put("avoidedWords", String.join(", ", avoidedWords));
             variables.put("problems", problems);
             String template = languageService.getCreateLessonPrompt(profile);
             if (StringUtils.isBlank(template)) {
@@ -346,7 +442,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
             String prompt = templateService.processTemplate(template, "createLessonPrompt", new PromptData(variables));
             log.debug("Asking for the explanation of a lesson of {} (attempt {})", profile.getLanguage(), attempt + 1);
             current = inferenceServices.forAI(ai).infer(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null,
-                    explanationSchema(), new InferenceResultCallback() {
+                    explanationSchema(isSuggesting()), new InferenceResultCallback() {
                         @Override
                         public void onResult(String text, SchemaCheck check) {
                             step(() -> explanationWritten(text, check));
@@ -373,6 +469,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 return;
             }
             List<String> errors = new ArrayList<>(check.valid() ? List.of() : check.errors());
+            Suggestions suggestions = null;
             if (errors.isEmpty()) {
                 JsonObject answer = JsonParser.parseString(StructuredOutputs.cleanJson(text)).getAsJsonObject();
                 title = StringUtils.trimToNull(answer.get("title").getAsString());
@@ -382,6 +479,9 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 }
                 if (explanation == null) {
                     errors.add("/explanation: must not be blank");
+                }
+                if (isSuggesting() && errors.isEmpty()) {
+                    suggestions = suggestions(answer, errors);
                 }
             }
             if (!errors.isEmpty()) {
@@ -394,7 +494,136 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 sendExplanation();
                 return;
             }
+            if (suggestions != null) {
+                accept(suggestions);
+            }
             sendExercises();
+        }
+
+        boolean isSuggesting() {
+            return suggestGrammar > 0 || suggestWords > 0;
+        }
+
+        /**
+         * Reads what the model chose: at most as many as asked for, without what the lesson has and what the learner
+         * knows. One the profile has but has not learned yet (stored, or a default word) is taught as it is; a new one
+         * is stored with the lesson; one without a name (or a word name too long to store) is left out. A lesson that
+         * ends up with nothing at all is a problem.
+         */
+        Suggestions suggestions(JsonObject answer, List<String> errors) throws Exception {
+            Set<String> taken = new HashSet<>();
+            for (LessonItemRef item : items) {
+                taken.add(item.type() + ":" + normalized(item.name()) + ":" + normalized(
+                        item.type() == LessonItemRef.Type.WORD ? item.reading() : ""));
+            }
+            Suggestions chosen = new Suggestions();
+            JsonArray grammar = answer.has(NEW_GRAMMAR) ? answer.getAsJsonArray(NEW_GRAMMAR) : new JsonArray();
+            for (int i = 0; i < grammar.size() && chosen.grammar.size() < suggestGrammar; i++) {
+                JsonObject point = grammar.get(i).getAsJsonObject();
+                String name = StringUtils.trimToNull(string(point, "name"));
+                if (name == null) {
+                    continue;
+                }
+                if (!taken.add(LessonItemRef.Type.GRAMMAR + ":" + normalized(name) + ":")) {
+                    continue;
+                }
+                // the pattern as the profile has it, whatever the case the model wrote it in
+                String storedName = knownGrammar.stream().filter(known -> known.equalsIgnoreCase(name)).findFirst()
+                        .orElse(name);
+                Grammar stored = grammarService.findByName(profile, storedName).orElse(null);
+                if (stored != null) {
+                    if (stored.getSrsLevel() == SrsLevel.NONE) {
+                        chosen.grammar.add(stored);
+                    }
+                    continue;
+                }
+                Grammar created = new Grammar();
+                created.setName(name);
+                created.setReading(StringUtils.trimToNull(string(point, "reading")));
+                created.setMeaning(StringUtils.trimToNull(string(point, "meaning")));
+                created.setLevel(level(point));
+                created.setExplanation(StringUtils.trimToNull(string(point, "explanation")));
+                List<String> examples = new ArrayList<>();
+                if (point.has("examples") && point.get("examples").isJsonArray()) {
+                    point.getAsJsonArray("examples").forEach(example -> {
+                        String value = StringUtils.trimToNull(example.isJsonPrimitive() ? example.getAsString() : null);
+                        if (value != null) {
+                            examples.add(value);
+                        }
+                    });
+                }
+                created.setExamples(examples);
+                chosen.grammar.add(created);
+                chosen.newGrammar.add(created);
+            }
+            JsonArray words = answer.has(NEW_WORDS) ? answer.getAsJsonArray(NEW_WORDS) : new JsonArray();
+            for (int i = 0; i < words.size() && chosen.words.size() < suggestWords; i++) {
+                JsonObject suggested = words.get(i).getAsJsonObject();
+                String name = StringUtils.trimToNull(string(suggested, "name"));
+                if (name == null || name.length() > MAX_WORD_NAME) {
+                    continue;
+                }
+                String reading = StringUtils.trimToEmpty(string(suggested, "reading"));
+                if (reading.length() > MAX_WORD_NAME) {
+                    continue;
+                }
+                if (!taken.add(LessonItemRef.Type.WORD + ":" + normalized(name) + ":" + normalized(reading))) {
+                    continue;
+                }
+                // the same word: the same writing, read the same (no reading, or the writing itself, reads as written)
+                Word stored = wordService.findByNames(profile, List.of(name)).stream()
+                        .filter(word -> sameReading(word, reading))
+                        .findFirst().orElse(null);
+                Word known = stored != null ? stored : defaultWords.stream()
+                        .filter(word -> word.getName().equals(name) && sameReading(word, reading))
+                        .findFirst().orElse(null);
+                if (known != null) {
+                    if (known.getSrsLevel() == SrsLevel.NONE) {
+                        chosen.words.add(known);
+                    }
+                    continue;
+                }
+                Word created = new Word();
+                created.setName(name);
+                created.setReading(reading);
+                List<String> meanings = new ArrayList<>();
+                if (suggested.has("meanings") && suggested.get("meanings").isJsonArray()) {
+                    suggested.getAsJsonArray("meanings").forEach(meaning -> {
+                        String value = StringUtils.trimToNull(meaning.isJsonPrimitive() ? meaning.getAsString() : null);
+                        if (value != null) {
+                            meanings.add(value);
+                        }
+                    });
+                }
+                created.setMeanings(meanings);
+                created.setLevel(level(suggested));
+                chosen.words.add(created);
+                chosen.newWords.add(created);
+            }
+            if (errors.isEmpty() && items.isEmpty() && chosen.grammar.isEmpty() && chosen.words.isEmpty()) {
+                errors.add("/" + NEW_GRAMMAR + ", /" + NEW_WORDS + ": choose at least one new grammar point or word the"
+                        + " learner does not know yet");
+            }
+            return chosen;
+        }
+
+        /** Puts what the model chose among the new items of the lesson: grammar first, then words, then reviews. */
+        void accept(Suggestions chosen) {
+            chosen.grammar.forEach(point -> add(point, Role.NEW));
+            chosen.words.forEach(word -> add(word, Role.NEW));
+            newGrammar.addAll(chosen.newGrammar);
+            newWords.addAll(chosen.newWords);
+            List<Integer> order = new ArrayList<>();
+            for (int i = 0; i < items.size(); i++) {
+                order.add(i);
+            }
+            order.sort(Comparator.comparingInt(i -> rank(items.get(i))));
+            List<LessonItemRef> sortedItems = order.stream().map(items::get).toList();
+            List<SrsEntity> sortedEntities = order.stream().map(entities::get).toList();
+            items.clear();
+            items.addAll(sortedItems);
+            entities.clear();
+            entities.addAll(sortedEntities);
         }
 
         void sendExercises() throws Exception {
@@ -444,6 +673,12 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 cancelled();
                 return;
             }
+            try {
+                storeSuggestions();
+            } catch (Throwable e) {
+                testService.delete(test, true);
+                throw e;
+            }
             Lesson lesson = new Lesson();
             lesson.setLanguage(profile);
             lesson.setDay(statisticsService.today());
@@ -460,6 +695,28 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 throw e;
             }
             callback.onLesson(lesson);
+        }
+
+        /** Stores the grammar points and words the model chose that the profile did not have (one already stored meanwhile is kept). */
+        void storeSuggestions() throws Exception {
+            for (Grammar point : newGrammar) {
+                if (grammarService.findByName(profile, point.getName()).isEmpty()) {
+                    point.setLanguage(profile);
+                    grammarService.save(point);
+                }
+            }
+            List<Word> words = new ArrayList<>();
+            for (Word word : newWords) {
+                boolean stored = wordService.findByNames(profile, List.of(word.getName())).stream()
+                        .anyMatch(existing -> existing.getKey().equals(word.getKey()));
+                if (!stored) {
+                    word.setLanguage(profile);
+                    words.add(word);
+                }
+            }
+            if (!words.isEmpty()) {
+                wordService.saveAll(words);
+            }
         }
 
         /** Runs in the request scope of the user; anything that goes wrong ends the generation. */
@@ -486,6 +743,52 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
             } catch (Exception e) {
                 log.error("Error during callback.onCancel", e);
             }
+        }
+    }
+
+    /** What the model chose: the items it teaches, among them those not stored yet. */
+    private static final class Suggestions {
+        final List<Grammar> grammar = new ArrayList<>();
+        final List<Word> words = new ArrayList<>();
+        final List<Grammar> newGrammar = new ArrayList<>();
+        final List<Word> newWords = new ArrayList<>();
+    }
+
+    private static int rank(LessonItemRef item) {
+        if (item.role() == Role.REVIEW) {
+            return 2;
+        }
+        return item.type() == LessonItemRef.Type.GRAMMAR ? 0 : 1;
+    }
+
+    /** Whether the word is read as the reading, a missing reading or one that is the writing itself read as written. */
+    private static boolean sameReading(Word word, String reading) {
+        String own = StringUtils.trimToEmpty(word.getReading());
+        String other = StringUtils.trimToEmpty(reading);
+        if (own.equals(word.getName())) {
+            own = "";
+        }
+        if (other.equals(word.getName())) {
+            other = "";
+        }
+        return own.equals(other);
+    }
+
+    private static String normalized(String value) {
+        return StringUtils.trimToEmpty(value).toLowerCase(Locale.ROOT);
+    }
+
+    private static String string(JsonObject object, String name) {
+        JsonElement value = object.get(name);
+        return value == null || !value.isJsonPrimitive() ? null : value.getAsString();
+    }
+
+    private static CEFR level(JsonObject object) {
+        String value = string(object, "level");
+        try {
+            return value == null ? null : CEFR.valueOf(value.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 

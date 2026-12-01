@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849460764276">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849467066034">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849460764276" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849467066034" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849460764276" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849467066034" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849460764276" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849467066034" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -270,13 +270,16 @@ last grade test, and <strong>Show Result</strong> opens the window again. You ca
 hand and <strong>Save</strong>. If the evaluation fails or you stop it, <strong>Evaluate Grade Test</strong> evaluates the test again.</p>
 </li>
 <li>
-<p><strong>Lessons</strong> - lessons the model writes for you. <strong>Write today&#x27;s lesson</strong> chooses what the lesson is about from what
-you study: up to two grammar points and five words you have not learned yet (the easiest first; for Japanese the words
-of the JLPT lists), up to ten words, characters and grammar points whose review is due today, and some words you
+<p><strong>Lessons</strong> - lessons the model writes for you. A lesson has two new grammar points and five new words. <strong>Write
+today&#x27;s lesson</strong> takes up to one grammar point and three words you have not learned yet from what is offered (your
+<strong>Grammar</strong> tab and words, the easiest first; for Japanese the words of the JLPT lists), and the model chooses the
+rest itself: at least one grammar point and two words that fit your level and that you don&#x27;t have yet (it is told the
+grammar points of the profile and the words you know, and what it picks anyway is left out). What it chose is added to
+your <strong>Grammar</strong> and <strong>Words</strong> tabs, not learned yet, when the lesson is saved, so a new profile has lessons right
+away. The lesson also has up to ten words, characters and grammar points whose review is due today, and some words you
 already know well, which the model uses to build its sentences. The model then writes the lesson, an explanation of the
 new grammar and words with examples, and its exercises (two for a new grammar point, one for each new word and review),
-which takes a minute or two; a window shows the progress and <strong>Stop Generation</strong> cancels it. If there is nothing new
-and nothing due, you are told so. The lesson opens in a window: the explanation, what the lesson is about (<strong>New</strong> and
+which takes a minute or two; a window shows the progress and <strong>Stop Generation</strong> cancels it. The lesson opens in a window: the explanation, what the lesson is about (<strong>New</strong> and
 <strong>Review</strong>), and <strong>Start the exercises</strong>, which opens them like the grade test (your answers are saved as you go;
 <strong>Continue the exercises</strong> goes on where you left). When you finish the exercises your answers are judged: the
 choices and the word orders at once, what you wrote by the model (a window shows it; it gives a short feedback on
