@@ -128,8 +128,8 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
 
     @Override
     @NoTx
-    public CancellationToken createLesson(Language language, AI ai, LessonKind kind, List<Word> defaultWords,
-                                          LessonCallback callback) throws Exception {
+    public CancellationToken createLesson(Language language, AI ai, LessonKind kind, String focus,
+                                          List<Word> defaultWords, LessonCallback callback) throws Exception {
         Language profile = profileOf(language, ai, callback);
         LessonItemRequest daily = LessonItemRequest.DAILY;
         // the vetted items leave room for what the model chooses itself
@@ -141,6 +141,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         picked.newWords().forEach(item -> generation.add(item, Role.NEW));
         picked.reviews().forEach(review -> generation.add(review.item(), Role.REVIEW, review.direction()));
         generation.knownWords = picked.knownWords().stream().map(Word::getName).toList();
+        generation.focus = StringUtils.trimToEmpty(focus);
         generation.suggestGrammar = daily.newGrammar() - picked.newGrammar().size();
         generation.suggestWords = daily.newWords() - picked.newWords().size();
         generation.defaultWords = defaults(defaultWords);
@@ -361,6 +362,8 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         List<Word> defaultWords = List.of();
         List<String> knownGrammar = List.of();
         List<String> avoidedWords = List.of();
+        // what the learner wants the lesson to focus on, empty for nothing
+        String focus = "";
         // the items it chose that are not stored yet, stored with the lesson
         final List<Grammar> newGrammar = new ArrayList<>();
         final List<Word> newWords = new ArrayList<>();
@@ -434,6 +437,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
             variables.put("suggestWords", suggestWords);
             variables.put("knownGrammar", String.join(", ", knownGrammar));
             variables.put("avoidedWords", String.join(", ", avoidedWords));
+            variables.put("focus", focus);
             variables.put("problems", problems);
             String template = languageService.getCreateLessonPrompt(profile);
             if (StringUtils.isBlank(template)) {

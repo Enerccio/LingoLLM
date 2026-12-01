@@ -151,6 +151,12 @@ public class LanguageDefaults {
             these grammar points, the learner has them already: {{knownGrammar}}.{{/if}}{{#if avoidedWords}} Do not choose
             these words, the learner knows them: {{avoidedWords}}.{{/if}}
             {{/if}}
+            {{#if focus}}
+
+            The learner wants this lesson to focus on: {{focus}}
+            Build the lesson around it: choose the new material and the example sentences to fit it, as far as it suits
+            the learner's level.
+            {{/if}}
 
             Write a JSON object with:
             - "title": a short title of the lesson, in English.
@@ -280,6 +286,58 @@ public class LanguageDefaults {
             """;
 
     /**
+     * The model reviews a finished attempt at exercises when the learner asks for it (<i>Grade with AI</i>): a verdict
+     * and an explanation for every question, and a short summary for the learner. Variables: {@code language},
+     * {@code level} and {@code levelDescription} (the CEFR level of the learner), {@code questionCount},
+     * {@code questions} (as for the grade test prompt) and {@code problems}. The answer is
+     * {@code {"questions": [{"number", "verdict", "explanation"}], "summary": ...}}, one item per question in order.
+     */
+    private static final String REVIEW_ANSWERS_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) did the exercises below and asks you to go over every answer. The choice and word order
+            questions were checked already; the answers the learner wrote are for you to judge.
+
+            For every question give:
+            - "verdict": CORRECT, PARTIAL or WRONG. Keep a given verdict, except that a word order the learner made that
+              is also correct, natural {{language}} is CORRECT. Judge a written answer by what a learner of the level of
+              its question is expected to write: CORRECT when it does what is asked in correct {{language}} (small slips
+              a native speaker would barely notice are fine), PARTIAL with a real mistake (grammar, a wrong word, a
+              missing part), WRONG when it does not do what is asked or is mostly wrong.
+            - "explanation": for the learner, in simple English, one to three sentences: why the correct answer is right
+              and, when the learner's answer is not, what is wrong in it and how it is said correctly; for a right answer
+              a short note of what it shows or a useful tip. For a question the learner did not know, explain the point
+              it tests. Quote {{language}} as it is written in {{language}}.
+
+            Then write "summary": for the learner, two to four sentences in simple English: what went well, what to
+            work on and how.
+
+            The questions:
+            {{#each questions}}
+
+            {{this.number}}. [{{this.level}}, {{this.kind}}] {{this.instructions}}
+            {{#if this.context}}
+               About: {{this.context}}
+            {{/if}}
+            {{#if this.choices}}
+               Choices: {{this.choices}}
+            {{/if}}
+               Correct: {{this.correct}}
+               The learner's answer: {{#if this.answer}}{{this.answer}}{{else}}(I don't know){{/if}}
+               Verdict: {{#if this.verdict}}{{this.verdict}}{{#if this.otherOrders}} (another correct order is possible){{/if}}{{else}}judge it{{/if}}
+            {{/each}}
+            {{#if problems}}
+
+            Your last answer was rejected, write it again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer with {"questions": [{"number", "verdict", "explanation"}, ...], "summary": "..."}: exactly
+            {{questionCount}} questions, the question number 1 first. Answer only with the JSON.
+            """;
+
+    /**
      * The tutor the learner talks with after a lesson: the system message of the chat. Variables: {@code language},
      * {@code level} and {@code levelDescription} (as for the lesson), {@code lessonTitle}, {@code lessonItems} (what
      * the lesson was about, as text) and {@code mistakes} (the items the learner got wrong in the exercises, may be
@@ -374,6 +432,7 @@ public class LanguageDefaults {
     private String judgeAnswersPrompt;
     private String lessonChatPrompt;
     private String evaluateGradeTestPrompt;
+    private String reviewAnswersPrompt;
 
     static {
         {
@@ -393,6 +452,7 @@ public class LanguageDefaults {
             JAPANESE.annotateTextsPrompt = ANNOTATE_JAPANESE_PROMPT;
             JAPANESE.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             JAPANESE.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
+            JAPANESE.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -412,6 +472,7 @@ public class LanguageDefaults {
             GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
+            GERMAN.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
         }
         {
@@ -433,6 +494,7 @@ public class LanguageDefaults {
                     """;
             CZECH.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             CZECH.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
+            CZECH.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
             CZECH.lessonChatPrompt = LESSON_CHAT_PROMPT + """
                     Always write Czech with all of its diacritics.
                     """;
@@ -500,5 +562,14 @@ public class LanguageDefaults {
 
     public void setEvaluateGradeTestPrompt(String evaluateGradeTestPrompt) {
         this.evaluateGradeTestPrompt = evaluateGradeTestPrompt;
+    }
+
+    /** Template of the prompt that makes the model review every answer of an attempt (<i>Grade with AI</i>). */
+    public String getReviewAnswersPrompt() {
+        return reviewAnswersPrompt;
+    }
+
+    public void setReviewAnswersPrompt(String reviewAnswersPrompt) {
+        this.reviewAnswersPrompt = reviewAnswersPrompt;
     }
 }

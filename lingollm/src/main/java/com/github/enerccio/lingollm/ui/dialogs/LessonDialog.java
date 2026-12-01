@@ -214,6 +214,11 @@ public class LessonDialog extends Dialog {
                     attempt.getMaxScore()));
             score.addClassName(CssStyles.TEXT_SEMIBOLD);
             results.add(score);
+            if (StringUtils.isNotBlank(attempt.getAiSummary())) {
+                Span summary = new Span(attempt.getAiSummary());
+                summary.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+                results.add(summary);
+            }
             int number = 0;
             for (TestQuestionResult answer : answerService.findByTestResult(attempt)) {
                 number++;
@@ -315,6 +320,7 @@ public class LessonDialog extends Dialog {
             TestResult result = latest != null && !latest.isFinished() ? latest : testResultService.start(test);
             TestDialog dialog = new TestDialog(test, result);
             dialog.setOnFinish(answers -> judge(result));
+            dialog.setOnGradeWithAi(answers -> gradeWithAi(result));
             dialog.setOnClose(this::updateExercisesButton);
             dialog.create();
             dialog.open();
@@ -340,7 +346,24 @@ public class LessonDialog extends Dialog {
         }
     }
 
+    /** Has every answer graded by the model, which is chosen first (<i>Grade with AI</i>). */
+    void gradeWithAi(TestResult result) {
+        if (judging != null) {
+            return;
+        }
+        try {
+            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), LL_L.MSG_JUDGING_NO_MODEL,
+                    ai -> startJudging(result, ai, true));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     private void startJudging(TestResult result, AI ai) {
+        startJudging(result, ai, false);
+    }
+
+    private void startJudging(TestResult result, AI ai, boolean withAi) {
         UI ui = UI.getCurrent();
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         try {
@@ -351,7 +374,7 @@ public class LessonDialog extends Dialog {
                 judgingDialog.open();
             }
             judging = new CancellationToken();
-            CancellationToken token = judgingService.judge(lesson.getLanguage(), result, ai, new JudgeCallback() {
+            JudgeCallback callback = new JudgeCallback() {
                 @Override
                 public void onJudged(List<JudgedQuestion> judged) {
                     access(ui, attributes, () -> {
@@ -383,7 +406,10 @@ public class LessonDialog extends Dialog {
                         updateExercisesButton();
                     });
                 }
-            });
+            };
+            CancellationToken token = withAi
+                    ? judgingService.judgeWithModel(lesson.getLanguage(), result, ai, callback)
+                    : judgingService.judge(lesson.getLanguage(), result, ai, callback);
             if (judging != null) {
                 judging = token;
             }

@@ -43,6 +43,17 @@ public interface TestJudgingService {
      */
     CancellationToken judge(Language language, TestResult result, AI ai, JudgeCallback callback) throws Exception;
 
+    /**
+     * Judges the attempt with the model, as the learner asks (<i>Grade with AI</i>): every question goes to the model,
+     * which judges the written answers, keeps the server's verdicts (a word order it finds correct too is right) and
+     * explains every question ({@code feedback}), and writes a summary ({@code TestResult.aiSummary}). A grade test is
+     * evaluated as {@link #judge} does it. The callback is called later, on another thread.
+     *
+     * @param ai the model, required
+     * @return cancels the request of the model
+     */
+    CancellationToken judgeWithModel(Language language, TestResult result, AI ai, JudgeCallback callback) throws Exception;
+
     interface JudgeCallback {
 
         /** Every question is judged and the verdicts saved, in the order of the questions. */

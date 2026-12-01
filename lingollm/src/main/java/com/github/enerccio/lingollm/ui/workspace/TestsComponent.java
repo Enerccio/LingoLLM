@@ -179,6 +179,7 @@ public class TestsComponent implements LanguageUIComponent {
             GradeEvaluation evaluation = isGrade(row.attempt())
                     ? gradeTestService.evaluate(row.attempt().result(), owner.getDefinition()) : null;
             TestResultDialog dialog = new TestResultDialog(row.attempt().test(), row.attempt().result(), evaluation);
+            dialog.setOnGraded(this::refresh);
             dialog.create();
             dialog.open();
         } catch (Exception e) {

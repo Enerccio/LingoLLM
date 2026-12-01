@@ -105,6 +105,8 @@ public class TestDialog extends Dialog {
     private final TestResult result;
     private Consumer<List<Answer>> onFinish = answers -> {
     };
+    // finishing with the answers graded with AI, null when the dialog does not offer it
+    private Consumer<List<Answer>> onGradeWithAi;
 
     private final List<TestQuestion> questions = new ArrayList<>();
     // null where the question can't be shown
@@ -123,6 +125,7 @@ public class TestDialog extends Dialog {
     private Div questionArea;
     private Button previousButton;
     private Button nextButton;
+    private Button aiButton;
 
     public TestDialog(Test test) {
         this(test, null);
@@ -153,6 +156,15 @@ public class TestDialog extends Dialog {
      */
     public void setOnFinish(Consumer<List<Answer>> onFinish) {
         this.onFinish = onFinish;
+    }
+
+    /**
+     * Offers <i>Grade with AI</i> next to <i>Finish</i> at the last question: it finishes the test as Finish does and
+     * gives the answers here instead of to {@link #setOnFinish}, for the caller to have them graded by the model. Call
+     * before {@link #create()}.
+     */
+    public void setOnGradeWithAi(Consumer<List<Answer>> onGradeWithAi) {
+        this.onGradeWithAi = onGradeWithAi;
     }
 
     public void create() throws Exception {
@@ -194,11 +206,15 @@ public class TestDialog extends Dialog {
             show(current - 1);
         });
         previousButton.addClassName(LingoLLMCssStyles.TEST_NAV_BUTTON);
-        nextButton = new Button(loc.getValue(LL_L.LABEL_NEXT), VaadinIcon.ARROW_RIGHT.create(), event -> next());
+        nextButton = new Button(loc.getValue(LL_L.LABEL_NEXT), VaadinIcon.ARROW_RIGHT.create(), event -> next(onFinish));
         nextButton.setIconAfterText(true);
         nextButton.addClassName(LingoLLMCssStyles.TEST_NAV_BUTTON);
         nextButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        Div footer = new Div(previousButton, nextButton);
+        aiButton = new Button(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), VaadinIcon.MAGIC.create(),
+                event -> next(onGradeWithAi));
+        aiButton.addClassName(LingoLLMCssStyles.TEST_NAV_BUTTON);
+        aiButton.setVisible(false);
+        Div footer = new Div(previousButton, nextButton, aiButton);
         footer.addClassName(LingoLLMCssStyles.TEST_FOOTER);
         getFooter().add(footer);
 
@@ -307,9 +323,11 @@ public class TestDialog extends Dialog {
         previousButton.setEnabled(current > 0);
         nextButton.setText(loc.getValue(last ? LL_L.LABEL_FINISH : LL_L.LABEL_NEXT));
         nextButton.setIcon(last ? VaadinIcon.CHECK.create() : VaadinIcon.ARROW_RIGHT.create());
+        aiButton.setVisible(last && onGradeWithAi != null);
     }
 
-    private void next() {
+    /** The next question, or at the last one the end of the test, the answers given to {@code then}. */
+    private void next(Consumer<List<Answer>> then) {
         recordCurrent();
         if (current < questions.size() - 1) {
             show(current + 1);
@@ -317,9 +335,10 @@ public class TestDialog extends Dialog {
         }
         long unanswered = answers().stream().filter(answer -> answer.answer() == null && !answer.dontKnow()).count();
         if (unanswered > 0) {
-            ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_FINISH_UNANSWERED), unanswered), this::finish);
+            ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_FINISH_UNANSWERED), unanswered),
+                    () -> finish(then));
         } else {
-            finish();
+            finish(then);
         }
     }
 
@@ -333,7 +352,7 @@ public class TestDialog extends Dialog {
         return answers;
     }
 
-    private void finish() {
+    private void finish(Consumer<List<Answer>> then) {
         List<Answer> answers = answers();
         if (result != null) {
             try {
@@ -346,7 +365,18 @@ public class TestDialog extends Dialog {
             }
         }
         close();
-        onFinish.accept(answers);
+        then.accept(answers);
+    }
+
+    /** Only for the tests: goes to the last question and clicks <i>Grade with AI</i> (or <i>Finish</i>). */
+    public void finishForTest(boolean withAi) {
+        show(questions.size() - 1);
+        next(withAi ? onGradeWithAi : onFinish);
+    }
+
+    /** Only for the tests: whether <i>Grade with AI</i> is shown. */
+    public boolean isGradeWithAiShown() {
+        return aiButton.isVisible();
     }
 
     /**

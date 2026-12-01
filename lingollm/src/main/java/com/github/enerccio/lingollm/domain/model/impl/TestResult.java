@@ -57,6 +57,11 @@ public class TestResult extends LanguageBoundEntity {
     @Transient
     private String impressions;
 
+    // what the model told the learner about the whole attempt when they had it graded with AI, null otherwise
+    @ExtendedAttribute
+    @Transient
+    private String aiSummary;
+
     public Test getTest() {
         return test;
     }
@@ -141,5 +146,18 @@ public class TestResult extends LanguageBoundEntity {
 
     public void setImpressions(String impressions) {
         this.impressions = impressions;
+    }
+
+    public String getAiSummary() {
+        return aiSummary;
+    }
+
+    public void setAiSummary(String aiSummary) {
+        this.aiSummary = aiSummary;
+    }
+
+    /** Whether the learner had the attempt graded with AI (every answer reviewed by the model). */
+    public boolean isAiGraded() {
+        return aiSummary != null;
     }
 }

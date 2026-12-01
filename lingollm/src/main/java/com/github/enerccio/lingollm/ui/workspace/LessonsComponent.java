@@ -31,6 +31,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,7 +44,7 @@ import java.util.List;
 
 /**
  * The tab Lessons of a language profile: today's lesson (written by the model on request, then opened; once it is
- * finished an extra lesson can be written), a lesson of the recent mistakes when there are some, and all the lessons
+ * finished an extra lesson can be written; the optional focus tells the model what the learner wants it to be about), a lesson of the recent mistakes when there are some, and all the lessons
  * of the profile, newest first. Writing a lesson takes a while: a modal {@link TestGenerationDialog} shows it and stops
  * it. A lesson opens in a {@link LessonDialog}, which can ask for new exercises of a finished lesson.
  */
@@ -67,6 +68,7 @@ public class LessonsComponent implements LanguageUIComponent {
     private final Span emptyText = new Span();
     private Grid<Lesson> grid;
     private final List<Button> todayButtons = new ArrayList<>();
+    private final TextField focusField = new TextField();
 
     // set while the model writes a lesson; the number tells the answer of a stopped writing from the current one
     private CancellationToken generation;
@@ -90,6 +92,11 @@ public class LessonsComponent implements LanguageUIComponent {
 
         today.addClassNames(CssStyles.SUBTLE_BOX, CssStyles.FULL_WIDTH, CssStyles.BORDER_BOX);
         emptyText.setText(loc.getValue(LL_L.MSG_NO_LESSONS));
+        focusField.setLabel(loc.getValue(LL_L.LABEL_LESSON_FOCUS));
+        focusField.setHelperText(loc.getValue(LL_L.MSG_LESSON_FOCUS_HINT));
+        focusField.setClearButtonVisible(true);
+        focusField.setMaxLength(500);
+        focusField.addClassName(CssStyles.FULL_WIDTH);
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
@@ -163,6 +170,10 @@ public class LessonsComponent implements LanguageUIComponent {
                 row.add(extra);
             }
         }
+        if (lesson == null || lesson.isFinished()) {
+            // what the next lesson should focus on, read when it is written
+            today.add(focusField);
+        }
         today.add(row);
         if (mistakes > 0) {
             HorizontalLayout mistakesRow = new HorizontalLayout();
@@ -188,6 +199,11 @@ public class LessonsComponent implements LanguageUIComponent {
     public void onLeave() {
     }
 
+    /** Only for the tests: the field of what the next lesson should focus on. */
+    TextField focusField() {
+        return focusField;
+    }
+
     void open(Lesson lesson) {
         try {
             Lesson loaded = lessonService.find(lesson.getId());
@@ -204,7 +220,8 @@ public class LessonsComponent implements LanguageUIComponent {
     }
 
     private void write(LessonKind kind) {
-        choose((ai, callback) -> lessonGenerationService.createLesson(owner.getLanguage(), ai, kind,
+        String focus = focusField.getValue();
+        choose((ai, callback) -> lessonGenerationService.createLesson(owner.getLanguage(), ai, kind, focus,
                 owner.getDefaultWords(), callback), LL_L.MSG_NOTHING_TO_LEARN);
     }
 

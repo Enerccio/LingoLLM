@@ -48,6 +48,12 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
     String getEvaluateGradeTestPrompt(Language language);
 
     /**
+     * The template of the prompt that makes the model review every answer of an attempt, <i>Grade with AI</i>
+     * ({@code LanguageDefaults.getReviewAnswersPrompt}), same rules as {@link #getCreateTestPrompt}.
+     */
+    String getReviewAnswersPrompt(Language language);
+
+    /**
      * The template of the system message of a free chat ({@code LanguageDefaults.getFreeChatPrompt}), same rules as
      * {@link #getCreateTestPrompt}.
      */

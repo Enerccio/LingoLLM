@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849467066034">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849468869316">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849467066034" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849468869316" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849467066034" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849467066034" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -226,7 +226,7 @@ is selected belongs to it.</p>
 </div>
 <h2 id="what-is-in-a-profile">What is in a profile</h2>
 <p>Below the selector the <strong>Learning</strong> tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Free chat</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
+<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
 (and <strong>Writing</strong> for Japanese).</p>
 <ul>
 <li>
@@ -283,7 +283,10 @@ which takes a minute or two; a window shows the progress and <strong>Stop Genera
 <strong>Review</strong>), and <strong>Start the exercises</strong>, which opens them like the grade test (your answers are saved as you go;
 <strong>Continue the exercises</strong> goes on where you left). When you finish the exercises your answers are judged: the
 choices and the word orders at once, what you wrote by the model (a window shows it; it gives a short feedback on
-each). Then the lesson is finished and counted in the statistics, and every item of the lesson moves its SRS level:
+each). At the last question <strong>Grade with AI</strong> finishes the exercises like <strong>Finish</strong> but has the model (you choose
+it) grade every answer: it explains each one and writes a short summary of what went well and what to practise,
+shown under the score. A wrong word order it finds correct counts as right; the other choices keep the server&#x27;s
+verdict. Then the lesson is finished and counted in the statistics, and every item of the lesson moves its SRS level:
 one stage up when none of your answers about it was wrong (a partly right one counts as right), down when one was (an
 apprentice level one stage, guru and above two, as WaniKani does), and its next review is set by the new level (4
 hours at Apprentice 1 up to 4 months at Enlightened). A new item starts at Apprentice 1 either way. The lesson window
@@ -293,7 +296,9 @@ not scheduled: such an item comes up for review only after a lesson has reviewed
 reviewed both ways on their own: <em>writing → reading</em> (the level WaniKani has) and <em>reading → writing</em> (the question
 gives the reading and meaning, you pick or write how it is written); each way has its own SRS level and next review,
 and the lesson shows <em>Reading → writing</em> next to such an item. Once today&#x27;s lesson is finished,
-<strong>Extra lesson</strong> writes another one. A finished lesson can be practised again: <strong>Repeat the exercises</strong> gives you
+<strong>Extra lesson</strong> writes another one. While a lesson can be written (today&#x27;s or an extra one), <strong>Focus (optional)</strong> tells the
+model what you want it to be about, in your words (<em>ordering at a bakery</em>, <em>the past tense</em>): it builds the lesson
+around it as far as your level allows. A finished lesson can be practised again: <strong>Repeat the exercises</strong> gives you
 the same exercises once more (judged and scored, the window then shows the score of the newest attempt), <strong>New
 exercises</strong> has the model write new exercises for the same items, with the same explanation, as a lesson of the kind
 <em>Practice</em>. When you answered something wrong in the lessons of the last 14 days, the tab says how many items and
@@ -325,7 +330,14 @@ review as they were before; press it again to go further back.</p>
 tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
 for the others the points, or <em>Not finished</em> / <em>Not judged</em>) and how many answers were right (and partly right). The
 impressions of a grade test are shown under its row. <strong>Show Result</strong> opens the result of a judged test: every
-question as you answered it, your answer, the correct one and the model&#x27;s explanation or feedback.</p>
+question as you answered it, your answer, the correct one and the model&#x27;s explanation or feedback. On an attempt that
+is not a grade test and that the model has not graded yet, <strong>Grade with AI</strong> has the model grade every answer and
+shows the attempt again with its explanations and summary.</p>
+</li>
+<li>
+<p><strong>Exercises</strong> - every exercise of every lesson, newest lesson first, one row per question and attempt: the date,
+the lesson, the number and level of the question, the question, your answer (<em>Not answered yet</em> for exercises you
+have not done), the verdict and a mark when the model graded it. <strong>Show Result</strong> opens the attempt as in <strong>Tests</strong>.</p>
 </li>
 <li>
 <p><strong>Free chat</strong> - conversations in the language with a partner, the model you choose. <strong>New chat</strong> asks what you

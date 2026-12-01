@@ -171,6 +171,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_NUMBER_OF_CARDS, "Number of cards");
         setValue(LL_L.LABEL_FAILED_CARDS, "Failed cards");
         setValue(LL_L.LABEL_LOWER_SRS_LEVEL, "Lower their SRS level");
+        setValue(LL_L.LABEL_GRADE_WITH_AI, "Grade with AI");
+        setValue(LL_L.LABEL_EXERCISES, "Exercises");
+        setValue(LL_L.LABEL_QUESTION, "Question");
+        setValue(LL_L.LABEL_VERDICT, "Verdict");
+        setValue(LL_L.LABEL_GRADED_BY_AI, "Graded by AI");
+        setValue(LL_L.LABEL_LESSON_FOCUS, "Focus (optional)");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -358,5 +364,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_RANDOM_TEST_FAILED, "You failed %s of %s cards. Lower their SRS level as a wrong answer does, or copy them to a deck, a new one or an existing one, which lowers it too.");
         setValue(LL_L.MSG_RANDOM_TEST_NO_FAILS, "You failed none of %s cards.");
         setValue(LL_L.MSG_SRS_LEVELS_LOWERED, "The SRS level of %s cards was lowered.");
+        setValue(LL_L.MSG_LESSON_FOCUS_HINT, "What you want the lesson to focus on, e.g. ordering at a restaurant or the past tense.");
+        setValue(LL_L.MSG_NO_EXERCISES, "No lesson has exercises yet.");
+        setValue(LL_L.MSG_NOT_ANSWERED, "Not answered yet");
     }
 }

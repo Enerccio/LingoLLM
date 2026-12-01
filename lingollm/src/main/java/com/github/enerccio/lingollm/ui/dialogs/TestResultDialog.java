@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionFactory;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionGroupFactory;
@@ -13,15 +14,29 @@ import com.github.enerccio.lingollm.domain.service.TestQuestionFactoryRegistry;
 import com.github.enerccio.lingollm.domain.service.TestQuestionGroupFactoryRegistry;
 import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
+import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionGroupHandler;
 import com.github.enerccio.lingollm.ui.lang.languages.common.TestQuestionHandler;
+import com.github.enerccio.lingollm.ui.workspace.ModelChooser;
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -29,9 +44,13 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.server.VaadinSession;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,10 +63,13 @@ import java.util.stream.Collectors;
  * The result of a judged attempt at a test: for a grade test the level it shows with the points by level, for another
  * test the score; the impressions of the model when it wrote them; then every question as the learner answered it
  * (rendered by its handler, read only), the learner's answer next to the correct one, the verdict and the feedback or
- * explanation of the model.
+ * explanation of the model. An attempt that is not a grade test and was not graded by the model yet can be: <i>Grade
+ * with AI</i> has the model grade every answer and shows the attempt again with its verdicts and its summary.
  */
 @Configurable
 public class TestResultDialog extends Dialog {
+
+    private static final Logger log = LoggerFactory.getLogger(TestResultDialog.class);
 
     @Autowired
     private Localization loc;
@@ -65,11 +87,22 @@ public class TestResultDialog extends Dialog {
     private TestQuestionFactoryRegistry questionFactories;
 
     @Autowired
+    private TestJudgingService judgingService;
+
+    @Autowired
+    private TestResultService resultService;
+
+    @Autowired
     private TestQuestionGroupFactoryRegistry groupFactories;
 
     private final Test test;
-    private final TestResult result;
+    private TestResult result;
     private final GradeEvaluation evaluation;
+    private final VerticalLayout content = new VerticalLayout();
+    private Button aiButton;
+    private Runnable onGraded;
+    private CancellationToken grading;
+    private TestGenerationDialog gradingDialog;
 
     // for the tests: the items shown
     private final List<Div> items = new java.util.ArrayList<>();
@@ -92,10 +125,38 @@ public class TestResultDialog extends Dialog {
         closeButton.setTooltipText(loc.getValue(L.LABEL_CLOSE));
         getHeader().add(closeButton);
 
-        VerticalLayout content = new VerticalLayout();
         content.setPadding(false);
         content.setSpacing(true);
+        add(content);
+        fill();
 
+        aiButton = new Button(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), VaadinIcon.MAGIC.create(),
+                event -> gradeWithAi());
+        updateAiButton();
+        Button close = new Button(loc.getValue(L.LABEL_CLOSE), event -> close());
+        close.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        getFooter().add(aiButton, close);
+    }
+
+    /** Called after the model graded the attempt (the attempt is saved with its new verdicts). */
+    public void setOnGraded(Runnable onGraded) {
+        this.onGraded = onGraded;
+    }
+
+    /** Whether the model can grade the attempt: a finished attempt, not at a grade test, not graded by it yet. */
+    boolean canGradeWithAi() {
+        return result.isFinished() && !result.isAiGraded() && test.getType() != TestType.GRADE;
+    }
+
+    private void updateAiButton() {
+        aiButton.setVisible(canGradeWithAi());
+        aiButton.setEnabled(grading == null);
+    }
+
+    /** The score, the impressions or the summary of the model, then every question. */
+    private void fill() throws Exception {
+        content.removeAll();
+        items.clear();
         Span summary;
         if (evaluation != null) {
             String points = evaluation.levels().stream()
@@ -111,6 +172,9 @@ public class TestResultDialog extends Dialog {
         summary.addClassNames(CssStyles.TEXT_SEMIBOLD, CssStyles.WHITE_SPACE_NORMAL);
         content.add(summary);
         String impressions = evaluation != null ? evaluation.impressions() : result.getImpressions();
+        if (StringUtils.isNotBlank(result.getAiSummary())) {
+            impressions = result.getAiSummary();
+        }
         if (StringUtils.isNotBlank(impressions)) {
             Div box = new Div(impressions);
             box.addClassNames(LingoLLMCssStyles.TEST_RESULT_EXPLANATION, CssStyles.FULL_WIDTH);
@@ -142,11 +206,119 @@ public class TestResultDialog extends Dialog {
             items.add(item);
             content.add(item);
         }
-        add(content);
+    }
 
-        Button close = new Button(loc.getValue(L.LABEL_CLOSE), event -> close());
-        close.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        getFooter().add(close);
+    /** Has the model grade every answer; the model is chosen first. */
+    void gradeWithAi() {
+        if (grading != null || !canGradeWithAi()) {
+            return;
+        }
+        try {
+            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), LL_L.MSG_JUDGING_NO_MODEL,
+                    this::startGrading);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void startGrading(AI ai) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        try {
+            gradingDialog = new TestGenerationDialog(LL_L.LABEL_JUDGING_ANSWERS, this::stopGrading);
+            gradingDialog.create();
+            gradingDialog.setStatus(loc.getValue(LL_L.MSG_JUDGING_ANSWERS));
+            gradingDialog.open();
+            grading = new CancellationToken();
+            updateAiButton();
+            CancellationToken token = judgingService.judgeWithModel(test.getLanguage(), result, ai,
+                    new JudgeCallback() {
+                        @Override
+                        public void onJudged(List<JudgedQuestion> judged) {
+                            access(ui, attributes, () -> {
+                                if (grading == null) {
+                                    return;
+                                }
+                                stopGrading();
+                                graded();
+                            });
+                        }
+
+                        @Override
+                        public void onError(Throwable error) {
+                            access(ui, attributes, () -> {
+                                if (grading == null) {
+                                    return;
+                                }
+                                stopGrading();
+                                Notification.error(String.format(loc.getValue(LL_L.MSG_ANSWERS_NOT_JUDGED),
+                                        InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
+                            });
+                        }
+
+                        @Override
+                        public void onCancel() {
+                            access(ui, attributes, () -> stopGrading());
+                        }
+                    });
+            if (grading != null) {
+                grading = token;
+            }
+        } catch (Exception e) {
+            stopGrading();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void stopGrading() {
+        CancellationToken token = grading;
+        grading = null;
+        if (gradingDialog != null) {
+            gradingDialog.close();
+            gradingDialog = null;
+            if (token != null) {
+                token.cancel();
+            }
+        }
+        if (aiButton != null) {
+            updateAiButton();
+        }
+    }
+
+    /** The attempt is graded: it is shown again with the new verdicts. */
+    private void graded() {
+        try {
+            TestResult reloaded = resultService.findForUser(result.getUuid());
+            if (reloaded != null) {
+                result = reloaded;
+            }
+            fill();
+            updateAiButton();
+            if (onGraded != null) {
+                onGraded.run();
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void access(UI ui, RequestAttributes attributes, Runnable change) {
+        VaadinSession session = ui == null ? null : ui.getSession();
+        if (session == null || session.hasLock()) {
+            change.run();
+            return;
+        }
+        try {
+            ui.access(() -> {
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    change.run();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            });
+        } catch (UIDetachedException e) {
+            log.warn("The UI is gone, the graded answers are not shown");
+        }
     }
 
     /** One question: the verdict, the question as answered, the correct answer and the learner's, the explanation. */
@@ -205,6 +377,21 @@ public class TestResultDialog extends Dialog {
         TestQuestionGroupFactory factory = groupFactories.getFactory(group);
         TestQuestionGroupHandler<?> handler = factory == null ? null : factory.createHandler(test, group);
         return handler == null ? null : handler.render();
+    }
+
+    /** For the tests: clicks <i>Grade with AI</i>. */
+    public void gradeWithAiForTest() {
+        gradeWithAi();
+    }
+
+    /** For the tests: whether <i>Grade with AI</i> is offered. */
+    public boolean isGradeWithAiShown() {
+        return aiButton != null && aiButton.isVisible();
+    }
+
+    /** For the tests: the attempt shown. */
+    public TestResult getResult() {
+        return result;
     }
 
     /** For the tests: the texts of the items, one per question. */

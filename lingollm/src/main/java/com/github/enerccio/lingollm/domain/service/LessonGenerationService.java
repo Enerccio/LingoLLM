@@ -30,7 +30,19 @@ public interface LessonGenerationService {
      * @param defaultWords the words of the static data of the language ({@code LanguageUI.getDefaultWords()})
      * @return cancels the writing
      */
-    CancellationToken createLesson(Language language, AI ai, LessonKind kind, List<Word> defaultWords,
+    default CancellationToken createLesson(Language language, AI ai, LessonKind kind, List<Word> defaultWords,
+                                           LessonCallback callback) throws Exception {
+        return createLesson(language, ai, kind, null, defaultWords, callback);
+    }
+
+    /**
+     * Starts writing a lesson as {@link #createLesson(Language, AI, LessonKind, List, LessonCallback)} does, about what
+     * the learner wants to focus on.
+     *
+     * @param focus what the lesson should focus on, in the learner's words (prompt variable {@code focus}); null or
+     *              blank for none
+     */
+    CancellationToken createLesson(Language language, AI ai, LessonKind kind, String focus, List<Word> defaultWords,
                                    LessonCallback callback) throws Exception;
 
     /**

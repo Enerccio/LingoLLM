@@ -231,6 +231,7 @@ class LessonGenerationTest extends LingoLLMTestBase {
                 .contains("- the word Haus: haus meaning")
                 .contains("- the word Katze: katze meaning")
                 .contains("these words the learner knows: Hund")
+                .doesNotContain("focus on")
                 .doesNotContain("{{").doesNotContain("rejected");
         String exercisesPrompt = llm.getCompletionRequests().get(1).getPromptText();
         assertThat(exercisesPrompt).contains("exercises of a lesson titled \"Weil and the house\"")
@@ -255,6 +256,23 @@ class LessonGenerationTest extends LingoLLMTestBase {
         assertThat(test.getType()).isEqualTo(TestType.LESSON);
         assertThat(test.getName()).isEqualTo("Weil and the house");
         assertThat(questionService.findByTest(test)).extracting(TestQuestion::getOrdinal).containsExactly(0, 1, 2, 3);
+    }
+
+    @org.junit.jupiter.api.Test
+    void theFocusOfTheLearnerIsInThePrompt() throws Exception {
+        List<Word> defaults = items();
+        enqueueExplanation("At the bakery", "## weil");
+        enqueueExercises(WORD_ORDER, SINGLE, SINGLE, SINGLE);
+
+        Collect collect = new Collect();
+        generationService.createLesson(language, createAI(), LessonKind.EXTRA, "  ordering at a bakery ", defaults,
+                collect);
+        collect.await();
+
+        assertThat(llm.getCompletionRequests().get(0).getPromptText())
+                .contains("The learner wants this lesson to focus on: ordering at a bakery")
+                .doesNotContain("bakery  ")
+                .doesNotContain("{{");
     }
 
     @org.junit.jupiter.api.Test

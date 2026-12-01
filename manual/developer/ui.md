@@ -41,7 +41,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -288,6 +288,21 @@ Result**, enabled for judged attempts, which opens `TestResultDialog(test, resul
 other tests: the dialog then shows the score). The impressions of a grade test are the item details of its row, shown
 from the start.
 
+`TestResultDialog` offers **Grade with AI** (`canGradeWithAi`: a finished attempt, not at a grade test, without
+`TestResult.aiSummary`): `ModelChooser`, a `TestGenerationDialog` titled **Judging the answers**, then
+`TestJudgingService.judgeWithModel`; the callback (through `ui.access` when the thread doesn't hold the session) reloads
+the attempt, refills the dialog (the summary is shown in place of the impressions) and calls `setOnGraded`, which the
+Tests and Exercises tabs use to refresh.
+
+`ExercisesComponent` (the tab **Exercises**, after Tests) lists every question of every lesson's test:
+`LessonService.findNewestFirst`, `findTest`, `TestQuestionService.findByTest`, and per attempt
+(`TestResultService.findByTest`, newest first) the answers of `TestQuestionResultService.findByTestResult`; a lesson
+without an attempt gets its questions without answers. A `Row` holds the lesson, test, attempt, question, number,
+answer, the question text (`getInstructionsText()` and `getContextText()` of its handler) and the answer text
+(`describeAnswer`). Columns: date, lesson, number, level, question, answer (*Not answered yet*, *I don't know*), verdict
+(*Not judged*; `TEXT_SUCCESS` / `TEXT_ERROR`), an icon when the model graded it, and **Show Result** (judged attempts)
+opening `TestResultDialog`.
+
 ### The Grammar tab
 
 `LanguageUIBase.createComponents()` adds `GrammarComponent` for every language, before the Decks tab: a filter
@@ -317,7 +332,7 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 ### The Today tab
 
 `LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
-`GradeUIComponent`, `TestsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`,
+`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`,
 `StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: `updateTabs()` then disables every tab but the grade one and selects it. Tabs reach each other
 through `component(Class)` (the tab of the type, `null` when the language has none) and `show(Class)` (also selects it
@@ -345,7 +360,8 @@ of `TODAY_SECTION`s (`LingoLLMCssStyles.TODAY*`):
 
 `LessonsComponent` comes after the Today tab, and `StudyComponent` after it (see [The Study tab](#the-study-tab)). A box
 (`SUBTLE_BOX`) shows today's lesson: **Write today's lesson** while there is none, else its title, **Open**, and once it
-is finished **Extra lesson**, and when `LessonService.findMistakes` has some, their number and **Practise my mistakes**
+is finished **Extra lesson** (with either button, the optional `TextField` **Focus** is passed to `createLesson` as
+`focus`), and when `LessonService.findMistakes` has some, their number and **Practise my mistakes**
 (`createMistakesLesson`); below, a `Grid` of `LessonService.findNewestFirst` (day, kind, title, finished), a click
 opens the lesson. Writing picks the model with `ModelChooser` (the default model, the only one or a `ListSelectDialog`;
 the grade test uses it too), then calls `LessonGenerationService.createLesson` with `getDefaultWords()` of the language
@@ -361,7 +377,9 @@ else `TestResultService.start`), which opens a `TestDialog`. Its `onFinish` judg
 `TestJudgingService.needsModel` the model is chosen with `ModelChooser` and a `TestGenerationDialog` titled **Judging the
 answers** shows the request (Stop cancels it), else it is judged at once; the callback runs directly when the thread
 holds the session, through `ui.access` otherwise. The judged questions go to `LessonService.complete`, and the dialog
-shows the items with **Right** / **Wrong** and the levels before and after, the score and the model's feedback. A lesson
+shows the items with **Right** / **Wrong** and the levels before and after, the score, the model's feedback and its
+summary (`aiSummary`). `TestDialog.setOnGradeWithAi` adds **Grade with AI** next to **Finish** at the last question: the
+dialog picks the model and judges with `judgeWithModel` (every answer goes to the model) instead of `judge`. A lesson
 whose newest attempt is finished but not judged (the judging failed or was stopped) shows **Judge the answers**. A
 finished lesson shows **Repeat the exercises** (a new `TestResult`; once judged, `complete` leaves the finished lesson
 alone and the dialog shows the score as *Attempt n*) and **New exercises** (closes the dialog and calls the

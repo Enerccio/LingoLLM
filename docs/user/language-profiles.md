@@ -32,7 +32,7 @@ The selector is part of the *Learning* tab, so you cannot switch while another t
 ## What is in a profile
 
 Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Free chat**, **Grammar**, **Words**, **Decks**, **Statistics**
+**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Grammar**, **Words**, **Decks**, **Statistics**
 (and **Writing** for Japanese).
 
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
@@ -87,7 +87,10 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   **Review**), and **Start the exercises**, which opens them like the grade test (your answers are saved as you go;
   **Continue the exercises** goes on where you left). When you finish the exercises your answers are judged: the
   choices and the word orders at once, what you wrote by the model (a window shows it; it gives a short feedback on
-  each). Then the lesson is finished and counted in the statistics, and every item of the lesson moves its SRS level:
+  each). At the last question **Grade with AI** finishes the exercises like **Finish** but has the model (you choose
+  it) grade every answer: it explains each one and writes a short summary of what went well and what to practise,
+  shown under the score. A wrong word order it finds correct counts as right; the other choices keep the server's
+  verdict. Then the lesson is finished and counted in the statistics, and every item of the lesson moves its SRS level:
   one stage up when none of your answers about it was wrong (a partly right one counts as right), down when one was (an
   apprentice level one stage, guru and above two, as WaniKani does), and its next review is set by the new level (4
   hours at Apprentice 1 up to 4 months at Enlightened). A new item starts at Apprentice 1 either way. The lesson window
@@ -97,7 +100,9 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   reviewed both ways on their own: *writing → reading* (the level WaniKani has) and *reading → writing* (the question
   gives the reading and meaning, you pick or write how it is written); each way has its own SRS level and next review,
   and the lesson shows *Reading → writing* next to such an item. Once today's lesson is finished,
-  **Extra lesson** writes another one. A finished lesson can be practised again: **Repeat the exercises** gives you
+  **Extra lesson** writes another one. While a lesson can be written (today's or an extra one), **Focus (optional)** tells the
+  model what you want it to be about, in your words (*ordering at a bakery*, *the past tense*): it builds the lesson
+  around it as far as your level allows. A finished lesson can be practised again: **Repeat the exercises** gives you
   the same exercises once more (judged and scored, the window then shows the score of the newest attempt), **New
   exercises** has the model write new exercises for the same items, with the same explanation, as a lesson of the kind
   *Practice*. When you answered something wrong in the lessons of the last 14 days, the tab says how many items and
@@ -125,7 +130,12 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
   for the others the points, or *Not finished* / *Not judged*) and how many answers were right (and partly right). The
   impressions of a grade test are shown under its row. **Show Result** opens the result of a judged test: every
-  question as you answered it, your answer, the correct one and the model's explanation or feedback.
+  question as you answered it, your answer, the correct one and the model's explanation or feedback. On an attempt that
+  is not a grade test and that the model has not graded yet, **Grade with AI** has the model grade every answer and
+  shows the attempt again with its explanations and summary.
+- **Exercises** - every exercise of every lesson, newest lesson first, one row per question and attempt: the date,
+  the lesson, the number and level of the question, the question, your answer (*Not answered yet* for exercises you
+  have not done), the verdict and a mark when the model graded it. **Show Result** opens the attempt as in **Tests**.
 - **Free chat** - conversations in the language with a partner, the model you choose. **New chat** asks what you
   want to talk about (leave it empty and your partner chooses), then the model; the chat opens and your partner greets
   you and asks the first question. Your partner talks at your level, takes what you wrote about your level into

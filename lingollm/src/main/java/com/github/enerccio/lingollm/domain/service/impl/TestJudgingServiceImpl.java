@@ -58,6 +58,12 @@ public class TestJudgingServiceImpl implements TestJudgingService {
     private static final String VERDICTS = "verdicts";
     private static final String QUESTIONS = "questions";
     private static final String IMPRESSIONS = "impressions";
+    private static final String SUMMARY = "summary";
+
+    /** What the model is asked: the written answers, a grade test whole, or every answer at the learner's request. */
+    private enum Mode {
+        ANSWERS, GRADE_TEST, REVIEW
+    }
 
     @Autowired
     private LanguageService languageService;
@@ -154,13 +160,34 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         // explains every question and writes the impressions
         boolean grade = test.getType() == TestType.GRADE;
         List<Item> forModel = grade ? items : items.stream().filter(item -> item.verdict == null).toList();
-        Judging judging = new Judging(profile, result, ai, items, forModel, grade, callback);
+        Judging judging = new Judging(profile, result, ai, items, forModel, grade ? Mode.GRADE_TEST : Mode.ANSWERS,
+                callback);
         if (forModel.isEmpty()) {
             judging.finish();
         } else {
             if (ai == null) {
                 throw new IllegalArgumentException("The answers need the model, but no AI was given");
             }
+            judging.send();
+        }
+        return judging.token;
+    }
+
+    @Override
+    @NoTx
+    public CancellationToken judgeWithModel(Language language, TestResult result, AI ai, JudgeCallback callback)
+            throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Grading with AI needs an AI");
+        }
+        Language profile = languageService.find(language);
+        Test test = testOf(result);
+        List<Item> items = items(result, test);
+        Mode mode = test.getType() == TestType.GRADE ? Mode.GRADE_TEST : Mode.REVIEW;
+        Judging judging = new Judging(profile, result, ai, items, items, mode, callback);
+        if (items.isEmpty()) {
+            judging.finish();
+        } else {
             judging.send();
         }
         return judging.token;
@@ -191,6 +218,11 @@ public class TestJudgingServiceImpl implements TestJudgingService {
 
     /** The schema of the evaluation of a grade test: a verdict and an explanation per question, the impressions. */
     static ObjectNode gradeSchema(int count) {
+        return gradeSchema(count, IMPRESSIONS);
+    }
+
+    /** As {@link #gradeSchema(int)}, the text about the whole attempt named {@code summary}. */
+    static ObjectNode gradeSchema(int count, String summary) {
         ObjectNode item = JSON.createObjectNode();
         item.put("type", "object");
         ObjectNode properties = item.putObject("properties");
@@ -209,8 +241,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         ObjectNode list = schemaProperties.putObject(QUESTIONS);
         list.put("type", "array").put("minItems", count).put("maxItems", count);
         list.set("items", item);
-        schemaProperties.putObject(IMPRESSIONS).put("type", "string");
-        schema.putArray("required").add(QUESTIONS).add(IMPRESSIONS);
+        schemaProperties.putObject(summary).put("type", "string");
+        schema.putArray("required").add(QUESTIONS).add(summary);
         schema.put("additionalProperties", false);
         return schema;
     }
@@ -245,7 +277,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         final AI ai;
         final List<Item> items;
         final List<Item> forModel;
-        final boolean grade;
+        final Mode mode;
         final JudgeCallback callback;
         final RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         final CancellationToken token = new CancellationToken();
@@ -254,14 +286,14 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         List<String> problems = List.of();
         String impressions;
 
-        Judging(Language profile, TestResult result, AI ai, List<Item> items, List<Item> forModel, boolean grade,
+        Judging(Language profile, TestResult result, AI ai, List<Item> items, List<Item> forModel, Mode mode,
                 JudgeCallback callback) {
             this.profile = profile;
             this.result = result;
             this.ai = ai;
             this.items = items;
             this.forModel = forModel;
-            this.grade = grade;
+            this.mode = mode;
             this.callback = callback;
             token.onCancel(() -> {
                 CancellationToken inner = current;
@@ -272,7 +304,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         }
 
         void send() throws Exception {
-            if (grade) {
+            if (mode != Mode.ANSWERS) {
                 sendGrade();
                 return;
             }
@@ -289,8 +321,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
             }
             Map<String, Object> variables = new LinkedHashMap<>();
             variables.put("language", StringUtils.capitalize(profile.getLanguage().name().toLowerCase()));
-            variables.put("level", grade ? "" : level.name());
-            variables.put("levelDescription", grade ? "" : level.getDescription());
+            variables.put("level", level.name());
+            variables.put("levelDescription", level.getDescription());
             variables.put("answerCount", answers.size());
             variables.put("answers", answers);
             variables.put("problems", problems);
@@ -322,25 +354,36 @@ public class TestJudgingServiceImpl implements TestJudgingService {
             }
         }
 
-        /** The whole grade test goes to the model: it judges the written answers and explains every question. */
+        /**
+         * Every question goes to the model: it judges the written answers and explains every question, with the
+         * impressions of a grade test or the summary of an attempt the learner has graded with AI.
+         */
         void sendGrade() throws Exception {
             List<Map<String, Object>> questions = new ArrayList<>();
             for (Item item : items) {
                 questions.add(gradeQuestion(questions.size() + 1, item));
             }
+            boolean review = mode == Mode.REVIEW;
+            CEFR level = profile.getUserGrade() == null ? CEFR.A1 : profile.getUserGrade();
             Map<String, Object> variables = new LinkedHashMap<>();
             variables.put("language", StringUtils.capitalize(profile.getLanguage().name().toLowerCase()));
+            variables.put("level", level.name());
+            variables.put("levelDescription", level.getDescription());
             variables.put("questionCount", questions.size());
             variables.put("questions", questions);
             variables.put("problems", problems);
-            String template = languageService.getEvaluateGradeTestPrompt(profile);
+            String template = review ? languageService.getReviewAnswersPrompt(profile)
+                    : languageService.getEvaluateGradeTestPrompt(profile);
             if (StringUtils.isBlank(template)) {
-                throw new IllegalStateException("There is no prompt for evaluating the grade test of " + profile.getLanguage());
+                throw new IllegalStateException("There is no prompt for " + (review ? "reviewing the answers" : "evaluating the grade test")
+                        + " of " + profile.getLanguage());
             }
-            String prompt = templateService.processTemplate(template, "evaluateGradeTestPrompt", new PromptData(variables));
-            log.debug("Asking the model to evaluate a grade test of {} questions (attempt {})", questions.size(), attempt + 1);
+            String prompt = templateService.processTemplate(template, review ? "reviewAnswersPrompt" : "evaluateGradeTestPrompt",
+                    new PromptData(variables));
+            log.debug("Asking the model to {} {} questions (attempt {})", review ? "review the answers of" : "evaluate a grade test of",
+                    questions.size(), attempt + 1);
             current = inferenceServices.forAI(ai).infer(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null,
-                    gradeSchema(questions.size()), new InferenceResultCallback() {
+                    gradeSchema(questions.size(), review ? SUMMARY : IMPRESSIONS), new InferenceResultCallback() {
                         @Override
                         public void onResult(String text, SchemaCheck check) {
                             step(() -> verdictsWritten(text, check));
@@ -378,7 +421,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
                 }
                 item.feedback = StringUtils.trimToNull(question.get("explanation").getAsString());
             }
-            impressions = StringUtils.trimToNull(answer.get(IMPRESSIONS).getAsString());
+            impressions = StringUtils.trimToNull(answer.get(mode == Mode.REVIEW ? SUMMARY : IMPRESSIONS).getAsString());
             finish();
         }
 
@@ -398,7 +441,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
                 send();
                 return;
             }
-            if (grade) {
+            if (mode != Mode.ANSWERS) {
                 gradeWritten(text);
                 return;
             }
@@ -450,8 +493,13 @@ public class TestJudgingServiceImpl implements TestJudgingService {
             loaded.setQuestionCount(items.size());
             loaded.setCorrectCount(correct);
             loaded.setPartialCount(partial);
-            if (grade) {
+            if (mode == Mode.GRADE_TEST) {
                 loaded.setImpressions(impressions);
+            } else if (mode == Mode.REVIEW) {
+                loaded.setAiSummary(StringUtils.defaultString(impressions));
+            } else {
+                // judged again without the model: what it said before does not fit the verdicts any more
+                loaded.setAiSummary(null);
             }
             resultService.save(loaded);
             callback.onJudged(judged);
