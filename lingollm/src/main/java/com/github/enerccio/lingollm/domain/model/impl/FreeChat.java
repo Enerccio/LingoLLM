@@ -21,6 +21,10 @@ public class FreeChat extends LanguageBoundEntity {
     @Transient
     private String prompt;
 
+    @ExtendedAttribute
+    @Transient
+    private String title;
+
     public String getRootPrompt() {
         return rootPrompt;
     }
@@ -35,5 +39,22 @@ public class FreeChat extends LanguageBoundEntity {
 
     public void setPrompt(String prompt) {
         this.prompt = prompt;
+    }
+
+    /**
+     * The name the learner gave the chat, null when it was never renamed (the list then shows the topic,
+     * {@link #getPrompt()}). Only a name: the system message keeps the topic the chat began with.
+     */
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    /** What the lists show for the chat: its name, else its topic; null when it has neither. */
+    public String nameOrTopic() {
+        return title != null && !title.isBlank() ? title : prompt != null && !prompt.isBlank() ? prompt : null;
     }
 }

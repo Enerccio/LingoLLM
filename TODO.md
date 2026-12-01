@@ -5,9 +5,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 ## Learning
 
 - [ ] Grade test: try the 60 % threshold (`GradeTestService.PASS_SHARE`) with real learners.
-- [ ] Free chat (the Free chat tab and `ChatDialog` exist): try the prompt with real models; maybe branches (the
-      messages are a tree, the screen shows a line), attachments (`FreeChatMessage.attachments`; the component
-      `MessageImages` that would show them is used nowhere yet) and renaming a chat.
+- [ ] Free chat (the Free chat tab and `ChatDialog` exist, with images for multimodal models and renaming): try the
+      prompt with real models; maybe branches (the messages are a tree, the screen shows a line).
 - [ ] Exercises of their own for German and Czech: only Japanese has a screen of its own (the Writing tab); the others
       have just the common tabs. Word lists for them (as the JLPT lists of Japanese) for the Words tab.
 - [ ] More languages (`Languages` enum, `LanguageIcons`, `LanguageDefaults`, a `LanguageUIBase` subclass, its

@@ -237,7 +237,7 @@ session, see below.
 
 | Entity | Table | Fields |
 |---|---|---|
-| `FreeChat` | `free_chats` | `rootPrompt` (the system message, written once when the chat starts: `FreeChatService.writeRootPrompt` for a free chat, `LessonChatService.chatFor` for the chat of a lesson), `prompt` (what the learner wants to talk about; the lesson title for the chat of a lesson) (extended attributes). |
+| `FreeChat` | `free_chats` | `rootPrompt` (the system message, written once when the chat starts: `FreeChatService.writeRootPrompt` for a free chat, `LessonChatService.chatFor` for the chat of a lesson), `prompt` (what the learner wants to talk about; the lesson title for the chat of a lesson), `title` (the name the learner gave the chat, null when never renamed; `nameOrTopic()` is the title, else the prompt) (extended attributes). |
 | `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `role` (`LLMRole` `USER`, the learner, or `ASSISTANT`, the model; null reads as `USER`), `contents` and `attachments` (extended attributes). |
 
 Tests are language bound too:
@@ -287,7 +287,9 @@ extended content. A restore brings back the rows of the same restore point: a ch
 stays in the trash when the profile comes back (without a mark its messages would block the restore).
 
 `FreeChatMessage` attachments are **loose**: the JSON holds `ImageAttachment(resource uuid, caption)`, there is no foreign key to `Resource`,
-so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a
+so deleting or replacing a resource never touches a message (and cleanup does not know the link). The images the learner sends in a
+chat are such attachments (empty caption); `FreeChatService.reply` also links each resource to its message (`ResourceService.link`,
+bookkeeping shown in the Resources tab) and sends them to a multimodal model. The messages of a chat form a
 tree through `parent` like the parts of a Marginalia story; deleting a message permanently moves its children to its parent
 (`ChatTrashPolicy`). `FreeChatMessageService.findByChat` lists the messages of a chat, oldest first.
 

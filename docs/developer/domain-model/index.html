@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849478005337">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849479850925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849478005337" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849479850925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849478005337" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849478005337" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849478005337" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849479850925" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -603,7 +603,7 @@ the object is purged with its profile). <code translate="no" v-pre>LanguageBound
 session, see below.</p>
 <retype-table copy-text="| Entity | Table | Fields |
 |---|---|---|
-| `FreeChat` | `free_chats` | `rootPrompt` (the system message, written once when the chat starts: `FreeChatService.writeRootPrompt` for a free chat, `LessonChatService.chatFor` for the chat of a lesson), `prompt` (what the learner wants to talk about; the lesson title for the chat of a lesson) (extended attributes). |
+| `FreeChat` | `free_chats` | `rootPrompt` (the system message, written once when the chat starts: `FreeChatService.writeRootPrompt` for a free chat, `LessonChatService.chatFor` for the chat of a lesson), `prompt` (what the learner wants to talk about; the lesson title for the chat of a lesson), `title` (the name the learner gave the chat, null when never renamed; `nameOrTopic()` is the title, else the prompt) (extended attributes). |
 | `FreeChatMessage` | `free_chat_messages` | `parentChat` (`OWNED_BY`; a column that cleanup sets to null before the purge, so it is nullable), `parent` (the message it answers, `OWNED_BY`; null for the first message), `role` (`LLMRole` `USER`, the learner, or `ASSISTANT`, the model; null reads as `USER`), `contents` and `attachments` (extended attributes). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -618,7 +618,7 @@ session, see below.</p>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
 <td><code translate="no" v-pre>free_chats</code></td>
-<td><code translate="no" v-pre>rootPrompt</code> (the system message, written once when the chat starts: <code translate="no" v-pre>FreeChatService.writeRootPrompt</code> for a free chat, <code translate="no" v-pre>LessonChatService.chatFor</code> for the chat of a lesson), <code translate="no" v-pre>prompt</code> (what the learner wants to talk about; the lesson title for the chat of a lesson) (extended attributes).</td>
+<td><code translate="no" v-pre>rootPrompt</code> (the system message, written once when the chat starts: <code translate="no" v-pre>FreeChatService.writeRootPrompt</code> for a free chat, <code translate="no" v-pre>LessonChatService.chatFor</code> for the chat of a lesson), <code translate="no" v-pre>prompt</code> (what the learner wants to talk about; the lesson title for the chat of a lesson), <code translate="no" v-pre>title</code> (the name the learner gave the chat, null when never renamed; <code translate="no" v-pre>nameOrTopic()</code> is the title, else the prompt) (extended attributes).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChatMessage</code></td>
@@ -715,7 +715,9 @@ of the transaction (<code translate="no" v-pre>ExtendableEntity.deletedIn</code>
 extended content. A restore brings back the rows of the same restore point: a chat deleted on its own before its profile
 stays in the trash when the profile comes back (without a mark its messages would block the restore).</p>
 <p><code translate="no" v-pre>FreeChatMessage</code> attachments are <strong>loose</strong>: the JSON holds <code translate="no" v-pre>ImageAttachment(resource uuid, caption)</code>, there is no foreign key to <code translate="no" v-pre>Resource</code>,
-so deleting or replacing a resource never touches a message (and cleanup does not know the link). The messages of a chat form a
+so deleting or replacing a resource never touches a message (and cleanup does not know the link). The images the learner sends in a
+chat are such attachments (empty caption); <code translate="no" v-pre>FreeChatService.reply</code> also links each resource to its message (<code translate="no" v-pre>ResourceService.link</code>,
+bookkeeping shown in the Resources tab) and sends them to a multimodal model. The messages of a chat form a
 tree through <code translate="no" v-pre>parent</code> like the parts of a Marginalia story; deleting a message permanently moves its children to its parent
 (<code translate="no" v-pre>ChatTrashPolicy</code>). <code translate="no" v-pre>FreeChatMessageService.findByChat</code> lists the messages of a chat, oldest first.</p>
 <h3 id="glyph-characters-of-a-script"><code translate="no" v-pre>Glyph</code> (characters of a script)</h3>

@@ -311,7 +311,7 @@ public class TodayComponent implements LanguageUIComponent {
         }
         Div section = section(LL_L.LABEL_RECENT_CHATS);
         for (FreeChat chat : chats) {
-            Button open = new Button(StringUtils.defaultIfBlank(StringUtils.abbreviate(chat.getPrompt(), 80),
+            Button open = new Button(StringUtils.defaultIfBlank(StringUtils.abbreviate(chat.nameOrTopic(), 80),
                     loc.getValue(LL_L.LABEL_FREE_CHAT)), event -> {
                 FreeChatComponent component = owner.show(FreeChatComponent.class);
                 if (component != null) {

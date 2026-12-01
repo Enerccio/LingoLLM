@@ -471,6 +471,14 @@ set on the `Markdown` of a new bubble (through `ui.access`, or directly when the
 sets the saved text, and a failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the
 answer.
 
+Images: for a multimodal AI (`AI.isMultimodal`) an `Upload` (`chat-upload`: its `PICTURE` button only, no drop area or
+file list; PNG, JPEG, GIF, WebP up to `ResourceService.MAX_IMAGE_BYTES`) next to **Send** stores each file with
+`ResourceService.uploadImage` and keeps it as an `ImageAttachment` of the next message, shown above the text area
+(`chat-pending-images` / `chat-pending-image`, a 96 px `MessageImages.figure` with a remove button that deletes the
+resource). **Send** passes them to `reply(chat, ai, text, images, callback)`; a message may be only images. A
+learner's bubble shows its images with `MessageImages`. Images not sent when the dialog closes are deleted (to the
+trash). An AI that takes no images gets no upload; a chat that has images still shows them.
+
 The prompts of both chats ask the model to begin an answer to a mistake with a paragraph that starts with
 `Correction:` and an empty line after it. `TutorReply.parse(answer, complete)` splits it off (up to the first blank
 line, else the first line; an answer that is only a correction stays whole); while the answer is written, a correction
@@ -481,7 +489,9 @@ away again. An answer with no learner's message before it keeps its correction i
 for is not a correction and stays in the answer.
 
 `FreeChatComponent` (the Free chat tab) lists `FreeChatService.findFreeNewestFirst` in a `Grid` (created, topic
-(`FreeChat.prompt`, else *Chosen by your partner*), a bin with `ConfirmDialog` that deletes the chat to the trash).
+(`FreeChat.nameOrTopic()`: the `title` the learner gave it, else `prompt`, else *Chosen by your partner*), a pen that
+asks for the name with `TextInputDialog` and calls `FreeChatService.rename` (empty takes the name away), a bin with
+`ConfirmDialog` that deletes the chat to the trash). The Today tab's recent chats show `nameOrTopic()` too.
 **New chat** asks for the topic with the platform's `TextInputDialog` (empty allowed), then the model
 (`ModelChooser`), makes the chat with `createFreeChat(language, topic, getDefaultWords())` and opens it; a click on a
 row chooses the model and opens it. The model is named **Partner**.

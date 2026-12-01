@@ -1,6 +1,8 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.model.ImageAttachment;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
+import com.github.enerccio.lingollm.ui.components.MessageImages;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.FreeChatService.ChatCallback;
@@ -10,7 +12,9 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.loc.L;
@@ -30,6 +34,8 @@ import com.vaadin.flow.component.html.Span;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.server.streams.InMemoryUploadHandler;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -45,6 +51,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +73,9 @@ public class ChatDialog extends Dialog {
     @Autowired
     private FreeChatService chatService;
 
+    @Autowired
+    private ResourceService resourceService;
+
     private final FreeChat chat;
     private final AI ai;
     private final String title;
@@ -75,6 +85,12 @@ public class ChatDialog extends Dialog {
     private final TextArea input = new TextArea();
     private final Span status = new Span();
     private Button sendButton;
+    /** Adds images to the next message, shown for a multimodal model only. */
+    private Upload upload;
+    /** The images of the next message, uploaded already. */
+    private final List<ImageAttachment> pendingImages = new ArrayList<>();
+    private final Div pending = new Div();
+    private MessageImages thumbnails;
 
     private CancellationToken answering;
     private boolean busy;
@@ -119,14 +135,28 @@ public class ChatDialog extends Dialog {
         sendButton = new Button(loc.getValue(LL_L.LABEL_SEND), event -> sendClicked());
         sendButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         sendButton.addClickShortcut(Key.ENTER, KeyModifier.CONTROL);
-        HorizontalLayout inputRow = new HorizontalLayout(input, sendButton);
+        thumbnails = new MessageImages(List.of());
+        pending.addClassName(LingoLLMCssStyles.CHAT_PENDING_IMAGES);
+        pending.setVisible(false);
+        Button imageButton = new Button(VaadinIcon.PICTURE.create());
+        imageButton.setTooltipText(loc.getValue(L.LABEL_ADD_IMAGE));
+        imageButton.setAriaLabel(loc.getValue(L.LABEL_ADD_IMAGE));
+        upload = new Upload(new InMemoryUploadHandler((metadata, data) -> addImage(metadata.fileName(), data)));
+        upload.setAcceptedMimeTypes("image/png", "image/jpeg", "image/gif", "image/webp");
+        upload.setMaxFileSize(ResourceService.MAX_IMAGE_BYTES);
+        upload.setDropAllowed(false);
+        upload.setUploadButton(imageButton);
+        upload.addClassName(LingoLLMCssStyles.CHAT_UPLOAD);
+        upload.addFileRejectedListener(event -> Notification.error(loc.getValue(LL_L.ERROR_INVALID_IMAGE)));
+        upload.setVisible(ai != null && ai.isMultimodal());
+        HorizontalLayout inputRow = new HorizontalLayout(input, upload, sendButton);
         inputRow.addClassName(CssStyles.FULL_WIDTH);
         inputRow.setAlignItems(FlexComponent.Alignment.BASELINE);
         inputRow.setFlexGrow(1, input);
         status.setText(String.format(loc.getValue(LL_L.MSG_IS_WRITING), loc.getValue(partner)));
         status.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_S);
 
-        VerticalLayout content = new VerticalLayout(scroller, status, inputRow);
+        VerticalLayout content = new VerticalLayout(scroller, status, pending, inputRow);
         content.setPadding(false);
         content.setSizeFull();
         content.setFlexGrow(1, scroller);
@@ -135,12 +165,14 @@ public class ChatDialog extends Dialog {
         addOpenedChangeListener(event -> {
             if (!event.isOpened()) {
                 stopAnswering();
+                dropPendingImages();
             }
         });
 
         try {
             List<FreeChatMessage> stored = chatService.findMessages(chat);
-            stored.forEach(message -> messages.add(bubble(message.getRole(), message.getContents())));
+            stored.forEach(message -> messages.add(bubble(message.getRole(), message.getContents(),
+                    message.getAttachments())));
             lastRole = stored.isEmpty() ? null : stored.getLast().getRole();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
@@ -155,7 +187,7 @@ public class ChatDialog extends Dialog {
      * The bubble of a message. The correction at the start of a model's answer goes over the learner's message before
      * it ({@link TutorReply}).
      */
-    private Div bubble(LLMRole role, String text) {
+    private Div bubble(LLMRole role, String text, List<ImageAttachment> images) {
         boolean tutor = role == LLMRole.ASSISTANT;
         Span who = new Span(loc.getValue(tutor ? partner : LL_L.LABEL_LEARNER));
         who.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_XS, CssStyles.DISPLAY_BLOCK);
@@ -168,6 +200,9 @@ public class ChatDialog extends Dialog {
             body = span;
         }
         Div bubble = new Div(who, body);
+        if (images != null && !images.isEmpty()) {
+            bubble.add(new MessageImages(images));
+        }
         bubble.addClassNames(LingoLLMCssStyles.CHAT_MESSAGE,
                 tutor ? LingoLLMCssStyles.CHAT_MESSAGE_TUTOR : LingoLLMCssStyles.CHAT_MESSAGE_LEARNER);
         if (!tutor) {
@@ -221,29 +256,99 @@ public class ChatDialog extends Dialog {
         }
     }
 
+    /** Stores an uploaded image and shows it under the text of the next message. */
+    void addImage(String fileName, byte[] data) {
+        try {
+            Resource resource = resourceService.uploadImage(fileName, data);
+            pendingImages.add(new ImageAttachment(resource.getUuid(), ""));
+            showPendingImages();
+        } catch (IllegalArgumentException e) {
+            Notification.error(loc.getValue(LL_L.ERROR_INVALID_IMAGE));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        } finally {
+            if (upload != null) {
+                upload.clearFileList();
+            }
+        }
+    }
+
+    private void showPendingImages() throws Exception {
+        pending.removeAll();
+        for (ImageAttachment image : pendingImages) {
+            Resource resource = resourceService.findImage(image.resource());
+            if (resource == null) {
+                continue;
+            }
+            Button remove = new Button(VaadinIcon.CLOSE_SMALL.create(), event -> removeImage(image));
+            remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ICON);
+            remove.setTooltipText(loc.getValue(L.LABEL_REMOVE));
+            remove.setAriaLabel(loc.getValue(L.LABEL_REMOVE));
+            Div item = new Div(thumbnails.figure(resource, null, "96px"), remove);
+            item.addClassName(LingoLLMCssStyles.CHAT_PENDING_IMAGE);
+            pending.add(item);
+        }
+        pending.setVisible(!pendingImages.isEmpty());
+    }
+
+    /** Takes an image back before it is sent (to the trash). */
+    private void removeImage(ImageAttachment image) {
+        try {
+            pendingImages.remove(image);
+            resourceService.softDelete(List.of(image.resource()));
+            showPendingImages();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The dialog closed with images that were not sent: they go to the trash. */
+    private void dropPendingImages() {
+        if (pendingImages.isEmpty()) {
+            return;
+        }
+        try {
+            resourceService.softDelete(pendingImages.stream().map(ImageAttachment::resource).toList());
+        } catch (Exception e) {
+            log.warn("The images that were not sent could not be deleted", e);
+        }
+        pendingImages.clear();
+        pending.removeAll();
+        pending.setVisible(false);
+    }
+
     private void sendClicked() {
         if (busy) {
             return;
         }
         String text = input.getValue();
-        if (StringUtils.isBlank(text) && lastRole == LLMRole.ASSISTANT) {
+        if (StringUtils.isBlank(text) && pendingImages.isEmpty() && lastRole == LLMRole.ASSISTANT) {
             return;
         }
+        List<ImageAttachment> images = List.copyOf(pendingImages);
+        pendingImages.clear();
+        pending.removeAll();
+        pending.setVisible(false);
         input.clear();
-        ask(text);
+        ask(text, images);
     }
 
     /** Has the model answer, after the learner's text when there is one. */
     void ask(String text) {
+        ask(text, List.of());
+    }
+
+    /** Has the model answer, after the learner's text and images when there are some. */
+    void ask(String text, List<ImageAttachment> images) {
         UI ui = UI.getCurrent();
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         setBusy(true);
         try {
-            CancellationToken token = chatService.reply(chat, ai, text, new ChatCallback() {
+            CancellationToken token = chatService.reply(chat, ai, text, images, new ChatCallback() {
                 @Override
                 public void onSent(FreeChatMessage message) {
                     access(ui, attributes, () -> {
-                        messages.add(bubble(LLMRole.USER, message.getContents()));
+                        messages.add(bubble(LLMRole.USER, message.getContents(), message.getAttachments()));
                         lastRole = LLMRole.USER;
                     });
                 }
@@ -255,7 +360,7 @@ public class ChatDialog extends Dialog {
                             return;
                         }
                         if (streaming == null) {
-                            streaming = bubble(LLMRole.ASSISTANT, "");
+                            streaming = bubble(LLMRole.ASSISTANT, "", null);
                             streamingText = (Markdown) streaming.getChildren().skip(1).findFirst().orElseThrow();
                             messages.add(streaming);
                             streamed.setLength(0);
@@ -270,7 +375,7 @@ public class ChatDialog extends Dialog {
                 public void onReply(FreeChatMessage reply) {
                     access(ui, attributes, () -> {
                         if (streaming == null) {
-                            streaming = bubble(LLMRole.ASSISTANT, reply.getContents());
+                            streaming = bubble(LLMRole.ASSISTANT, reply.getContents(), null);
                             messages.add(streaming);
                         } else {
                             streamingText.setContent(Furigana.bracketsToRuby(answerText(reply.getContents(), true)));
@@ -365,6 +470,29 @@ public class ChatDialog extends Dialog {
             String text = body instanceof Markdown markdown ? markdown.getContent() : ((Span) body).getText();
             return who + ": " + text;
         }).toList();
+    }
+
+    /** Only for the tests: the number of images shown in every message, in the order of the messages. */
+    List<Integer> imageCounts() {
+        return messages.getChildren().map(bubble -> bubble.getChildren()
+                .filter(MessageImages.class::isInstance)
+                .mapToInt(images -> (int) images.getChildren().count()).sum()).toList();
+    }
+
+    /** Only for the tests: types the text and clicks Send. */
+    void sendForTest(String text) {
+        input.setValue(StringUtils.defaultString(text));
+        sendClicked();
+    }
+
+    /** Only for the tests: the images of the next message. */
+    List<ImageAttachment> pendingImages() {
+        return List.copyOf(pendingImages);
+    }
+
+    /** Only for the tests: whether images can be added (the model takes them). */
+    boolean canAddImages() {
+        return upload.isVisible();
     }
 
     /** Only for the tests: the corrections over the learner's messages, in the order of the messages. */

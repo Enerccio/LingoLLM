@@ -76,5 +76,11 @@ class FreeChatComponentTest extends LingoLLMTestBase {
 
         tab.delete(older);
         assertThat(tab.shownChats()).extracting(FreeChat::getPrompt).containsExactly("my bike");
+
+        // renamed: the list shows the name, an empty name shows the topic again
+        tab.rename(tab.shownChats().getFirst(), "Cycling");
+        assertThat(tab.shownTopic(tab.shownChats().getFirst())).isEqualTo("Cycling");
+        tab.rename(tab.shownChats().getFirst(), "");
+        assertThat(tab.shownTopic(tab.shownChats().getFirst())).isEqualTo("my bike");
     }
 }

@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -70,10 +71,17 @@ public class FreeChatComponent implements LanguageUIComponent {
                 .setHeader(loc.getValue(L.LABEL_CREATED)).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(this::topicOf).setHeader(loc.getValue(LL_L.LABEL_TOPIC)).setFlexGrow(1);
         grid.addComponentColumn(chat -> {
+            Button rename = new Button(Solid.PEN.create(), event -> askRename(chat));
+            rename.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            rename.setTooltipText(loc.getValue(L.LABEL_RENAME));
+            rename.setAriaLabel(loc.getValue(L.LABEL_RENAME));
             Button delete = new Button(Solid.TRASH.create(), event -> askDelete(chat));
             delete.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
             delete.setTooltipText(loc.getValue(L.LABEL_DELETE));
-            return delete;
+            delete.setAriaLabel(loc.getValue(L.LABEL_DELETE));
+            HorizontalLayout buttons = new HorizontalLayout(rename, delete);
+            buttons.setSpacing(false);
+            return buttons;
         }).setAutoWidth(true).setFlexGrow(0);
         grid.addItemClickListener(event -> open(event.getItem()));
 
@@ -83,7 +91,7 @@ public class FreeChatComponent implements LanguageUIComponent {
     }
 
     private String topicOf(FreeChat chat) {
-        return StringUtils.isBlank(chat.getPrompt()) ? loc.getValue(LL_L.MSG_TOPIC_BY_PARTNER) : chat.getPrompt();
+        return StringUtils.defaultIfBlank(chat.nameOrTopic(), loc.getValue(LL_L.MSG_TOPIC_BY_PARTNER));
     }
 
     @Override
@@ -151,6 +159,25 @@ public class FreeChatComponent implements LanguageUIComponent {
                     LL_L.LABEL_PARTNER);
             dialog.create();
             dialog.open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Asks for the new name of the chat; an empty one shows the topic again. */
+    private void askRename(FreeChat chat) {
+        new TextInputDialog.Builder(loc.getValue(L.LABEL_RENAME), name -> rename(chat, name))
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(StringUtils.defaultString(chat.nameOrTopic()))
+                .showCancel(true)
+                .build().open();
+    }
+
+    /** Gives the chat a name, a blank one takes it away. */
+    void rename(FreeChat chat, String name) {
+        try {
+            freeChatService.rename(chat, name);
+            refresh();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

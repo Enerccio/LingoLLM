@@ -166,8 +166,13 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   corrects you in English (the red mark on your message, click it to read the correction), and you may write in
   English or ask for help. In a Japanese
   profile the readings your partner gives for harder words are shown as furigana over them. **Send** (or
-  Ctrl+Enter) sends your message. The list shows your chats, newest first, with their topic: click one to go on with
-  it, the bin moves it to the trash. The chats about lessons (**Talk about it**) are not in this list, they stay with
+  Ctrl+Enter) sends your message. When the model takes images (**Multimodal** in its settings), the picture button
+  next to **Send** adds images to your next message (PNG, JPEG, GIF or WebP, up to 10 MB; the cross under one takes
+  it back): ask what something is called, describe a photo, read a sign. A message may be only images. The model gets
+  them where its **image position** setting puts them; a model that takes no images is only told that an image is
+  there. The images are kept with your message and in the Resources tab. The list shows your chats, newest first, with
+  their topic or the name you gave them: click one to go on with it, the pen renames it (an empty name shows the topic
+  again), the bin moves it to the trash. The chats about lessons (**Talk about it**) are not in this list, they stay with
   their lessons.
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your

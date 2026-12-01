@@ -13,6 +13,12 @@ database starts at `V1`.
 
 ### Added
 
+- Images in the chats: for a model set as multimodal, the picture button next to **Send** adds images (PNG, JPEG,
+  GIF, WebP, up to 10 MB) to the learner's next message; they are stored as resources, shown in the message and sent to
+  the model where its image position setting puts them; a model that takes no images gets a note that an image is
+  there. A message may be only images. Plugins: `FreeChatService.reply(chat, ai, text, images, callback)`.
+- Renaming a free chat (the pen in the Free chat list; `FreeChat.title`, `FreeChat.nameOrTopic()`,
+  `FreeChatService.rename`). The topic and the system message of the chat stay.
 - **All due cards** in the Study tab: one session over everything of the profile due now (what the lessons scheduled
   and the cards of all decks) before the decks; **New cards per session** (20 by default, 0 for none) limits the new
   cards of every session (`Language.studyNewCards`; `StudyService.sessionCards`, `findDue`, `allCards`,

@@ -435,3 +435,25 @@
     display: block;
     max-width: min(360px, 80vw);
 }
+
+vaadin-upload.chat-upload {
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+vaadin-upload.chat-upload vaadin-upload-file-list {
+    display: none;
+}
+
+.chat-pending-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.chat-pending-image {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lumo-space-xs);
+}

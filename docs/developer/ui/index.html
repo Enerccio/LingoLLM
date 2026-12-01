@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849478005337">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849479850925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849478005337" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849479850925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849478005337" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849478005337" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849478005337" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849479850925" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -691,6 +691,13 @@ other settings). <code translate="no" v-pre>Language.studyRepeatFailed</code> ha
 set on the <code translate="no" v-pre>Markdown</code> of a new bubble (through <code translate="no" v-pre>ui.access</code>, or directly when the thread holds the session), <code translate="no" v-pre>onReply</code>
 sets the saved text, and a failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the
 answer.</p>
+<p>Images: for a multimodal AI (<code translate="no" v-pre>AI.isMultimodal</code>) an <code translate="no" v-pre>Upload</code> (<code translate="no" v-pre>chat-upload</code>: its <code translate="no" v-pre>PICTURE</code> button only, no drop area or
+file list; PNG, JPEG, GIF, WebP up to <code translate="no" v-pre>ResourceService.MAX_IMAGE_BYTES</code>) next to <strong>Send</strong> stores each file with
+<code translate="no" v-pre>ResourceService.uploadImage</code> and keeps it as an <code translate="no" v-pre>ImageAttachment</code> of the next message, shown above the text area
+(<code translate="no" v-pre>chat-pending-images</code> / <code translate="no" v-pre>chat-pending-image</code>, a 96 px <code translate="no" v-pre>MessageImages.figure</code> with a remove button that deletes the
+resource). <strong>Send</strong> passes them to <code translate="no" v-pre>reply(chat, ai, text, images, callback)</code>; a message may be only images. A
+learner&#x27;s bubble shows its images with <code translate="no" v-pre>MessageImages</code>. Images not sent when the dialog closes are deleted (to the
+trash). An AI that takes no images gets no upload; a chat that has images still shows them.</p>
 <p>The prompts of both chats ask the model to begin an answer to a mistake with a paragraph that starts with
 <code translate="no" v-pre>Correction:</code> and an empty line after it. <code translate="no" v-pre>TutorReply.parse(answer, complete)</code> splits it off (up to the first blank
 line, else the first line; an answer that is only a correction stays whole); while the answer is written, a correction
@@ -700,7 +707,9 @@ a <code translate="no" v-pre>Popover</code> (<code translate="no" v-pre>chat-cor
 away again. An answer with no learner&#x27;s message before it keeps its correction in the text. Help the learner asked
 for is not a correction and stays in the answer.</p>
 <p><code translate="no" v-pre>FreeChatComponent</code> (the Free chat tab) lists <code translate="no" v-pre>FreeChatService.findFreeNewestFirst</code> in a <code translate="no" v-pre>Grid</code> (created, topic
-(<code translate="no" v-pre>FreeChat.prompt</code>, else <em>Chosen by your partner</em>), a bin with <code translate="no" v-pre>ConfirmDialog</code> that deletes the chat to the trash).
+(<code translate="no" v-pre>FreeChat.nameOrTopic()</code>: the <code translate="no" v-pre>title</code> the learner gave it, else <code translate="no" v-pre>prompt</code>, else <em>Chosen by your partner</em>), a pen that
+asks for the name with <code translate="no" v-pre>TextInputDialog</code> and calls <code translate="no" v-pre>FreeChatService.rename</code> (empty takes the name away), a bin with
+<code translate="no" v-pre>ConfirmDialog</code> that deletes the chat to the trash). The Today tab&#x27;s recent chats show <code translate="no" v-pre>nameOrTopic()</code> too.
 <strong>New chat</strong> asks for the topic with the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code> (empty allowed), then the model
 (<code translate="no" v-pre>ModelChooser</code>), makes the chat with <code translate="no" v-pre>createFreeChat(language, topic, getDefaultWords())</code> and opens it; a click on a
 row chooses the model and opens it. The model is named <strong>Partner</strong>.</p>

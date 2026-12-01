@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.model.ImageAttachment;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -42,6 +43,13 @@ public interface FreeChatService extends LanguageBoundService<FreeChat, FreeChat
     String writeRootPrompt(Language language, String topic, List<Word> defaultWords) throws Exception;
 
     /**
+     * Gives the chat a name ({@link FreeChat#getTitle()}); a blank name takes it away, the topic is shown again.
+     *
+     * @return the saved chat
+     */
+    FreeChat rename(FreeChat chat, String title) throws Exception;
+
+    /**
      * @return the messages of the chat, oldest first
      */
     List<FreeChatMessage> findMessages(FreeChat chat) throws Exception;
@@ -57,7 +65,21 @@ public interface FreeChatService extends LanguageBoundService<FreeChat, FreeChat
      * @return cancels the answer
      * @throws IllegalStateException when there is nothing to answer (no text and the model had the last word)
      */
-    CancellationToken reply(FreeChat chat, AI ai, String text, ChatCallback callback) throws Exception;
+    default CancellationToken reply(FreeChat chat, AI ai, String text, ChatCallback callback) throws Exception {
+        return reply(chat, ai, text, List.of(), callback);
+    }
+
+    /**
+     * As {@link #reply(FreeChat, AI, String, ChatCallback)}, the learner's message with images (uploaded resources,
+     * {@link FreeChatMessage#getAttachments()}); a message may be only images. The images of the learner's messages go
+     * to a multimodal model ({@code AI.isMultimodal}) as attachments, placed as the AI is set (its image placement); a
+     * model that takes no images gets a note in the text that an image is there which it can't see. An image whose
+     * resource was deleted is left out.
+     *
+     * @param images the images of the learner's message, null or empty for none
+     */
+    CancellationToken reply(FreeChat chat, AI ai, String text, List<ImageAttachment> images, ChatCallback callback)
+            throws Exception;
 
     interface ChatCallback {
 

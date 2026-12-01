@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
+import com.github.enerccio.lingollm.domain.model.ImageAttachment;
 import com.github.enerccio.lingollm.domain.model.LessonItemRef;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
@@ -23,6 +24,9 @@ import com.github.enerccio.llm.commons.domain.service.InferenceService.Inference
 import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncController;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.domain.service.TemplateService;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
@@ -61,6 +65,12 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
     @Autowired
     private InferenceServices inferenceServices;
 
+    @Autowired
+    private ResourceService resourceService;
+
+    /** Added to a learner's message with images for a model that takes none. */
+    static final String IMAGES_NOT_SEEN = "[The learner attached %d image(s) here, which you can't see.]";
+
     @Override
     @CommonTxReadOnly
     public List<FreeChat> findFreeNewestFirst(Language language) throws Exception {
@@ -88,8 +98,20 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
     }
 
     @Override
+    @CommonTx
+    public FreeChat rename(FreeChat chat, String title) throws Exception {
+        FreeChat loaded = chat == null || chat.getId() == null ? null : find(chat.getId());
+        if (loaded == null) {
+            throw new IllegalArgumentException("No such chat");
+        }
+        loaded.setTitle(StringUtils.trimToNull(title));
+        return save(loaded);
+    }
+
+    @Override
     @NoTx
-    public CancellationToken reply(FreeChat chat, AI ai, String text, ChatCallback callback) throws Exception {
+    public CancellationToken reply(FreeChat chat, AI ai, String text, List<ImageAttachment> images,
+                                   ChatCallback callback) throws Exception {
         if (chat == null || chat.getId() == null || ai == null || callback == null) {
             throw new IllegalArgumentException("A chat, an AI and a callback are required");
         }
@@ -98,8 +120,9 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
             throw new IllegalArgumentException("No such chat");
         }
         List<FreeChatMessage> messages = new ArrayList<>(messageService.findByChat(loaded));
-        if (StringUtils.isNotBlank(text)) {
-            FreeChatMessage sent = message(loaded, messages, LLMRole.USER, text.strip());
+        List<ImageAttachment> attached = images == null ? List.of() : images;
+        if (StringUtils.isNotBlank(text) || !attached.isEmpty()) {
+            FreeChatMessage sent = message(loaded, messages, LLMRole.USER, StringUtils.strip(text), attached);
             messages.add(sent);
             callback.onSent(sent);
         } else if (!messages.isEmpty() && messages.getLast().getRole() == LLMRole.ASSISTANT) {
@@ -110,7 +133,7 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, StringUtils.defaultString(loaded.getRootPrompt())));
         payload.add(LLMChatMessage.of(LLMRole.USER, LanguageDefaults.CHAT_START));
         for (FreeChatMessage message : messages) {
-            payload.add(LLMChatMessage.of(message.getRole(), StringUtils.defaultString(message.getContents())));
+            payload.add(payloadOf(message, ai));
         }
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         StringBuilder answer = new StringBuilder();
@@ -133,7 +156,7 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
                         callback.onError(new IllegalStateException("The model answered nothing"));
                         return;
                     }
-                    callback.onReply(message(loaded, messages, LLMRole.ASSISTANT, reply));
+                    callback.onReply(message(loaded, messages, LLMRole.ASSISTANT, reply, List.of()));
                 } catch (Exception e) {
                     log.warn("The answer of the model could not be saved", e);
                     callback.onError(e);
@@ -158,16 +181,52 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
         });
     }
 
-    /** Saves a message after the last one of the chat. */
-    private FreeChatMessage message(FreeChat chat, List<FreeChatMessage> before, LLMRole role, String contents)
-            throws Exception {
+    /** Saves a message after the last one of the chat; its images are linked to it. */
+    private FreeChatMessage message(FreeChat chat, List<FreeChatMessage> before, LLMRole role, String contents,
+                                    List<ImageAttachment> images) throws Exception {
         FreeChatMessage message = new FreeChatMessage();
         message.setLanguage(chat.getLanguage());
         message.setParentChat(chat);
         message.setParent(before.isEmpty() ? null : before.getLast());
         message.setRole(role);
-        message.setContents(contents);
-        return messageService.save(message);
+        message.setContents(StringUtils.defaultString(contents));
+        message.setAttachments(images);
+        FreeChatMessage saved = messageService.save(message);
+        for (ImageAttachment image : images) {
+            Resource resource = resourceService.findImage(image.resource());
+            if (resource != null) {
+                resourceService.link(resource, FreeChatMessage.class, saved.getId());
+            }
+        }
+        return saved;
+    }
+
+    /**
+     * A message of the conversation for the request: its images as attachments for a multimodal model, a note about
+     * them for one that takes no images.
+     */
+    private LLMChatMessage payloadOf(FreeChatMessage message, AI ai) throws Exception {
+        LLMChatMessage payload = LLMChatMessage.of(message.getRole(), StringUtils.defaultString(message.getContents()));
+        List<Resource> images = new ArrayList<>();
+        for (ImageAttachment image : message.getAttachments()) {
+            Resource resource = resourceService.findImage(image.resource());
+            if (resource != null) {
+                images.add(resource);
+            }
+        }
+        if (images.isEmpty()) {
+            return payload;
+        }
+        if (!ai.isMultimodal()) {
+            String note = String.format(IMAGES_NOT_SEEN, images.size());
+            payload.setContent(payload.getContent().isEmpty() ? note : payload.getContent() + "\n\n" + note);
+            return payload;
+        }
+        for (Resource resource : images) {
+            payload.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, resource.getMimeType(),
+                    resource.getOriginalName(), resourceService.getResourceData(resource)));
+        }
+        return payload;
     }
 
     @Override
