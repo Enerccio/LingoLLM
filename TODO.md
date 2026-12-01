@@ -21,7 +21,22 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       `percentage_correct`, current and max streaks; filters `percentages_less_than`/`_greater_than`), so the sync could
       take it over; our own SRS reviews would count right and wrong answers the same way.
 - [ ] Copy a glyph or word into a deck as its own card with its own SRS progress, e.g. to practise burned items that
-      were failed: in the deck they start as new and their progress doesn't touch the original.
+      were failed: in the deck they start as new and their progress doesn't touch the original. (Cards already have a
+      direction, each with its own level on the item; this would be a level per card instead.)
+- [ ] Practise a deck on its own: today the decks only gather cards and the reverse cards start reviews that come up in
+      the daily lessons; a review session of one deck (its due cards, either way) is missing.
+- [ ] Grammar written by the model: the article (`Grammar.explanation`, when it doesn't come from a book) and example
+      sentences that mark where the grammar point is used (a new extended attribute, e.g. a list of sentences with
+      the span of the grammar and a translation). A button writes more sentences for an existing point when the
+      learner wants more variety.
+- [ ] Bunpro-style reviews of the grammar in a deck: pick one of its example sentences, blank the part with the grammar,
+      the learner types it; a wrong answer can be typed again once (to forgive a typo) before it counts as wrong. The
+      same SRS as glyphs and words.
+- [ ] Kana input without a Japanese keyboard: the text fields of Japanese answers (tests, reviews, the grammar
+      reviews above) turn typed romaji into kana as it is typed (`ka` → か, `kka` → っか, `nn` → ん, katakana with
+      Shift or in a katakana field), like WaniKani and Bunpro do; a toggle to turn it off for learners with a Japanese
+      IME. In the browser (e.g. the WanaKana library, as a frontend module or a script of the platform's
+      `JavascriptLibrary`), with the same tables on the server for checking (`Kana` has the romaji of every kana).
 - [ ] Fiction section: the learner proposes a plot, the model writes a short story at the profile's level, a second pass
       writes questions about it (a test). On its own, and maybe also as a part of lessons.
 

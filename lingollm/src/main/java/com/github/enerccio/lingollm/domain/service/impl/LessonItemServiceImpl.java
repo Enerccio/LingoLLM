@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.LessonItemRef;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
@@ -14,6 +15,7 @@ import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.dto.LessonItemRequest;
 import com.github.enerccio.lingollm.domain.service.dto.LessonItems;
+import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,7 +55,7 @@ public class LessonItemServiceImpl implements LessonItemService {
             return new LessonItems(List.of(), List.of(), List.of(), List.of());
         }
         List<Word> storedWords = wordService.findAllForUser(language);
-        List<SrsEntity> reviews = reviews(language, request.reviews());
+        List<SrsReview> reviews = reviews(language, request.reviews());
         return new LessonItems(newGrammar(language, request.newGrammar()),
                 newWords(language, storedWords, defaultWords, request.newWords()),
                 reviews,
@@ -93,25 +95,34 @@ public class LessonItemServiceImpl implements LessonItemService {
                 .toList();
     }
 
-    private List<SrsEntity> reviews(Language language, int limit) throws Exception {
+    /** The reviews due by the end of today, both ways, the longest overdue first. */
+    private List<SrsReview> reviews(Language language, int limit) throws Exception {
         if (limit <= 0) {
             return List.of();
         }
         LocalDate tomorrow = statisticsService.today().plusDays(1);
         Date by = Date.from(tomorrow.atStartOfDay(statisticsService.getClock().getZone()).toInstant());
-        List<SrsEntity> due = new ArrayList<>();
-        due.addAll(wordService.findDue(language, by, limit));
-        due.addAll(glyphService.findDue(language, by, limit));
-        due.addAll(grammarService.findDue(language, by, limit));
-        due.sort(Comparator.comparing(SrsEntity::getNextReview));
+        List<SrsReview> due = new ArrayList<>();
+        for (SrsDirection direction : SrsDirection.values()) {
+            for (SrsEntity item : wordService.findDue(language, by, limit, direction)) {
+                due.add(new SrsReview(item, direction));
+            }
+            for (SrsEntity item : glyphService.findDue(language, by, limit, direction)) {
+                due.add(new SrsReview(item, direction));
+            }
+            for (SrsEntity item : grammarService.findDue(language, by, limit, direction)) {
+                due.add(new SrsReview(item, direction));
+            }
+        }
+        due.sort(Comparator.comparing(SrsReview::due));
         return List.copyOf(due.subList(0, Math.min(limit, due.size())));
     }
 
-    private List<Word> knownWords(Language language, List<Word> storedWords, List<SrsEntity> reviews, int limit) {
+    private List<Word> knownWords(Language language, List<Word> storedWords, List<SrsReview> reviews, int limit) {
         if (limit <= 0) {
             return List.of();
         }
-        Set<SrsEntity> reviewed = new HashSet<>(reviews);
+        Set<SrsEntity> reviewed = new HashSet<>(reviews.stream().map(SrsReview::item).toList());
         List<Word> known = new ArrayList<>(storedWords.stream()
                 .filter(word -> word.getSrsLevel().getStage() >= SrsLevel.GURU_1.getStage())
                 .filter(word -> !reviewed.contains(word))

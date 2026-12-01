@@ -8,6 +8,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.lingollm.ui.components.SrsBadge;
+import com.github.enerccio.lingollm.ui.dialogs.AddToDeckDialog;
 import com.github.enerccio.lingollm.ui.dialogs.WordDialog;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.loc.L;
@@ -44,7 +45,8 @@ import java.util.stream.Collectors;
  * the learner's stored ones in their place, and the words of the learner's own, e.g. from WaniKani) in a grid, easiest
  * level first, with a filter (writing, reading, meaning), a CEFR level, <i>Only words I study</i> (an SRS level above
  * <i>Not learned</i>) and <i>New word</i>; a click on a row opens the {@link WordDialog}. The grid sorts by its
- * columns.
+ * columns. The SRS columns show both ways (writing → reading, reading → writing). The checked rows go to a deck with
+ * <i>Add to deck</i>, one way or both.
  */
 @Configurable
 public class WordsComponent implements LanguageUIComponent {
@@ -65,6 +67,7 @@ public class WordsComponent implements LanguageUIComponent {
     private final ComboBox<CEFR> levelFilter = new ComboBox<>();
     private final Checkbox studiedOnly = new Checkbox();
     private final Button newButton = new Button();
+    private final Button deckButton = new Button();
     private final Span emptyText = new Span();
     private Grid<Word> grid;
     private ListDataProvider<Word> provider;
@@ -101,7 +104,11 @@ public class WordsComponent implements LanguageUIComponent {
         newButton.setIcon(Solid.PLUS.create());
         newButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         newButton.addClickListener(event -> open(null));
-        HorizontalLayout toolbar = new HorizontalLayout(filterField, levelFilter, studiedOnly, newButton);
+        deckButton.setText(loc.getValue(LL_L.LABEL_ADD_TO_DECK));
+        deckButton.setIcon(Solid.LAYER_GROUP.create());
+        deckButton.setEnabled(false);
+        deckButton.addClickListener(event -> addToDeck());
+        HorizontalLayout toolbar = new HorizontalLayout(filterField, levelFilter, studiedOnly, newButton, deckButton);
         toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
 
@@ -109,6 +116,8 @@ public class WordsComponent implements LanguageUIComponent {
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
+        grid.setSelectionMode(Grid.SelectionMode.MULTI);
+        grid.addSelectionListener(event -> deckButton.setEnabled(!event.getAllSelectedItems().isEmpty()));
         grid.addColumn(new ComponentRenderer<>(word -> {
                     Span name = new Span(word.getName());
                     name.addClassName(LingoLLMCssStyles.DECK_CARD_TEXT);
@@ -128,6 +137,14 @@ public class WordsComponent implements LanguageUIComponent {
         grid.addColumn(word -> word.getNextReview() == null ? "" : loc.getDateHourFormat().format(word.getNextReview()))
                 .setHeader(loc.getValue(LL_L.LABEL_NEXT_REVIEW)).setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(Word::getNextReview, Comparator.nullsLast(Comparator.<Date>naturalOrder())));
+        grid.addColumn(new ComponentRenderer<>(word -> new SrsBadge(loc, word.getReverseSrsLevel())))
+                .setHeader(loc.getValue(LL_L.LABEL_REVERSE_SRS_LEVEL)).setAutoWidth(true).setFlexGrow(0)
+                .setComparator(Comparator.comparing(word -> word.getReverseSrsLevel().getStage()));
+        grid.addColumn(word -> word.getReverseNextReview() == null ? ""
+                        : loc.getDateHourFormat().format(word.getReverseNextReview()))
+                .setHeader(loc.getValue(LL_L.LABEL_REVERSE_NEXT_REVIEW)).setAutoWidth(true).setFlexGrow(0)
+                .setComparator(Comparator.comparing(Word::getReverseNextReview,
+                        Comparator.nullsLast(Comparator.<Date>naturalOrder())));
         grid.addItemClickListener(event -> open(event.getItem()));
 
         layout.add(toolbar, emptyText, grid);
@@ -146,6 +163,28 @@ public class WordsComponent implements LanguageUIComponent {
         dialog.open();
     }
 
+    /** Opens the {@link AddToDeckDialog} with the selected rows, in the order of the grid. */
+    void addToDeck() {
+        AddToDeckDialog dialog = deckDialog();
+        if (dialog != null) {
+            dialog.create();
+            dialog.open();
+        }
+    }
+
+    /** The dialog that adds the selected rows to a deck, {@code null} when nothing is selected. */
+    AddToDeckDialog deckDialog() {
+        Set<Word> selected = grid.getSelectedItems();
+        if (selected.isEmpty()) {
+            return null;
+        }
+        List<Word> items = provider.getItems().stream().filter(selected::contains).toList();
+        return new AddToDeckDialog(language(), items, () -> {
+            grid.deselectAll();
+            refresh();
+        });
+    }
+
     private void applyFilter() {
         String filter = StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT);
         CEFR level = levelFilter.getValue();
@@ -154,7 +193,7 @@ public class WordsComponent implements LanguageUIComponent {
                 || contains(word.getReading(), filter)
                 || word.getMeanings().stream().anyMatch(meaning -> contains(meaning, filter)))
                 && (level == null || level == word.getLevel())
-                && (!studied || word.getSrsLevel() != SrsLevel.NONE));
+                && (!studied || word.getSrsLevel() != SrsLevel.NONE || word.getReverseSrsLevel() != SrsLevel.NONE));
     }
 
     private static boolean contains(String value, String filter) {
@@ -204,5 +243,10 @@ public class WordsComponent implements LanguageUIComponent {
         filterField.setValue(text);
         levelFilter.setValue(level);
         studiedOnly.setValue(studied);
+    }
+
+    /** Only for the tests: checks the shown rows that match. */
+    void select(java.util.function.Predicate<Word> rows) {
+        shown().stream().filter(rows).forEach(grid::select);
     }
 }

@@ -144,6 +144,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_RESULT, "Result");
         setValue(LL_L.LABEL_RIGHT_ANSWERS, "Right answers");
         setValue(LL_L.LABEL_WANIKANI_SYNCING, "Synchronizing with WaniKani");
+        setValue(LL_L.LABEL_ADD_GRAMMAR, "Add grammar");
+        setValue(LL_L.LABEL_DIRECTION, "Direction");
+        setValue(LL_L.LABEL_BOTH_DIRECTIONS, "Both ways, tracked separately");
+        setValue(LL_L.LABEL_REVERSE_SRS_LEVEL, "SRS level, reading → writing");
+        setValue(LL_L.LABEL_REVERSE_NEXT_REVIEW, "Next review, reading → writing");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -207,6 +212,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_ASSIGNMENTS, "Reading your vocabulary assignments: %s read");
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SUBJECTS, "Reading your vocabulary: %s read");
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SAVING, "Storing %s changed words");
+        setValue(LL_L.ENUM_SRS_DIRECTION_FORWARD, "Writing → reading");
+        setValue(LL_L.ENUM_SRS_DIRECTION_REVERSE, "Reading → writing");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -259,7 +266,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_NO_DECKS, "No decks yet. Create one with New deck.");
         setValue(LL_L.MSG_DECK_EMPTY, "The deck has no cards yet.");
         setValue(LL_L.MSG_CARDS_ADDED, "%s cards added to %s.");
-        setValue(LL_L.MSG_SELECT_GLYPHS_AND_DECK, "Select the characters and the deck to add them to.");
+        setValue(LL_L.MSG_SELECT_GLYPHS_FOR_DECK, "Select the characters to add to a deck.");
         setValue(LL_L.MSG_NO_GRAMMAR, "No grammar points yet. Add one with New grammar point.");
         setValue(LL_L.MSG_EXAMPLES_HINT, "One example per line.");
         setValue(LL_L.MSG_LAST_DAYS, "Last %s days");
@@ -298,5 +305,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_RIGHT_OF, "%s of %s (%s partly)");
         setValue(LL_L.MSG_JUDGING_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model judges what you wrote.");
         setValue(LL_L.MSG_STEP_OF, "Step %s of %s");
+        setValue(LL_L.MSG_REVERSE_STARTS_REVIEWS, "WaniKani tracks only writing → reading. Reading → writing has an SRS level of its own; its first review is due in the next lesson.");
+        setValue(LL_L.MSG_CHOOSE_DECK, "Choose a deck or type the name of a new one.");
     }
 }

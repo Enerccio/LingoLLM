@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -42,29 +43,62 @@ public abstract class SrsServiceImpl<T extends SrsEntity, R extends SrsRepositor
     @Override
     @CommonTxReadOnly
     public List<T> findDue(Language language, Date by, int limit) throws Exception {
+        return findDue(language, by, limit, SrsDirection.FORWARD);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<T> findDue(Language language, Date by, int limit, SrsDirection direction) throws Exception {
         if (language == null || language.getId() == null) {
             return List.of();
         }
-        return getRepository().findDue(currentUser, language, by, limit);
+        return getRepository().findDue(currentUser, language, by, limit, direction);
     }
 
     @Override
     @CommonTx
     public T review(Language language, T item, boolean correct) throws Exception {
+        return review(language, item, correct, SrsDirection.FORWARD);
+    }
+
+    @Override
+    @CommonTx
+    public T review(Language language, T item, boolean correct, SrsDirection direction) throws Exception {
+        T target = target(language, item);
+        Instant now = now();
+        SrsLevel current = target.getSrsLevel(direction);
+        SrsLevel level = correct ? current.next() : current.afterMiss();
+        Duration interval = level.getInterval();
+        target.setSrsLevel(direction, level);
+        target.setLastReviewed(direction, Date.from(now));
+        target.setNextReview(direction, interval == null ? null : Date.from(now.plus(interval)));
+        return save(target);
+    }
+
+    @Override
+    @CommonTx
+    public T startReviews(Language language, T item, SrsDirection direction) throws Exception {
+        if (direction == SrsDirection.REVERSE && !item.isReversible()) {
+            return item;
+        }
+        T target = target(language, item);
+        if (target.getSrsLevel(direction) != SrsLevel.NONE || target.getNextReview(direction) != null) {
+            return target;
+        }
+        target.setNextReview(direction, Date.from(now()));
+        return save(target);
+    }
+
+    /** The stored item loaded again, or the default one in the profile. */
+    private T target(Language language, T item) throws Exception {
         T target = item.getId() != null ? find(item.getId()) : item;
         if (target == null) {
-            throw new IllegalArgumentException("The item to review no longer exists");
+            throw new IllegalArgumentException("The item no longer exists");
         }
         if (target.getLanguage() == null) {
             target.setLanguage(language);
         }
-        Instant now = now();
-        SrsLevel level = correct ? target.getSrsLevel().next() : target.getSrsLevel().afterMiss();
-        Duration interval = level.getInterval();
-        target.setSrsLevel(level);
-        target.setLastReviewed(Date.from(now));
-        target.setNextReview(interval == null ? null : Date.from(now.plus(interval)));
-        return save(target);
+        return target;
     }
 
     private Instant now() {

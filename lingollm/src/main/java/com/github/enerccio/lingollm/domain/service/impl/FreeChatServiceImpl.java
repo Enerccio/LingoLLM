@@ -192,7 +192,8 @@ public class FreeChatServiceImpl extends LanguageBoundServiceImpl<FreeChat, Free
         variables.put("topic", StringUtils.trimToEmpty(topic));
         variables.put("knownWords", String.join(", ", items.knownWords().stream().map(Word::getName).toList()));
         variables.put("practiseItems", items.reviews().stream()
-                .map(item -> LessonItemRef.of(item, LessonItemRef.Role.REVIEW).describe()).toList());
+                .map(review -> LessonItemRef.of(review.item(), LessonItemRef.Role.REVIEW, review.direction()).describe())
+                .toList());
         return templateService.processTemplate(template, "freeChatPrompt", new PromptData(variables));
     }
 

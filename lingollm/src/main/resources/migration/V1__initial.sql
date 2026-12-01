@@ -670,6 +670,9 @@ create table glyphs
     srsLevel        varchar(16),
     nextReview      timestamp,
     lastReviewed    timestamp,
+    reverseSrsLevel     varchar(16),
+    reverseNextReview   timestamp,
+    reverseLastReviewed timestamp,
     userId          bigint
 );
 
@@ -681,6 +684,7 @@ INSERT INTO glyphs_SEQ (next_val) VALUES (1);
 
 create index ix_glyphs_language on glyphs (userId, language_id, script, is_deleted, name);
 create index ix_glyphs_review on glyphs (userId, language_id, is_deleted, nextReview);
+create index ix_glyphs_reverse_review on glyphs (userId, language_id, is_deleted, reverseNextReview);
 
 create table words
 (
@@ -700,6 +704,9 @@ create table words
     srsLevel        varchar(16),
     nextReview      timestamp,
     lastReviewed    timestamp,
+    reverseSrsLevel     varchar(16),
+    reverseNextReview   timestamp,
+    reverseLastReviewed timestamp,
     userId          bigint
 );
 
@@ -711,6 +718,7 @@ INSERT INTO words_SEQ (next_val) VALUES (1);
 
 create index ix_words_language on words (userId, language_id, is_deleted, name);
 create index ix_words_review on words (userId, language_id, is_deleted, nextReview);
+create index ix_words_reverse_review on words (userId, language_id, is_deleted, reverseNextReview);
 
 create table decks
 (
@@ -751,7 +759,8 @@ create table deck_cards
     parentDeck_id   bigint,
     type            varchar(16),
     script          varchar(16),
-    name            varchar(64),
+    direction       varchar(16),
+    name            varchar(255),
     reading         varchar(64),
     ordinal         integer,
     userId          bigint

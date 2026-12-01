@@ -60,6 +60,7 @@ public class GlyphDialog extends Dialog {
     private TextArea meaningsField;
     private TextArea wordsField;
     private ComboBox<SrsLevel> srsCombo;
+    private ComboBox<SrsLevel> reverseSrsCombo;
 
     /**
      * @param glyph    the glyph as the learner has it (stored or the default)
@@ -117,6 +118,9 @@ public class GlyphDialog extends Dialog {
         srsCombo.setItemLabelGenerator(level -> loc.getValue(level.getLabel()));
         srsCombo.setValue(glyph.getSrsLevel());
         form.addFormItem(srsCombo, loc.getValue(LL_L.LABEL_SRS_LEVEL));
+        reverseSrsCombo = srsCombo(loc);
+        reverseSrsCombo.setValue(glyph.getReverseSrsLevel());
+        form.addFormItem(reverseSrsCombo, loc.getValue(LL_L.LABEL_REVERSE_SRS_LEVEL));
         add(form);
 
         Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
@@ -126,6 +130,15 @@ public class GlyphDialog extends Dialog {
         resetButton.setVisible(glyph.isStored());
         Button cancelButton = new Button(loc.getValue(L.LABEL_CANCEL), event -> close());
         getFooter().add(resetButton, cancelButton, saveButton);
+    }
+
+    /** A combo box of the SRS levels (the dialogs of words and glyphs). */
+    static ComboBox<SrsLevel> srsCombo(Localization loc) {
+        ComboBox<SrsLevel> combo = new ComboBox<>();
+        combo.setWidthFull();
+        combo.setItems(SrsLevel.values());
+        combo.setItemLabelGenerator(level -> loc.getValue(level.getLabel()));
+        return combo;
     }
 
     private static TextField listField(List<String> values, String hint) {
@@ -165,6 +178,7 @@ public class GlyphDialog extends Dialog {
                 KanjiGlyph.setWords(target, split(wordsField.getValue()));
             }
             target.setSrsLevel(srsCombo.getValue());
+            target.setReverseSrsLevel(reverseSrsCombo.getValue());
             glyphService.save(target);
             close();
             onChange.changed();

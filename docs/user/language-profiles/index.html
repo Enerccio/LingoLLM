@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849397642593">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849442581485">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849397642593" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849442581485" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -272,7 +272,10 @@ apprentice level one stage, guru and above two, as WaniKani does), and its next 
 hours at Apprentice 1 up to 4 months at Enlightened). A new item starts at Apprentice 1 either way. The lesson window
 then shows the score, <strong>Right</strong> or <strong>Wrong</strong> with the level before and after for every item, and the feedback. If
 the judging fails, <strong>Judge the answers</strong> tries again. Levels you set by hand, by <strong>Mass change</strong> or by WaniKani are
-not scheduled: such an item comes up for review only after a lesson has reviewed it. Once today&#x27;s lesson is finished,
+not scheduled: such an item comes up for review only after a lesson has reviewed it. Words and characters are
+reviewed both ways on their own: <em>writing → reading</em> (the level WaniKani has) and <em>reading → writing</em> (the question
+gives the reading and meaning, you pick or write how it is written); each way has its own SRS level and next review,
+and the lesson shows <em>Reading → writing</em> next to such an item. Once today&#x27;s lesson is finished,
 <strong>Extra lesson</strong> writes another one. A finished lesson can be practised again: <strong>Repeat the exercises</strong> gives you
 the same exercises once more (judged and scored, the window then shows the score of the newest attempt), <strong>New
 exercises</strong> has the model write new exercises for the same items, with the same explanation, as a lesson of the kind
@@ -307,7 +310,8 @@ their lessons.</p>
 <p><strong>Grammar</strong> - the grammar points you study, easiest level first. <strong>New grammar point</strong> asks for the pattern (for
 example <em>〜ている</em> or <em>Konjunktiv II</em>), its reading if the writing doesn&#x27;t show it, the meaning, the CEFR level, your
 SRS level, an explanation and examples (one per line). A profile can&#x27;t have the same pattern twice. Click a grammar
-point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.</p>
+point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
+grammar points and click <strong>Add to deck</strong> to put them on a deck.</p>
 </li>
 <li>
 <p><strong>Statistics</strong> - what you did in the profile, for the last 7, 30, 90 or 365 days (<strong>Period</strong>): the days you were
@@ -321,9 +325,10 @@ hiragana, katakana and kanji) and grammar.</p>
 <li>
 <p><strong>Words</strong> - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
 of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
-<strong>SRS level</strong> and when it is next reviewed. Click a column header to sort by it. The filter finds a word by its
+<strong>SRS level</strong> and when it is next reviewed, then the same for <em>reading → writing</em>. Click a column header to sort by it. The filter finds a word by its
 writing, reading or a meaning; the level box shows one CEFR level; <strong>Only words I study</strong> hides the words you have
-not started. Click a word to change its meanings, level and SRS level (LingoLLM stores only the words you changed;
+not started (either way). Tick words and click <strong>Add to deck</strong> to put them on a deck (see <strong>Decks</strong>). Click a word to
+change its meanings, level and both SRS levels (LingoLLM stores only the words you changed;
 <strong>Reset to default</strong> brings back the original). <strong>New word</strong> adds a word of your own: its writing, its reading
 (empty when the writing says it), meanings, level and SRS level; a word the profile has already, written and read
 the same, is refused. <strong>Delete</strong> moves a word of your own to the trash.</p>
@@ -331,11 +336,16 @@ the same, is refused. <strong>Delete</strong> moves a word of your own to the tr
 <li>
 <p><strong>Decks</strong> - your own sets of cards to practise together. <strong>New deck</strong> asks for a name and opens the deck; click a deck
 in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
-reading, meanings and your SRS level as they are now. <strong>Add words</strong> and <strong>Add characters</strong> open a list of everything
-the language has (for Japanese the JLPT words with the words WaniKani brought, and the kana and Jōyō kanji) without
-what the deck has already: filter it, tick what you want and click <strong>Add selected</strong>. The cross on a card removes it
-from the deck. A deck never has the same word or character twice; the words and characters themselves don&#x27;t change
-when you add or remove them. Characters can also be added from the <strong>Writing</strong> tab.</p>
+way they are practised, the reading, meanings and your SRS level of that way as they are now. <strong>Add words</strong>,
+<strong>Add characters</strong> and <strong>Add grammar</strong> open a list of everything the language has (for Japanese the JLPT words with
+the words WaniKani brought, the kana and Jōyō kanji, and your grammar points) without what the deck has already:
+filter it, tick what you want, choose the <strong>Direction</strong> for words and characters and click <strong>Add selected</strong>. The
+direction is <em>Writing → reading</em> (what WaniKani tracks), <em>Reading → writing</em>, or <em>Both ways, tracked separately</em>:
+two cards, each with its own SRS level. <em>Reading → writing</em> is never taken from WaniKani: adding such a card starts
+it, and the item is due for its first reverse review in the next lesson. Grammar points are practised one way. The
+cross on a card removes it from the deck. A deck never has the same card twice. The tabs <strong>Words</strong>, <strong>Grammar</strong> and
+<strong>Writing</strong> add to a deck too: <strong>Add to deck</strong> asks for the deck (or the name of a new one, typed into the box) and
+the direction.</p>
 </li>
 <li>
 <p><strong>Writing</strong> (Japanese profiles) - the characters of the language, in three tabs: <strong>Hiragana</strong> and <strong>Katakana</strong> (the 71
@@ -346,8 +356,9 @@ in its own colour); hover a card to see all of it. The cards fill the width of t
 <strong>Show more</strong> at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
 To give many characters the same level at once, click <strong>Mass change</strong>: every card gets a check box (a click on a card
 ticks it), <strong>Select all</strong> / <strong>Select none</strong> select the cards shown so far, and <strong>Set SRS level</strong> gives the selected
-ones the level you chose, or choose a deck and click <strong>Add to deck</strong>. Click <strong>Mass change</strong> again to leave it.</p>
-<p>Click a card to change the reading, the level and, for a kanji, its readings, meanings and the words you know with it; <strong>Reset to default</strong> brings back the original data. LingoLLM stores only the characters you
+ones the level you chose, and <strong>Add to deck</strong> puts them on a deck (see <strong>Decks</strong>). Click <strong>Mass change</strong> again to leave
+it.</p>
+<p>Click a card to change the reading, both SRS levels (<em>writing → reading</em> and <em>reading → writing</em>) and, for a kanji, its readings, meanings and the words you know with it; <strong>Reset to default</strong> brings back the original data. LingoLLM stores only the characters you
 changed.</p>
 <p>The <strong>Kanji</strong> tab also has the settings of the profile:</p>
 <ul>

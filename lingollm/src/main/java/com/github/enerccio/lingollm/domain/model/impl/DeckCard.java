@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
@@ -17,10 +18,11 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 
 /**
- * One card of a {@link Deck}: a <em>loose</em> link to a {@link Word} (by its name and reading) or a {@link Glyph} (by
- * its script and name), not a foreign key. The word or glyph is usually the default of the language and not stored,
- * and it keeps its card when the learner changes or resets it. The cards of a deck follow their
- * {@link #getOrdinal() ordinal}.
+ * One card of a {@link Deck}: a <em>loose</em> link to a {@link Word} (by its name and reading), a {@link Glyph} (by
+ * its script and name) or a {@link Grammar} point (by its pattern), not a foreign key. The word or glyph is usually the
+ * default of the language and not stored, and it keeps its card when the learner changes or resets it. A word or a
+ * glyph is on a card one {@link #getDirection() way}; a deck may have both cards of it, each practised and tracked on
+ * its own ({@code SrsEntity.getSrsLevel(SrsDirection)}). The cards of a deck follow their {@link #getOrdinal() ordinal}.
  */
 @Entity
 @Table(name = "deck_cards")
@@ -40,8 +42,13 @@ public class DeckCard extends LanguageBoundEntity {
     @Column(length = 16)
     private GlyphScript script;
 
-    /** The name of the word or glyph. */
-    @Column(length = 64)
+    /** Which way the word or glyph is practised; {@code null} is {@link SrsDirection#FORWARD} (and grammar). */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private SrsDirection direction;
+
+    /** The name of the word or glyph, the pattern of a grammar point. */
+    @Column(length = 255)
     private String name;
 
     /** The reading of a word, {@code null} for a glyph. */
@@ -50,35 +57,69 @@ public class DeckCard extends LanguageBoundEntity {
 
     private Integer ordinal;
 
-    /** A card of the word (not saved). */
+    /** A card of the word, {@link SrsDirection#FORWARD} (not saved). */
     public static DeckCard of(Word word) {
+        return of(word, SrsDirection.FORWARD);
+    }
+
+    /** A card of the word practised the given way (not saved). */
+    public static DeckCard of(Word word, SrsDirection direction) {
         DeckCard card = new DeckCard();
         card.setType(DeckCardType.WORD);
         card.setName(word.getName());
         card.setReading(word.getReading());
+        card.setDirection(direction);
         return card;
     }
 
-    /** A card of the glyph (not saved). */
+    /** A card of the glyph, {@link SrsDirection#FORWARD} (not saved). */
     public static DeckCard of(Glyph glyph) {
+        return of(glyph, SrsDirection.FORWARD);
+    }
+
+    /** A card of the glyph practised the given way (not saved). */
+    public static DeckCard of(Glyph glyph, SrsDirection direction) {
         DeckCard card = new DeckCard();
         card.setType(DeckCardType.GLYPH);
         card.setScript(glyph.getScript());
         card.setName(glyph.getName());
+        card.setDirection(direction);
         return card;
     }
 
-    /** What the card links to; two cards of a deck never have the same. */
-    public String getKey() {
-        return type == DeckCardType.GLYPH ? "G\u0000" + script + "\u0000" + name : "W\u0000" + Word.key(name, reading);
+    /** A card of the grammar point (not saved). */
+    public static DeckCard of(Grammar grammar) {
+        DeckCard card = new DeckCard();
+        card.setType(DeckCardType.GRAMMAR);
+        card.setName(grammar.getName());
+        return card;
     }
 
-    /** The key of the card of the glyph. */
+    /**
+     * What the card links to and which way; two cards of a deck never have the same. A forward card has the key it had
+     * before cards had directions.
+     */
+    public String getKey() {
+        String way = getDirection() == SrsDirection.REVERSE ? "\u0000R" : "";
+        return switch (type) {
+            case GLYPH -> "G\u0000" + script + "\u0000" + name + way;
+            case GRAMMAR -> "P\u0000" + name;
+            case WORD -> "W\u0000" + Word.key(name, reading) + way;
+        };
+    }
+
+    /** What the card links to, whichever way: the key of the forward card of its item. */
+    public String getItemKey() {
+        String key = getKey();
+        return getDirection() == SrsDirection.REVERSE ? key.substring(0, key.length() - 2) : key;
+    }
+
+    /** The key of the forward card of the glyph. */
     public static String key(Glyph glyph) {
         return of(glyph).getKey();
     }
 
-    /** The key of the card of the word. */
+    /** The key of the forward card of the word. */
     public static String key(Word word) {
         return of(word).getKey();
     }
@@ -105,6 +146,15 @@ public class DeckCard extends LanguageBoundEntity {
 
     public void setScript(GlyphScript script) {
         this.script = script;
+    }
+
+    /** Which way the card is practised, {@link SrsDirection#FORWARD} for a grammar point. */
+    public SrsDirection getDirection() {
+        return direction == null || type == DeckCardType.GRAMMAR ? SrsDirection.FORWARD : direction;
+    }
+
+    public void setDirection(SrsDirection direction) {
+        this.direction = direction;
     }
 
     public String getName() {

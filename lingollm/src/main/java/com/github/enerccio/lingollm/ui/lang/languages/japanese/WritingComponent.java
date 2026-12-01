@@ -5,10 +5,9 @@ import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
-import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
-import com.github.enerccio.lingollm.domain.service.DeckCardService;
-import com.github.enerccio.lingollm.domain.service.DeckService;
+import com.github.enerccio.lingollm.ui.dialogs.AddToDeckDialog;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
@@ -81,12 +80,6 @@ public class WritingComponent implements LanguageUIComponent {
 
     @Autowired
     private WaniKaniService waniKaniService;
-
-    @Autowired
-    private DeckService deckService;
-
-    @Autowired
-    private DeckCardService deckCardService;
 
     @Autowired
     private Configuration configuration;
@@ -333,7 +326,6 @@ public class WritingComponent implements LanguageUIComponent {
         private final HorizontalLayout massBar = new HorizontalLayout();
         private final Span selectedCount = new Span();
         private final ComboBox<SrsLevel> levelCombo = new ComboBox<>();
-        private final ComboBox<Deck> deckCombo = new ComboBox<>();
         private final List<GlyphCard> shownCards = new ArrayList<>();
         private List<Glyph> filtered = List.of();
         private int shown;
@@ -388,11 +380,9 @@ public class WritingComponent implements LanguageUIComponent {
             levelCombo.setAriaLabel(loc.getValue(LL_L.LABEL_SRS_LEVEL));
             Button applyButton = new Button(loc.getValue(LL_L.LABEL_SET_SRS_LEVEL), event -> applyLevel());
             applyButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-            deckCombo.setItemLabelGenerator(Deck::getName);
-            deckCombo.setPlaceholder(loc.getValue(LL_L.ENUM_DOMAIN_DECK));
-            deckCombo.setAriaLabel(loc.getValue(LL_L.ENUM_DOMAIN_DECK));
-            Button deckButton = new Button(loc.getValue(LL_L.LABEL_ADD_TO_DECK), event -> addToDeck());
-            massBar.add(selectedCount, allButton, noneButton, levelCombo, applyButton, deckCombo, deckButton);
+            Button deckButton = new Button(loc.getValue(LL_L.LABEL_ADD_TO_DECK), Solid.LAYER_GROUP.create(),
+                    event -> addToDeck());
+            massBar.add(selectedCount, allButton, noneButton, levelCombo, applyButton, deckButton);
             massBar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
             massBar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
             massBar.setVisible(false);
@@ -403,9 +393,6 @@ public class WritingComponent implements LanguageUIComponent {
             this.selectionMode = selectionMode;
             massChangeButton.setThemeName(selectionMode ? ButtonVariant.LUMO_PRIMARY.getVariantName() : null);
             massBar.setVisible(selectionMode);
-            if (selectionMode) {
-                updateDecks();
-            }
             shownCards.forEach(card -> card.setSelectionMode(selectionMode));
             updateSelectedCount();
         }
@@ -435,34 +422,21 @@ public class WritingComponent implements LanguageUIComponent {
             }
         }
 
-        /** The decks of the profile in the combo box (they are made in the Decks tab). */
-        private void updateDecks() {
-            try {
-                Deck chosen = deckCombo.getValue();
-                List<Deck> decks = owner.getLanguage() == null || owner.getLanguage().getId() == null ? List.of()
-                        : deckService.findAllForUser(owner.getLanguage());
-                deckCombo.setItems(decks);
-                deckCombo.setValue(chosen == null ? null
-                        : decks.stream().filter(deck -> deck.getId().equals(chosen.getId())).findFirst().orElse(null));
-            } catch (Exception e) {
-                UIUtils.internalServerError(loc, e);
-            }
-        }
-
-        /** Adds the selected glyphs to the chosen deck (the ones it has already are left out). */
+        /** Opens the {@link AddToDeckDialog} with the selected glyphs. */
         void addToDeck() {
-            List<Glyph> glyphs = selected().stream().map(GlyphCard::getGlyph).toList();
-            Deck deck = deckCombo.getValue();
-            if (glyphs.isEmpty() || deck == null) {
-                Notification.warning(loc.getValue(LL_L.MSG_SELECT_GLYPHS_AND_DECK));
+            AddToDeckDialog dialog = deckDialog();
+            if (dialog == null) {
+                Notification.warning(loc.getValue(LL_L.MSG_SELECT_GLYPHS_FOR_DECK));
                 return;
             }
-            try {
-                int added = deckCardService.addToDeck(deck, glyphs.stream().map(DeckCard::of).toList());
-                Notification.success(String.format(loc.getValue(LL_L.MSG_CARDS_ADDED), added, deck.getName()));
-            } catch (Exception e) {
-                UIUtils.internalServerError(loc, e);
-            }
+            dialog.create();
+            dialog.open();
+        }
+
+        /** The dialog that adds the selected glyphs to a deck, {@code null} when none is selected. */
+        AddToDeckDialog deckDialog() {
+            List<Glyph> glyphs = selected().stream().map(GlyphCard::getGlyph).toList();
+            return glyphs.isEmpty() ? null : new AddToDeckDialog(owner.getLanguage(), glyphs, WritingComponent.this::glyphChanged);
         }
 
         /** Shows the first page of the list as the filter has it; a selection is dropped. */
@@ -506,14 +480,19 @@ public class WritingComponent implements LanguageUIComponent {
         return lists.stream().map(list -> list.cards).toList();
     }
 
-    /** Only for the tests: selects the cards of a script and adds them to the deck. */
+    /** Only for the tests: selects the cards of a script and adds them to the deck forward. */
     void addToDeck(int list, java.util.function.Predicate<GlyphCard> select, Deck deck) {
+        addToDeck(list, select, deck, List.of(SrsDirection.FORWARD));
+    }
+
+    /** Only for the tests: selects the cards of a script and adds them to the deck the given ways. */
+    void addToDeck(int list, java.util.function.Predicate<GlyphCard> select, Deck deck, List<SrsDirection> directions) {
         GlyphList glyphs = lists.get(list);
         glyphs.setSelectionMode(true);
         glyphs.shownCards.forEach(card -> card.setSelected(select.test(card)));
-        glyphs.deckCombo.setValue(glyphs.deckCombo.getListDataView().getItems()
-                .filter(d -> d.getId().equals(deck.getId())).findFirst().orElseThrow());
-        glyphs.addToDeck();
+        AddToDeckDialog dialog = glyphs.deckDialog();
+        dialog.create();
+        dialog.addTo(deck, null, directions);
     }
 
     /** Only for the tests: selects the cards of a script, as the mass change does. */

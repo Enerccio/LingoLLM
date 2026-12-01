@@ -7,6 +7,7 @@ import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.lingollm.ui.components.SrsBadge;
+import com.github.enerccio.lingollm.ui.dialogs.AddToDeckDialog;
 import com.github.enerccio.lingollm.ui.dialogs.GrammarDialog;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.loc.L;
@@ -31,11 +32,12 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * The tab Grammar of a language profile: the grammar points of the learner ({@link Grammar}) in a grid, easiest level
  * first, with a filter (pattern, reading, meaning) and **New grammar point**; a click on a row opens the
- * {@link GrammarDialog}.
+ * {@link GrammarDialog}. The checked rows go to a deck with **Add to deck**.
  */
 @Configurable
 public class GrammarComponent implements LanguageUIComponent {
@@ -55,6 +57,7 @@ public class GrammarComponent implements LanguageUIComponent {
 
     private final TextField filterField = new TextField();
     private final Button newButton = new Button();
+    private final Button deckButton = new Button();
     private final Span emptyText = new Span();
     private Grid<Grammar> grid;
     private ListDataProvider<Grammar> provider;
@@ -83,7 +86,11 @@ public class GrammarComponent implements LanguageUIComponent {
         newButton.setIcon(Solid.PLUS.create());
         newButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         newButton.addClickListener(event -> open(null));
-        HorizontalLayout toolbar = new HorizontalLayout(filterField, newButton);
+        deckButton.setText(loc.getValue(LL_L.LABEL_ADD_TO_DECK));
+        deckButton.setIcon(Solid.LAYER_GROUP.create());
+        deckButton.setEnabled(false);
+        deckButton.addClickListener(event -> addToDeck());
+        HorizontalLayout toolbar = new HorizontalLayout(filterField, newButton, deckButton);
         toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
 
@@ -91,6 +98,8 @@ public class GrammarComponent implements LanguageUIComponent {
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
+        grid.setSelectionMode(Grid.SelectionMode.MULTI);
+        grid.addSelectionListener(event -> deckButton.setEnabled(!event.getAllSelectedItems().isEmpty()));
         grid.addColumn(new ComponentRenderer<>(grammar -> {
             Span pattern = new Span(grammar.getName());
             pattern.addClassName(LingoLLMCssStyles.DECK_CARD_TEXT);
@@ -120,6 +129,28 @@ public class GrammarComponent implements LanguageUIComponent {
         GrammarDialog dialog = new GrammarDialog(grammar, language(), this::refresh);
         dialog.create();
         dialog.open();
+    }
+
+    /** Opens the {@link AddToDeckDialog} with the selected rows, in the order of the grid. */
+    void addToDeck() {
+        AddToDeckDialog dialog = deckDialog();
+        if (dialog != null) {
+            dialog.create();
+            dialog.open();
+        }
+    }
+
+    /** The dialog that adds the selected rows to a deck, {@code null} when nothing is selected. */
+    AddToDeckDialog deckDialog() {
+        Set<Grammar> selected = grid.getSelectedItems();
+        if (selected.isEmpty()) {
+            return null;
+        }
+        List<Grammar> items = provider.getItems().stream().filter(selected::contains).toList();
+        return new AddToDeckDialog(language(), items, () -> {
+            grid.deselectAll();
+            refresh();
+        });
     }
 
     private void applyFilter() {
@@ -172,5 +203,10 @@ public class GrammarComponent implements LanguageUIComponent {
     /** Only for the tests: sets the filter. */
     void filter(String text) {
         filterField.setValue(text);
+    }
+
+    /** Only for the tests: checks the shown rows that match. */
+    void select(java.util.function.Predicate<Grammar> rows) {
+        shown().stream().filter(rows).forEach(grid::select);
     }
 }

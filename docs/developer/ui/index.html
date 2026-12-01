@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849397642593">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849442581485">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849397642593" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849442581485" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849397642593" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849442581485" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -200,8 +200,8 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `StepProgressDialog`. |
-| `ui.components` | `MessageImages`, `LanguageStringComponent`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StepProgressDialog`. |
+| `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -235,11 +235,11 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>AddToDeckDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
-<td><code translate="no" v-pre>MessageImages</code>, <code translate="no" v-pre>LanguageStringComponent</code>.</td>
+<td><code translate="no" v-pre>MessageImages</code>, <code translate="no" v-pre>LanguageStringComponent</code>, <code translate="no" v-pre>SrsBadge</code>, <code translate="no" v-pre>DirectionGroup</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.widgets</code></td>
@@ -489,8 +489,7 @@ field only says that one is stored). <strong>Synchronize with WaniKani</strong> 
 in <code translate="no" v-pre>InRequestScope</code> and shows the result through <code translate="no" v-pre>ui.access</code>. Meanwhile the modal <code translate="no" v-pre>StepProgressDialog</code> (no button, closed
 when the synchronization ends) shows the step that runs: the <code translate="no" v-pre>SyncProgress</code> callback of the service reports each
 <code translate="no" v-pre>SyncStep</code> with the objects read so far, and every report is shown through <code translate="no" v-pre>ui.access</code>.</p>
-<p>The mass bar also has a deck (<code translate="no" v-pre>ComboBox&lt;Deck&gt;</code>, loaded when the selection mode is turned on) and <strong>Add to deck</strong>:
-<code translate="no" v-pre>DeckCardService.addToDeck</code> with a <code translate="no" v-pre>DeckCard.of(glyph)</code> per selected card.</p>
+<p>The mass bar also has <strong>Add to deck</strong>: the <code translate="no" v-pre>AddToDeckDialog</code> with the selected glyphs.</p>
 <h3 id="the-tests-tab">The Tests tab</h3>
 <p><code translate="no" v-pre>TestsComponent</code> lists <code translate="no" v-pre>TestHistoryService.findAttempts(language)</code>: every <code translate="no" v-pre>TestResult</code> of the profile at a test that is
 not deleted, newest first (<code translate="no" v-pre>TestResultService.findAll</code>), as a <code translate="no" v-pre>TestAttempt</code> with its <code translate="no" v-pre>Test</code>, the number of questions and
@@ -508,17 +507,19 @@ points of the profile (<code translate="no" v-pre>GrammarComponent.ORDER</code>:
 none. A click on a row, or the button, opens <code translate="no" v-pre>GrammarDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>): pattern (required, unique in the
 profile through <code translate="no" v-pre>GrammarService.isDuplicate</code>; the field shows the error), reading, meaning, CEFR level, SRS level,
 explanation and examples (a <code translate="no" v-pre>TextArea</code>, one per line). Saving loads an existing grammar point again first; <strong>Delete</strong>
-asks and deletes softly. <code translate="no" v-pre>refresh()</code> loads the list again (profile changed, tab entered, dialog saved).</p>
+asks and deletes softly. <code translate="no" v-pre>refresh()</code> loads the list again (profile changed, tab entered, dialog saved). The grid is
+multi-select: <strong>Add to deck</strong> (enabled while rows are checked) opens the <code translate="no" v-pre>AddToDeckDialog</code> with them.</p>
 <h3 id="the-words-tab">The Words tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>WordsComponent</code> for every language, after the Grammar tab. Its rows are
 <code translate="no" v-pre>DeckItems.words(owner)</code> (the defaults of <code translate="no" v-pre>getDefaultWords()</code> with the stored words in their place, then the stored
 words the defaults lack, e.g. from WaniKani), sorted by <code translate="no" v-pre>WordsComponent.ORDER</code> (CEFR level, unknown last, then writing
-and reading) in a <code translate="no" v-pre>Grid&lt;Word&gt;</code> on a <code translate="no" v-pre>ListDataProvider</code>: word, reading, meanings, level, <code translate="no" v-pre>SrsBadge</code>, next review; the
-word, level, SRS and next review columns sort. Filters: text (writing, reading, any meaning), a CEFR <code translate="no" v-pre>ComboBox</code> and
-<strong>Only words I study</strong> (SRS level not <code translate="no" v-pre>NONE</code>). A click, or <strong>New word</strong>, opens <code translate="no" v-pre>WordDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) with
+and reading) in a multi-select <code translate="no" v-pre>Grid&lt;Word&gt;</code> on a <code translate="no" v-pre>ListDataProvider</code>: word, reading, meanings, level, <code translate="no" v-pre>SrsBadge</code>, next
+review, then the reverse level and next review; the word, level, SRS and next review columns sort. Filters: text
+(writing, reading, any meaning), a CEFR <code translate="no" v-pre>ComboBox</code> and <strong>Only words I study</strong> (either SRS level not <code translate="no" v-pre>NONE</code>). <strong>Add to
+deck</strong> (enabled while rows are checked) opens the <code translate="no" v-pre>AddToDeckDialog</code> with them. A click, or <strong>New word</strong>, opens <code translate="no" v-pre>WordDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its <code translate="no" v-pre>getKey()</code>), required and
 checked against the defaults and the stored words (<code translate="no" v-pre>ERROR_WORD_EXISTS</code>) for a new one; meanings (comma list, as in
-<code translate="no" v-pre>GlyphDialog.split</code>), CEFR level and SRS level. Saving loads a stored word again first and stores a default.
+<code translate="no" v-pre>GlyphDialog.split</code>), CEFR level and both SRS levels (<code translate="no" v-pre>GlyphDialog.srsCombo</code>; the glyph dialog has both too). Saving loads a stored word again first and stores a default.
 <strong>Reset to default</strong> (<code translate="no" v-pre>WordService.reset</code>, hard delete) is offered for a stored word that has a default,
 <strong>Delete</strong> (soft, asks first) for a word of the learner&#x27;s own.</p>
 <h3 id="the-lessons-tab">The Lessons tab</h3>
@@ -572,17 +573,23 @@ and day (a set in a session attribute), so switching profiles or reloading does 
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>DecksComponent</code> for every language. It has two views in one layout: the list
 of the decks of the profile (a <code translate="no" v-pre>Grid&lt;Deck&gt;</code> with the number of cards from <code translate="no" v-pre>DeckCardService.countByDeck</code>, rename and
 delete buttons whose clicks do not reach the row; a click on a row opens the deck), and an open deck (<strong>All decks</strong>,
-its name, <strong>Rename</strong>, <strong>Add words</strong> / <strong>Add characters</strong> when the language has words / glyph scripts, and a
-<code translate="no" v-pre>Grid&lt;DeckItem&gt;</code> of its cards with a remove button). <strong>New deck</strong> is the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code>, deleting asks
+its name, <strong>Rename</strong>, <strong>Add words</strong> / <strong>Add characters</strong> when the language has words / glyph scripts, <strong>Add grammar</strong>,
+and a <code translate="no" v-pre>Grid&lt;DeckItem&gt;</code> of its cards with their direction and a remove button). <strong>New deck</strong> is the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code>, deleting asks
 with <code translate="no" v-pre>ConfirmDialog</code> and deletes softly (the cards go with the deck); removing a card deletes it hard (it is only a link).
 <code translate="no" v-pre>refresh()</code> (profile changed, tab entered) shows the open deck again, or the list when the profile is another one.</p>
 <p><code translate="no" v-pre>DeckItems</code> gives the words and glyphs as the learner has them: the defaults of the language with the stored ones by
 key in their place and the stored ones without a default (WaniKani&#x27;s extra words) after them (<code translate="no" v-pre>words</code>, <code translate="no" v-pre>glyphs</code>; one
 <code translate="no" v-pre>findAllForUser</code> per kind, no paging: a few thousand rows), and <code translate="no" v-pre>resolve(owner, cards)</code> the items of the cards of a deck
-in their order (a card whose word or glyph is unknown shows what the card says). A <code translate="no" v-pre>DeckItem</code> is a <code translate="no" v-pre>Word</code> or a <code translate="no" v-pre>Glyph</code>
-with its card; <code translate="no" v-pre>newCard()</code> makes the card. <code translate="no" v-pre>DeckPickerDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) is the picker: a filter (text,
-reading, meanings) over a multi-select <code translate="no" v-pre>Grid</code> on a <code translate="no" v-pre>ListDataProvider</code>, whose rows load lazily; <strong>Add selected</strong> passes the
-picked items in list order. The open deck offers only what it does not have. The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
+in their order (a card whose item is unknown shows what the card says; <code translate="no" v-pre>grammar</code> gives the grammar points). A <code translate="no" v-pre>DeckItem</code>
+is a <code translate="no" v-pre>Word</code>, a <code translate="no" v-pre>Glyph</code> or a <code translate="no" v-pre>Grammar</code> with its card; <code translate="no" v-pre>direction()</code> is the way of the card, <code translate="no" v-pre>level()</code> the SRS level of
+that way, <code translate="no" v-pre>newCard(direction)</code> makes a card. <code translate="no" v-pre>DeckPickerDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) is the picker: a filter (text,
+reading, meanings) and, for words and glyphs, a <code translate="no" v-pre>DirectionGroup</code> (<code translate="no" v-pre>ui.components</code>: forward, reverse or both, with a
+hint that WaniKani tracks only forward) over a multi-select <code translate="no" v-pre>Grid</code> on a <code translate="no" v-pre>ListDataProvider</code>, whose rows load lazily;
+<strong>Add selected</strong> passes the picked items in list order and the directions to <code translate="no" v-pre>DeckCardService.addItems</code>. The open
+deck offers only what it does not have both ways.</p>
+<p><code translate="no" v-pre>AddToDeckDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) adds what the tabs Words, Grammar and Writing selected: a <code translate="no" v-pre>ComboBox&lt;Deck&gt;</code> of
+the decks of the profile that takes a custom value as the name of a new deck, and the <code translate="no" v-pre>DirectionGroup</code> when an item is
+reversible; <code translate="no" v-pre>addTo(deck, newName, directions)</code> makes the deck when needed and calls <code translate="no" v-pre>DeckCardService.addItems</code>. The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
 the SRS level is the <code translate="no" v-pre>SrsBadge</code> component (<code translate="no" v-pre>ui.components</code>, also used by <code translate="no" v-pre>GlyphCard</code>).</p>
 <h3 id="platform-widgets-and-dialogs">Platform widgets and dialogs</h3>
 <p>The lists, grids and dialogs that are not about learning come from the platform: <code translate="no" v-pre>BackendTableProviderBase</code> (lazy

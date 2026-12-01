@@ -2,12 +2,16 @@ package com.github.enerccio.lingollm.ui.workspace;
 
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
+import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
+import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -18,56 +22,81 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The words and glyphs a deck can hold, as the learner has them: the static data of the language
+ * The words, glyphs and grammar points a deck can hold, as the learner has them: the static data of the language
  * ({@link LanguageUIBase#getDefaultWords()}, {@link LanguageUIBase#getDefaultGlyphs}) with the stored ones in the place
- * of their defaults, and the stored ones the static data does not have (a word imported from WaniKani) after them.
+ * of their defaults, and the stored ones the static data does not have (a word imported from WaniKani) after them;
+ * grammar points are all stored.
  */
 @Configurable
 public class DeckItems {
 
     /**
-     * A word or a glyph (exactly one of them) and, for one on a deck, its card.
+     * A word, a glyph or a grammar point (exactly one of them) and, for one on a deck, its card.
      */
-    public record DeckItem(Word word, Glyph glyph, DeckCard card) {
+    public record DeckItem(Word word, Glyph glyph, Grammar grammar, DeckCard card) {
 
-        public DeckCardType type() {
-            return word != null ? DeckCardType.WORD : DeckCardType.GLYPH;
+        public DeckItem(Word word, Glyph glyph, DeckCard card) {
+            this(word, glyph, null, card);
         }
 
-        /** The script of a glyph, {@code null} for a word. */
+        public static DeckItem of(Grammar grammar) {
+            return new DeckItem(null, null, grammar, null);
+        }
+
+        /** The word, glyph or grammar point. */
+        public SrsEntity item() {
+            return word != null ? word : glyph != null ? glyph : grammar;
+        }
+
+        public DeckCardType type() {
+            return word != null ? DeckCardType.WORD : glyph != null ? DeckCardType.GLYPH : DeckCardType.GRAMMAR;
+        }
+
+        /** Which way the card is practised, {@link SrsDirection#FORWARD} for an item not on a deck. */
+        public SrsDirection direction() {
+            return card == null ? SrsDirection.FORWARD : card.getDirection();
+        }
+
+        /** The script of a glyph, {@code null} otherwise. */
         public GlyphScript script() {
             return glyph == null ? null : glyph.getScript();
         }
 
-        /** How the word or glyph is written. */
+        /** How the word or glyph is written, the pattern of a grammar point. */
         public String text() {
-            return word != null ? word.getName() : glyph.getName();
+            return word != null ? word.getName() : glyph != null ? glyph.getName() : grammar.getName();
         }
 
         public String reading() {
-            return word != null ? word.getReading() : glyph.getReading();
+            return word != null ? word.getReading() : glyph != null ? glyph.getReading() : grammar.getReading();
         }
 
         public List<String> meanings() {
+            if (grammar != null) {
+                return grammar.getMeaning() == null || grammar.getMeaning().isBlank() ? List.of()
+                        : List.of(grammar.getMeaning());
+            }
             return word != null ? word.getMeanings() : glyph.getMeanings();
         }
 
+        /** The SRS level the way of the card (forward for an item not on a deck). */
         public SrsLevel level() {
-            return word != null ? word.getSrsLevel() : glyph.getSrsLevel();
+            return item().getSrsLevel(direction());
         }
 
-        /** The key of the card of the word or glyph ({@link DeckCard#getKey()}). */
+        /** The key of the forward card of the item ({@link DeckCard#getKey()}). */
         public String key() {
-            return word != null ? DeckCard.key(word) : DeckCard.key(glyph);
+            return newCard(SrsDirection.FORWARD).getKey();
         }
 
-        /** A new card of the word or glyph (not saved). */
-        public DeckCard newCard() {
-            return word != null ? DeckCard.of(word) : DeckCard.of(glyph);
+        /** A new card of the item practised the given way (not saved; grammar is always forward). */
+        public DeckCard newCard(SrsDirection direction) {
+            return word != null ? DeckCard.of(word, direction)
+                    : glyph != null ? DeckCard.of(glyph, direction) : DeckCard.of(grammar);
         }
 
         DeckItem withCard(DeckCard card) {
-            return new DeckItem(word, glyph, card);
+            return new DeckItem(word, glyph, grammar, card);
         }
     }
 
@@ -76,6 +105,9 @@ public class DeckItems {
 
     @Autowired
     private GlyphService glyphService;
+
+    @Autowired
+    private GrammarService grammarService;
 
     /** The words of the language profile. */
     public List<DeckItem> words(LanguageUIBase owner) throws Exception {
@@ -111,8 +143,18 @@ public class DeckItems {
         return items;
     }
 
+    /** The grammar points of the language profile, as the Grammar tab orders them. */
+    public List<DeckItem> grammar(LanguageUIBase owner) throws Exception {
+        Language language = owner.getLanguage();
+        if (language == null || language.getId() == null) {
+            return List.of();
+        }
+        return grammarService.findAllForUser(language).stream().sorted(GrammarComponent.ORDER).map(DeckItem::of)
+                .toList();
+    }
+
     /**
-     * The words and glyphs of the cards, in the order of the cards. A card whose word or glyph the language does not
+     * The words, glyphs and grammar points of the cards, in the order of the cards. A card whose word or glyph the language does not
      * know (any more) shows what the card says.
      */
     public List<DeckItem> resolve(LanguageUIBase owner, List<DeckCard> cards) throws Exception {
@@ -123,15 +165,23 @@ public class DeckItems {
         if (cards.stream().anyMatch(card -> card.getType() == DeckCardType.GLYPH)) {
             glyphs(owner).forEach(item -> known.put(item.key(), item));
         }
+        if (cards.stream().anyMatch(card -> card.getType() == DeckCardType.GRAMMAR)) {
+            grammar(owner).forEach(item -> known.put(item.key(), item));
+        }
         List<DeckItem> items = new ArrayList<>(cards.size());
         for (DeckCard card : cards) {
-            DeckItem item = known.get(card.getKey());
+            DeckItem item = known.get(card.getItemKey());
             items.add(item != null ? item.withCard(card) : fromCard(card));
         }
         return items;
     }
 
     private static DeckItem fromCard(DeckCard card) {
+        if (card.getType() == DeckCardType.GRAMMAR) {
+            Grammar grammar = new Grammar();
+            grammar.setName(card.getName());
+            return new DeckItem(null, null, grammar, card);
+        }
         if (card.getType() == DeckCardType.GLYPH) {
             Glyph glyph = new Glyph();
             glyph.setScript(card.getScript());

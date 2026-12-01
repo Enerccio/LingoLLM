@@ -3,14 +3,18 @@ package com.github.enerccio.lingollm.ui.workspace;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
+import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
+import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
+import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
@@ -18,6 +22,8 @@ import com.github.enerccio.lingollm.ui.lang.languages.German;
 import com.github.enerccio.lingollm.ui.lang.languages.Japanese;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Joyo;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
+import com.github.enerccio.lingollm.ui.components.DirectionGroup;
+import com.github.enerccio.lingollm.ui.dialogs.AddToDeckDialog;
 import com.github.enerccio.lingollm.ui.workspace.DeckItems.DeckItem;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.UI;
@@ -31,7 +37,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The Decks tab: a new deck, words and glyphs added to it as the learner has them, a card removed, the deck deleted.
+ * The Decks tab: a new deck, words, glyphs and grammar added to it as the learner has them (words and glyphs one way or
+ * both), a card removed, the deck deleted; the tabs Words and Grammar add their checked rows to a deck.
  */
 class DecksComponentTest extends LingoLLMTestBase {
 
@@ -49,6 +56,9 @@ class DecksComponentTest extends LingoLLMTestBase {
 
     @Autowired
     private WordService wordService;
+
+    @Autowired
+    private GrammarService grammarService;
 
     private Language language;
     private Japanese japanese;
@@ -126,9 +136,9 @@ class DecksComponentTest extends LingoLLMTestBase {
                 .filter(item -> item.text().equals("会う") || item.text().equals("青")).toList();
         List<DeckItem> glyphs = deckItems.glyphs(japanese).stream()
                 .filter(item -> item.text().equals("あ") || item.text().equals("日")).toList();
-        decks.addItems(words);
-        decks.addItems(glyphs);
-        decks.addItems(words);
+        decks.addItems(words, DirectionGroup.FORWARD);
+        decks.addItems(glyphs, DirectionGroup.FORWARD);
+        decks.addItems(words, DirectionGroup.FORWARD);
 
         List<DeckItem> cards = items(decks.getCardGrid());
         assertThat(cards).extracting(DeckItem::text).containsExactly("会う", "青", "あ", "日");
@@ -158,5 +168,80 @@ class DecksComponentTest extends LingoLLMTestBase {
         decks.delete(deck);
         assertThat(decks.getDeckGrid()).isNull();
         assertThat(deckService.findAllForUser(language)).isEmpty();
+    }
+
+    @Test
+    void wordsGlyphsAndGrammarGoOnADeckOneWayOrBoth() throws Exception {
+        Grammar point = new Grammar();
+        point.setName("ている");
+        point.setMeaning("ongoing action");
+        point.setLanguage(language);
+        grammarService.save(point);
+
+        DecksComponent decks = new DecksComponent(japanese);
+        decks.create();
+        decks.createDeck("Recall");
+        DeckItems deckItems = decks.getDeckItems();
+        List<DeckItem> words = deckItems.words(japanese).stream().filter(item -> item.text().equals("会う")).toList();
+        List<DeckItem> glyphs = deckItems.glyphs(japanese).stream().filter(item -> item.text().equals("日")).toList();
+        decks.addItems(words, DirectionGroup.BOTH);
+        decks.addItems(glyphs, DirectionGroup.REVERSE);
+        decks.addItems(deckItems.grammar(japanese), DirectionGroup.BOTH);
+
+        List<DeckItem> cards = items(decks.getCardGrid());
+        assertThat(cards).extracting(DeckItem::text).containsExactly("会う", "会う", "日", "ている");
+        assertThat(cards).extracting(DeckItem::direction).containsExactly(SrsDirection.FORWARD,
+                SrsDirection.REVERSE, SrsDirection.REVERSE, SrsDirection.FORWARD);
+        assertThat(cards.getLast().type()).isEqualTo(DeckCardType.GRAMMAR);
+        assertThat(cards.getLast().meanings()).containsExactly("ongoing action");
+
+        // each card shows the level of its way
+        Word meet = wordService.findByNames(language, List.of("会う")).getFirst();
+        meet.setSrsLevel(SrsLevel.BURNED);
+        meet.setReverseSrsLevel(SrsLevel.APPRENTICE_2);
+        wordService.save(meet);
+        decks.refresh();
+        cards = items(decks.getCardGrid());
+        assertThat(cards.get(0).level()).isEqualTo(SrsLevel.BURNED);
+        assertThat(cards.get(1).level()).isEqualTo(SrsLevel.APPRENTICE_2);
+        assertThat(cards.get(2).level()).isEqualTo(SrsLevel.NONE);
+        assertThat(glyphService.findAllForUser(language, GlyphScript.KANJI)).extracting(Glyph::getName)
+                .as("the reverse card started the reviews of the glyph").containsExactly("日");
+    }
+
+    @Test
+    void theWordsAndGrammarTabsAddTheCheckedRowsToADeck() throws Exception {
+        Deck existing = new Deck();
+        existing.setName("Existing");
+        existing.setLanguage(language);
+        existing = deckService.save(existing);
+        Grammar point = new Grammar();
+        point.setName("ば");
+        point.setLanguage(language);
+        grammarService.save(point);
+
+        WordsComponent wordsTab = new WordsComponent(japanese);
+        wordsTab.create();
+        assertThat(wordsTab.deckDialog()).as("nothing checked").isNull();
+        wordsTab.select(word -> word.getName().equals("会う") || word.getName().equals("青"));
+        AddToDeckDialog dialog = wordsTab.deckDialog();
+        dialog.create();
+        assertThat(dialog.offeredDecks()).extracting(Deck::getName).containsExactly("Existing");
+        assertThat(dialog.isDirectionShown()).isTrue();
+        assertThat(dialog.addTo(null, " New one ", DirectionGroup.BOTH)).isEqualTo(4);
+        Deck made = deckService.findAllForUser(language).stream().filter(deck -> deck.getName().equals("New one"))
+                .findFirst().orElseThrow();
+        assertThat(deckCardService.findByDeck(made)).extracting(DeckCard::getDirection).containsExactly(
+                SrsDirection.FORWARD, SrsDirection.REVERSE, SrsDirection.FORWARD, SrsDirection.REVERSE);
+
+        GrammarComponent grammarTab = new GrammarComponent(japanese);
+        grammarTab.create();
+        grammarTab.select(grammar -> true);
+        AddToDeckDialog grammarDialog = grammarTab.deckDialog();
+        grammarDialog.create();
+        assertThat(grammarDialog.isDirectionShown()).isFalse();
+        assertThat(grammarDialog.addTo(existing, null, DirectionGroup.FORWARD)).isEqualTo(1);
+        assertThat(deckCardService.findByDeck(existing)).extracting(DeckCard::getType)
+                .containsExactly(DeckCardType.GRAMMAR);
     }
 }

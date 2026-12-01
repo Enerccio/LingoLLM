@@ -59,6 +59,7 @@ public class WordDialog extends Dialog {
     private TextArea meaningsField;
     private ComboBox<CEFR> levelCombo;
     private ComboBox<SrsLevel> srsCombo;
+    private ComboBox<SrsLevel> reverseSrsCombo;
 
     /**
      * @param word        the word as the learner has it (stored or the default), null for a new one
@@ -112,16 +113,20 @@ public class WordDialog extends Dialog {
         srsCombo.setItems(SrsLevel.values());
         srsCombo.setItemLabelGenerator(level -> loc.getValue(level.getLabel()));
         form.addFormItem(srsCombo, loc.getValue(LL_L.LABEL_SRS_LEVEL));
+        reverseSrsCombo = GlyphDialog.srsCombo(loc);
+        form.addFormItem(reverseSrsCombo, loc.getValue(LL_L.LABEL_REVERSE_SRS_LEVEL));
         add(form);
 
         if (isNew()) {
             srsCombo.setValue(SrsLevel.NONE);
+            reverseSrsCombo.setValue(SrsLevel.NONE);
         } else {
             nameField.setValue(StringUtils.defaultString(word.getName()));
             readingField.setValue(StringUtils.defaultString(word.getReading()));
             meaningsField.setValue(String.join(", ", word.getMeanings()));
             levelCombo.setValue(word.getLevel());
             srsCombo.setValue(word.getSrsLevel());
+            reverseSrsCombo.setValue(word.getReverseSrsLevel());
         }
 
         Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
@@ -173,6 +178,7 @@ public class WordDialog extends Dialog {
             target.setMeanings(GlyphDialog.split(meaningsField.getValue()));
             target.setLevel(levelCombo.getValue());
             target.setSrsLevel(srsCombo.getValue() == null ? SrsLevel.NONE : srsCombo.getValue());
+            target.setReverseSrsLevel(reverseSrsCombo.getValue());
             wordService.save(target);
             close();
             onChange.changed();
@@ -223,6 +229,11 @@ public class WordDialog extends Dialog {
         meaningsField.setValue(meanings);
         levelCombo.setValue(level);
         srsCombo.setValue(srs);
+    }
+
+    /** Only for the tests: sets the level of reading → writing. */
+    void fillReverse(SrsLevel srs) {
+        reverseSrsCombo.setValue(srs);
     }
 
     /** Only for the tests: the error of the writing, null when there is none. */

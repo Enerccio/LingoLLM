@@ -258,6 +258,7 @@ Index what the queries filter on, in the order of the `WHERE` clause, with the e
 | `lessons (userId, language_id, is_deleted, day)` | The lessons of a profile, today's (`LessonService`). |
 | `grammar_points (userId, language_id, is_deleted, name)` | The grammar points of a profile, by pattern (`GrammarService.findByName`). |
 | `glyphs`, `words`, `grammar_points (userId, language_id, is_deleted, nextReview)` | The items due for a review (`SrsService.findDue`). |
+| `glyphs`, `words (userId, language_id, is_deleted, reverseNextReview)` | The items due for a review reading → writing (`findDue` with `REVERSE`). |
 | `decks (userId, language_id, is_deleted)` | The decks of a profile. |
 | `deck_cards (parentDeck_id, ordinal)`, `deck_cards (userId, language_id, is_deleted)` | The cards of a deck in order; the counts of the decks of a profile. |
 | `free_chat_messages (parentChat_id, creation)`, `free_chat_messages (parent_id)` | Messages of a chat in order, children of a message. |

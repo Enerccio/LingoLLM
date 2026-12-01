@@ -38,8 +38,8 @@ flowchart TB
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `StepProgressDialog`. |
-| `ui.components` | `MessageImages`, `LanguageStringComponent`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StepProgressDialog`. |
+| `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
 
@@ -253,8 +253,7 @@ in `InRequestScope` and shows the result through `ui.access`. Meanwhile the moda
 when the synchronization ends) shows the step that runs: the `SyncProgress` callback of the service reports each
 `SyncStep` with the objects read so far, and every report is shown through `ui.access`.
 
-The mass bar also has a deck (`ComboBox<Deck>`, loaded when the selection mode is turned on) and **Add to deck**:
-`DeckCardService.addToDeck` with a `DeckCard.of(glyph)` per selected card.
+The mass bar also has **Add to deck**: the `AddToDeckDialog` with the selected glyphs.
 
 ### The Tests tab
 
@@ -276,19 +275,21 @@ points of the profile (`GrammarComponent.ORDER`: CEFR level, unknown last, then 
 none. A click on a row, or the button, opens `GrammarDialog` (package `ui.dialogs`): pattern (required, unique in the
 profile through `GrammarService.isDuplicate`; the field shows the error), reading, meaning, CEFR level, SRS level,
 explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
-asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved).
+asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved). The grid is
+multi-select: **Add to deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them.
 
 ### The Words tab
 
 `LanguageUIBase.createComponents()` adds `WordsComponent` for every language, after the Grammar tab. Its rows are
 `DeckItems.words(owner)` (the defaults of `getDefaultWords()` with the stored words in their place, then the stored
 words the defaults lack, e.g. from WaniKani), sorted by `WordsComponent.ORDER` (CEFR level, unknown last, then writing
-and reading) in a `Grid<Word>` on a `ListDataProvider`: word, reading, meanings, level, `SrsBadge`, next review; the
-word, level, SRS and next review columns sort. Filters: text (writing, reading, any meaning), a CEFR `ComboBox` and
-**Only words I study** (SRS level not `NONE`). A click, or **New word**, opens `WordDialog` (package `ui.dialogs`) with
+and reading) in a multi-select `Grid<Word>` on a `ListDataProvider`: word, reading, meanings, level, `SrsBadge`, next
+review, then the reverse level and next review; the word, level, SRS and next review columns sort. Filters: text
+(writing, reading, any meaning), a CEFR `ComboBox` and **Only words I study** (either SRS level not `NONE`). **Add to
+deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them. A click, or **New word**, opens `WordDialog` (package `ui.dialogs`) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its `getKey()`), required and
 checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a new one; meanings (comma list, as in
-`GlyphDialog.split`), CEFR level and SRS level. Saving loads a stored word again first and stores a default.
+`GlyphDialog.split`), CEFR level and both SRS levels (`GlyphDialog.srsCombo`; the glyph dialog has both too). Saving loads a stored word again first and stores a default.
 **Reset to default** (`WordService.reset`, hard delete) is offered for a stored word that has a default,
 **Delete** (soft, asks first) for a word of the learner's own.
 
@@ -354,18 +355,25 @@ and day (a set in a session attribute), so switching profiles or reloading does 
 `LanguageUIBase.createComponents()` adds `DecksComponent` for every language. It has two views in one layout: the list
 of the decks of the profile (a `Grid<Deck>` with the number of cards from `DeckCardService.countByDeck`, rename and
 delete buttons whose clicks do not reach the row; a click on a row opens the deck), and an open deck (**All decks**,
-its name, **Rename**, **Add words** / **Add characters** when the language has words / glyph scripts, and a
-`Grid<DeckItem>` of its cards with a remove button). **New deck** is the platform's `TextInputDialog`, deleting asks
+its name, **Rename**, **Add words** / **Add characters** when the language has words / glyph scripts, **Add grammar**,
+and a `Grid<DeckItem>` of its cards with their direction and a remove button). **New deck** is the platform's `TextInputDialog`, deleting asks
 with `ConfirmDialog` and deletes softly (the cards go with the deck); removing a card deletes it hard (it is only a link).
 `refresh()` (profile changed, tab entered) shows the open deck again, or the list when the profile is another one.
 
 `DeckItems` gives the words and glyphs as the learner has them: the defaults of the language with the stored ones by
 key in their place and the stored ones without a default (WaniKani's extra words) after them (`words`, `glyphs`; one
 `findAllForUser` per kind, no paging: a few thousand rows), and `resolve(owner, cards)` the items of the cards of a deck
-in their order (a card whose word or glyph is unknown shows what the card says). A `DeckItem` is a `Word` or a `Glyph`
-with its card; `newCard()` makes the card. `DeckPickerDialog` (package `ui.dialogs`) is the picker: a filter (text,
-reading, meanings) over a multi-select `Grid` on a `ListDataProvider`, whose rows load lazily; **Add selected** passes the
-picked items in list order. The open deck offers only what it does not have. The text of a card uses `deck-card-text`,
+in their order (a card whose item is unknown shows what the card says; `grammar` gives the grammar points). A `DeckItem`
+is a `Word`, a `Glyph` or a `Grammar` with its card; `direction()` is the way of the card, `level()` the SRS level of
+that way, `newCard(direction)` makes a card. `DeckPickerDialog` (package `ui.dialogs`) is the picker: a filter (text,
+reading, meanings) and, for words and glyphs, a `DirectionGroup` (`ui.components`: forward, reverse or both, with a
+hint that WaniKani tracks only forward) over a multi-select `Grid` on a `ListDataProvider`, whose rows load lazily;
+**Add selected** passes the picked items in list order and the directions to `DeckCardService.addItems`. The open
+deck offers only what it does not have both ways.
+
+`AddToDeckDialog` (package `ui.dialogs`) adds what the tabs Words, Grammar and Writing selected: a `ComboBox<Deck>` of
+the decks of the profile that takes a custom value as the name of a new deck, and the `DirectionGroup` when an item is
+reversible; `addTo(deck, newName, directions)` makes the deck when needed and calls `DeckCardService.addItems`. The text of a card uses `deck-card-text`,
 the SRS level is the `SrsBadge` component (`ui.components`, also used by `GlyphCard`).
 
 ### Platform widgets and dialogs

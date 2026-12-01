@@ -1,6 +1,8 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.lingollm.domain.collections.DeckCardType;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -41,9 +43,10 @@ import java.util.stream.Collectors;
 
 /**
  * The tab Decks of a language profile: the decks of the learner ({@link Deck}), a new one, and in an open deck its
- * cards with **Add words** and **Add characters** (the {@link DeckPickerDialog} over the words and glyphs of the
- * language, {@link DeckItems}). A language without words or glyphs (no static data, nothing stored) has no such
- * button. The Writing tab adds glyphs to a deck too.
+ * cards with **Add words**, **Add characters** and **Add grammar** (the {@link DeckPickerDialog} over the words, glyphs
+ * and grammar points of the language, {@link DeckItems}). A language without words or glyphs (no static data, nothing
+ * stored) has no such button. Words and glyphs go on the deck one way or both, each card with the SRS level of its
+ * way. The tabs Words, Grammar and Writing add to a deck too ({@code AddToDeckDialog}).
  */
 @Configurable
 public class DecksComponent implements LanguageUIComponent {
@@ -168,6 +171,7 @@ public class DecksComponent implements LanguageUIComponent {
             if (!owner.getGlyphScripts().isEmpty()) {
                 toolbar.add(new Button(loc.getValue(LL_L.LABEL_ADD_GLYPHS), Solid.PLUS.create(), event -> pickGlyphs()));
             }
+            toolbar.add(new Button(loc.getValue(LL_L.LABEL_ADD_GRAMMAR), Solid.PLUS.create(), event -> pickGrammar()));
             content.add(toolbar);
 
             List<DeckItem> items = deckItems.resolve(owner, deckCardService.findByDeck(loaded));
@@ -184,6 +188,9 @@ public class DecksComponent implements LanguageUIComponent {
                 return text;
             })).setHeader(loc.getValue(LL_L.LABEL_GLYPH)).setAutoWidth(true).setFlexGrow(0);
             cardGrid.addColumn(this::kind).setHeader(loc.getValue(L.LABEL_TYPE)).setAutoWidth(true).setFlexGrow(0);
+            cardGrid.addColumn(item -> item.type() == DeckCardType.GRAMMAR ? ""
+                            : loc.getValue(item.direction().getLabel()))
+                    .setHeader(loc.getValue(LL_L.LABEL_DIRECTION)).setAutoWidth(true).setFlexGrow(0);
             cardGrid.addColumn(item -> StringUtils.defaultString(item.reading()))
                     .setHeader(loc.getValue(LL_L.LABEL_READING)).setAutoWidth(true).setFlexGrow(0);
             cardGrid.addColumn(item -> String.join(", ", item.meanings())).setHeader(loc.getValue(LL_L.LABEL_MEANINGS))
@@ -203,9 +210,14 @@ public class DecksComponent implements LanguageUIComponent {
         }
     }
 
-    /** The kind of an item on the screen: the script of a glyph, "Word" for a word. */
+    /** The kind of an item on the screen: the script of a glyph, "Word", "Grammar point". */
     private String kind(DeckItem item) {
-        return item.script() != null ? loc.getValue(item.script().getLabel()) : loc.getValue(LL_L.ENUM_DOMAIN_WORD);
+        return switch (item.type()) {
+            case GLYPH -> item.script() != null ? loc.getValue(item.script().getLabel())
+                    : loc.getValue(LL_L.ENUM_DOMAIN_GLYPH);
+            case WORD -> loc.getValue(LL_L.ENUM_DOMAIN_WORD);
+            case GRAMMAR -> loc.getValue(LL_L.ENUM_DOMAIN_GRAMMAR);
+        };
     }
 
     private void askNewDeck() {
@@ -269,7 +281,7 @@ public class DecksComponent implements LanguageUIComponent {
 
     private void pickWords() {
         try {
-            pick(loc.getValue(LL_L.LABEL_ADD_WORDS), deckItems.words(owner));
+            pick(loc.getValue(LL_L.LABEL_ADD_WORDS), deckItems.words(owner), true);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -277,26 +289,35 @@ public class DecksComponent implements LanguageUIComponent {
 
     private void pickGlyphs() {
         try {
-            pick(loc.getValue(LL_L.LABEL_ADD_GLYPHS), deckItems.glyphs(owner));
+            pick(loc.getValue(LL_L.LABEL_ADD_GLYPHS), deckItems.glyphs(owner), true);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
     }
 
-    /** Opens the picker over the items the open deck does not have yet. */
-    private void pick(String title, List<DeckItem> items) throws Exception {
+    private void pickGrammar() {
+        try {
+            pick(loc.getValue(LL_L.LABEL_ADD_GRAMMAR), deckItems.grammar(owner), false);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Opens the picker over the items the open deck does not have yet (a word or a glyph: not both ways). */
+    private void pick(String title, List<DeckItem> items, boolean directional) throws Exception {
         Set<String> onDeck = deckCardService.findByDeck(openDeck).stream().map(DeckCard::getKey)
                 .collect(Collectors.toSet());
-        List<DeckItem> available = items.stream().filter(item -> !onDeck.contains(item.key())).toList();
-        DeckPickerDialog dialog = new DeckPickerDialog(title, available, this::kind, this::addItems);
+        List<DeckItem> available = items.stream().filter(item -> !onDeck.contains(item.key())
+                || directional && !onDeck.contains(item.newCard(SrsDirection.REVERSE).getKey())).toList();
+        DeckPickerDialog dialog = new DeckPickerDialog(title, available, this::kind, directional, this::addItems);
         dialog.create();
         dialog.open();
     }
 
-    /** Adds the items to the open deck. */
-    void addItems(List<DeckItem> items) {
+    /** Adds the items to the open deck, words and glyphs the given ways. */
+    void addItems(List<DeckItem> items, List<SrsDirection> directions) {
         try {
-            int added = deckCardService.addToDeck(openDeck, items.stream().map(DeckItem::newCard).toList());
+            int added = deckCardService.addItems(openDeck, items.stream().map(DeckItem::item).toList(), directions);
             Notification.success(String.format(loc.getValue(LL_L.MSG_CARDS_ADDED), added, openDeck.getName()));
             showDeck(openDeck);
         } catch (Exception e) {

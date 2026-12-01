@@ -1,7 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
-import com.github.enerccio.lingollm.domain.model.SrsEntity;
+import com.github.enerccio.lingollm.domain.model.ReversibleSrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -22,7 +22,8 @@ import java.util.Objects;
  * One word of the vocabulary the learner practises: its {@link #getName() name} (how it is written), its
  * {@link #getReading() reading} (for Japanese the kana; for a language written as it is read, empty), its
  * {@link #getMeanings() meanings}, how hard it is ({@link #getLevel()}, a CEFR level) and how well the learner knows it
- * ({@link #getSrsLevel()}).
+ * ({@link #getSrsLevel()}, from the writing to the reading; the reverse way has a level of its own,
+ * {@link #getReverseSrsLevel()}).
  * <p>
  * As {@link Glyph}, the words of a language come from its static data (Japanese: the JLPT word lists, see
  * {@code JapaneseWord}); a word is stored only when the learner changed it, until then the language shows its default.
@@ -31,7 +32,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "words")
-public class Word extends SrsEntity {
+public class Word extends ReversibleSrsEntity {
 
     /** The key of the meanings in {@link #getDetails()}. */
     public static final String MEANINGS = "meanings";

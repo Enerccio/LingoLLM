@@ -173,6 +173,9 @@ public class LessonDialog extends Dialog {
         if (StringUtils.isNotBlank(item.meaning())) {
             text.append(" – ").append(item.meaning());
         }
+        if (item.isReverse()) {
+            text.append(" · ").append(loc.getValue(item.direction().getLabel()));
+        }
         HorizontalLayout row = new HorizontalLayout(role, new Span(text.toString()));
         row.addClassName(CssStyles.FLEX_WRAP);
         row.setAlignItems(FlexComponent.Alignment.BASELINE);

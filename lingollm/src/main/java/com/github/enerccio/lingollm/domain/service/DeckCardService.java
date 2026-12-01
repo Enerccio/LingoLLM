@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -10,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The cards of the decks of the learner: loose links to words and glyphs ({@link DeckCard}).
+ * The cards of the decks of the learner: loose links to words, glyphs and grammar points ({@link DeckCard}).
  */
 public interface DeckCardService extends LanguageBoundService<DeckCard, DeckCardRepository> {
 
@@ -32,6 +34,20 @@ public interface DeckCardService extends LanguageBoundService<DeckCard, DeckCard
      * @return how many cards were added
      */
     int addToDeck(Deck deck, Collection<DeckCard> cards) throws Exception;
+
+    /**
+     * Adds words, glyphs and grammar points to the end of the deck, in one transaction: a word or a glyph gets a card
+     * for each of the directions (both: two cards, each tracked on its own), a grammar point one card (it is practised
+     * only forward). Cards the deck has already are left out. A {@link SrsDirection#REVERSE} card starts the reverse
+     * reviews of its item when they have not started ({@link SrsService#startReviews}), so it is due in the next
+     * lesson; forward items come to the lessons as new words and grammar, as before.
+     *
+     * @param items      stored items or defaults of the language
+     * @param directions the ways to practise words and glyphs, at least one
+     * @return how many cards were added
+     */
+    int addItems(Deck deck, Collection<? extends SrsEntity> items, Collection<SrsDirection> directions)
+            throws Exception;
 
     /**
      * Deletes the cards of the deck (used when the deck is deleted).

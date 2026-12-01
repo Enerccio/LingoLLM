@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849397642593">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849442581485">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849397642593" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849442581485" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849397642593" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849442581485" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -499,6 +499,7 @@ Hibernate only validates the schema and never creates them. Name them <code tran
 | `lessons (userId, language_id, is_deleted, day)` | The lessons of a profile, today's (`LessonService`). |
 | `grammar_points (userId, language_id, is_deleted, name)` | The grammar points of a profile, by pattern (`GrammarService.findByName`). |
 | `glyphs`, `words`, `grammar_points (userId, language_id, is_deleted, nextReview)` | The items due for a review (`SrsService.findDue`). |
+| `glyphs`, `words (userId, language_id, is_deleted, reverseNextReview)` | The items due for a review reading → writing (`findDue` with `REVERSE`). |
 | `decks (userId, language_id, is_deleted)` | The decks of a profile. |
 | `deck_cards (parentDeck_id, ordinal)`, `deck_cards (userId, language_id, is_deleted)` | The cards of a deck in order; the counts of the decks of a profile. |
 | `free_chat_messages (parentChat_id, creation)`, `free_chat_messages (parent_id)` | Messages of a chat in order, children of a message. |
@@ -548,6 +549,10 @@ Hibernate only validates the schema and never creates them. Name them <code tran
 <tr>
 <td><code translate="no" v-pre>glyphs</code>, <code translate="no" v-pre>words</code>, <code translate="no" v-pre>grammar_points (userId, language_id, is_deleted, nextReview)</code></td>
 <td>The items due for a review (<code translate="no" v-pre>SrsService.findDue</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>glyphs</code>, <code translate="no" v-pre>words (userId, language_id, is_deleted, reverseNextReview)</code></td>
+<td>The items due for a review reading → writing (<code translate="no" v-pre>findDue</code> with <code translate="no" v-pre>REVERSE</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>decks (userId, language_id, is_deleted)</code></td>

@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.model.LessonItemOutcome;
@@ -130,9 +131,10 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
             if (item == null) {
                 outcomes.add(null);
             } else if (movesSrs) {
-                outcomes.add(reviewed(language, item, correct));
+                outcomes.add(reviewed(language, item, correct, items.get(i).direction()));
             } else {
-                outcomes.add(new LessonItemOutcome(correct, item.getSrsLevel(), item.getSrsLevel()));
+                SrsLevel level = item.getSrsLevel(items.get(i).direction());
+                outcomes.add(new LessonItemOutcome(correct, level, level));
             }
         }
         loaded.setOutcomes(outcomes);
@@ -142,20 +144,22 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
         return saved;
     }
 
-    private LessonItemOutcome reviewed(Language language, SrsEntity item, boolean correct) throws Exception {
+    private LessonItemOutcome reviewed(Language language, SrsEntity item, boolean correct, SrsDirection direction)
+            throws Exception {
         return switch (item) {
-            case Word word -> reviewed(wordService, language, word, correct);
-            case Glyph glyph -> reviewed(glyphService, language, glyph, correct);
-            case Grammar grammar -> reviewed(grammarService, language, grammar, correct);
+            case Word word -> reviewed(wordService, language, word, correct, direction);
+            case Glyph glyph -> reviewed(glyphService, language, glyph, correct, direction);
+            case Grammar grammar -> reviewed(grammarService, language, grammar, correct, SrsDirection.FORWARD);
             default -> throw new IllegalArgumentException("Not an item of a lesson: " + item);
         };
     }
 
     private static <T extends SrsEntity> LessonItemOutcome reviewed(SrsService<T, ?> service, Language language, T item,
-                                                                  boolean correct) throws Exception {
-        SrsLevel before = item.getSrsLevel();
-        T saved = service.review(language, item, correct);
-        return new LessonItemOutcome(correct, before, saved.getSrsLevel());
+                                                                  boolean correct, SrsDirection direction)
+            throws Exception {
+        SrsLevel before = item.getSrsLevel(direction);
+        T saved = service.review(language, item, correct, direction);
+        return new LessonItemOutcome(correct, before, saved.getSrsLevel(direction));
     }
 
     @Override
@@ -185,7 +189,7 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
                 }
                 if (!outcome.correct() && mistakes.size() < limit) {
                     mistakes.add(new LessonItemRef(item.type(), LessonItemRef.Role.REVIEW, item.script(), item.name(),
-                            item.reading(), item.meaning()));
+                            item.reading(), item.meaning(), item.direction()));
                 }
             }
         }
@@ -193,7 +197,7 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
     }
 
     private static String identity(LessonItemRef item) {
-        return item.type() + "|" + item.script() + "|" + item.name() + "|" + item.reading();
+        return item.type() + "|" + item.script() + "|" + item.name() + "|" + item.reading() + "|" + item.direction();
     }
 
     @Override

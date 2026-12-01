@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.model;
 
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
@@ -17,9 +18,21 @@ import java.util.Objects;
  * @param script  the script of a glyph, null otherwise
  * @param name    how it is written (the pattern of a grammar point)
  * @param reading how it is read, may be empty
- * @param meaning what it means, short, may be empty
+ * @param meaning   what it means, short, may be empty
+ * @param direction which way a word or glyph is practised (and its SRS level moved), {@link SrsDirection#FORWARD} when
+ *                  not given
  */
-public record LessonItemRef(Type type, Role role, GlyphScript script, String name, String reading, String meaning) {
+public record LessonItemRef(Type type, Role role, GlyphScript script, String name, String reading, String meaning,
+                            SrsDirection direction) {
+
+    public LessonItemRef {
+        direction = direction == null || type == Type.GRAMMAR ? SrsDirection.FORWARD : direction;
+    }
+
+    /** An item practised {@link SrsDirection#FORWARD}. */
+    public LessonItemRef(Type type, Role role, GlyphScript script, String name, String reading, String meaning) {
+        this(type, role, script, name, reading, meaning, SrsDirection.FORWARD);
+    }
 
     public enum Type {
         WORD, GLYPH, GRAMMAR
@@ -30,11 +43,16 @@ public record LessonItemRef(Type type, Role role, GlyphScript script, String nam
     }
 
     public static LessonItemRef of(SrsEntity item, Role role) {
+        return of(item, role, SrsDirection.FORWARD);
+    }
+
+    /** The item practised the given way (a grammar point always forward). */
+    public static LessonItemRef of(SrsEntity item, Role role, SrsDirection direction) {
         return switch (item) {
             case Word word -> new LessonItemRef(Type.WORD, role, null, word.getName(), word.getReading(),
-                    joined(word.getMeanings()));
+                    joined(word.getMeanings()), direction);
             case Glyph glyph -> new LessonItemRef(Type.GLYPH, role, glyph.getScript(), glyph.getName(),
-                    glyph.getReading(), joined(glyph.getMeanings()));
+                    glyph.getReading(), joined(glyph.getMeanings()), direction);
             case Grammar grammar -> new LessonItemRef(Type.GRAMMAR, role, null, grammar.getName(), grammar.getReading(),
                     grammar.getMeaning());
             default -> throw new IllegalArgumentException("Not a lesson item: " + item.getClass().getName());
@@ -43,6 +61,11 @@ public record LessonItemRef(Type type, Role role, GlyphScript script, String nam
 
     private static String joined(List<String> values) {
         return String.join(", ", values.stream().limit(3).toList());
+    }
+
+    /** Whether the item is practised from its reading and meaning to its writing. */
+    public boolean isReverse() {
+        return direction == SrsDirection.REVERSE;
     }
 
     /** The item as the model reads it: {@code word 猫 (ねこ): cat}. */
@@ -59,6 +82,9 @@ public record LessonItemRef(Type type, Role role, GlyphScript script, String nam
         }
         if (meaning != null && !meaning.isBlank()) {
             text.append(": ").append(meaning);
+        }
+        if (isReverse()) {
+            text.append(" (practised the reverse way: from its reading and meaning the learner gives how it is written)");
         }
         return text.toString();
     }

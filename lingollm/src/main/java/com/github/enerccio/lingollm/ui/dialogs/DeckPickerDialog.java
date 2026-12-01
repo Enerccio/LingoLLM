@@ -1,8 +1,10 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.components.DirectionGroup;
 import com.github.enerccio.lingollm.ui.components.SrsBadge;
 import com.github.enerccio.lingollm.ui.workspace.DeckItems.DeckItem;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -25,12 +27,13 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * Picks words or glyphs to add to a deck: a filter (by the text, the reading or a meaning) over a grid with check
- * boxes. The grid loads its rows lazily, so the thousands of words of a language are fine.
+ * Picks words, glyphs or grammar points to add to a deck: a filter (by the text, the reading or a meaning) over a grid
+ * with check boxes, and for words and glyphs which way they are practised ({@link DirectionGroup}). The grid loads its
+ * rows lazily, so the thousands of words of a language are fine.
  */
 @Configurable
 public class DeckPickerDialog extends Dialog {
@@ -41,21 +44,25 @@ public class DeckPickerDialog extends Dialog {
     private final String title;
     private final List<DeckItem> items;
     private final Function<DeckItem, String> kind;
-    private final Consumer<List<DeckItem>> onAdd;
+    private final boolean directional;
+    private final BiConsumer<List<DeckItem>, List<SrsDirection>> onAdd;
 
     private Grid<DeckItem> grid;
     private TextField filterField;
+    private DirectionGroup directions;
 
     /**
-     * @param items what can be picked
-     * @param kind  the name of the kind of an item (a script, a word)
-     * @param onAdd gets the picked items in the order of the list
+     * @param items       what can be picked
+     * @param kind        the name of the kind of an item (a script, a word)
+     * @param directional whether the way can be chosen (words and glyphs; grammar is only forward)
+     * @param onAdd       gets the picked items in the order of the list and the directions
      */
-    public DeckPickerDialog(String title, List<DeckItem> items, Function<DeckItem, String> kind,
-                            Consumer<List<DeckItem>> onAdd) {
+    public DeckPickerDialog(String title, List<DeckItem> items, Function<DeckItem, String> kind, boolean directional,
+                            BiConsumer<List<DeckItem>, List<SrsDirection>> onAdd) {
         this.title = title;
         this.items = items;
         this.kind = kind;
+        this.directional = directional;
         this.onAdd = onAdd;
     }
 
@@ -98,7 +105,10 @@ public class DeckPickerDialog extends Dialog {
         grid.addSelectionListener(event -> selectedCount.setText(
                 String.format(loc.getValue(LL_L.MSG_GLYPHS_SELECTED), event.getAllSelectedItems().size())));
 
-        VerticalLayout layout = new VerticalLayout(filterField, grid);
+        directions = new DirectionGroup(loc);
+        directions.setVisible(directional);
+
+        VerticalLayout layout = new VerticalLayout(filterField, directions, grid);
         layout.addClassName(CssStyles.FULL_SIZE);
         layout.setPadding(false);
         add(layout);
@@ -122,7 +132,8 @@ public class DeckPickerDialog extends Dialog {
         Set<DeckItem> selected = grid.getSelectedItems();
         close();
         if (!selected.isEmpty()) {
-            onAdd.accept(items.stream().filter(selected::contains).toList());
+            onAdd.accept(items.stream().filter(selected::contains).toList(),
+                    directional ? directions.getValue() : DirectionGroup.FORWARD);
         }
     }
 }

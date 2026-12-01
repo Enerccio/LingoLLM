@@ -84,7 +84,10 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   hours at Apprentice 1 up to 4 months at Enlightened). A new item starts at Apprentice 1 either way. The lesson window
   then shows the score, **Right** or **Wrong** with the level before and after for every item, and the feedback. If
   the judging fails, **Judge the answers** tries again. Levels you set by hand, by **Mass change** or by WaniKani are
-  not scheduled: such an item comes up for review only after a lesson has reviewed it. Once today's lesson is finished,
+  not scheduled: such an item comes up for review only after a lesson has reviewed it. Words and characters are
+  reviewed both ways on their own: *writing → reading* (the level WaniKani has) and *reading → writing* (the question
+  gives the reading and meaning, you pick or write how it is written); each way has its own SRS level and next review,
+  and the lesson shows *Reading → writing* next to such an item. Once today's lesson is finished,
   **Extra lesson** writes another one. A finished lesson can be practised again: **Repeat the exercises** gives you
   the same exercises once more (judged and scored, the window then shows the score of the newest attempt), **New
   exercises** has the model write new exercises for the same items, with the same explanation, as a lesson of the kind
@@ -113,7 +116,8 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
-  point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning.
+  point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
+  grammar points and click **Add to deck** to put them on a deck.
 - **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
   active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
   the logins, the lessons you finished and the **SRS changes**, then the active days
@@ -123,19 +127,25 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   hiragana, katakana and kanji) and grammar.
 - **Words** - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
   of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
-  **SRS level** and when it is next reviewed. Click a column header to sort by it. The filter finds a word by its
+  **SRS level** and when it is next reviewed, then the same for *reading → writing*. Click a column header to sort by it. The filter finds a word by its
   writing, reading or a meaning; the level box shows one CEFR level; **Only words I study** hides the words you have
-  not started. Click a word to change its meanings, level and SRS level (LingoLLM stores only the words you changed;
+  not started (either way). Tick words and click **Add to deck** to put them on a deck (see **Decks**). Click a word to
+  change its meanings, level and both SRS levels (LingoLLM stores only the words you changed;
   **Reset to default** brings back the original). **New word** adds a word of your own: its writing, its reading
   (empty when the writing says it), meanings, level and SRS level; a word the profile has already, written and read
   the same, is refused. **Delete** moves a word of your own to the trash.
 - **Decks** - your own sets of cards to practise together. **New deck** asks for a name and opens the deck; click a deck
   in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
-  reading, meanings and your SRS level as they are now. **Add words** and **Add characters** open a list of everything
-  the language has (for Japanese the JLPT words with the words WaniKani brought, and the kana and Jōyō kanji) without
-  what the deck has already: filter it, tick what you want and click **Add selected**. The cross on a card removes it
-  from the deck. A deck never has the same word or character twice; the words and characters themselves don't change
-  when you add or remove them. Characters can also be added from the **Writing** tab.
+  way they are practised, the reading, meanings and your SRS level of that way as they are now. **Add words**,
+  **Add characters** and **Add grammar** open a list of everything the language has (for Japanese the JLPT words with
+  the words WaniKani brought, the kana and Jōyō kanji, and your grammar points) without what the deck has already:
+  filter it, tick what you want, choose the **Direction** for words and characters and click **Add selected**. The
+  direction is *Writing → reading* (what WaniKani tracks), *Reading → writing*, or *Both ways, tracked separately*:
+  two cards, each with its own SRS level. *Reading → writing* is never taken from WaniKani: adding such a card starts
+  it, and the item is due for its first reverse review in the next lesson. Grammar points are practised one way. The
+  cross on a card removes it from the deck. A deck never has the same card twice. The tabs **Words**, **Grammar** and
+  **Writing** add to a deck too: **Add to deck** asks for the deck (or the name of a new one, typed into the box) and
+  the direction.
 - **Writing** (Japanese profiles) - the characters of the language, in three tabs: **Hiragana** and **Katakana** (the 71
   kana each, with their romanization) and **Kanji** (the 2136 Jōyō kanji with their on and kun readings and meanings).
   Every character is a card with its readings (for a kanji also its first meanings) and your **SRS level**, from
@@ -144,9 +154,10 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
   To give many characters the same level at once, click **Mass change**: every card gets a check box (a click on a card
   ticks it), **Select all** / **Select none** select the cards shown so far, and **Set SRS level** gives the selected
-  ones the level you chose, or choose a deck and click **Add to deck**. Click **Mass change** again to leave it.
+  ones the level you chose, and **Add to deck** puts them on a deck (see **Decks**). Click **Mass change** again to leave
+  it.
 
-  Click a card to change the reading, the level and, for a kanji, its readings, meanings and the words you know with it; **Reset to default** brings back the original data. LingoLLM stores only the characters you
+  Click a card to change the reading, both SRS levels (*writing → reading* and *reading → writing*) and, for a kanji, its readings, meanings and the words you know with it; **Reset to default** brings back the original data. LingoLLM stores only the characters you
   changed.
 
   The **Kanji** tab also has the settings of the profile:

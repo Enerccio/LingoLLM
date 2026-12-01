@@ -17,6 +17,7 @@ import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.dto.LessonItemRequest;
 import com.github.enerccio.lingollm.domain.service.dto.LessonItems;
+import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Kana;
 import org.junit.jupiter.api.AfterEach;
@@ -144,10 +145,10 @@ class LessonItemServiceTest extends LingoLLMTestBase {
         kana = glyphService.save(kana);
 
         LessonItems items = lessonItemService.pick(language, List.of(), new LessonItemRequest(0, 0, 10, 0));
-        assertThat(items.reviews()).containsExactly(late, point, kana, tonight);
+        assertThat(items.reviews()).extracting(SrsReview::item).containsExactly(late, point, kana, tonight);
 
         items = lessonItemService.pick(language, List.of(), new LessonItemRequest(0, 0, 2, 0));
-        assertThat(items.reviews()).containsExactly(late, point);
+        assertThat(items.reviews()).extracting(SrsReview::item).containsExactly(late, point);
     }
 
     @Test
@@ -188,7 +189,7 @@ class LessonItemServiceTest extends LingoLLMTestBase {
         stored("鳥", SrsLevel.APPRENTICE_4, null);
 
         LessonItems items = lessonItemService.pick(language, List.of(), new LessonItemRequest(0, 0, 10, 10));
-        assertThat(items.reviews()).containsExactly((SrsEntity) due);
+        assertThat(items.reviews()).extracting(SrsReview::item).containsExactly((SrsEntity) due);
         assertThat(items.knownWords()).containsExactlyInAnyOrder(guru, burned);
         assertThat(items.isEmpty()).isFalse();
 

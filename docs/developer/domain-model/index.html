@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849397642593">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849442581485">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849397642593" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849442581485" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849397642593" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849397642593" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849442581485" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -295,6 +295,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
     Language ||--o{ DailyStatistic : &quot;language&quot;
     DeckCard }o..o| Word : &quot;name + reading&quot;
     DeckCard }o..o| Glyph : &quot;script + name&quot;
+    DeckCard }o..o| Grammar : &quot;name&quot;
     Test ||--o{ TestQuestionGroup : &quot;parentTest&quot;
     Test ||--o{ TestQuestion : &quot;parentTest&quot;
     TestQuestionGroup ||--o{ TestQuestion : &quot;questionGroup&quot;
@@ -344,8 +345,9 @@ uuids of its attachments in its extended content, and <code translate="no" v-pre
     LanguageBoundEntity &lt;|-- TestResult
     LanguageBoundEntity &lt;|-- TestQuestionResult
     LanguageBoundEntity &lt;|-- SrsEntity
-    SrsEntity &lt;|-- Glyph
-    SrsEntity &lt;|-- Word
+    SrsEntity &lt;|-- ReversibleSrsEntity
+    ReversibleSrsEntity &lt;|-- Glyph
+    ReversibleSrsEntity &lt;|-- Word
     SrsEntity &lt;|-- Grammar
     LanguageBoundEntity &lt;|-- DailyStatistic
     LanguageBoundEntity &lt;|-- Deck
@@ -885,6 +887,15 @@ two, never below <code translate="no" v-pre>APPRENTICE_1</code>), and schedules 
 (<code translate="no" v-pre>SrsLevel.getInterval</code>: 4 hours at <code translate="no" v-pre>APPRENTICE_1</code> up to 120 days at <code translate="no" v-pre>ENLIGHTENED</code>; none for <code translate="no" v-pre>NONE</code> and <code translate="no" v-pre>BURNED</code>). An item
 whose level was set any other way (dialogs, mass change, WaniKani) has no <code translate="no" v-pre>nextReview</code>: it counts as known at its level
 but is never due until a lesson reviews it. The time comes from the clock of <code translate="no" v-pre>StatisticsService</code>.</p>
+<p>Words and glyphs are practised both ways (<code translate="no" v-pre>SrsDirection</code>): <code translate="no" v-pre>FORWARD</code> (writing → reading, what WaniKani reviews; the
+columns above) and <code translate="no" v-pre>REVERSE</code> (reading → writing). <code translate="no" v-pre>Glyph</code> and <code translate="no" v-pre>Word</code> extend <code translate="no" v-pre>ReversibleSrsEntity</code> (a
+<code translate="no" v-pre>@MappedSuperclass</code> of <code translate="no" v-pre>SrsEntity</code>), which adds the columns <code translate="no" v-pre>reverseSrsLevel</code>, <code translate="no" v-pre>reverseNextReview</code> and
+<code translate="no" v-pre>reverseLastReviewed</code>, and its own loaded level, so <code translate="no" v-pre>isSrsLevelChanged</code> (and the statistics) count a change of either.
+<code translate="no" v-pre>SrsEntity</code> has the accessors by direction (<code translate="no" v-pre>getSrsLevel(direction)</code>, <code translate="no" v-pre>getNextReview(direction)</code>, ... ; <code translate="no" v-pre>isReversible()</code>);
+on <code translate="no" v-pre>Grammar</code> the reverse level is always <code translate="no" v-pre>NONE</code> and setting it throws. <code translate="no" v-pre>SrsService.review(language, item, correct, direction)</code> moves the level of that way, <code translate="no" v-pre>findDue(language, by, limit, direction)</code> finds by its schedule (nothing reverse
+for grammar), and <code translate="no" v-pre>startReviews(language, item, direction)</code> makes an item that is <code translate="no" v-pre>NONE</code> that way and unscheduled due
+now (storing a default). WaniKani sets only the forward level; the reverse one starts when the item is put on a deck the
+reverse way (<code translate="no" v-pre>DeckCardService.addItems</code>).</p>
 <p>A <code translate="no" v-pre>DailyStatistic</code> is one day of one profile: <code translate="no" v-pre>day</code> (a <code translate="no" v-pre>LocalDate</code> stored as ISO text by the platform&#x27;s
 <code translate="no" v-pre>LocalDateConverter</code>), <code translate="no" v-pre>logins</code>, <code translate="no" v-pre>lessons</code>, <code translate="no" v-pre>wordSrsChanges</code>, <code translate="no" v-pre>glyphSrsChanges</code>, <code translate="no" v-pre>grammarSrsChanges</code> (columns), and the
 glyph changes per script in <code translate="no" v-pre>details</code> (<code translate="no" v-pre>glyphSrsChanges_KANJI</code>...). <code translate="no" v-pre>StatisticsService</code> makes the row of the day on its
@@ -899,17 +910,18 @@ with logins in a row up to today, or up to yesterday while today has none. The d
 <code translate="no" v-pre>@CleanupReference(OWNS)</code>), <code translate="no" v-pre>test</code> (the exercises, a <code translate="no" v-pre>Test</code> of the type <code translate="no" v-pre>TestType.LESSON</code>,
 <code translate="no" v-pre>@CleanupReference(OWNS)</code>), <code translate="no" v-pre>finished</code> (columns); <code translate="no" v-pre>title</code>, <code translate="no" v-pre>explanation</code> (Markdown) and the injected <code translate="no" v-pre>details</code> (extended
 attributes). <code translate="no" v-pre>details</code> holds <code translate="no" v-pre>items</code>, what the lesson is about as loose links (<code translate="no" v-pre>LessonItemRef</code>: <code translate="no" v-pre>type</code> <code translate="no" v-pre>WORD</code> / <code translate="no" v-pre>GLYPH</code>
-/ <code translate="no" v-pre>GRAMMAR</code>, <code translate="no" v-pre>role</code> <code translate="no" v-pre>NEW</code> / <code translate="no" v-pre>REVIEW</code>, <code translate="no" v-pre>script</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>reading</code>, <code translate="no" v-pre>meaning</code>; as a deck card, not a foreign key), and
+/ <code translate="no" v-pre>GRAMMAR</code>, <code translate="no" v-pre>role</code> <code translate="no" v-pre>NEW</code> / <code translate="no" v-pre>REVIEW</code>, <code translate="no" v-pre>script</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>reading</code>, <code translate="no" v-pre>meaning</code>, <code translate="no" v-pre>direction</code>, stored only when <code translate="no" v-pre>REVERSE</code>;
+as a deck card, not a foreign key), and
 <code translate="no" v-pre>questionItems</code>, for every question of the test by its ordinal the index of the item it practises, and once finished
 <code translate="no" v-pre>outcomes</code> (<code translate="no" v-pre>LessonItemOutcome</code>: <code translate="no" v-pre>correct</code>, the SRS level <code translate="no" v-pre>before</code> and <code translate="no" v-pre>after</code>, in the order of the items). <code translate="no" v-pre>LessonService</code>
 finds today&#x27;s daily lesson (<code translate="no" v-pre>findToday</code>) and the lessons newest first; <code translate="no" v-pre>complete(lesson, judged, defaultWords)</code> finds
 the items (<code translate="no" v-pre>LessonItemService.resolve</code>: a new word that is not stored comes from its default in <code translate="no" v-pre>defaultWords</code>, a glyph
 or grammar point that is gone is <code translate="no" v-pre>null</code> and has a <code translate="no" v-pre>null</code> outcome), reviews every item when the kind <code translate="no" v-pre>movesSrs()</code>
-(<code translate="no" v-pre>SrsService.review</code>; right when none of its questions is <code translate="no" v-pre>WRONG</code>, so <code translate="no" v-pre>PARTIAL</code> counts as right; practice keeps the
+(<code translate="no" v-pre>SrsService.review</code> in the <code translate="no" v-pre>direction</code> of the item; right when none of its questions is <code translate="no" v-pre>WRONG</code>, so <code translate="no" v-pre>PARTIAL</code> counts as right; practice keeps the
 level, <code translate="no" v-pre>before</code> equals <code translate="no" v-pre>after</code>), keeps the outcomes, sets <code translate="no" v-pre>finished</code> and counts the lesson with
 <code translate="no" v-pre>StatisticsService.recordLesson</code>; a finished lesson is left alone, so a repeated attempt at its test changes nothing.
 <code translate="no" v-pre>findMistakes(language, limit)</code> goes through the finished lessons of the last <code translate="no" v-pre>MISTAKE_DAYS</code> (14) days newest first: the
-newest outcome of an item decides, the wrong ones are returned as <code translate="no" v-pre>REVIEW</code> refs. <code translate="no" v-pre>finish</code> only finishes and counts.
+newest outcome of an item (and way) decides, the wrong ones are returned as <code translate="no" v-pre>REVIEW</code> refs. <code translate="no" v-pre>finish</code> only finishes and counts.
 Deleting a lesson deletes its test and its chat.</p>
 <p>The answers of a test are judged by <code translate="no" v-pre>TestJudgingService</code> (<a href="../services/">Services</a>): <code translate="no" v-pre>TestQuestionHandler.judge(answer)</code>
 compares with the stored answer (<code translate="no" v-pre>SingleChoiceHandler</code> and its subclasses: the index; <code translate="no" v-pre>MultipleChoiceHandler</code>: the
@@ -930,11 +942,14 @@ the language&#x27;s grade test in order) when it has as many questions. Lessons 
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
 <p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> extended attribute) is a set of cards the learner puts together in a profile. A
 <code translate="no" v-pre>DeckCard</code> is one card: <code translate="no" v-pre>parentDeck</code> (<code translate="no" v-pre>@CleanupReference(OWNED_BY)</code>), <code translate="no" v-pre>ordinal</code>, and a <strong>loose link</strong> to what it stands
-for, <code translate="no" v-pre>type</code> (<code translate="no" v-pre>DeckCardType</code>: <code translate="no" v-pre>WORD</code> or <code translate="no" v-pre>GLYPH</code>) with <code translate="no" v-pre>name</code> and <code translate="no" v-pre>reading</code> for a word or <code translate="no" v-pre>script</code> and <code translate="no" v-pre>name</code> for a glyph.
-Not a foreign key: words and glyphs are usually defaults of the language with no row, and a card keeps pointing at its
-word or glyph when the learner changes or resets it. <code translate="no" v-pre>DeckCard.of(word)</code> / <code translate="no" v-pre>of(glyph)</code> make a card, <code translate="no" v-pre>getKey()</code> is what
-it links to (unsaved cards compare by it). <code translate="no" v-pre>DeckCardService.addToDeck(deck, cards)</code> appends cards in one transaction and
-leaves out the ones the deck has (by key, also twice among the new ones); <code translate="no" v-pre>findByDeck</code> lists them in order,
+for, <code translate="no" v-pre>type</code> (<code translate="no" v-pre>DeckCardType</code>: <code translate="no" v-pre>WORD</code>, <code translate="no" v-pre>GLYPH</code> or <code translate="no" v-pre>GRAMMAR</code>) with <code translate="no" v-pre>name</code> and <code translate="no" v-pre>reading</code> for a word, <code translate="no" v-pre>script</code> and <code translate="no" v-pre>name</code> for
+a glyph, <code translate="no" v-pre>name</code> (the pattern) for a grammar point, and the <code translate="no" v-pre>direction</code> of a word or glyph (<code translate="no" v-pre>SrsDirection</code>, <code translate="no" v-pre>null</code> read as
+<code translate="no" v-pre>FORWARD</code>). Not a foreign key: words and glyphs are usually defaults of the language with no row, and a card keeps
+pointing at its word or glyph when the learner changes or resets it. <code translate="no" v-pre>DeckCard.of(word, direction)</code> / <code translate="no" v-pre>of(glyph, direction)</code> / <code translate="no" v-pre>of(grammar)</code> make a card, <code translate="no" v-pre>getKey()</code> is what it links to and which way (a forward card has the key cards
+had before directions; unsaved cards compare by it), <code translate="no" v-pre>getItemKey()</code> the key of its item whichever way.
+<code translate="no" v-pre>DeckCardService.addToDeck(deck, cards)</code> appends cards in one transaction and leaves out the ones the deck has (by key,
+also twice among the new ones); <code translate="no" v-pre>addItems(deck, items, directions)</code> makes the cards of words, glyphs (one per direction)
+and grammar points (one) and starts the reverse reviews of the items with a reverse card (<code translate="no" v-pre>SrsService.startReviews</code>); <code translate="no" v-pre>findByDeck</code> lists them in order,
 <code translate="no" v-pre>countByDeck(language)</code> counts the cards of every deck in one query. Deleting a deck deletes its cards, soft or hard
 like the deck (<code translate="no" v-pre>DeckServiceImpl.delete</code>); a single card is removed hard.</p>
 <h3 id="the-language-of-the-session">The language of the session</h3>

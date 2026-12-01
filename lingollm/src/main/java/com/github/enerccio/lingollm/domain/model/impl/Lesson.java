@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.lingollm.domain.model.LessonItemOutcome;
@@ -163,7 +164,8 @@ public class Lesson extends LanguageBoundEntity {
                     LessonItemRef.Type.valueOf(string(item, "type")),
                     LessonItemRef.Role.valueOf(string(item, "role")),
                     item.has("script") ? GlyphScript.valueOf(string(item, "script")) : null,
-                    string(item, "name"), string(item, "reading"), string(item, "meaning")));
+                    string(item, "name"), string(item, "reading"), string(item, "meaning"),
+                    item.has("direction") ? SrsDirection.valueOf(string(item, "direction")) : null));
         }
         return items;
     }
@@ -180,6 +182,9 @@ public class Lesson extends LanguageBoundEntity {
             item.addProperty("name", ref.name());
             item.addProperty("reading", ref.reading());
             item.addProperty("meaning", ref.meaning());
+            if (ref.isReverse()) {
+                item.addProperty("direction", ref.direction().name());
+            }
             array.add(item);
         }
         details.add(ITEMS, array);

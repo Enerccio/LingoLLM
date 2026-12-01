@@ -60,6 +60,7 @@ erDiagram
     Language ||--o{ DailyStatistic : "language"
     DeckCard }o..o| Word : "name + reading"
     DeckCard }o..o| Glyph : "script + name"
+    DeckCard }o..o| Grammar : "name"
     Test ||--o{ TestQuestionGroup : "parentTest"
     Test ||--o{ TestQuestion : "parentTest"
     TestQuestionGroup ||--o{ TestQuestion : "questionGroup"
@@ -114,8 +115,9 @@ classDiagram
     LanguageBoundEntity <|-- TestResult
     LanguageBoundEntity <|-- TestQuestionResult
     LanguageBoundEntity <|-- SrsEntity
-    SrsEntity <|-- Glyph
-    SrsEntity <|-- Word
+    SrsEntity <|-- ReversibleSrsEntity
+    ReversibleSrsEntity <|-- Glyph
+    ReversibleSrsEntity <|-- Word
     SrsEntity <|-- Grammar
     LanguageBoundEntity <|-- DailyStatistic
     LanguageBoundEntity <|-- Deck
@@ -360,6 +362,17 @@ two, never below `APPRENTICE_1`), and schedules the next review after the interv
 whose level was set any other way (dialogs, mass change, WaniKani) has no `nextReview`: it counts as known at its level
 but is never due until a lesson reviews it. The time comes from the clock of `StatisticsService`.
 
+Words and glyphs are practised both ways (`SrsDirection`): `FORWARD` (writing → reading, what WaniKani reviews; the
+columns above) and `REVERSE` (reading → writing). `Glyph` and `Word` extend `ReversibleSrsEntity` (a
+`@MappedSuperclass` of `SrsEntity`), which adds the columns `reverseSrsLevel`, `reverseNextReview` and
+`reverseLastReviewed`, and its own loaded level, so `isSrsLevelChanged` (and the statistics) count a change of either.
+`SrsEntity` has the accessors by direction (`getSrsLevel(direction)`, `getNextReview(direction)`, ... ; `isReversible()`);
+on `Grammar` the reverse level is always `NONE` and setting it throws. `SrsService.review(language, item, correct,
+direction)` moves the level of that way, `findDue(language, by, limit, direction)` finds by its schedule (nothing reverse
+for grammar), and `startReviews(language, item, direction)` makes an item that is `NONE` that way and unscheduled due
+now (storing a default). WaniKani sets only the forward level; the reverse one starts when the item is put on a deck the
+reverse way (`DeckCardService.addItems`).
+
 A `DailyStatistic` is one day of one profile: `day` (a `LocalDate` stored as ISO text by the platform's
 `LocalDateConverter`), `logins`, `lessons`, `wordSrsChanges`, `glyphSrsChanges`, `grammarSrsChanges` (columns), and the
 glyph changes per script in `details` (`glyphSrsChanges_KANJI`...). `StatisticsService` makes the row of the day on its
@@ -376,17 +389,18 @@ A `Lesson` (table `lessons`) is a lesson the model wrote: `day` (`LocalDate`, `L
 `@CleanupReference(OWNS)`), `test` (the exercises, a `Test` of the type `TestType.LESSON`,
 `@CleanupReference(OWNS)`), `finished` (columns); `title`, `explanation` (Markdown) and the injected `details` (extended
 attributes). `details` holds `items`, what the lesson is about as loose links (`LessonItemRef`: `type` `WORD` / `GLYPH`
-/ `GRAMMAR`, `role` `NEW` / `REVIEW`, `script`, `name`, `reading`, `meaning`; as a deck card, not a foreign key), and
+/ `GRAMMAR`, `role` `NEW` / `REVIEW`, `script`, `name`, `reading`, `meaning`, `direction`, stored only when `REVERSE`;
+as a deck card, not a foreign key), and
 `questionItems`, for every question of the test by its ordinal the index of the item it practises, and once finished
 `outcomes` (`LessonItemOutcome`: `correct`, the SRS level `before` and `after`, in the order of the items). `LessonService`
 finds today's daily lesson (`findToday`) and the lessons newest first; `complete(lesson, judged, defaultWords)` finds
 the items (`LessonItemService.resolve`: a new word that is not stored comes from its default in `defaultWords`, a glyph
 or grammar point that is gone is `null` and has a `null` outcome), reviews every item when the kind `movesSrs()`
-(`SrsService.review`; right when none of its questions is `WRONG`, so `PARTIAL` counts as right; practice keeps the
+(`SrsService.review` in the `direction` of the item; right when none of its questions is `WRONG`, so `PARTIAL` counts as right; practice keeps the
 level, `before` equals `after`), keeps the outcomes, sets `finished` and counts the lesson with
 `StatisticsService.recordLesson`; a finished lesson is left alone, so a repeated attempt at its test changes nothing.
 `findMistakes(language, limit)` goes through the finished lessons of the last `MISTAKE_DAYS` (14) days newest first: the
-newest outcome of an item decides, the wrong ones are returned as `REVIEW` refs. `finish` only finishes and counts.
+newest outcome of an item (and way) decides, the wrong ones are returned as `REVIEW` refs. `finish` only finishes and counts.
 Deleting a lesson deletes its test and its chat.
 
 The answers of a test are judged by `TestJudgingService` ([Services](services.md)): `TestQuestionHandler.judge(answer)`
@@ -410,11 +424,15 @@ the language's grade test in order) when it has as many questions. Lessons are w
 
 A `Deck` (`name` column, `description` extended attribute) is a set of cards the learner puts together in a profile. A
 `DeckCard` is one card: `parentDeck` (`@CleanupReference(OWNED_BY)`), `ordinal`, and a **loose link** to what it stands
-for, `type` (`DeckCardType`: `WORD` or `GLYPH`) with `name` and `reading` for a word or `script` and `name` for a glyph.
-Not a foreign key: words and glyphs are usually defaults of the language with no row, and a card keeps pointing at its
-word or glyph when the learner changes or resets it. `DeckCard.of(word)` / `of(glyph)` make a card, `getKey()` is what
-it links to (unsaved cards compare by it). `DeckCardService.addToDeck(deck, cards)` appends cards in one transaction and
-leaves out the ones the deck has (by key, also twice among the new ones); `findByDeck` lists them in order,
+for, `type` (`DeckCardType`: `WORD`, `GLYPH` or `GRAMMAR`) with `name` and `reading` for a word, `script` and `name` for
+a glyph, `name` (the pattern) for a grammar point, and the `direction` of a word or glyph (`SrsDirection`, `null` read as
+`FORWARD`). Not a foreign key: words and glyphs are usually defaults of the language with no row, and a card keeps
+pointing at its word or glyph when the learner changes or resets it. `DeckCard.of(word, direction)` / `of(glyph,
+direction)` / `of(grammar)` make a card, `getKey()` is what it links to and which way (a forward card has the key cards
+had before directions; unsaved cards compare by it), `getItemKey()` the key of its item whichever way.
+`DeckCardService.addToDeck(deck, cards)` appends cards in one transaction and leaves out the ones the deck has (by key,
+also twice among the new ones); `addItems(deck, items, directions)` makes the cards of words, glyphs (one per direction)
+and grammar points (one) and starts the reverse reviews of the items with a reverse card (`SrsService.startReviews`); `findByDeck` lists them in order,
 `countByDeck(language)` counts the cards of every deck in one query. Deleting a deck deletes its cards, soft or hard
 like the deck (`DeckServiceImpl.delete`); a single card is removed hard.
 

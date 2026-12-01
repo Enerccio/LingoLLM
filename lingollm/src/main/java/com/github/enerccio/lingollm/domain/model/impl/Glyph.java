@@ -1,7 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
-import com.github.enerccio.lingollm.domain.model.SrsEntity;
+import com.github.enerccio.lingollm.domain.model.ReversibleSrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonObject;
 import jakarta.persistence.Column;
@@ -20,7 +20,8 @@ import java.util.Objects;
 /**
  * One character of a writing system the learner practises: a kana, a kanji, a hanja, a Greek letter. It has its
  * {@link #getName() name} (the character itself), its main {@link #getReading() reading} and how well the learner knows
- * it ({@link #getSrsLevel()}).
+ * it ({@link #getSrsLevel()}, from the writing to the reading; the reverse way has a level of its own,
+ * {@link #getReverseSrsLevel()}).
  * <p>
  * The characters of a script come from the static data of the language (the Jōyō list, the kana tables); a glyph is
  * stored only when the learner changed it (or a synchronization did, see {@code WaniKaniService}), until then the
@@ -29,7 +30,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "glyphs")
-public class Glyph extends SrsEntity {
+public class Glyph extends ReversibleSrsEntity {
 
     /** The character, also the key of the glyph within a profile and a script. */
     @Column(length = 16)

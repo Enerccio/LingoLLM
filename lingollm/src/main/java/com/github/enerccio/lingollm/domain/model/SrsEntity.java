@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.model;
 
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import jakarta.persistence.Column;
 import jakarta.persistence.EnumType;
@@ -22,6 +23,9 @@ import java.util.Date;
  * due again, {@link #getLastReviewed()} when it was last answered. An item whose level was set some other way (the
  * dialogs, a mass change, a WaniKani synchronization) has no next review: it counts as known at its level, but is
  * never due until a lesson reviews it.
+ * <p>
+ * The level and the schedule above are of {@link SrsDirection#FORWARD}; words and glyphs have a reverse one too
+ * ({@link ReversibleSrsEntity}). The methods that take a {@link SrsDirection} read and write either.
  */
 @MappedSuperclass
 public abstract class SrsEntity extends LanguageBoundEntity {
@@ -66,6 +70,45 @@ public abstract class SrsEntity extends LanguageBoundEntity {
 
     public void setLastReviewed(Date lastReviewed) {
         this.lastReviewed = lastReviewed;
+    }
+
+    /** Whether the item has a level of {@link SrsDirection#REVERSE} too ({@link ReversibleSrsEntity}). */
+    public boolean isReversible() {
+        return false;
+    }
+
+    /** The level of the direction; an item that is not {@link #isReversible() reversible} is never learned reverse. */
+    public SrsLevel getSrsLevel(SrsDirection direction) {
+        return direction == SrsDirection.REVERSE ? SrsLevel.NONE : getSrsLevel();
+    }
+
+    public void setSrsLevel(SrsDirection direction, SrsLevel level) {
+        requireForward(direction);
+        setSrsLevel(level);
+    }
+
+    public Date getNextReview(SrsDirection direction) {
+        return direction == SrsDirection.REVERSE ? null : getNextReview();
+    }
+
+    public void setNextReview(SrsDirection direction, Date nextReview) {
+        requireForward(direction);
+        setNextReview(nextReview);
+    }
+
+    public Date getLastReviewed(SrsDirection direction) {
+        return direction == SrsDirection.REVERSE ? null : getLastReviewed();
+    }
+
+    public void setLastReviewed(SrsDirection direction, Date lastReviewed) {
+        requireForward(direction);
+        setLastReviewed(lastReviewed);
+    }
+
+    private void requireForward(SrsDirection direction) {
+        if (direction == SrsDirection.REVERSE) {
+            throw new UnsupportedOperationException(getClass().getSimpleName() + " is practised only forward");
+        }
     }
 
     /** Whether a review is scheduled and its time has come. */

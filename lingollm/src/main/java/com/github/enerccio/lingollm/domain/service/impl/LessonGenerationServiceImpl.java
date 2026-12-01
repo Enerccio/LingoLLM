@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.collections.TestType;
@@ -110,7 +111,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         Generation generation = new Generation(profile, ai, kind == null ? LessonKind.DAILY : kind, callback);
         picked.newGrammar().forEach(item -> generation.add(item, Role.NEW));
         picked.newWords().forEach(item -> generation.add(item, Role.NEW));
-        picked.reviews().forEach(item -> generation.add(item, Role.REVIEW));
+        picked.reviews().forEach(review -> generation.add(review.item(), Role.REVIEW, review.direction()));
         generation.knownWords = picked.knownWords().stream().map(Word::getName).toList();
         generation.sendExplanation();
         return generation.token;
@@ -224,6 +225,13 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 }
                 continue;
             }
+            if (item.isReverse()) {
+                // the writing is the answer: a glyph is picked among others, a word written
+                exercises.add(new Exercise(i, item.type() == LessonItemRef.Type.GLYPH ? SINGLE : WRITING, level,
+                        "Reviews " + what + ". The question gives the reading and the meaning, never the writing;"
+                                + " the answer is how it is written."));
+                continue;
+            }
             String type;
             if (item.type() == LessonItemRef.Type.GLYPH) {
                 type = language == Languages.JAPANESE && item.script() == GlyphScript.KANJI ? KANJI_READING : SINGLE;
@@ -293,8 +301,12 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         }
 
         void add(SrsEntity entity, Role role) {
+            add(entity, role, SrsDirection.FORWARD);
+        }
+
+        void add(SrsEntity entity, Role role, SrsDirection direction) {
             entities.add(entity);
-            items.add(LessonItemRef.of(entity, role));
+            items.add(LessonItemRef.of(entity, role, direction));
         }
 
         /** Adds an item of an earlier lesson as it was described there. */

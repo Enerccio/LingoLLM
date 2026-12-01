@@ -13,6 +13,16 @@ database starts at `V1`.
 
 ### Added
 
+- Decks take grammar points too (**Add grammar**, `DeckCardType.GRAMMAR`), and the tabs **Words**, **Grammar** and
+  **Writing** add their checked rows to a deck (**Add to deck**, the new `AddToDeckDialog`: an existing deck or a new
+  one by name). Words and characters go on a deck *writing → reading*, *reading → writing* or both, as cards tracked
+  separately (`DeckCard.direction`, column `direction` of `deck_cards` in `V1`; `name` is now `varchar(255)`).
+- A reverse SRS level for words and glyphs (reading → writing; WaniKani has only writing → reading): `SrsDirection`,
+  `ReversibleSrsEntity` (columns `reverseSrsLevel`, `reverseNextReview`, `reverseLastReviewed` of `glyphs` and `words`
+  in `V1`, index `ix_*_reverse_review`). A reverse card starts it (`SrsService.startReviews`, due in the next lesson);
+  the lessons review each way by its own schedule (`LessonItems.reviews` is now a list of `SrsReview`,
+  `LessonItemRef.direction`, `SrsService.review` / `findDue` with a direction) and ask a reverse review without showing
+  the writing. The Words tab, the word and glyph dialogs and the deck show the reverse level.
 - Czech as a learnable language (template **Czech**): the screens of German, with prompts that ask for the diacritics
   and test the cases, the aspect of verbs and the agreement of adjectives (`Languages.CZECH`, `Czech`,
   `CzechLanguageDefinitionServiceImpl`, bean `czechLanguageDefinitionService`).
