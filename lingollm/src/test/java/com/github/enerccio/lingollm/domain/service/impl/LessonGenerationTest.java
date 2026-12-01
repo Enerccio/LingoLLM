@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.domain.service.impl;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
+import com.github.enerccio.lingollm.domain.collections.NoteCategory;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.model.LessonItemRef;
@@ -11,6 +12,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
+import com.github.enerccio.lingollm.domain.model.impl.UserNote;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -18,6 +20,7 @@ import com.github.enerccio.lingollm.domain.service.LessonGenerationService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService.LessonCallback;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.TestQuestionService;
+import com.github.enerccio.lingollm.domain.service.UserNoteService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
@@ -44,6 +47,9 @@ class LessonGenerationTest extends LingoLLMTestBase {
 
     private static final String SINGLE = "SingleChoiceHandler";
     private static final String WORD_ORDER = "WordOrderQuestionHandler";
+
+    @Autowired
+    private UserNoteService noteService;
 
     @Autowired
     private LessonGenerationService generationService;
@@ -232,6 +238,7 @@ class LessonGenerationTest extends LingoLLMTestBase {
                 .contains("- the word Katze: katze meaning")
                 .contains("these words the learner knows: Hund")
                 .doesNotContain("focus on")
+                .doesNotContain("notes for planning")
                 .doesNotContain("{{").doesNotContain("rejected");
         String exercisesPrompt = llm.getCompletionRequests().get(1).getPromptText();
         assertThat(exercisesPrompt).contains("exercises of a lesson titled \"Weil and the house\"")
@@ -256,6 +263,35 @@ class LessonGenerationTest extends LingoLLMTestBase {
         assertThat(test.getType()).isEqualTo(TestType.LESSON);
         assertThat(test.getName()).isEqualTo("Weil and the house");
         assertThat(questionService.findByTest(test)).extracting(TestQuestion::getOrdinal).containsExactly(0, 1, 2, 3);
+    }
+
+    @org.junit.jupiter.api.Test
+    void notesForTheLessonPlannerAreInThePrompt() throws Exception {
+        List<Word> defaults = items();
+        UserNote wanted = new UserNote();
+        wanted.setLanguage(language);
+        wanted.setTitle("Dative prepositions");
+        wanted.setCategory(NoteCategory.GRAMMAR);
+        wanted.setText("I keep mixing\nmit and bei.");
+        wanted.setForLessonPlanner(true);
+        noteService.save(wanted);
+        UserNote kept = new UserNote();
+        kept.setLanguage(language);
+        kept.setTitle("Shopping list");
+        kept.setCategory(NoteCategory.WORDS);
+        noteService.save(kept);
+        enqueueExplanation("Mit and bei", "## mit");
+        enqueueExercises(WORD_ORDER, SINGLE, SINGLE, SINGLE);
+
+        Collect collect = new Collect();
+        generationService.createLesson(language, createAI(), LessonKind.DAILY, defaults, collect);
+        collect.await();
+
+        assertThat(llm.getCompletionRequests().get(0).getPromptText())
+                .contains("notes for planning their lessons")
+                .contains("- [grammar] Dative prepositions: I keep mixing mit and bei.")
+                .doesNotContain("Shopping list")
+                .doesNotContain("{{");
     }
 
     @org.junit.jupiter.api.Test

@@ -151,6 +151,14 @@ public class LanguageDefaults {
             these grammar points, the learner has them already: {{knownGrammar}}.{{/if}}{{#if avoidedWords}} Do not choose
             these words, the learner knows them: {{avoidedWords}}.{{/if}}
             {{/if}}
+            {{#if notes}}
+
+            The learner keeps these notes for planning their lessons; take them into account where they fit today's
+            lesson (what they want to learn, what troubles them, what to avoid):
+            {{#each notes}}
+            - [{{category}}] {{title}}{{#if text}}: {{text}}{{/if}}
+            {{/each}}
+            {{/if}}
             {{#if focus}}
 
             The learner wants this lesson to focus on: {{focus}}

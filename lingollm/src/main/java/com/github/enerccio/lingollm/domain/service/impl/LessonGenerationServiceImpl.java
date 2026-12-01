@@ -7,6 +7,7 @@ import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
+import com.github.enerccio.lingollm.domain.collections.NoteCategory;
 import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionFactory;
 import com.github.enerccio.lingollm.domain.factories.impl.KanjiReadingFactory;
@@ -22,12 +23,14 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
+import com.github.enerccio.lingollm.domain.model.impl.UserNote;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.UserNoteService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService;
 import com.github.enerccio.lingollm.domain.service.LessonItemService;
@@ -126,6 +129,9 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
     @Autowired
     private List<LanguageDefinitionService> definitions;
 
+    @Autowired
+    private UserNoteService noteService;
+
     @Override
     @NoTx
     public CancellationToken createLesson(Language language, AI ai, LessonKind kind, String focus,
@@ -142,6 +148,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         picked.reviews().forEach(review -> generation.add(review.item(), Role.REVIEW, review.direction()));
         generation.knownWords = picked.knownWords().stream().map(Word::getName).toList();
         generation.focus = StringUtils.trimToEmpty(focus);
+        generation.notes = plannerNotes(profile);
         generation.suggestGrammar = daily.newGrammar() - picked.newGrammar().size();
         generation.suggestWords = daily.newWords() - picked.newWords().size();
         generation.defaultWords = defaults(defaultWords);
@@ -151,6 +158,19 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
                 .map(Word::getName).distinct().limit(AVOIDED_WORDS).toList();
         generation.sendExplanation();
         return generation.token;
+    }
+
+    /** The notes of the profile marked for the lesson planner: category, title and text (on one line). */
+    private List<Map<String, Object>> plannerNotes(Language profile) throws Exception {
+        List<Map<String, Object>> notes = new ArrayList<>();
+        for (UserNote note : noteService.findForLessonPlanner(profile)) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("category", (note.getCategory() == null ? NoteCategory.OTHER : note.getCategory()).getPromptName());
+            map.put("title", StringUtils.normalizeSpace(StringUtils.defaultString(note.getTitle())));
+            map.put("text", StringUtils.normalizeSpace(StringUtils.defaultString(note.getText())));
+            notes.add(map);
+        }
+        return notes;
     }
 
     @Override
@@ -364,6 +384,8 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
         List<String> avoidedWords = List.of();
         // what the learner wants the lesson to focus on, empty for nothing
         String focus = "";
+        // the notes of the learner marked for the lesson planner, as prompt variables
+        List<Map<String, Object>> notes = List.of();
         // the items it chose that are not stored yet, stored with the lesson
         final List<Grammar> newGrammar = new ArrayList<>();
         final List<Word> newWords = new ArrayList<>();
@@ -438,6 +460,7 @@ public class LessonGenerationServiceImpl implements LessonGenerationService {
             variables.put("knownGrammar", String.join(", ", knownGrammar));
             variables.put("avoidedWords", String.join(", ", avoidedWords));
             variables.put("focus", focus);
+            variables.put("notes", notes);
             variables.put("problems", problems);
             String template = languageService.getCreateLessonPrompt(profile);
             if (StringUtils.isBlank(template)) {

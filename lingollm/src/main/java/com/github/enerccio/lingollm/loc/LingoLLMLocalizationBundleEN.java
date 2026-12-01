@@ -177,6 +177,13 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_VERDICT, "Verdict");
         setValue(LL_L.LABEL_GRADED_BY_AI, "Graded by AI");
         setValue(LL_L.LABEL_LESSON_FOCUS, "Focus (optional)");
+        setValue(LL_L.LABEL_NOTES, "Notes");
+        setValue(LL_L.LABEL_NEW_NOTE, "New note");
+        setValue(LL_L.LABEL_CATEGORY, "Category");
+        setValue(LL_L.LABEL_ALL_CATEGORIES, "All categories");
+        setValue(LL_L.LABEL_TEXT, "Text");
+        setValue(LL_L.LABEL_FOR_LESSON_PLANNER, "Send to the lesson planner");
+        setValue(LL_L.LABEL_CHANGED, "Changed");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -249,6 +256,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT, "Default (%s)");
         setValue(LL_L.ENUM_SRS_GROUP_APPRENTICE, "Apprentice");
         setValue(LL_L.ENUM_SRS_GROUP_GURU, "Guru");
+        setValue(LL_L.ENUM_NOTE_CATEGORY_OTHER, "Other");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -367,5 +375,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_LESSON_FOCUS_HINT, "What you want the lesson to focus on, e.g. ordering at a restaurant or the past tense.");
         setValue(LL_L.MSG_NO_EXERCISES, "No lesson has exercises yet.");
         setValue(LL_L.MSG_NOT_ANSWERED, "Not answered yet");
+        setValue(LL_L.MSG_NO_NOTES, "No notes yet.");
+        setValue(LL_L.MSG_FOR_LESSON_PLANNER_HINT, "The model reads the note when it writes your daily and extra lessons.");
     }
 }

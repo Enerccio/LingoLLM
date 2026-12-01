@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849468869316">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849472578853">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849468869316" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849472578853" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -226,7 +226,7 @@ is selected belongs to it.</p>
 </div>
 <h2 id="what-is-in-a-profile">What is in a profile</h2>
 <p>Below the selector the <strong>Learning</strong> tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
+<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Notes</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
 (and <strong>Writing</strong> for Japanese).</p>
 <ul>
 <li>
@@ -296,7 +296,7 @@ not scheduled: such an item comes up for review only after a lesson has reviewed
 reviewed both ways on their own: <em>writing → reading</em> (the level WaniKani has) and <em>reading → writing</em> (the question
 gives the reading and meaning, you pick or write how it is written); each way has its own SRS level and next review,
 and the lesson shows <em>Reading → writing</em> next to such an item. Once today&#x27;s lesson is finished,
-<strong>Extra lesson</strong> writes another one. While a lesson can be written (today&#x27;s or an extra one), <strong>Focus (optional)</strong> tells the
+<strong>Extra lesson</strong> writes another one. Your notes marked <strong>Send to the lesson planner</strong> (tab <strong>Notes</strong>) go to the model with every such lesson. While a lesson can be written (today&#x27;s or an extra one), <strong>Focus (optional)</strong> tells the
 model what you want it to be about, in your words (<em>ordering at a bakery</em>, <em>the past tense</em>): it builds the lesson
 around it as far as your level allows. A finished lesson can be practised again: <strong>Repeat the exercises</strong> gives you
 the same exercises once more (judged and scored, the window then shows the score of the newest attempt), <strong>New
@@ -335,9 +335,10 @@ is not a grade test and that the model has not graded yet, <strong>Grade with AI
 shows the attempt again with its explanations and summary.</p>
 </li>
 <li>
-<p><strong>Exercises</strong> - every exercise of every lesson, newest lesson first, one row per question and attempt: the date,
-the lesson, the number and level of the question, the question, your answer (<em>Not answered yet</em> for exercises you
-have not done), the verdict and a mark when the model graded it. <strong>Show Result</strong> opens the attempt as in <strong>Tests</strong>.</p>
+<p><strong>Exercises</strong> - the exercises of every lesson, newest lesson first, one row per attempt (and one for a lesson whose
+exercises you have not done yet, <em>Not answered yet</em>): the lesson, the date, the points (or <em>Not finished</em> / <em>Not
+judged</em>), a mark when the model graded it, and <strong>Show Result</strong>, which opens the attempt as in <strong>Tests</strong>. Click the
+arrow of a row to see its questions: the number, level, question, your answer and the verdict.</p>
 </li>
 <li>
 <p><strong>Free chat</strong> - conversations in the language with a partner, the model you choose. <strong>New chat</strong> asks what you
@@ -375,6 +376,14 @@ change its meanings, level and both SRS levels (LingoLLM stores only the words y
 <strong>Reset to default</strong> brings back the original). <strong>New word</strong> adds a word of your own: its writing, its reading
 (empty when the writing says it), meanings, level and SRS level; a word the profile has already, written and read
 the same, is refused. <strong>Delete</strong> moves a word of your own to the trash.</p>
+</li>
+<li>
+<p><strong>Notes</strong> - your own notes about the language: <strong>New note</strong> opens a window with the title, the <strong>Category</strong>
+(<em>Grammar</em>, <em>Words</em> or <em>Other</em>), the text, and <strong>Send to the lesson planner</strong>. The list shows the newest change first
+with the title, category, the start of the text and when it changed; the box above it shows one category. Click a
+note to edit or delete it (the bin in the row deletes it too, to the trash). The check box of a row is <strong>Send to the
+lesson planner</strong>: the model reads those notes whenever it writes a daily or extra lesson and takes them into account
+where they fit (what you want to learn, what troubles you), so untick a note once it has served.</p>
 </li>
 <li>
 <p><strong>Decks</strong> - your own sets of cards to practise together. <strong>New deck</strong> asks for a name and opens the deck; click a deck

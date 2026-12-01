@@ -8,6 +8,7 @@ import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import com.github.enerccio.lingollm.domain.service.DeckService;
+import com.github.enerccio.lingollm.domain.service.UserNoteService;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
@@ -40,6 +41,9 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
 
     @Autowired
     private DeckService deckService;
+
+    @Autowired
+    private UserNoteService noteService;
 
     @Autowired
     private DeckCardService deckCardService;
@@ -143,6 +147,7 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
             deckService.softDeleteForLanguage(language);
             grammarService.softDeleteForLanguage(language);
             statisticsService.softDeleteForLanguage(language);
+            noteService.softDeleteForLanguage(language);
         }
         return super.delete(language, hard);
     }

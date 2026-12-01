@@ -167,6 +167,13 @@ public enum LL_L implements LocalizationKey {
     LABEL_VERDICT,
     LABEL_GRADED_BY_AI,
     LABEL_LESSON_FOCUS,
+    LABEL_NOTES,
+    LABEL_NEW_NOTE,
+    LABEL_CATEGORY,
+    LABEL_ALL_CATEGORIES,
+    LABEL_TEXT,
+    LABEL_FOR_LESSON_PLANNER,
+    LABEL_CHANGED,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -239,6 +246,7 @@ public enum LL_L implements LocalizationKey {
     ENUM_REPEAT_FAILED_DEFAULT,
     ENUM_SRS_GROUP_APPRENTICE,
     ENUM_SRS_GROUP_GURU,
+    ENUM_NOTE_CATEGORY_OTHER,
 
     // --- ERROR ---
     ERROR_EXTENSION_INSTALL_FAILED,
@@ -357,6 +365,8 @@ public enum LL_L implements LocalizationKey {
     MSG_LESSON_FOCUS_HINT,
     MSG_NO_EXERCISES,
     MSG_NOT_ANSWERED,
+    MSG_NO_NOTES,
+    MSG_FOR_LESSON_PLANNER_HINT,
 
     ;
 }

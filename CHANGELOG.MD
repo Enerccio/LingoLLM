@@ -13,13 +13,18 @@ database starts at `V1`.
 
 ### Added
 
+- The **Notes** tab (after Words): notes of your own with a title, a category (grammar, words, other) and a text,
+  filtered by category. **Send to the lesson planner** (in the note and in the list) gives the note to the model when
+  it writes a daily or extra lesson (prompt variable `notes`: `category`, `title`, `text`). New entity `UserNote`
+  (table `user_notes` in `V1`), `UserNoteService`, `NotesComponent`, `NoteDialog`.
 - **Grade with AI** at the last question of a lesson's exercises, next to **Finish**, and in the result of an attempt
   that is not a grade test (Tests and Exercises tabs): the model grades every answer, explains it and writes a summary
   (`TestJudgingService.judgeWithModel`, `TestResult.aiSummary`, the per-language prompt `reviewAnswersPrompt` with
   `language`, `level`, `levelDescription`, `questionCount`, `questions` and `problems`; `TestResultDialog.setOnGraded`).
   A server verdict stands, except a word order the model accepts.
-- The **Exercises** tab (after Tests): every exercise question of every lesson with your answers, the verdict and
-  whether the model graded it; **Show Result** opens the attempt (`ExercisesComponent`).
+- The **Exercises** tab (after Tests): the exercises of every lesson as a tree, one row per attempt with its points,
+  whether the model graded it and **Show Result**; expanding it shows its questions with your answers and the verdicts
+  (loaded on expand; `ExercisesComponent`, a `TreeGrid`).
 - An optional **Focus** when writing a lesson (today's or an extra one) tells the model what to build it around (prompt
   variable `focus`, `LessonGenerationService.createLesson(language, ai, kind, focus, defaultWords, callback)`).
 - Lessons always have new material: the model chooses at least one new grammar point and two new words for every daily

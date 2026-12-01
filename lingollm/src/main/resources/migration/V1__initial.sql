@@ -751,6 +751,30 @@ INSERT INTO decks_SEQ (next_val) VALUES (1);
 
 create index ix_decks_language on decks (userId, language_id, is_deleted);
 
+create table user_notes
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    title           varchar(255),
+    userId          bigint
+);
+
+create table user_notes_SEQ
+(
+    next_val bigint
+);
+INSERT INTO user_notes_SEQ (next_val) VALUES (1);
+
+create index ix_user_notes_language on user_notes (userId, language_id, is_deleted);
+
 create table deck_cards
 (
     id              bigint      not null

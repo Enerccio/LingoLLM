@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849468869316">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849472578853">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849468869316" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849472578853" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849468869316" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849472578853" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -518,14 +518,23 @@ from the start.</p>
 <code translate="no" v-pre>TestJudgingService.judgeWithModel</code>; the callback (through <code translate="no" v-pre>ui.access</code> when the thread doesn&#x27;t hold the session) reloads
 the attempt, refills the dialog (the summary is shown in place of the impressions) and calls <code translate="no" v-pre>setOnGraded</code>, which the
 Tests and Exercises tabs use to refresh.</p>
-<p><code translate="no" v-pre>ExercisesComponent</code> (the tab <strong>Exercises</strong>, after Tests) lists every question of every lesson&#x27;s test:
-<code translate="no" v-pre>LessonService.findNewestFirst</code>, <code translate="no" v-pre>findTest</code>, <code translate="no" v-pre>TestQuestionService.findByTest</code>, and per attempt
-(<code translate="no" v-pre>TestResultService.findByTest</code>, newest first) the answers of <code translate="no" v-pre>TestQuestionResultService.findByTestResult</code>; a lesson
-without an attempt gets its questions without answers. A <code translate="no" v-pre>Row</code> holds the lesson, test, attempt, question, number,
-answer, the question text (<code translate="no" v-pre>getInstructionsText()</code> and <code translate="no" v-pre>getContextText()</code> of its handler) and the answer text
-(<code translate="no" v-pre>describeAnswer</code>). Columns: date, lesson, number, level, question, answer (<em>Not answered yet</em>, <em>I don&#x27;t know</em>), verdict
-(<em>Not judged</em>; <code translate="no" v-pre>TEXT_SUCCESS</code> / <code translate="no" v-pre>TEXT_ERROR</code>), an icon when the model graded it, and <strong>Show Result</strong> (judged attempts)
-opening <code translate="no" v-pre>TestResultDialog</code>.</p>
+<p><code translate="no" v-pre>ExercisesComponent</code> (the tab <strong>Exercises</strong>, after Tests) is a <code translate="no" v-pre>TreeGrid</code> over an
+<code translate="no" v-pre>AbstractBackEndHierarchicalDataProvider</code>. The top rows are the attempts: per lesson of
+<code translate="no" v-pre>LessonService.findNewestFirst</code> with a test (<code translate="no" v-pre>findTest</code>) that has questions, every <code translate="no" v-pre>TestResultService.findByTest</code>
+attempt newest first, or one row without an attempt. A <code translate="no" v-pre>Row</code> with <code translate="no" v-pre>testQuestion == null</code> is such an attempt
+(<code translate="no" v-pre>attempt()</code>, <code translate="no" v-pre>number</code> = the number of questions, which is the child count). Its children are loaded on the first
+expand (<code translate="no" v-pre>childrenOf</code>, cached until <code translate="no" v-pre>refresh</code>): every question with the answer of
+<code translate="no" v-pre>TestQuestionResultService.findByTestResult</code>, the question text (<code translate="no" v-pre>getInstructionsText()</code> and <code translate="no" v-pre>getContextText()</code> of its
+handler) and the answer text (<code translate="no" v-pre>describeAnswer</code>). Columns: lesson (hierarchy column), date, number, level, question,
+answer (<em>Not answered yet</em>, <em>I don&#x27;t know</em>), verdict (an attempt&#x27;s points or <em>Not finished</em> / <em>Not judged</em>; a question&#x27;s
+verdict with <code translate="no" v-pre>TEXT_SUCCESS</code> / <code translate="no" v-pre>TEXT_ERROR</code>), an icon when the model graded the attempt, and <strong>Show Result</strong> (judged
+attempts) opening <code translate="no" v-pre>TestResultDialog</code>. <code translate="no" v-pre>refresh</code> keeps the expanded attempts expanded (by result id).</p>
+<h3 id="the-notes-tab">The Notes tab</h3>
+<p><code translate="no" v-pre>NotesComponent</code> (after Words) lists <code translate="no" v-pre>UserNoteService.findNewestFirst</code>, filtered by a <code translate="no" v-pre>Select</code> of <code translate="no" v-pre>NoteCategory</code> (empty
+for all): title, category, <code translate="no" v-pre>preview</code> (the text on one line, at most <code translate="no" v-pre>PREVIEW_LENGTH</code> characters), a <code translate="no" v-pre>Checkbox</code> that
+saves <code translate="no" v-pre>forLessonPlanner</code> at once (<code translate="no" v-pre>setForLessonPlanner</code>), the date of the change and a delete button (to the trash).
+<strong>New note</strong> and a click on a row open <code translate="no" v-pre>NoteDialog(note, language, onChange)</code>: title (required), category, text,
+<strong>Send to the lesson planner</strong>; Save, Delete (existing notes) and Cancel.</p>
 <h3 id="the-grammar-tab">The Grammar tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>GrammarComponent</code> for every language, before the Decks tab: a filter
 (pattern, reading, meaning; on a <code translate="no" v-pre>ListDataProvider</code>) and <strong>New grammar point</strong> over a <code translate="no" v-pre>Grid&lt;Grammar&gt;</code> of all the grammar
@@ -550,7 +559,7 @@ checked against the defaults and the stored words (<code translate="no" v-pre>ER
 <strong>Delete</strong> (soft, asks first) for a word of the learner&#x27;s own.</p>
 <h3 id="the-today-tab">The Today tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds the tabs in the order <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>,
-<code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>DecksComponent</code>,
+<code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>,
 <code translate="no" v-pre>StatisticsComponent</code>; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: <code translate="no" v-pre>updateTabs()</code> then disables every tab but the grade one and selects it. Tabs reach each other
 through <code translate="no" v-pre>component(Class)</code> (the tab of the type, <code translate="no" v-pre>null</code> when the language has none) and <code translate="no" v-pre>show(Class)</code> (also selects it

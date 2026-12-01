@@ -41,7 +41,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -294,14 +294,25 @@ from the start.
 the attempt, refills the dialog (the summary is shown in place of the impressions) and calls `setOnGraded`, which the
 Tests and Exercises tabs use to refresh.
 
-`ExercisesComponent` (the tab **Exercises**, after Tests) lists every question of every lesson's test:
-`LessonService.findNewestFirst`, `findTest`, `TestQuestionService.findByTest`, and per attempt
-(`TestResultService.findByTest`, newest first) the answers of `TestQuestionResultService.findByTestResult`; a lesson
-without an attempt gets its questions without answers. A `Row` holds the lesson, test, attempt, question, number,
-answer, the question text (`getInstructionsText()` and `getContextText()` of its handler) and the answer text
-(`describeAnswer`). Columns: date, lesson, number, level, question, answer (*Not answered yet*, *I don't know*), verdict
-(*Not judged*; `TEXT_SUCCESS` / `TEXT_ERROR`), an icon when the model graded it, and **Show Result** (judged attempts)
-opening `TestResultDialog`.
+`ExercisesComponent` (the tab **Exercises**, after Tests) is a `TreeGrid` over an
+`AbstractBackEndHierarchicalDataProvider`. The top rows are the attempts: per lesson of
+`LessonService.findNewestFirst` with a test (`findTest`) that has questions, every `TestResultService.findByTest`
+attempt newest first, or one row without an attempt. A `Row` with `testQuestion == null` is such an attempt
+(`attempt()`, `number` = the number of questions, which is the child count). Its children are loaded on the first
+expand (`childrenOf`, cached until `refresh`): every question with the answer of
+`TestQuestionResultService.findByTestResult`, the question text (`getInstructionsText()` and `getContextText()` of its
+handler) and the answer text (`describeAnswer`). Columns: lesson (hierarchy column), date, number, level, question,
+answer (*Not answered yet*, *I don't know*), verdict (an attempt's points or *Not finished* / *Not judged*; a question's
+verdict with `TEXT_SUCCESS` / `TEXT_ERROR`), an icon when the model graded the attempt, and **Show Result** (judged
+attempts) opening `TestResultDialog`. `refresh` keeps the expanded attempts expanded (by result id).
+
+### The Notes tab
+
+`NotesComponent` (after Words) lists `UserNoteService.findNewestFirst`, filtered by a `Select` of `NoteCategory` (empty
+for all): title, category, `preview` (the text on one line, at most `PREVIEW_LENGTH` characters), a `Checkbox` that
+saves `forLessonPlanner` at once (`setForLessonPlanner`), the date of the change and a delete button (to the trash).
+**New note** and a click on a row open `NoteDialog(note, language, onChange)`: title (required), category, text,
+**Send to the lesson planner**; Save, Delete (existing notes) and Cancel.
 
 ### The Grammar tab
 
@@ -332,7 +343,7 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 ### The Today tab
 
 `LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
-`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`,
+`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
 `StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: `updateTabs()` then disables every tab but the grade one and selects it. Tabs reach each other
 through `component(Class)` (the tab of the type, `null` when the language has none) and `show(Class)` (also selects it

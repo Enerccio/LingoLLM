@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849468869316">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849472578853">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849468869316" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849472578853" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849468869316" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849468869316" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849472578853" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -181,6 +181,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `Word` | `words` | A word of the vocabulary (on the cards of decks) |
 | `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
 | `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
+| `UserNote` | `user_notes` | A note of the learner (Notes tab) |
 | `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
@@ -232,6 +233,11 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>Grammar</code></td>
 <td><code translate="no" v-pre>grammar_points</code></td>
 <td>Grammar point (Grammar tab)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>UserNote</code></td>
+<td><code translate="no" v-pre>user_notes</code></td>
+<td>A note of the learner (Notes tab)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>DailyStatistic</code></td>
@@ -292,6 +298,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
     Language ||--o{ Deck : &quot;language&quot;
     Deck ||--o{ DeckCard : &quot;parentDeck&quot;
     Language ||--o{ Grammar : &quot;language&quot;
+    Language ||--o{ UserNote : &quot;language&quot;
     Language ||--o{ DailyStatistic : &quot;language&quot;
     DeckCard }o..o| Word : &quot;name + reading&quot;
     DeckCard }o..o| Glyph : &quot;script + name&quot;
@@ -352,6 +359,7 @@ uuids of its attachments in its extended content, and <code translate="no" v-pre
     LanguageBoundEntity &lt;|-- DailyStatistic
     LanguageBoundEntity &lt;|-- Deck
     LanguageBoundEntity &lt;|-- DeckCard
+    LanguageBoundEntity &lt;|-- UserNote
     AI &lt;|-- OpenAICompatible
     Setting &lt;|-- AppSettings
     Setting &lt;|-- UserSetting</pre></div>
@@ -407,7 +415,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <a href="https://enerccio.github.io/llm-vaadin-commons/entities-and-services/#cleanup-references">cleanup references</a>), so the trash and the cleanup see the whole group deleted:</p>
 <retype-table copy-text="| Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s, `Grammar` points and `DailyStatistic`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s, `Grammar` points, `DailyStatistic`s and `UserNote`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -424,7 +432,7 @@ when it is not a hard delete, soft delete those rows first (the <code translate=
 <tbody>
 <tr>
 <td><code translate="no" v-pre>Language</code></td>
-<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s, <code translate="no" v-pre>Word</code>s, <code translate="no" v-pre>Deck</code>s, <code translate="no" v-pre>DeckCard</code>s, <code translate="no" v-pre>Grammar</code> points and <code translate="no" v-pre>DailyStatistic</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
+<td>its <code translate="no" v-pre>FreeChat</code>s, <code translate="no" v-pre>FreeChatMessage</code>s, <code translate="no" v-pre>Test</code>s, <code translate="no" v-pre>TestQuestionGroup</code>s, <code translate="no" v-pre>TestQuestion</code>s, <code translate="no" v-pre>TestResult</code>s, <code translate="no" v-pre>TestQuestionResult</code>s, <code translate="no" v-pre>Glyph</code>s, <code translate="no" v-pre>Word</code>s, <code translate="no" v-pre>Deck</code>s, <code translate="no" v-pre>DeckCard</code>s, <code translate="no" v-pre>Grammar</code> points, <code translate="no" v-pre>DailyStatistic</code>s and <code translate="no" v-pre>UserNote</code>s (<code translate="no" v-pre>LanguageBoundService.softDeleteForLanguage</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>FreeChat</code></td>
@@ -941,6 +949,12 @@ of them (<code translate="no" v-pre>PASS_SHARE</code>), the level the highest pa
 before the questions kept their levels takes them from <code translate="no" v-pre>LanguageDefinitionService.getGaugeTestLevels()</code> (the levels of
 the language&#x27;s grade test in order) when it has as many questions. Lessons are written by
 <code translate="no" v-pre>LessonGenerationService</code>, see <a href="../services/">Services</a>.</p>
+<h3 id="usernote"><code translate="no" v-pre>UserNote</code></h3>
+<p>A <code translate="no" v-pre>UserNote</code> (<code translate="no" v-pre>title</code> column; <code translate="no" v-pre>category</code> (<code translate="no" v-pre>NoteCategory</code>: <code translate="no" v-pre>GRAMMAR</code>, <code translate="no" v-pre>WORDS</code>, <code translate="no" v-pre>OTHER</code>), <code translate="no" v-pre>text</code> and
+<code translate="no" v-pre>forLessonPlanner</code> extended attributes) is a note of the learner in a profile. <code translate="no" v-pre>UserNoteService.findNewestFirst</code>
+lists them for the Notes tab; <code translate="no" v-pre>findForLessonPlanner</code> the marked ones, oldest first, which
+<code translate="no" v-pre>LessonGenerationServiceImpl.createLesson</code> gives the lesson prompt as <code translate="no" v-pre>notes</code> (<code translate="no" v-pre>category</code> as
+<code translate="no" v-pre>NoteCategory.getPromptName()</code>, <code translate="no" v-pre>title</code>, <code translate="no" v-pre>text</code> on one line). Filtering is done in Java: a profile has few notes.</p>
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
 <p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> and <code translate="no" v-pre>repeatFailed</code> extended attributes) is a set of cards the learner puts
 together in a profile and studies in the Study tab (<code translate="no" v-pre>repeatFailed</code>: whether a failed card comes again in a session;

@@ -189,17 +189,31 @@ class ExercisesComponentTest extends LingoLLMTestBase {
         judge(result);
 
         tab.refresh();
+        // one row per attempt (a lesson without one has its own), the questions under it
         List<Row> rows = tab.shownRows();
-        assertThat(rows).extracting(row -> row.lesson().getTitle())
-                .containsExactly("Numbers", "Numbers", "Greetings", "Greetings");
-        assertThat(rows).extracting(Row::question).containsExactly("Question 1", "Question 2", "Question 1",
-                "Question 2");
-        assertThat(rows).extracting(tab::answerText).containsExactly("Not answered yet", "Not answered yet", "b", "c");
-        assertThat(rows).extracting(tab::verdictText).containsExactly("", "", "Right", "Wrong");
-        assertThat(rows).extracting(Row::judged).containsExactly(false, false, true, true);
+        assertThat(rows).extracting(row -> row.lesson().getTitle()).containsExactly("Numbers", "Greetings");
+        assertThat(rows).allMatch(Row::attempt);
+        assertThat(rows).extracting(tab::answerText).containsExactly("Not answered yet", "");
+        assertThat(rows).extracting(tab::verdictText).containsExactly("", "2 of 4 points");
+        assertThat(rows).extracting(Row::judged).containsExactly(false, true);
+        assertThat(tab.isExpanded(rows.get(1))).isFalse();
+
+        List<Row> unanswered = tab.childrenOf(rows.get(0));
+        assertThat(unanswered).extracting(Row::question).containsExactly("Question 1", "Question 2");
+        assertThat(unanswered).extracting(tab::answerText).containsExactly("Not answered yet", "Not answered yet");
+        List<Row> answered = tab.childrenOf(rows.get(1));
+        assertThat(answered).extracting(Row::number).containsExactly(1, 2);
+        assertThat(answered).extracting(tab::answerText).containsExactly("b", "c");
+        assertThat(answered).extracting(tab::verdictText).containsExactly("Right", "Wrong");
+
+        // an expanded attempt stays expanded after a refresh
+        tab.expand(rows.get(1));
+        tab.refresh();
+        assertThat(tab.isExpanded(tab.shownRows().get(1))).isTrue();
+        rows = tab.shownRows();
 
         // the model grades the attempt: a server verdict stands, the explanations and the summary are kept
-        TestResultDialog dialog = new TestResultDialog(greetingsTest, rows.get(2).result(), null);
+        TestResultDialog dialog = new TestResultDialog(greetingsTest, rows.get(1).result(), null);
         List<String> graded = new ArrayList<>();
         dialog.setOnGraded(() -> graded.add("graded"));
         dialog.create();
@@ -220,7 +234,7 @@ class ExercisesComponentTest extends LingoLLMTestBase {
         assertThat(resultService.find(result.getId()).getScore()).isEqualTo(2);
 
         tab.refresh();
-        assertThat(tab.shownRows().get(2).result().isAiGraded()).isTrue();
+        assertThat(tab.shownRows().get(1).result().isAiGraded()).isTrue();
         assertThat(tab.shownRows().get(0).result()).isNull();
 
         // a grade test is not graded again

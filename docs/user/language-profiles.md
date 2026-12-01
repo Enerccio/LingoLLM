@@ -32,7 +32,7 @@ The selector is part of the *Learning* tab, so you cannot switch while another t
 ## What is in a profile
 
 Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Grammar**, **Words**, **Decks**, **Statistics**
+**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
 (and **Writing** for Japanese).
 
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
@@ -100,7 +100,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   reviewed both ways on their own: *writing → reading* (the level WaniKani has) and *reading → writing* (the question
   gives the reading and meaning, you pick or write how it is written); each way has its own SRS level and next review,
   and the lesson shows *Reading → writing* next to such an item. Once today's lesson is finished,
-  **Extra lesson** writes another one. While a lesson can be written (today's or an extra one), **Focus (optional)** tells the
+  **Extra lesson** writes another one. Your notes marked **Send to the lesson planner** (tab **Notes**) go to the model with every such lesson. While a lesson can be written (today's or an extra one), **Focus (optional)** tells the
   model what you want it to be about, in your words (*ordering at a bakery*, *the past tense*): it builds the lesson
   around it as far as your level allows. A finished lesson can be practised again: **Repeat the exercises** gives you
   the same exercises once more (judged and scored, the window then shows the score of the newest attempt), **New
@@ -133,9 +133,10 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   question as you answered it, your answer, the correct one and the model's explanation or feedback. On an attempt that
   is not a grade test and that the model has not graded yet, **Grade with AI** has the model grade every answer and
   shows the attempt again with its explanations and summary.
-- **Exercises** - every exercise of every lesson, newest lesson first, one row per question and attempt: the date,
-  the lesson, the number and level of the question, the question, your answer (*Not answered yet* for exercises you
-  have not done), the verdict and a mark when the model graded it. **Show Result** opens the attempt as in **Tests**.
+- **Exercises** - the exercises of every lesson, newest lesson first, one row per attempt (and one for a lesson whose
+  exercises you have not done yet, *Not answered yet*): the lesson, the date, the points (or *Not finished* / *Not
+  judged*), a mark when the model graded it, and **Show Result**, which opens the attempt as in **Tests**. Click the
+  arrow of a row to see its questions: the number, level, question, your answer and the verdict.
 - **Free chat** - conversations in the language with a partner, the model you choose. **New chat** asks what you
   want to talk about (leave it empty and your partner chooses), then the model; the chat opens and your partner greets
   you and asks the first question. Your partner talks at your level, takes what you wrote about your level into
@@ -165,6 +166,12 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   **Reset to default** brings back the original). **New word** adds a word of your own: its writing, its reading
   (empty when the writing says it), meanings, level and SRS level; a word the profile has already, written and read
   the same, is refused. **Delete** moves a word of your own to the trash.
+- **Notes** - your own notes about the language: **New note** opens a window with the title, the **Category**
+  (*Grammar*, *Words* or *Other*), the text, and **Send to the lesson planner**. The list shows the newest change first
+  with the title, category, the start of the text and when it changed; the box above it shows one category. Click a
+  note to edit or delete it (the bin in the row deletes it too, to the trash). The check box of a row is **Send to the
+  lesson planner**: the model reads those notes whenever it writes a daily or extra lesson and takes them into account
+  where they fit (what you want to learn, what troubles you), so untick a note once it has served.
 - **Decks** - your own sets of cards to practise together. **New deck** asks for a name and opens the deck; click a deck
   in the list to open it (the pen renames it, the bin deletes it with its cards). An open deck lists its cards with the
   way they are practised, the reading, meanings and your SRS level of that way as they are now. **Add words**,

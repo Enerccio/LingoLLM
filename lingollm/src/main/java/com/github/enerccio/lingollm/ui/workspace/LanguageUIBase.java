@@ -96,6 +96,7 @@ public abstract class LanguageUIBase implements LanguageUI {
         components.add(new FreeChatComponent(this));
         components.add(new GrammarComponent(this));
         components.add(new WordsComponent(this));
+        components.add(new NotesComponent(this));
         components.add(new DecksComponent(this));
         components.add(new StatisticsComponent(this));
         return components;

@@ -17,6 +17,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Word` | `words` | A word of the vocabulary (on the cards of decks) |
 | `Deck`, `DeckCard` | `decks`, `deck_cards` | Deck, a card of a deck (Decks tab) |
 | `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
+| `UserNote` | `user_notes` | A note of the learner (Notes tab) |
 | `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
@@ -48,6 +49,7 @@ erDiagram
     Language ||--o{ Deck : "language"
     Deck ||--o{ DeckCard : "parentDeck"
     Language ||--o{ Grammar : "language"
+    Language ||--o{ UserNote : "language"
     Language ||--o{ DailyStatistic : "language"
     DeckCard }o..o| Word : "name + reading"
     DeckCard }o..o| Glyph : "script + name"
@@ -113,6 +115,7 @@ classDiagram
     LanguageBoundEntity <|-- DailyStatistic
     LanguageBoundEntity <|-- Deck
     LanguageBoundEntity <|-- DeckCard
+    LanguageBoundEntity <|-- UserNote
     AI <|-- OpenAICompatible
     Setting <|-- AppSettings
     Setting <|-- UserSetting
@@ -141,7 +144,7 @@ when it is not a hard delete, soft delete those rows first (the `OWNED_BY` / `OW
 
 | Deleted | Also deleted |
 |---|---|
-| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s, `Grammar` points and `DailyStatistic`s (`LanguageBoundService.softDeleteForLanguage`) |
+| `Language` | its `FreeChat`s, `FreeChatMessage`s, `Test`s, `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s, `TestQuestionResult`s, `Glyph`s, `Word`s, `Deck`s, `DeckCard`s, `Grammar` points, `DailyStatistic`s and `UserNote`s (`LanguageBoundService.softDeleteForLanguage`) |
 | `FreeChat` | its `FreeChatMessage`s (`FreeChatMessageService.softDeleteForChat`) |
 | `FreeChatMessage` | nothing: the messages below it stay, whoever deletes a message in the middle of a chat has to move them to its parent |
 | `Test` | its `TestQuestionGroup`s, `TestQuestion`s, `TestResult`s and `TestQuestionResult`s, soft or hard like the test (`deleteForTest` of their services) |
@@ -412,6 +415,14 @@ of them (`PASS_SHARE`), the level the highest passed with all below passed (`lev
 before the questions kept their levels takes them from `LanguageDefinitionService.getGaugeTestLevels()` (the levels of
 the language's grade test in order) when it has as many questions. Lessons are written by
 `LessonGenerationService`, see [Services](services.md).
+
+### `UserNote`
+
+A `UserNote` (`title` column; `category` (`NoteCategory`: `GRAMMAR`, `WORDS`, `OTHER`), `text` and
+`forLessonPlanner` extended attributes) is a note of the learner in a profile. `UserNoteService.findNewestFirst`
+lists them for the Notes tab; `findForLessonPlanner` the marked ones, oldest first, which
+`LessonGenerationServiceImpl.createLesson` gives the lesson prompt as `notes` (`category` as
+`NoteCategory.getPromptName()`, `title`, `text` on one line). Filtering is done in Java: a profile has few notes.
 
 ### `Deck` and `DeckCard`
 
