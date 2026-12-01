@@ -255,7 +255,9 @@ instructions are sent once: the generic prompt of `LanguageDefaults`
 (`getCreateTestPrompt`) is rendered with `TemplateService.processTemplate` (Handlebars; `` the description each handler gives of its kind, `` is the JSON list
 of the requests, `` what was wrong with the last answer), and
 the platform's `InferenceService.stream` is called with the schema of the kinds of the test (a `oneOf` when there are
-several) and exactly as many items as requests. The answer is
+several; every text in it is `getLanguageStringSchema()`, by default only the required `rawString`, as
+`customizeLanguageStringSchema` makes it: no optional `metadata`, which the strict structured outputs of the Anthropic API
+reject as a grammar too large, `TestSchemaTest`) and exactly as many items as requests. The answer is
 checked (schema, the kind and order asked for, `setLlmData` of the handler, the rules of the language); an answer that fails
 is asked for again up to `MAX_ATTEMPTS` times, then the test fails. A language whose texts need more than the plain text
 (Japanese: furigana) has a second pass: after the questions are accepted, the texts that `needsAnnotation` go to the model with the

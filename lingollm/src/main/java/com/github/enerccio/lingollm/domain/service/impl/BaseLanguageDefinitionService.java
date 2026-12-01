@@ -142,9 +142,18 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
     }
 
     /**
-     * Changes the generic schema of a text to what the language wants of it. Nothing by default.
+     * Changes the generic schema of a text to what the language wants of it. By default a text is only its
+     * {@code rawString}: a language whose texts have no annotations has no use for the {@code metadata}, and every
+     * optional property makes the schema harder for the model's structured outputs (the Anthropic API rejects a schema
+     * of a test with an optional {@code metadata} in every text as too large). A language that wants the model to
+     * annotate its texts puts it back.
      */
     protected void customizeLanguageStringSchema(ObjectNode schema) {
+        JsonNode raw = schema.path("properties").path(LanguageStrings.RAW_STRING);
+        ObjectNode properties = schema.putObject("properties");
+        properties.set(LanguageStrings.RAW_STRING, raw.isMissingNode() ? JSON.createObjectNode().put("type", "string") : raw);
+        schema.putArray("required").add(LanguageStrings.RAW_STRING);
+        schema.put("additionalProperties", false);
     }
 
     @Override
@@ -876,6 +885,13 @@ public abstract class BaseLanguageDefinitionService implements LanguageDefinitio
     /** A handler of a question that is not saved anywhere: for its name, its schema and for checking data. */
     private static TestQuestionHandler<?> prototype(TestQuestionFactory factory) {
         return factory.createHandler(new Test(), new TestQuestion());
+    }
+
+    /** Only for the tests: the schema of a test that asks every kind of question of the language. */
+    ObjectNode allKindsSchema() {
+        List<TestQuestionHandler<?>> handlers = new ArrayList<>();
+        questionKinds().values().forEach(factory -> handlers.add(prototype(factory)));
+        return TestDefinitionSchemaGenerator.generate(handlers, this);
     }
 
     /** The name the model writes as the {@code type} of a question of the factory. */

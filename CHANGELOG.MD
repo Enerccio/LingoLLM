@@ -342,6 +342,10 @@ database starts at `V1`.
 
 ### Fixed
 
+- The tests of Czech and German could not be written with Claude (the Anthropic extension): the API rejected the schema
+  as a grammar too large, because every text in it had an optional `metadata` list of annotations. A text the model
+  writes is now only its `rawString` for every language, as it already was for Japanese
+  (`BaseLanguageDefinitionService.customizeLanguageStringSchema`; a language that wants annotations puts them back).
 - The correct choice of a choice question was always the first one shown: the model writes it first and the choices
   were shown in that order. They are now shown in a random order (`TestQuestionHandler.shuffledIndexes`, also used by
   the word order questions); the stored data and the answers (the stored indexes) are unchanged, so tests written before

@@ -166,15 +166,18 @@ class TestDefinitionSchemaGeneratorTest extends LingoLLMTestBase {
     }
 
     @org.junit.jupiter.api.Test
-    void germanKeepsTheGenericText() {
+    void germanTextIsOnlyItsRawString() {
         ObjectNode withGerman = TestDefinitionSchemaGenerator.generate(List.of(single()), german);
 
         JsonNode choice = withGerman.at("/properties/questions/items/properties/choices/items");
-        // (the description of the list is repeated on its items by the schema generator)
-        JsonNode choiceWithoutDescription = ((ObjectNode) choice.deepCopy()).without("description");
-        assertThat(choiceWithoutDescription).isEqualTo(StructuredOutputs.schemaOf(LanguageString.class));
+        // no annotations: the generic text without its optional metadata
+        assertThat(choice.get("properties").size()).isEqualTo(1);
+        assertThat(choice.at("/properties/rawString")).isEqualTo(
+                StructuredOutputs.schemaOf(LanguageString.class).at("/properties/rawString"));
         assertThat(choice.get("required")).extracting(JsonNode::asText).containsExactly("rawString");
-        assertThat(german.getLanguageStringSchema()).isEqualTo(StructuredOutputs.schemaOf(LanguageString.class));
+        assertThat(choice.get("additionalProperties").asBoolean()).isFalse();
+        assertThat(german.getLanguageStringSchema().has("properties")).isTrue();
+        assertThat(german.getLanguageStringSchema().get("properties").has("metadata")).isFalse();
         assertThat(german.getLanguageStringInstructions()).isEmpty();
     }
 
