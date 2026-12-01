@@ -286,6 +286,8 @@
 
     <bean id="lessonItemService" class="com.github.enerccio.lingollm.domain.service.impl.LessonItemServiceImpl" />
 
+    <bean id="studyService" class="com.github.enerccio.lingollm.domain.service.impl.StudyServiceImpl" />
+
     <bean id="lessonRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaLessonRepository">
         <property name="entityManager" ref="em"/>
     </bean>

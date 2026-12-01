@@ -2,9 +2,11 @@ package com.github.enerccio.lingollm.domain.service.impl;
 
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.SrsRepository;
+import com.github.enerccio.lingollm.domain.service.dto.SrsState;
 import com.github.enerccio.lingollm.domain.service.SrsService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
@@ -64,14 +66,29 @@ public abstract class SrsServiceImpl<T extends SrsEntity, R extends SrsRepositor
     @Override
     @CommonTx
     public T review(Language language, T item, boolean correct, SrsDirection direction) throws Exception {
+        return grade(language, item, correct ? StudyGrade.NORMAL : StudyGrade.FAIL, direction);
+    }
+
+    @Override
+    @CommonTx
+    public T grade(Language language, T item, StudyGrade grade, SrsDirection direction) throws Exception {
         T target = target(language, item);
         Instant now = now();
-        SrsLevel current = target.getSrsLevel(direction);
-        SrsLevel level = correct ? current.next() : current.afterMiss();
+        SrsLevel level = grade.apply(target.getSrsLevel(direction));
         Duration interval = level.getInterval();
         target.setSrsLevel(direction, level);
         target.setLastReviewed(direction, Date.from(now));
         target.setNextReview(direction, interval == null ? null : Date.from(now.plus(interval)));
+        return save(target);
+    }
+
+    @Override
+    @CommonTx
+    public T restore(Language language, T item, SrsDirection direction, SrsState state) throws Exception {
+        T target = target(language, item);
+        target.setSrsLevel(direction, state.level());
+        target.setNextReview(direction, state.nextReview());
+        target.setLastReviewed(direction, state.lastReviewed());
         return save(target);
     }
 

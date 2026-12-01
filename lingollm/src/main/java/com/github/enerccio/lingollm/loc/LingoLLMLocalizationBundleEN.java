@@ -149,6 +149,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_BOTH_DIRECTIONS, "Both ways, tracked separately");
         setValue(LL_L.LABEL_REVERSE_SRS_LEVEL, "SRS level, reading → writing");
         setValue(LL_L.LABEL_REVERSE_NEXT_REVIEW, "Next review, reading → writing");
+        setValue(LL_L.LABEL_STUDY, "Study");
+        setValue(LL_L.LABEL_DUE, "Due");
+        setValue(LL_L.LABEL_SHOW_ANSWER, "Show answer");
+        setValue(LL_L.LABEL_REPEAT_FAILED, "Repeat failed cards");
+        setValue(LL_L.LABEL_STUDY_REPEAT_FAILED_DEFAULT, "Study: show a failed card again in the same session until it passes");
+        setValue(LL_L.LABEL_UNDO, "Undo");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -214,6 +220,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SAVING, "Storing %s changed words");
         setValue(LL_L.ENUM_SRS_DIRECTION_FORWARD, "Writing → reading");
         setValue(LL_L.ENUM_SRS_DIRECTION_REVERSE, "Reading → writing");
+        setValue(LL_L.ENUM_STUDY_GRADE_FAIL, "Fail");
+        setValue(LL_L.ENUM_STUDY_GRADE_HARD, "Hard");
+        setValue(LL_L.ENUM_STUDY_GRADE_NORMAL, "Normal");
+        setValue(LL_L.ENUM_STUDY_GRADE_EASY, "Easy");
+        setValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT, "Default (%s)");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -307,5 +318,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_STEP_OF, "Step %s of %s");
         setValue(LL_L.MSG_REVERSE_STARTS_REVIEWS, "WaniKani tracks only writing → reading. Reading → writing has an SRS level of its own; its first review is due in the next lesson.");
         setValue(LL_L.MSG_CHOOSE_DECK, "Choose a deck or type the name of a new one.");
+        setValue(LL_L.MSG_NO_STUDY_DECKS, "No decks yet. Make one in the Decks tab and add cards to it.");
+        setValue(LL_L.MSG_STUDY_LEFT, "%s left");
+        setValue(LL_L.MSG_STUDY_DONE, "Done: %s cards studied, %s failed.");
+        setValue(LL_L.MSG_STUDY_NOTHING, "Nothing to study in this deck now.");
+        setValue(LL_L.MSG_STUDY_AGAIN, "Failed earlier in this session: pass it to finish it (its level stays failed).");
+        setValue(LL_L.MSG_STUDY_FORWARD, "How is it read, and what does it mean?");
+        setValue(LL_L.MSG_STUDY_REVERSE, "How is it written?");
+        setValue(LL_L.MSG_STUDY_GRAMMAR, "What does it mean, and how is it used?");
+        setValue(LL_L.MSG_STUDY_UNDONE, "%s: %s taken back");
     }
 }

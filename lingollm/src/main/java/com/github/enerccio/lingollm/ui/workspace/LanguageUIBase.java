@@ -88,6 +88,7 @@ public abstract class LanguageUIBase implements LanguageUI {
         List<LanguageUIComponent> components = new ArrayList<>();
         components.add(gradeComponent);
         components.add(new LessonsComponent(this));
+        components.add(new StudyComponent(this));
         components.add(new TestsComponent(this));
         components.add(new FreeChatComponent(this));
         components.add(new GrammarComponent(this));

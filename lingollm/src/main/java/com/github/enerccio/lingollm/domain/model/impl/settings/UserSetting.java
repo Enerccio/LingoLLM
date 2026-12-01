@@ -30,6 +30,22 @@ public class UserSetting extends BaseUserSetting {
     @CleanupReference(value = Policy.WEAK, target = Language.class)
     private Long lastLanguage;
 
+    /**
+     * Whether the Study tab shows a failed card again in the same session until it passes, for the decks and profiles
+     * that do not say; {@code null} is yes.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean studyRepeatFailed;
+
+    public Boolean getStudyRepeatFailed() {
+        return studyRepeatFailed;
+    }
+
+    public void setStudyRepeatFailed(Boolean studyRepeatFailed) {
+        this.studyRepeatFailed = studyRepeatFailed;
+    }
+
     public Long getLastLanguage() {
         return lastLanguage;
     }

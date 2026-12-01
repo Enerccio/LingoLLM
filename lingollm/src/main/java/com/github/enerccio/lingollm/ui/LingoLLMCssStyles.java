@@ -39,6 +39,10 @@ public final class LingoLLMCssStyles {
     public static final String GLYPH_CARD_SELECT = "glyph-card-select";
     public static final String GLYPH_CARD_SELECTED = "glyph-card-selected";
     public static final String DECK_CARD_TEXT = "deck-card-text";
+    public static final String STUDY_CARD = "study-card";
+    public static final String STUDY_FRONT = "study-front";
+    public static final String STUDY_BACK = "study-back";
+    public static final String STUDY_GRADES = "study-grades";
     public static final String STAT_TILES = "stat-tiles";
     public static final String STAT_TILE = "stat-tile";
     public static final String STAT_VALUE = "stat-value";

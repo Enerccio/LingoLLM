@@ -45,6 +45,10 @@ public class Language extends ExtendableEntity {
     @Transient
     private String userGradeFineDetails;
 
+    @ExtendedAttribute
+    @Transient
+    private Boolean studyRepeatFailed;
+
     /**
      * Data only the {@link Languages language} knows (its own exercises, progress...). Injected, so its keys are
      * stored as {@code languageSpecificData_*} attributes of the extended content.
@@ -52,6 +56,18 @@ public class Language extends ExtendableEntity {
     @ExtendedAttribute(inject = true, injectPrefix = "languageSpecificData")
     @Transient
     private JsonObject languageSpecificData = new JsonObject();
+
+    /**
+     * The default of the profile for {@link Deck#getRepeatFailed()}: {@code null} takes the user's
+     * ({@code UserSetting.getStudyRepeatFailed()}). No screen sets it yet.
+     */
+    public Boolean getStudyRepeatFailed() {
+        return studyRepeatFailed;
+    }
+
+    public void setStudyRepeatFailed(Boolean studyRepeatFailed) {
+        this.studyRepeatFailed = studyRepeatFailed;
+    }
 
     public Languages getLanguage() {
         return language;

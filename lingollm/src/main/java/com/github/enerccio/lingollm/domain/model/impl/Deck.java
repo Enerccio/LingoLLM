@@ -23,6 +23,22 @@ public class Deck extends LanguageBoundEntity {
     @Transient
     private String description;
 
+    /**
+     * Whether the Study tab shows a failed card again in the same session until it passes; {@code null} takes the
+     * default of the profile ({@link Language#getStudyRepeatFailed()}), then of the user.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean repeatFailed;
+
+    public Boolean getRepeatFailed() {
+        return repeatFailed;
+    }
+
+    public void setRepeatFailed(Boolean repeatFailed) {
+        this.repeatFailed = repeatFailed;
+    }
+
     public String getName() {
         return name;
     }

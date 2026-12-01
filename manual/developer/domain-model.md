@@ -422,7 +422,9 @@ the language's grade test in order) when it has as many questions. Lessons are w
 
 ### `Deck` and `DeckCard`
 
-A `Deck` (`name` column, `description` extended attribute) is a set of cards the learner puts together in a profile. A
+A `Deck` (`name` column, `description` and `repeatFailed` extended attributes) is a set of cards the learner puts
+together in a profile and studies in the Study tab (`repeatFailed`: whether a failed card comes again in a session;
+`null` takes the profile's `Language.studyRepeatFailed`, then `UserSetting.studyRepeatFailed`). A
 `DeckCard` is one card: `parentDeck` (`@CleanupReference(OWNED_BY)`), `ordinal`, and a **loose link** to what it stands
 for, `type` (`DeckCardType`: `WORD`, `GLYPH` or `GRAMMAR`) with `name` and `reading` for a word, `script` and `name` for
 a glyph, `name` (the pattern) for a grammar point, and the `direction` of a word or glyph (`SrsDirection`, `null` read as

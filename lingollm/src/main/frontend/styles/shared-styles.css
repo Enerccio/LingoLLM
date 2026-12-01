@@ -260,6 +260,43 @@
     font-size: var(--lumo-font-size-xl);
 }
 
+/* A card of the Study tab: the question big in the middle, the answer under a line once shown, the grades below */
+.study-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-l) var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-l);
+    text-align: center;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.study-front {
+    font-size: var(--lumo-font-size-xxxl);
+    line-height: var(--lumo-line-height-s);
+    overflow-wrap: anywhere;
+}
+
+.study-back {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    width: 100%;
+    padding-top: var(--lumo-space-s);
+    border-top: 1px solid var(--lumo-contrast-10pct);
+}
+
+.study-grades {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--lumo-space-s);
+}
+
 .glyph-card-text {
     max-width: 100%;
     overflow: hidden;

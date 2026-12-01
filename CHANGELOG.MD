@@ -13,6 +13,15 @@ database starts at `V1`.
 
 ### Added
 
+- The **Study** tab, after **Lessons**: every deck as a batch with its due and new cards, studied in a session as
+  with flash cards (`StudyComponent`, `StudyDialog`): show the answer, then grade it **Fail** / **Hard** / **Normal** /
+  **Easy** (`StudyGrade`, `SrsService.grade`), which moves the SRS level of that way. A failed card can come again
+  later in the same session until it passes (it stays failed): per deck (`Deck.repeatFailed`), with defaults in the
+  profile (`Language.studyRepeatFailed`, no screen yet) and in the user's settings (`UserSetting.studyRepeatFailed`,
+  **Settings** check box). **Undo** (Ctrl+Z) takes answers back, the newest first, and puts the levels back
+  (`StudySession.undo`, `StudyService.undo`, `SrsService.restore`, `SrsState`). New service `StudyService` (bean
+  `studyService`).
+
 - Decks take grammar points too (**Add grammar**, `DeckCardType.GRAMMAR`), and the tabs **Words**, **Grammar** and
   **Writing** add their checked rows to a deck (**Add to deck**, the new `AddToDeckDialog`: an existing deck or a new
   one by name). Words and characters go on a deck *writing → reading*, *reading → writing* or both, as cards tracked

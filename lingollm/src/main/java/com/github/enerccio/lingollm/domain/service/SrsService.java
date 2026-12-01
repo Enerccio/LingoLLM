@@ -1,7 +1,9 @@
 package com.github.enerccio.lingollm.domain.service;
 
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
+import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
+import com.github.enerccio.lingollm.domain.service.dto.SrsState;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.SrsRepository;
 
@@ -40,6 +42,20 @@ public interface SrsService<T extends SrsEntity, R extends SrsRepository<T>> ext
      * As {@link #review(Language, SrsEntity, boolean)}, for the level and the schedule of the direction.
      */
     T review(Language language, T item, boolean correct, SrsDirection direction) throws Exception;
+
+    /**
+     * As {@link #review(Language, SrsEntity, boolean, SrsDirection)} with a self-reported grade of the Study tab
+     * ({@link StudyGrade#apply}): a right answer is {@link StudyGrade#NORMAL}, a wrong one {@link StudyGrade#FAIL}.
+     */
+    T grade(Language language, T item, StudyGrade grade, SrsDirection direction) throws Exception;
+
+    /**
+     * Puts the level and the schedule of the direction back as they were ({@link SrsState}, taken before a grade), when
+     * the learner takes an answer back. A stored item is loaded again; a default one is stored.
+     *
+     * @return the saved item
+     */
+    T restore(Language language, T item, SrsDirection direction, SrsState state) throws Exception;
 
     /**
      * Starts the reviews of the item the given way when it has not started: an item not learned that way

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849442581485">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849446072724">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849442581485" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849446072724" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849446072724" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849442581485" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849442581485" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849446072724" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849446072724" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -940,7 +940,9 @@ before the questions kept their levels takes them from <code translate="no" v-pr
 the language&#x27;s grade test in order) when it has as many questions. Lessons are written by
 <code translate="no" v-pre>LessonGenerationService</code>, see <a href="../services/">Services</a>.</p>
 <h3 id="deck-and-deckcard"><code translate="no" v-pre>Deck</code> and <code translate="no" v-pre>DeckCard</code></h3>
-<p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> extended attribute) is a set of cards the learner puts together in a profile. A
+<p>A <code translate="no" v-pre>Deck</code> (<code translate="no" v-pre>name</code> column, <code translate="no" v-pre>description</code> and <code translate="no" v-pre>repeatFailed</code> extended attributes) is a set of cards the learner puts
+together in a profile and studies in the Study tab (<code translate="no" v-pre>repeatFailed</code>: whether a failed card comes again in a session;
+<code translate="no" v-pre>null</code> takes the profile&#x27;s <code translate="no" v-pre>Language.studyRepeatFailed</code>, then <code translate="no" v-pre>UserSetting.studyRepeatFailed</code>). A
 <code translate="no" v-pre>DeckCard</code> is one card: <code translate="no" v-pre>parentDeck</code> (<code translate="no" v-pre>@CleanupReference(OWNED_BY)</code>), <code translate="no" v-pre>ordinal</code>, and a <strong>loose link</strong> to what it stands
 for, <code translate="no" v-pre>type</code> (<code translate="no" v-pre>DeckCardType</code>: <code translate="no" v-pre>WORD</code>, <code translate="no" v-pre>GLYPH</code> or <code translate="no" v-pre>GRAMMAR</code>) with <code translate="no" v-pre>name</code> and <code translate="no" v-pre>reading</code> for a word, <code translate="no" v-pre>script</code> and <code translate="no" v-pre>name</code> for
 a glyph, <code translate="no" v-pre>name</code> (the pattern) for a grammar point, and the <code translate="no" v-pre>direction</code> of a word or glyph (<code translate="no" v-pre>SrsDirection</code>, <code translate="no" v-pre>null</code> read as

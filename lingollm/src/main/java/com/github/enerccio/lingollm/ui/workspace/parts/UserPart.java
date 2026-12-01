@@ -19,6 +19,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Span;
@@ -58,6 +59,7 @@ public class UserPart implements WorkspaceComponent {
     protected Button discardButton;
 
     private ComboBox<AI> defaultModelCombo;
+    private Checkbox studyRepeatFailedCheckbox;
 
     // extensions add their settings here
     private Accordion extensionSettings;
@@ -99,7 +101,7 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo);
+        defaultsFormLayout.add(defaultModelCombo, studyRepeatFailedCheckbox);
 
         tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), defaultsFormLayout);
 
@@ -185,6 +187,7 @@ public class UserPart implements WorkspaceComponent {
         defaultModelCombo.setWidthFull();
         defaultModelCombo.setItemLabelGenerator(AI::getName);
         defaultModelCombo.setClearButtonVisible(true);
+        studyRepeatFailedCheckbox = new Checkbox(loc.getValue(LL_L.LABEL_STUDY_REPEAT_FAILED_DEFAULT));
     }
 
     @PublicAPI(from = "1.0.0",
@@ -201,6 +204,9 @@ public class UserPart implements WorkspaceComponent {
 
             List<AI> allModels = aiService.findAllForUser();
             defaultModelCombo.setItems(allModels);
+
+            studyRepeatFailedCheckbox.setValue(userSetting.getStudyRepeatFailed() == null
+                    || userSetting.getStudyRepeatFailed());
 
             Long defaultModelId = userSetting.getDefaultModel();
             if (defaultModelId != null) {
@@ -294,6 +300,7 @@ public class UserPart implements WorkspaceComponent {
         try {
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
+            userSetting.setStudyRepeatFailed(studyRepeatFailedCheckbox.getValue());
 
             settingService.save(userSetting);
             setChanged(false);

@@ -34,11 +34,11 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `StudyComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StepProgressDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -295,7 +295,8 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 
 ### The Lessons tab
 
-`LanguageUIBase.createComponents()` adds `LessonsComponent` for every language, after the Level tab. A box
+`LanguageUIBase.createComponents()` adds `LessonsComponent` for every language, after the Level tab, and
+`StudyComponent` after it (see [The Study tab](#the-study-tab)). A box
 (`SUBTLE_BOX`) shows today's lesson: **Write today's lesson** while there is none, else its title, **Open**, and once it
 is finished **Extra lesson**, and when `LessonService.findMistakes` has some, their number and **Practise my mistakes**
 (`createMistakesLesson`); below, a `Grid` of `LessonService.findNewestFirst` (day, kind, title, finished), a click
@@ -322,6 +323,31 @@ practice and shows only **Right** / **Wrong**.
 
 **Talk about it** (finished lessons) chooses the model with `ModelChooser` and opens a `ChatDialog` on
 `LessonChatService.chatFor(lesson)`, the model named **Tutor**.
+
+### The Study tab
+
+`StudyComponent` shows every deck of the profile as a `Batch`: its cards as `SrsReview`s (each card's item resolved by
+`DeckItems.resolve`, in the card's direction; a card whose item the language no longer knows is left out) and
+`StudyService.count` (due and new now, by the clock of the statistics). A row has a `ComboBox<RepeatChoice>`
+(*Default (yes/no)*, *Yes*, *No* → `Deck.repeatFailed` `null` / `true` / `false`, saved at once; the default shown is
+`StudyService.isRepeatFailedByDefault(language)`) and **Study**, enabled while something can be studied, which opens a
+`StudyDialog` over `StudyService.studyCards` with a `StudySession` (`isRepeatFailed(deck)`; the `Random` of the gaps is
+settable for the tests). `refresh()` runs again when the dialog closes.
+
+`StudyDialog` (package `ui.dialogs`) shows the current card in a `study-card`: its kind and direction, the question
+(`front`: the writing, or for a reverse card the reading and meanings; the first line `study-front`), a prompt, and for
+a failed card coming again a hint. **Show answer** (space) adds the `study-back` (`back`: the reading and meanings, or
+the writing; grammar adds its examples and its explanation as `Markdown`) and the four grade buttons (`study-grades`,
+keys 1-4). `answer(grade)` asks the session; the first answer of a card calls `StudyService.grade` and puts the saved
+item into the queue (`StudySession.replace`, so a default stored by the first grade is not stored again by its other
+direction), a repeat changes nothing. The last answer is shown under the card (`before → after`); at the end the dialog
+says how many cards were studied and failed. **Undo** (Ctrl+Z, enabled while `StudySession.canUndo()`) takes the newest
+answer back: `StudySession.undo()` restores the queue, the failed cards and the counts as before it, and for a graded
+answer `StudyService.undo` puts the level, next and last review of that way back (`SrsService.restore` with the
+`SrsState` the session took before the answer).
+
+`UserPart` has the default of repeating failed cards (`UserSetting.studyRepeatFailed`, a check box saved with the
+other settings). `Language.studyRepeatFailed` has no screen yet.
 
 ### Chats
 

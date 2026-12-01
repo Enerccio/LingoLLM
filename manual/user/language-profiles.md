@@ -100,6 +100,18 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
   *Correction:* line in English; you may also write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
+- **Study** - your decks as batches to study on your own, as with flash cards: every deck with its number of cards,
+  how many are **Due** (their review time has come, or they have a level that was never scheduled, for example from
+  WaniKani) and how many are **New** (not learned that way yet). Burned cards and cards due later are left out.
+  **Study** opens a session over those cards, the due ones first: a card shows its question (the writing; for a
+  *reading → writing* card the reading and meaning; for a grammar point its pattern), **Show answer** (or the space
+  key) shows the rest, and you say how well you knew it: **Fail**, **Hard**, **Normal** or **Easy** (or the keys 1-4).
+  Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy
+  two; the next review is set by the new level. **Repeat failed cards** of a deck decides whether a failed card comes
+  back later in the same session, after a few other cards, until you answer it with anything but Fail. It still counts
+  as failed: only the first answer of a card changes its level. *Default* follows your **Settings** (on unless you
+  turned it off). **Undo** (or Ctrl+Z) takes your last answer back and shows that card again, with its level and next
+  review as they were before; press it again to go further back.
 - **Tests** - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
   tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
   for the others the points, or *Not finished* / *Not judged*) and how many answers were right (and partly right). The

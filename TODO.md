@@ -23,8 +23,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [ ] Copy a glyph or word into a deck as its own card with its own SRS progress, e.g. to practise burned items that
       were failed: in the deck they start as new and their progress doesn't touch the original. (Cards already have a
       direction, each with its own level on the item; this would be a level per card instead.)
-- [ ] Practise a deck on its own: today the decks only gather cards and the reverse cards start reviews that come up in
-      the daily lessons; a review session of one deck (its due cards, either way) is missing.
+- [ ] A screen for the settings of a profile (`Language.studyRepeatFailed` and the like have none yet).
+- [ ] Study tab: a batch of all due cards of the profile (not only by deck), and a limit of new cards per session.
 - [ ] Grammar written by the model: the article (`Grammar.explanation`, when it doesn't come from a book) and example
       sentences that mark where the grammar point is used (a new extended attribute, e.g. a list of sentences with
       the span of the grammar and a translation). A button writes more sentences for an existing point when the
