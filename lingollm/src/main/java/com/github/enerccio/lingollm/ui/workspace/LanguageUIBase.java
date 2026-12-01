@@ -29,8 +29,8 @@ import java.util.Map;
 
 /**
  * Base of the UI of a language: what the workspace shows for the language profile the user works with, a tab sheet
- * of {@link LanguageUIComponent}s (the level, the lessons, the tests, the free chat, the grammar, the words, the decks,
- * the statistics). Until the profile has a level
+ * of {@link LanguageUIComponent}s (today, the lessons, the study, the level, the tests, the free chat, the grammar, the
+ * words, the decks, the statistics). Until the profile has a level
  * ({@link Language#getUserGrade()}) only the {@link GradeUIComponent} is usable, the other tabs are frozen. It works
  * on a phone and on a desktop, the tabs scroll sideways when they do not fit. A language with its own exercises
  * extends it and adds its tabs in {@link #createComponents()}.
@@ -81,14 +81,16 @@ public abstract class LanguageUIBase implements LanguageUI {
     protected abstract LanguageDefinitionService getDefinition();
 
     /**
-     * The tabs of the language, the grade one first. A language adds its own after the ones of the base.
+     * The tabs of the language: Today first, the level next to the tests (it is the one shown while the profile has no
+     * level). A language adds its own after the ones of the base.
      */
     protected List<LanguageUIComponent> createComponents() {
         gradeComponent = new GradeUIComponent(this);
         List<LanguageUIComponent> components = new ArrayList<>();
-        components.add(gradeComponent);
+        components.add(new TodayComponent(this));
         components.add(new LessonsComponent(this));
         components.add(new StudyComponent(this));
+        components.add(gradeComponent);
         components.add(new TestsComponent(this));
         components.add(new FreeChatComponent(this));
         components.add(new GrammarComponent(this));
@@ -194,6 +196,37 @@ public abstract class LanguageUIBase implements LanguageUI {
         if (gradeMissing && gradeComponent != null) {
             tabSheet.setSelectedTab(tabOf(gradeComponent));
         }
+    }
+
+    /** The tab of the type, {@code null} when this language has none. */
+    public <T extends LanguageUIComponent> T component(Class<T> type) {
+        return tabToComponent.values().stream().filter(type::isInstance).map(type::cast).findFirst().orElse(null);
+    }
+
+    /** Selects the tab of the type (when it can be used) and returns it, {@code null} when there is none. */
+    public <T extends LanguageUIComponent> T show(Class<T> type) {
+        T component = component(type);
+        Tab tab = component == null ? null : tabOf(component);
+        if (tab != null && tab.isEnabled()) {
+            tabSheet.setSelectedTab(tab);
+        }
+        return component;
+    }
+
+    /** Only for the tests: the tabs in order. */
+    List<LanguageUIComponent> components() {
+        return List.copyOf(tabToComponent.values());
+    }
+
+    /** Only for the tests: the selected tab. */
+    LanguageUIComponent selected() {
+        return tabSheet == null ? null : tabToComponent.get(tabSheet.getSelectedTab());
+    }
+
+    /** Only for the tests: whether the tab can be used. */
+    boolean isEnabled(LanguageUIComponent component) {
+        Tab tab = tabOf(component);
+        return tab != null && tab.isEnabled();
     }
 
     private Tab tabOf(LanguageUIComponent component) {

@@ -155,6 +155,16 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_REPEAT_FAILED, "Repeat failed cards");
         setValue(LL_L.LABEL_STUDY_REPEAT_FAILED_DEFAULT, "Study: show a failed card again in the same session until it passes");
         setValue(LL_L.LABEL_UNDO, "Undo");
+        setValue(LL_L.LABEL_TODAY, "Today");
+        setValue(LL_L.LABEL_REVIEWS_DUE, "Reviews due");
+        setValue(LL_L.LABEL_LESSONS_TODAY, "Lessons today");
+        setValue(LL_L.LABEL_SRS_CHANGES_TODAY, "SRS changes today");
+        setValue(LL_L.LABEL_PROGRESS, "Progress");
+        setValue(LL_L.LABEL_FORECAST, "Reviews in the next 24 hours");
+        setValue(LL_L.LABEL_DECKS_TO_STUDY, "Decks to study");
+        setValue(LL_L.LABEL_RECENT_CHATS, "Recent chats");
+        setValue(LL_L.LABEL_CONTINUE_TODAYS_LESSON, "Continue today's lesson");
+        setValue(LL_L.LABEL_LAST_LESSON, "Last lesson");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -225,6 +235,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_STUDY_GRADE_NORMAL, "Normal");
         setValue(LL_L.ENUM_STUDY_GRADE_EASY, "Easy");
         setValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT, "Default (%s)");
+        setValue(LL_L.ENUM_SRS_GROUP_APPRENTICE, "Apprentice");
+        setValue(LL_L.ENUM_SRS_GROUP_GURU, "Guru");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -327,5 +339,13 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_STUDY_REVERSE, "How is it written?");
         setValue(LL_L.MSG_STUDY_GRAMMAR, "What does it mean, and how is it used?");
         setValue(LL_L.MSG_STUDY_UNDONE, "%s: %s taken back");
+        setValue(LL_L.MSG_STUDY_CARDS, "Study %s cards: %s");
+        setValue(LL_L.MSG_ALL_DONE, "All done for now.");
+        setValue(LL_L.MSG_NEXT_REVIEW_AT, "Next review: %s");
+        setValue(LL_L.MSG_NO_REVIEWS_SCHEDULED, "No reviews are scheduled.");
+        setValue(LL_L.MSG_DUE_REVERSE, "%s of them reading → writing");
+        setValue(LL_L.MSG_LEARNED_OF, "%s of %s learned");
+        setValue(LL_L.MSG_MISTAKES_TO_PRACTISE, "%s items you got wrong recently");
+        setValue(LL_L.MSG_NO_LESSON_TODAY, "Today's lesson is not written yet.");
     }
 }

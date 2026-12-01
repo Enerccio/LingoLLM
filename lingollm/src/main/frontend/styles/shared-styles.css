@@ -290,6 +290,51 @@
     border-top: 1px solid var(--lumo-contrast-10pct);
 }
 
+/* The Today tab: sections one under another, rows of a label and buttons, the forecast as bars (heights set at runtime) */
+.today {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-l);
+    padding: var(--lumo-space-s) 0;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.today-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    width: 100%;
+}
+
+.today-section h4 {
+    margin: 0;
+}
+
+.today-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+}
+
+.today-forecast {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 6em;
+    width: 100%;
+    max-width: 48em;
+    border-bottom: 1px solid var(--lumo-contrast-20pct);
+}
+
+.today-forecast-bar {
+    flex: 1;
+    min-height: 1px;
+    background: var(--lumo-primary-color-50pct);
+    border-radius: var(--lumo-border-radius-s) var(--lumo-border-radius-s) 0 0;
+}
+
 .study-grades {
     display: flex;
     flex-wrap: wrap;

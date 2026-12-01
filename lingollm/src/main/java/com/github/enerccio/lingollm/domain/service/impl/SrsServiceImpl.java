@@ -83,6 +83,24 @@ public abstract class SrsServiceImpl<T extends SrsEntity, R extends SrsRepositor
     }
 
     @Override
+    @CommonTxReadOnly
+    public List<Date> findReviewTimes(Language language, Date until, SrsDirection direction) throws Exception {
+        if (language == null || language.getId() == null) {
+            return List.of();
+        }
+        return getRepository().findReviewTimes(currentUser, language, until, direction);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Date findNextReview(Language language, Date after, SrsDirection direction) throws Exception {
+        if (language == null || language.getId() == null) {
+            return null;
+        }
+        return getRepository().findNextReview(currentUser, language, after, direction);
+    }
+
+    @Override
     @CommonTx
     public T restore(Language language, T item, SrsDirection direction, SrsState state) throws Exception {
         T target = target(language, item);

@@ -13,6 +13,12 @@ database starts at `V1`.
 
 ### Added
 
+- The **Today** tab, first in a profile: the next step (the deck with the most due cards, today's lesson, the recent
+  mistakes), tiles (reviews due now, login streak, level, lessons and SRS changes today), the decks to study, the
+  lessons and the recent chats, the progress by SRS stage each way and the reviews of the next 24 hours
+  (`TodayComponent`; new service `DashboardService`, bean `dashboardService`; `SrsService.findReviewTimes` /
+  `findNextReview`). The **Level** tab moved next to **Tests**; it is still the one shown while the profile has no
+  level. `LanguageUIBase.component(Class)` / `show(Class)` find and select a tab.
 - The **Study** tab, after **Lessons**: every deck as a batch with its due and new cards, studied in a session as
   with flash cards (`StudyComponent`, `StudyDialog`): show the answer, then grade it **Fail** / **Hard** / **Normal** /
   **Easy** (`StudyGrade`, `SrsService.grade`), which moves the SRS level of that way. A failed card can come again

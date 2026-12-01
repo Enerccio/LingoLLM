@@ -41,7 +41,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `StudyComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -300,10 +300,36 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 **Reset to default** (`WordService.reset`, hard delete) is offered for a stored word that has a default,
 **Delete** (soft, asks first) for a word of the learner's own.
 
+### The Today tab
+
+`LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
+`GradeUIComponent`, `TestsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`,
+`StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
+the profile has no level: `updateTabs()` then disables every tab but the grade one and selects it. Tabs reach each other
+through `component(Class)` (the tab of the type, `null` when the language has none) and `show(Class)` (also selects it
+when it is enabled).
+
+`TodayComponent` only reads; `refresh()` (also `onEnter`, and after a study session it started) rebuilds a `Scroller`
+of `TODAY_SECTION`s (`LingoLLMCssStyles.TODAY*`):
+
+- the next step, a large primary button: the `StudyComponent.batches()` batch with the most due cards
+  (`StudyComponent.study(batch, afterClose)`), else today's lesson to write or finish (`show(LessonsComponent.class)`,
+  `LessonsComponent.open`), else **Practise my mistakes** (`LessonService.findMistakes`), else `MSG_ALL_DONE`; under it
+  the next review of the forecast;
+- stat tiles (the `STAT_TILE` classes of the Statistics tab): reviews due now (`ReviewForecast.totalDueNow`, the reverse
+  part below), `StatisticsService.loginStreak`, the CEFR level (a click shows `GradeUIComponent`), lessons and SRS
+  changes of `lastDays(language, 1)`;
+- up to three decks to study, today's and the last finished lesson, the mistakes, the three newest free chats
+  (`FreeChatComponent.open`);
+- the progress (`progress()`, rows of `Progress(kind, direction, groups)`) of the words, the glyphs of each script and
+  the grammar from `DeckItems`, counted by SRS group (`group(level)`: the apprentice and guru stages together) with
+  `srs-badge` chips, each way for reversible items (the reverse row once something is learned that way);
+- the forecast of `DashboardService.forecast(language, now, 24)`: a `TODAY_FORECAST_BAR` per hour, its height the one
+  inline style (computed), the hour and count as its title.
+
 ### The Lessons tab
 
-`LanguageUIBase.createComponents()` adds `LessonsComponent` for every language, after the Level tab, and
-`StudyComponent` after it (see [The Study tab](#the-study-tab)). A box
+`LessonsComponent` comes after the Today tab, and `StudyComponent` after it (see [The Study tab](#the-study-tab)). A box
 (`SUBTLE_BOX`) shows today's lesson: **Write today's lesson** while there is none, else its title, **Open**, and once it
 is finished **Extra lesson**, and when `LessonService.findMistakes` has some, their number and **Practise my mistakes**
 (`createMistakesLesson`); below, a `Grid` of `LessonService.findNewestFirst` (day, kind, title, finished), a click

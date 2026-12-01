@@ -58,6 +58,14 @@ public interface SrsService<T extends SrsEntity, R extends SrsRepository<T>> ext
     T restore(Language language, T item, SrsDirection direction, SrsState state) throws Exception;
 
     /**
+     * The times of the reviews of the profile the given way scheduled at or before {@code until}, overdue ones too.
+     */
+    List<Date> findReviewTimes(Language language, Date until, SrsDirection direction) throws Exception;
+
+    /** The first review of the profile the given way after {@code after}, {@code null} when none is scheduled. */
+    Date findNextReview(Language language, Date after, SrsDirection direction) throws Exception;
+
+    /**
      * Starts the reviews of the item the given way when it has not started: an item not learned that way
      * ({@link com.github.enerccio.lingollm.domain.collections.SrsLevel#NONE}) and with no review scheduled is due now.
      * A default item is stored in the profile then; an item whose reviews started is left as it is.

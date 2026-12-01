@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849446072724">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849446899955">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849446072724" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849446899955" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849446072724" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849446899955" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849446072724" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849446072724" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849446899955" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849446899955" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `GradeUIComponent`, `LessonsComponent`, `StudyComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -522,9 +522,43 @@ checked against the defaults and the stored words (<code translate="no" v-pre>ER
 <code translate="no" v-pre>GlyphDialog.split</code>), CEFR level and both SRS levels (<code translate="no" v-pre>GlyphDialog.srsCombo</code>; the glyph dialog has both too). Saving loads a stored word again first and stores a default.
 <strong>Reset to default</strong> (<code translate="no" v-pre>WordService.reset</code>, hard delete) is offered for a stored word that has a default,
 <strong>Delete</strong> (soft, asks first) for a word of the learner&#x27;s own.</p>
+<h3 id="the-today-tab">The Today tab</h3>
+<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds the tabs in the order <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>,
+<code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>DecksComponent</code>,
+<code translate="no" v-pre>StatisticsComponent</code>; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
+the profile has no level: <code translate="no" v-pre>updateTabs()</code> then disables every tab but the grade one and selects it. Tabs reach each other
+through <code translate="no" v-pre>component(Class)</code> (the tab of the type, <code translate="no" v-pre>null</code> when the language has none) and <code translate="no" v-pre>show(Class)</code> (also selects it
+when it is enabled).</p>
+<p><code translate="no" v-pre>TodayComponent</code> only reads; <code translate="no" v-pre>refresh()</code> (also <code translate="no" v-pre>onEnter</code>, and after a study session it started) rebuilds a <code translate="no" v-pre>Scroller</code>
+of <code translate="no" v-pre>TODAY_SECTION</code>s (<code translate="no" v-pre>LingoLLMCssStyles.TODAY*</code>):</p>
+<ul>
+<li>
+<p>the next step, a large primary button: the <code translate="no" v-pre>StudyComponent.batches()</code> batch with the most due cards
+(<code translate="no" v-pre>StudyComponent.study(batch, afterClose)</code>), else today&#x27;s lesson to write or finish (<code translate="no" v-pre>show(LessonsComponent.class)</code>,
+<code translate="no" v-pre>LessonsComponent.open</code>), else <strong>Practise my mistakes</strong> (<code translate="no" v-pre>LessonService.findMistakes</code>), else <code translate="no" v-pre>MSG_ALL_DONE</code>; under it
+the next review of the forecast;</p>
+</li>
+<li>
+<p>stat tiles (the <code translate="no" v-pre>STAT_TILE</code> classes of the Statistics tab): reviews due now (<code translate="no" v-pre>ReviewForecast.totalDueNow</code>, the reverse
+part below), <code translate="no" v-pre>StatisticsService.loginStreak</code>, the CEFR level (a click shows <code translate="no" v-pre>GradeUIComponent</code>), lessons and SRS
+changes of <code translate="no" v-pre>lastDays(language, 1)</code>;</p>
+</li>
+<li>
+<p>up to three decks to study, today&#x27;s and the last finished lesson, the mistakes, the three newest free chats
+(<code translate="no" v-pre>FreeChatComponent.open</code>);</p>
+</li>
+<li>
+<p>the progress (<code translate="no" v-pre>progress()</code>, rows of <code translate="no" v-pre>Progress(kind, direction, groups)</code>) of the words, the glyphs of each script and
+the grammar from <code translate="no" v-pre>DeckItems</code>, counted by SRS group (<code translate="no" v-pre>group(level)</code>: the apprentice and guru stages together) with
+<code translate="no" v-pre>srs-badge</code> chips, each way for reversible items (the reverse row once something is learned that way);</p>
+</li>
+<li>
+<p>the forecast of <code translate="no" v-pre>DashboardService.forecast(language, now, 24)</code>: a <code translate="no" v-pre>TODAY_FORECAST_BAR</code> per hour, its height the one
+inline style (computed), the hour and count as its title.</p>
+</li>
+</ul>
 <h3 id="the-lessons-tab">The Lessons tab</h3>
-<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>LessonsComponent</code> for every language, after the Level tab, and
-<code translate="no" v-pre>StudyComponent</code> after it (see <doc-anchor-trigger to="#the-study-tab">The Study tab</doc-anchor-trigger>). A box
+<p><code translate="no" v-pre>LessonsComponent</code> comes after the Today tab, and <code translate="no" v-pre>StudyComponent</code> after it (see <doc-anchor-trigger to="#the-study-tab">The Study tab</doc-anchor-trigger>). A box
 (<code translate="no" v-pre>SUBTLE_BOX</code>) shows today&#x27;s lesson: <strong>Write today&#x27;s lesson</strong> while there is none, else its title, <strong>Open</strong>, and once it
 is finished <strong>Extra lesson</strong>, and when <code translate="no" v-pre>LessonService.findMistakes</code> has some, their number and <strong>Practise my mistakes</strong>
 (<code translate="no" v-pre>createMistakesLesson</code>); below, a <code translate="no" v-pre>Grid</code> of <code translate="no" v-pre>LessonService.findNewestFirst</code> (day, kind, title, finished), a click

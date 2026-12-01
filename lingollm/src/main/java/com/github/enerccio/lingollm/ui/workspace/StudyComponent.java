@@ -155,7 +155,13 @@ public class StudyComponent implements LanguageUIComponent {
 
     /** Opens a session over the cards of the deck that can be studied now. */
     void study(Batch batch) {
-        StudyDialog dialog = studyDialog(batch);
+        study(batch, () -> {
+        });
+    }
+
+    /** As {@link #study(Batch)}; {@code afterClose} runs too when the dialog closes (the Today tab refreshes). */
+    void study(Batch batch, Runnable afterClose) {
+        StudyDialog dialog = studyDialog(batch, afterClose);
         if (dialog == null) {
             Notification.warning(loc.getValue(LL_L.MSG_STUDY_NOTHING));
             refresh();
@@ -167,6 +173,11 @@ public class StudyComponent implements LanguageUIComponent {
 
     /** The dialog of a session of the deck (its cards loaded again), {@code null} when nothing can be studied. */
     StudyDialog studyDialog(Batch batch) {
+        return studyDialog(batch, () -> {
+        });
+    }
+
+    private StudyDialog studyDialog(Batch batch, Runnable afterClose) {
         try {
             Deck deck = deckService.find(batch.deck().getId());
             if (deck == null || deck.isDeleted()) {
@@ -177,7 +188,10 @@ public class StudyComponent implements LanguageUIComponent {
                 return null;
             }
             StudySession session = new StudySession(cards, studyService.isRepeatFailed(deck), random);
-            return new StudyDialog(owner.getLanguage(), deck.getName(), session, this::refresh);
+            return new StudyDialog(owner.getLanguage(), deck.getName(), session, () -> {
+                refresh();
+                afterClose.run();
+            });
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
             return null;
@@ -211,20 +225,27 @@ public class StudyComponent implements LanguageUIComponent {
             Language language = owner.getLanguage();
             boolean hasProfile = language != null && language.getId() != null;
             defaultRepeat = studyService.isRepeatFailedByDefault(hasProfile ? language : null);
-            List<Batch> batches = new ArrayList<>();
-            if (hasProfile) {
-                Date now = studyService.now();
-                for (Deck deck : deckService.findAllForUser(language)) {
-                    List<SrsReview> cards = cards(deck);
-                    batches.add(new Batch(deck, cards, studyService.count(cards, now)));
-                }
-            }
+            List<Batch> batches = batches();
             grid.setItems(batches);
             emptyText.setVisible(batches.isEmpty());
             grid.setVisible(!batches.isEmpty());
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Every deck of the profile with what can be studied now (also for the Today tab). */
+    List<Batch> batches() throws Exception {
+        Language language = owner.getLanguage();
+        List<Batch> batches = new ArrayList<>();
+        if (language != null && language.getId() != null) {
+            Date now = studyService.now();
+            for (Deck deck : deckService.findAllForUser(language)) {
+                List<SrsReview> cards = cards(deck);
+                batches.add(new Batch(deck, cards, studyService.count(cards, now)));
+            }
+        }
+        return batches;
     }
 
     @Override

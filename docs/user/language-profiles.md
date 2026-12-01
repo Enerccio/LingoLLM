@@ -31,8 +31,20 @@ The selector is part of the *Learning* tab, so you cannot switch while another t
 
 ## What is in a profile
 
-Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways):
+Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways) in this order:
+**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Free chat**, **Grammar**, **Words**, **Decks**, **Statistics**
+(and **Writing** for Japanese).
 
+- **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
+  step: studying the deck with the most due cards (**Study n cards: deck**), else writing or continuing today's lesson,
+  else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
+  Tiles show the reviews due now (and how many of them go reading → writing), your login streak, your level (click it
+  to open the **Level** tab), and the lessons and SRS changes of today. Below are the decks to study (up to three, each
+  with **Study**), today's and your last lesson, your mistakes to practise and your three newest free chats, each
+  opening its tab. **Progress** shows the words, the characters of each script and the grammar points by SRS stage
+  (not learned, apprentice, guru, master, enlightened, burned), writing → reading and, once you have started it,
+  reading → writing too. **Reviews in the next 24 hours** is a bar for each hour; hover over a bar for its hour and
+  count. The tab is read again whenever you open it and after a study session.
 - **Level** - the level you have in the language, as a CEFR level from A1 to C2, and your impressions: what you can and
   cannot do, your strong and weak points. The lessons are fitted to it. LingoLLM prefers that you take the grade test
   (**Take Grade Test**, the robot button) instead of choosing the level by hand; fill it in yourself only when you are sure.
@@ -179,7 +191,8 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
     read the same gets the level, a word the lists don't have is added with the readings and meanings of WaniKani.
     Words you have not started on WaniKani are not stored; the words are in the **Words** tab.
 
-A profile that has no level yet shows only the **Level** tab; the other tabs unlock when you save the level.
+A profile that has no level yet opens on the **Level** tab (next to **Tests**) and the other tabs stay locked until you
+save the level; a profile with a level opens on **Today**.
 
 The language screens are still being built. A chat is stored as a tree of messages whose attachments are links to
 your [resources](resources.md) (they survive the deletion of the resource), but the chat window shows one line of

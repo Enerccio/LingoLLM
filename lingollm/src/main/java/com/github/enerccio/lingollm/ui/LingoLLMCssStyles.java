@@ -43,6 +43,11 @@ public final class LingoLLMCssStyles {
     public static final String STUDY_FRONT = "study-front";
     public static final String STUDY_BACK = "study-back";
     public static final String STUDY_GRADES = "study-grades";
+    public static final String TODAY = "today";
+    public static final String TODAY_SECTION = "today-section";
+    public static final String TODAY_ROW = "today-row";
+    public static final String TODAY_FORECAST = "today-forecast";
+    public static final String TODAY_FORECAST_BAR = "today-forecast-bar";
     public static final String STAT_TILES = "stat-tiles";
     public static final String STAT_TILE = "stat-tile";
     public static final String STAT_VALUE = "stat-value";

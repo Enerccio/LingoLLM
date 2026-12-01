@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849446072724">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849446899955">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849446072724" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849446899955" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849446072724" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849446899955" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849446072724" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849446899955" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -225,8 +225,22 @@ is selected belongs to it.</p>
     </div>
 </div>
 <h2 id="what-is-in-a-profile">What is in a profile</h2>
-<p>Below the selector the <strong>Learning</strong> tab has the tabs of the profile (on a phone they scroll sideways):</p>
+<p>Below the selector the <strong>Learning</strong> tab has the tabs of the profile (on a phone they scroll sideways) in this order:
+<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Free chat</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
+(and <strong>Writing</strong> for Japanese).</p>
 <ul>
+<li>
+<p><strong>Today</strong> - the first tab, what to do now gathered from the others. A large button at the top leads to the next
+step: studying the deck with the most due cards (<strong>Study n cards: deck</strong>), else writing or continuing today&#x27;s lesson,
+else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
+Tiles show the reviews due now (and how many of them go reading → writing), your login streak, your level (click it
+to open the <strong>Level</strong> tab), and the lessons and SRS changes of today. Below are the decks to study (up to three, each
+with <strong>Study</strong>), today&#x27;s and your last lesson, your mistakes to practise and your three newest free chats, each
+opening its tab. <strong>Progress</strong> shows the words, the characters of each script and the grammar points by SRS stage
+(not learned, apprentice, guru, master, enlightened, burned), writing → reading and, once you have started it,
+reading → writing too. <strong>Reviews in the next 24 hours</strong> is a bar for each hour; hover over a bar for its hour and
+count. The tab is read again whenever you open it and after a study session.</p>
+</li>
 <li>
 <p><strong>Level</strong> - the level you have in the language, as a CEFR level from A1 to C2, and your impressions: what you can and
 cannot do, your strong and weak points. The lessons are fitted to it. LingoLLM prefers that you take the grade test
@@ -393,7 +407,8 @@ Words you have not started on WaniKani are not stored; the words are in the <str
 </ul>
 </li>
 </ul>
-<p>A profile that has no level yet shows only the <strong>Level</strong> tab; the other tabs unlock when you save the level.</p>
+<p>A profile that has no level yet opens on the <strong>Level</strong> tab (next to <strong>Tests</strong>) and the other tabs stay locked until you
+save the level; a profile with a level opens on <strong>Today</strong>.</p>
 <p>The language screens are still being built. A chat is stored as a tree of messages whose attachments are links to
 your <a href="../resources/">resources</a> (they survive the deletion of the resource), but the chat window shows one line of
 messages and has no attachments yet.</p>

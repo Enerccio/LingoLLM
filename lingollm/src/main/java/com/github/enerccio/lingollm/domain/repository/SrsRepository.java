@@ -25,4 +25,13 @@ public interface SrsRepository<T extends SrsEntity> extends LanguageBoundReposit
      */
     List<T> findDue(User user, Language language, Date now, int limit, SrsDirection direction) throws Exception;
 
+    /**
+     * @return the times of the reviews of the direction scheduled at or before {@code until} (the overdue ones too), of
+     * the items of the profile, in no order (nothing reverse for items practised only forward)
+     */
+    List<Date> findReviewTimes(User user, Language language, Date until, SrsDirection direction) throws Exception;
+
+    /** @return the first review of the direction scheduled after {@code after}, {@code null} when there is none */
+    Date findNextReview(User user, Language language, Date after, SrsDirection direction) throws Exception;
+
 }
