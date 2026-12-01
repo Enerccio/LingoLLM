@@ -13,6 +13,20 @@ database starts at `V1`.
 
 ### Added
 
+- **All due cards** in the Study tab: one session over everything of the profile due now (what the lessons scheduled
+  and the cards of all decks) before the decks; **New cards per session** (20 by default, 0 for none) limits the new
+  cards of every session (`Language.studyNewCards`; `StudyService.sessionCards`, `findDue`, `allCards`,
+  `newCardLimit`).
+- Grammar written by the model: **Write with AI** in the window of a grammar point writes its explanation and five
+  example sentences with the grammar marked and a translation, **More sentences** five more (`GrammarWritingService`,
+  the per-language prompt `writeGrammarPrompt`; `Grammar.getSentences()` / `GrammarSentence`, stored in `details`).
+- Grammar reviews as Bunpro does them: in a study session a grammar point with sentences shows one with the grammar
+  blanked; you type it, a wrong answer can be typed once more, then it is graded Normal or Fail.
+- **Profile settings** (the gear next to the profile selector): name, note, repeating failed cards, new cards per
+  session, kana input; **Delete profile** deletes it with everything in it (`LanguageSettingsDialog`).
+- **Kana input** for Japanese answers (grammar reviews, written answers): romaji turn into kana as you type (*ka* → か,
+  *KA* → カ, *kka* → っか, *nn* → ん); off in the profile settings for learners with a Japanese IME (`Language.kanaInput`,
+  `KanaInput`, `RomajiKana`, the frontend module `kana-input.js`).
 - The **Notes** tab (after Words): notes of your own with a title, a category (grammar, words, other) and a text,
   filtered by category. **Send to the lesson planner** (in the note and in the list) gives the note to the model when
   it writes a daily or extra lesson (prompt variable `notes`: `category`, `title`, `text`). New entity `UserNote`

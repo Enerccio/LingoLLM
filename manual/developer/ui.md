@@ -45,7 +45,7 @@ flowchart TB
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `StepProgressDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `LanguageSettingsDialog`, `NoteDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -154,12 +154,19 @@ phone](../user/phone.md). `PhoneAIPart`, `PhoneTrashPart` and `PhoneSettingsPart
 ### The Learning tab and the language profiles
 
 `LanguagePart` is the first tab. Its header is a `ComboBox<Language>` of the user's profiles (rendered by `LanguageItem`:
-flag, name, note) and a **+** button that opens `LanguageCreationDialog`. Below it is the component of the `LanguageUI`
+flag, name, note), a gear that opens `LanguageSettingsDialog(profile, onSaved, onDeleted)` (`openSettingsDialog`) and
+a **+** button that opens `LanguageCreationDialog`. Below it is the component of the `LanguageUI`
 that the template of the selected profile creates, `Languages.create(workspace)`.
 
 - `refresh()` loads the profiles, selects the open one, or the one in `UserSetting.lastLanguage`, or the first; with no
   profile it clears the session language and opens `LanguageCreationDialog` with `setFirstTime(true)` once - the dialog
   has no cancel button and does not close on Esc or a click outside (the initial setup).
+- `LanguageSettingsDialog` (package `ui.dialogs`) edits the name and note, `Language.studyRepeatFailed` (a `Select`:
+  default / yes / no), `studyNewCards` (an `IntegerField`, empty for the default) and for a Japanese profile
+  `kanaInput` (a check box; on is stored as `null`). Saved, `selectLanguage(saved, false)` updates the selector and the
+  tabs. **Delete profile** (confirmed) calls `LanguageService.delete(profile, false)`, which soft-deletes everything of
+  the profile; `profileDeleted` clears `UserSetting.lastLanguage` when it was that profile and refreshes, so another
+  profile opens or `LanguageCreationDialog` asks for a new one.
 - `selectLanguage(language, remember)` is the one place a profile is chosen. It fills the session-scoped `language`
   bean (`selectSessionLanguage`), optionally saves `UserSetting.lastLanguage`, and creates the `LanguageUI` if the
   profile changed (`onTabClosed` of the previous one first).
@@ -325,6 +332,12 @@ explanation and examples (a `TextArea`, one per line). Saving loads an existing 
 asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved). The grid is
 multi-select: **Add to deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them.
 
+For a stored grammar point `GrammarDialog` lists the marked sentences under **Sentences for reviews** (the target
+`TEXT_SEMIBOLD` `TEXT_PRIMARY`, the translation below, a remove button; **Save** stores the list with
+`Grammar.setSentences`) and has **Write with AI** and **More sentences**: `ModelChooser`, a `TestGenerationDialog`
+titled **Writing the grammar point**, then `GrammarWritingService.write(grammar, ai, explanation, callback)`; the
+callback (through `ui.access`) puts the new explanation into its field and appends the new sentences.
+
 ### The Words tab
 
 `LanguageUIBase.createComponents()` adds `WordsComponent` for every language, after the Grammar tab. Its rows are
@@ -402,12 +415,17 @@ practice and shows only **Right** / **Wrong**.
 
 ### The Study tab
 
-`StudyComponent` shows every deck of the profile as a `Batch`: its cards as `SrsReview`s (each card's item resolved by
+`StudyComponent` has an `IntegerField` **New cards per session** (`Language.studyNewCards`, saved at once; empty for
+`StudyService.DEFAULT_NEW_CARDS`), then a grid whose first row is **All due cards**, a `Batch` over a `Deck` that is not
+stored (`isAll()`): `StudyService.allCards(language, deckCards, now)`, the due items of the profile (`findDue`) and the
+cards of all decks, each key once; it uses the profile's default of repeating failed cards. Then it shows every deck of
+the profile as a `Batch`: its cards as `SrsReview`s (each card's item resolved by
 `DeckItems.resolve`, in the card's direction; a card whose item the language no longer knows is left out) and
 `StudyService.count` (due and new now, by the clock of the statistics). A row has a `ComboBox<RepeatChoice>`
 (*Default (yes/no)*, *Yes*, *No* → `Deck.repeatFailed` `null` / `true` / `false`, saved at once; the default shown is
 `StudyService.isRepeatFailedByDefault(language)`) and **Study**, enabled while something can be studied, which opens a
-`StudyDialog` over `StudyService.studyCards` with a `StudySession` (`isRepeatFailed(deck)`; the `Random` of the gaps is
+`StudyDialog` over `StudyService.sessionCards(cards, now, newCardLimit(language))` (`studyCards` with at most that many
+new ones; the counts of the rows are of those too) with a `StudySession` (`isRepeatFailed(deck)`; the `Random` of the gaps is
 settable for the tests). `refresh()` runs again when the dialog closes.
 
 `StudyDialog` (package `ui.dialogs`) shows the current card in a `study-card`: its kind and direction, the question
@@ -421,6 +439,22 @@ says how many cards were studied and failed. **Undo** (Ctrl+Z, enabled while `St
 answer back: `StudySession.undo()` restores the queue, the failed cards and the counts as before it, and for a graded
 answer `StudyService.undo` puts the level, next and last review of that way back (`SrsService.restore` with the
 `SrsState` the session took before the answer).
+
+A `Grammar` card with marked sentences (`getSentences()`) is a typed review instead: `showSentence` picks one with the
+dialog's `Random` (settable for the tests), shows `before()`, a `study-blank` and `after()`, the translation and the
+meaning, and a `TextField` with **Check** (Enter; **Show answer** and the grades are hidden, so space and 1-4 type).
+`check()` compares with `GrammarSentence.matches` (NFKC, case, spaces and punctuation around ignored; in a profile with
+kana input also the answer through `RomajiKana.toKana(answer, false)`); the first wrong answer asks again, the second
+fails. Then it shows the sentence with the target in bold, the pattern and the explanation, and **Next** (Enter) calls
+`answer(NORMAL)` or `answer(FAIL)`.
+
+**Kana input** (`ui.lang.languages.japanese`): `KanaInput.apply(field[, profile])` marks a `TextField` / `TextArea`
+with the attribute `kana-input` and the property `kanaTable` (`RomajiKana.tableJson()`); the frontend module
+`kana-input.js` (`@JsModule` on `KanaInput`, no npm package) binds every such field: on `input` (not while composing)
+it converts with the same rules as `RomajiKana.toKana(text, true)` (a romaji at the end that may still grow stays), on
+`change` and Enter with `false`, keeps the caret counted from the end and fires `input` again. `KanaInput.isOn(profile)`:
+a Japanese profile whose `kanaInput` is not `false`. Used by `StudyDialog` and `WritingQuestionHandler`. The rules live
+twice (Java and the script); `RomajiKanaTest` holds the cases.
 
 `UserPart` has the default of repeating failed cards (`UserSetting.studyRepeatFailed`, a check box saved with the
 other settings). `Language.studyRepeatFailed` has no screen yet.

@@ -54,6 +54,12 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
     String getReviewAnswersPrompt(Language language);
 
     /**
+     * The template of the prompt that makes the model write the explanation and the example sentences of a grammar
+     * point ({@code LanguageDefaults.getWriteGrammarPrompt}), same rules as {@link #getCreateTestPrompt}.
+     */
+    String getWriteGrammarPrompt(Language language);
+
+    /**
      * The template of the system message of a free chat ({@code LanguageDefaults.getFreeChatPrompt}), same rules as
      * {@link #getCreateTestPrompt}.
      */

@@ -5,6 +5,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import com.github.enerccio.lingollm.domain.service.DeckService;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
 import com.github.enerccio.lingollm.domain.service.StudyService.StudyCounts;
 import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
@@ -23,6 +24,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -33,9 +35,12 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The tab Study of a language profile: every deck as a batch to study, with its cards, how many are due and new now
- * ({@link StudyService#count}), whether failed cards come again in a session (the deck's own choice or the default of
- * the profile / the user) and **Study**, which opens a {@link StudyDialog} over the cards that can be studied now.
+ * The tab Study of a language profile: first <i>All due cards</i> (every due item of the profile, from the lessons and
+ * the decks, with the new cards of all decks, {@link StudyService#allCards}), then every deck as a batch to study, with
+ * its cards, how many are due and new in a session ({@link StudyService#sessionCards}: at most
+ * {@link StudyService#newCardLimit} new ones, set above the list for the profile), whether failed cards come again in
+ * a session (the deck's own choice or the default of the profile / the user) and **Study**, which opens a
+ * {@link StudyDialog} over the cards of a session.
  */
 @Configurable
 public class StudyComponent implements LanguageUIComponent {
@@ -57,8 +62,15 @@ public class StudyComponent implements LanguageUIComponent {
         }
     }
 
-    /** One deck as the tab shows it: its cards (each way) and what can be studied now. */
+    /**
+     * One deck as the tab shows it: its cards (each way) and what a session takes now. The batch <i>All due cards</i>
+     * has a deck that is not stored ({@link #isAll()}).
+     */
     record Batch(Deck deck, List<SrsReview> cards, StudyCounts counts) {
+
+        boolean isAll() {
+            return deck.getId() == null;
+        }
     }
 
     @Autowired
@@ -73,10 +85,14 @@ public class StudyComponent implements LanguageUIComponent {
     @Autowired
     private StudyService studyService;
 
+    @Autowired
+    private LanguageService languageService;
+
     private final LanguageUIBase owner;
     private final DeckItems deckItems = new DeckItems();
     private final Span emptyText = new Span();
     private Grid<Batch> grid;
+    private IntegerField newCardsField;
     private boolean defaultRepeat = true;
     private Random random = new Random();
 
@@ -95,6 +111,17 @@ public class StudyComponent implements LanguageUIComponent {
         layout.addClassName(CssStyles.FULL_SIZE);
         layout.setPadding(false);
         emptyText.setText(loc.getValue(LL_L.MSG_NO_STUDY_DECKS));
+        newCardsField = new IntegerField(loc.getValue(LL_L.LABEL_NEW_CARDS_PER_SESSION));
+        newCardsField.setMin(0);
+        newCardsField.setMax(1000);
+        newCardsField.setStepButtonsVisible(true);
+        newCardsField.setHelperText(String.format(loc.getValue(LL_L.MSG_NEW_CARDS_DEFAULT), StudyService.DEFAULT_NEW_CARDS));
+        newCardsField.setClearButtonVisible(true);
+        newCardsField.addValueChangeListener(event -> {
+            if (event.isFromClient()) {
+                setNewCards(event.getValue());
+            }
+        });
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
@@ -105,7 +132,8 @@ public class StudyComponent implements LanguageUIComponent {
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(batch -> batch.counts().fresh()).setHeader(loc.getValue(LL_L.LABEL_LESSON_ITEM_NEW))
                 .setAutoWidth(true).setFlexGrow(0);
-        grid.addColumn(new ComponentRenderer<>(this::repeatCombo)).setHeader(loc.getValue(LL_L.LABEL_REPEAT_FAILED))
+        grid.addColumn(new ComponentRenderer<>(batch -> batch.isAll() ? new Span(repeatDefaultText())
+                        : repeatCombo(batch))).setHeader(loc.getValue(LL_L.LABEL_REPEAT_FAILED))
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(new ComponentRenderer<>(batch -> {
             Button study = new Button(loc.getValue(LL_L.LABEL_STUDY), Solid.GRADUATION_CAP.create(),
@@ -115,9 +143,28 @@ public class StudyComponent implements LanguageUIComponent {
             return study;
         })).setAutoWidth(true).setFlexGrow(0);
 
-        layout.add(emptyText, grid);
+        layout.add(newCardsField, emptyText, grid);
         refresh();
         return layout;
+    }
+
+    private String repeatDefaultText() {
+        return String.format(loc.getValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT),
+                loc.getValue(defaultRepeat ? L.LABEL_YES : L.LABEL_NO));
+    }
+
+    /** Keeps the number of new cards of a session in the profile ({@code null}: the default). */
+    void setNewCards(Integer value) {
+        try {
+            Language loaded = languageService.find(owner.getLanguage());
+            if (loaded != null) {
+                loaded.setStudyNewCards(value == null ? null : Math.max(0, value));
+                languageService.save(loaded);
+            }
+            refresh();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     private ComboBox<RepeatChoice> repeatCombo(Batch batch) {
@@ -179,16 +226,30 @@ public class StudyComponent implements LanguageUIComponent {
 
     private StudyDialog studyDialog(Batch batch, Runnable afterClose) {
         try {
-            Deck deck = deckService.find(batch.deck().getId());
-            if (deck == null || deck.isDeleted()) {
-                return null;
+            Language language = owner.getLanguage();
+            Date now = studyService.now();
+            String name;
+            boolean repeat;
+            List<SrsReview> all;
+            if (batch.isAll()) {
+                name = loc.getValue(LL_L.LABEL_ALL_DUE_CARDS);
+                repeat = studyService.isRepeatFailedByDefault(language);
+                all = studyService.allCards(language, allDeckCards(), now);
+            } else {
+                Deck deck = deckService.find(batch.deck().getId());
+                if (deck == null || deck.isDeleted()) {
+                    return null;
+                }
+                name = deck.getName();
+                repeat = studyService.isRepeatFailed(deck);
+                all = cards(deck);
             }
-            List<SrsReview> cards = studyService.studyCards(cards(deck), studyService.now());
+            List<SrsReview> cards = studyService.sessionCards(all, now, studyService.newCardLimit(language));
             if (cards.isEmpty()) {
                 return null;
             }
-            StudySession session = new StudySession(cards, studyService.isRepeatFailed(deck), random);
-            return new StudyDialog(owner.getLanguage(), deck.getName(), session, () -> {
+            StudySession session = new StudySession(cards, repeat, random);
+            return new StudyDialog(language, name, session, () -> {
                 refresh();
                 afterClose.run();
             });
@@ -225,7 +286,15 @@ public class StudyComponent implements LanguageUIComponent {
             Language language = owner.getLanguage();
             boolean hasProfile = language != null && language.getId() != null;
             defaultRepeat = studyService.isRepeatFailedByDefault(hasProfile ? language : null);
-            List<Batch> batches = batches();
+            List<Batch> batches = new ArrayList<>(batches());
+            newCardsField.setEnabled(hasProfile);
+            newCardsField.setValue(hasProfile ? languageService.find(language).getStudyNewCards() : null);
+            if (hasProfile) {
+                Batch all = allBatch();
+                if (all.counts().total() > 0 || !batches.isEmpty()) {
+                    batches.addFirst(all);
+                }
+            }
             grid.setItems(batches);
             emptyText.setVisible(batches.isEmpty());
             grid.setVisible(!batches.isEmpty());
@@ -234,18 +303,42 @@ public class StudyComponent implements LanguageUIComponent {
         }
     }
 
-    /** Every deck of the profile with what can be studied now (also for the Today tab). */
+    /** Every deck of the profile with what a session takes now (also for the Today tab). */
     List<Batch> batches() throws Exception {
         Language language = owner.getLanguage();
         List<Batch> batches = new ArrayList<>();
         if (language != null && language.getId() != null) {
             Date now = studyService.now();
+            int newCards = studyService.newCardLimit(language);
             for (Deck deck : deckService.findAllForUser(language)) {
                 List<SrsReview> cards = cards(deck);
-                batches.add(new Batch(deck, cards, studyService.count(cards, now)));
+                batches.add(new Batch(deck, cards, counts(cards, now, newCards)));
             }
         }
         return batches;
+    }
+
+    /** The batch <i>All due cards</i> of the profile (also for the Today tab). */
+    Batch allBatch() throws Exception {
+        Language language = owner.getLanguage();
+        Date now = studyService.now();
+        Deck deck = new Deck();
+        deck.setName(loc.getValue(LL_L.LABEL_ALL_DUE_CARDS));
+        List<SrsReview> cards = studyService.allCards(language, allDeckCards(), now);
+        return new Batch(deck, cards, counts(cards, now, studyService.newCardLimit(language)));
+    }
+
+    private StudyCounts counts(List<SrsReview> cards, Date now, int newCards) {
+        return studyService.count(studyService.sessionCards(cards, now, newCards), now);
+    }
+
+    /** The cards of all decks of the profile. */
+    private List<SrsReview> allDeckCards() throws Exception {
+        List<SrsReview> cards = new ArrayList<>();
+        for (Deck deck : deckService.findAllForUser(owner.getLanguage())) {
+            cards.addAll(cards(deck));
+        }
+        return cards;
     }
 
     @Override

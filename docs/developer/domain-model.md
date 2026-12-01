@@ -339,7 +339,7 @@ stored (made by the learner, later imported) and deleted softly to the trash.
 | `level` | column (by name) | `CEFR`, `null` when not known. |
 | `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
 | `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
-| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array) and what a language or an import adds. |
+| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation)` objects, the target a part of the sentence; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds. |
 
 ### SRS levels and `DailyStatistic`
 
@@ -428,7 +428,9 @@ lists them for the Notes tab; `findForLessonPlanner` the marked ones, oldest fir
 
 A `Deck` (`name` column, `description` and `repeatFailed` extended attributes) is a set of cards the learner puts
 together in a profile and studies in the Study tab (`repeatFailed`: whether a failed card comes again in a session;
-`null` takes the profile's `Language.studyRepeatFailed`, then `UserSetting.studyRepeatFailed`). A
+`null` takes the profile's `Language.studyRepeatFailed`, then `UserSetting.studyRepeatFailed`; the profile also has the
+extended attributes `studyNewCards`, how many new cards a session takes, and `kanaInput`, whether Japanese answers have
+kana input, both edited in `LanguageSettingsDialog`). A
 `DeckCard` is one card: `parentDeck` (`@CleanupReference(OWNED_BY)`), `ordinal`, and a **loose link** to what it stands
 for, `type` (`DeckCardType`: `WORD`, `GLYPH` or `GRAMMAR`) with `name` and `reading` for a word, `script` and `name` for
 a glyph, `name` (the pattern) for a grammar point, and the `direction` of a word or glyph (`SrsDirection`, `null` read as

@@ -1,0 +1,187 @@
+package com.github.enerccio.lingollm.ui.dialogs;
+
+import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.StudyService;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.function.Consumer;
+
+/**
+ * The settings of a language profile: its name and note, and how the Study tab works for it (whether failed cards come
+ * again in a session by default, how many new cards a session takes) and for a Japanese profile kana input. The template of a profile can't change. The
+ * profile can also be deleted here, with everything that belongs to it (to the trash).
+ */
+@Configurable
+public class LanguageSettingsDialog extends Dialog {
+
+    /** Whether failed cards come again: as the user's settings say, or the profile's own yes / no. */
+    enum Repeat {
+        DEFAULT(null),
+        YES(Boolean.TRUE),
+        NO(Boolean.FALSE);
+
+        final Boolean value;
+
+        Repeat(Boolean value) {
+            this.value = value;
+        }
+
+        static Repeat of(Boolean value) {
+            return value == null ? DEFAULT : value ? YES : NO;
+        }
+    }
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private LanguageService languageService;
+
+    @Autowired
+    private StudyService studyService;
+
+    private final Language profile;
+    private final Consumer<Language> onSaved;
+    private final Consumer<Language> onDeleted;
+
+    TextField nameField;
+    TextArea noteField;
+    Select<Repeat> repeatSelect;
+    IntegerField newCardsField;
+    Checkbox kanaBox;
+
+    /**
+     * @param onSaved   gets the saved profile
+     * @param onDeleted gets the deleted profile
+     */
+    public LanguageSettingsDialog(Language profile, Consumer<Language> onSaved, Consumer<Language> onDeleted) {
+        this.profile = profile;
+        this.onSaved = onSaved;
+        this.onDeleted = onDeleted;
+    }
+
+    public void create() throws Exception {
+        Language shown = languageService.find(profile.getId());
+        setHeaderTitle(loc.getValue(LL_L.LABEL_PROFILE_SETTINGS));
+        setWidth("560px");
+        setMaxWidth("100%");
+
+        FormLayout form = new FormLayout();
+        form.setWidthFull();
+        form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1), new FormLayout.ResponsiveStep("400px", 2));
+        form.add(LanguageItem.create(loc, shown.getLanguage()), 2);
+
+        nameField = new TextField(loc.getValue(LL_L.LABEL_PROFILE_NAME));
+        nameField.setRequired(true);
+        nameField.setValue(StringUtils.defaultString(shown.getNameOverride()));
+        form.add(nameField, 2);
+        noteField = new TextArea(loc.getValue(LL_L.LABEL_NOTE));
+        noteField.setValue(StringUtils.defaultString(shown.getNote()));
+        form.add(noteField, 2);
+
+        Span study = new Span(loc.getValue(LL_L.LABEL_STUDY));
+        study.addClassName(CssStyles.TEXT_SEMIBOLD);
+        form.add(study, 2);
+        boolean userDefault = studyService.isRepeatFailedByDefault(null);
+        repeatSelect = new Select<>();
+        repeatSelect.setLabel(loc.getValue(LL_L.LABEL_REPEAT_FAILED));
+        repeatSelect.setItems(Repeat.values());
+        repeatSelect.setItemLabelGenerator(choice -> switch (choice) {
+            case DEFAULT -> String.format(loc.getValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT),
+                    loc.getValue(userDefault ? L.LABEL_YES : L.LABEL_NO));
+            case YES -> loc.getValue(L.LABEL_YES);
+            case NO -> loc.getValue(L.LABEL_NO);
+        });
+        repeatSelect.setValue(Repeat.of(shown.getStudyRepeatFailed()));
+        newCardsField = new IntegerField(loc.getValue(LL_L.LABEL_NEW_CARDS_PER_SESSION));
+        newCardsField.setMin(0);
+        newCardsField.setMax(1000);
+        newCardsField.setStepButtonsVisible(true);
+        newCardsField.setClearButtonVisible(true);
+        newCardsField.setHelperText(String.format(loc.getValue(LL_L.MSG_NEW_CARDS_DEFAULT),
+                StudyService.DEFAULT_NEW_CARDS));
+        newCardsField.setValue(shown.getStudyNewCards());
+        form.add(repeatSelect, newCardsField);
+        kanaBox = new Checkbox(loc.getValue(LL_L.LABEL_KANA_INPUT), !Boolean.FALSE.equals(shown.getKanaInput()));
+        kanaBox.setVisible(shown.getLanguage() == Languages.JAPANESE);
+        Span kanaHint = new Span(loc.getValue(LL_L.MSG_KANA_INPUT_HINT));
+        kanaHint.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+        kanaHint.setVisible(kanaBox.isVisible());
+        form.add(kanaBox, 2);
+        form.add(kanaHint, 2);
+        add(form);
+
+        Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
+        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button deleteButton = new Button(loc.getValue(LL_L.LABEL_DELETE_PROFILE), event -> ConfirmDialog.show(
+                String.format(loc.getValue(LL_L.MSG_CONFIRM_DELETE_PROFILE), shown.getNameOverride()), this::delete));
+        deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+        Button cancelButton = new Button(loc.getValue(L.LABEL_CANCEL), event -> close());
+        getFooter().add(deleteButton, cancelButton, saveButton);
+    }
+
+    /** Saves what the fields say; a missing name marks the field instead. */
+    void save() {
+        try {
+            String name = StringUtils.trimToNull(nameField.getValue());
+            if (name == null) {
+                nameField.setInvalid(true);
+                return;
+            }
+            Language target = languageService.find(profile.getId());
+            if (target == null) {
+                close();
+                return;
+            }
+            target.setNameOverride(name);
+            target.setNote(StringUtils.trimToNull(noteField.getValue()));
+            target.setStudyRepeatFailed(repeatSelect.getValue() == null ? null : repeatSelect.getValue().value);
+            Integer newCards = newCardsField.getValue();
+            target.setStudyNewCards(newCards == null ? null : Math.max(0, newCards));
+            if (kanaBox.isVisible()) {
+                // on is the default
+                target.setKanaInput(kanaBox.getValue() ? null : Boolean.FALSE);
+            }
+            Language saved = languageService.save(target);
+            close();
+            onSaved.accept(saved);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Deletes the profile with everything in it (to the trash). */
+    void delete() {
+        try {
+            Language target = languageService.find(profile.getId());
+            if (target != null) {
+                languageService.delete(target, false);
+            }
+            close();
+            onDeleted.accept(target == null ? profile : target);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+}

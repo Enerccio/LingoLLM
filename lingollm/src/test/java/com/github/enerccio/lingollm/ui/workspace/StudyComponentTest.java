@@ -123,13 +123,49 @@ class StudyComponentTest extends LingoLLMTestBase {
         return deck;
     }
 
+    /** The batch of the deck (the first row is <i>All due cards</i>). */
+    private static Batch deckBatch(StudyComponent study) {
+        return study.shown().stream().filter(batch -> !batch.isAll()).findFirst().orElseThrow();
+    }
+
+    @Test
+    void allDueCardsTakeTheProfilesDueItemsAndTheDecksAndNewCardsAreLimited() throws Exception {
+        deck();
+        // due from a lesson, on no deck
+        stored("海", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
+        StudyComponent study = new StudyComponent(japanese);
+        study.create();
+        Batch all = study.shown().getFirst();
+        assertThat(all.isAll()).isTrue();
+        assertThat(all.deck().getName()).isEqualTo("All due cards");
+        // due: 海, 会う reverse, the unscheduled 知; new: 会う and 青 forward
+        assertThat(all.counts().due()).isEqualTo(3);
+        assertThat(all.counts().fresh()).isEqualTo(2);
+        assertThat(deckBatch(study).counts().due()).isEqualTo(2);
+        assertThat(studyService.newCardLimit(language)).isEqualTo(StudyService.DEFAULT_NEW_CARDS);
+
+        study.setNewCards(1);
+        assertThat(languageService.find(language.getId()).getStudyNewCards()).isEqualTo(1);
+        assertThat(study.shown().getFirst().counts().fresh()).isEqualTo(1);
+        assertThat(deckBatch(study).counts().fresh()).isEqualTo(1);
+        StudyDialog dialog = study.studyDialog(study.shown().getFirst());
+        dialog.create();
+        assertThat(dialog.getSession().remaining()).isEqualTo(4);
+
+        study.setNewCards(0);
+        assertThat(study.shown().getFirst().counts().fresh()).isZero();
+        study.setNewCards(null);
+        assertThat(studyService.newCardLimit(language)).isEqualTo(StudyService.DEFAULT_NEW_CARDS);
+        assertThat(study.shown().getFirst().counts().fresh()).isEqualTo(2);
+    }
+
     @Test
     void aSessionGradesEveryCardOnceAndRepeatsTheFailedOnes() throws Exception {
         Deck deck = deck();
         StudyComponent study = new StudyComponent(japanese);
         study.create();
         study.setRandom(new Random(3));
-        Batch batch = study.shown().getFirst();
+        Batch batch = deckBatch(study);
         assertThat(batch.cards()).hasSize(6);
         // due: 会う reverse and the unscheduled 知; new: 会う and 青 forward
         assertThat(batch.counts().due()).isEqualTo(2);
@@ -179,8 +215,8 @@ class StudyComponentTest extends LingoLLMTestBase {
 
         // everything is scheduled later now
         study.refresh();
-        assertThat(study.shown().getFirst().counts().total()).isZero();
-        assertThat(study.studyDialog(study.shown().getFirst())).isNull();
+        assertThat(deckBatch(study).counts().total()).isZero();
+        assertThat(study.studyDialog(deckBatch(study))).isNull();
     }
 
     @Test
@@ -206,7 +242,7 @@ class StudyComponentTest extends LingoLLMTestBase {
         assertThat(deckService.find(deck.getId()).getRepeatFailed()).isFalse();
         assertThat(studyService.isRepeatFailed(deck)).isFalse();
         study.refresh();
-        StudyDialog dialog = study.studyDialog(study.shown().getFirst());
+        StudyDialog dialog = study.studyDialog(deckBatch(study));
         dialog.create();
         assertThat(dialog.getSession().isRepeatFailed()).isFalse();
 
@@ -220,7 +256,7 @@ class StudyComponentTest extends LingoLLMTestBase {
         Deck deck = deck();
         StudyComponent study = new StudyComponent(japanese);
         study.create();
-        StudyDialog dialog = study.studyDialog(study.shown().getFirst());
+        StudyDialog dialog = study.studyDialog(deckBatch(study));
         dialog.create();
 
         // 会う reverse failed, then taken back: started (due now) and not learned again

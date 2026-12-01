@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849472578853">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849474257135">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849472578853" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849474257135" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849474257135" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849474257135" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -206,6 +206,13 @@ close until you create one: pick the <strong>Language</strong>, change the <stro
 it. LingoLLM remembers the profile you left on and opens it again at the next login. Whatever you create while a profile
 is selected belongs to it.</p>
 <p>The <strong>+</strong> button next to the selector opens <strong>New language</strong>, where the existing profiles are listed above the form.</p>
+<p>The gear next to it opens <strong>Profile settings</strong> of the selected profile: its name and note; for the <strong>Study</strong> tab whether
+failed cards come back in a session (<em>Default</em> follows your <strong>Settings</strong>) and <strong>New cards per session</strong>; and for a
+Japanese profile <strong>Kana input</strong> (on by default): the fields where you type Japanese answers (grammar reviews, written
+answers in tests and lessons) turn romaji into kana as you type, as WaniKani and Bunpro do: <em>ka</em> → か, <em>KA</em> → カ,
+<em>kka</em> → っか, <em>nn</em> (or <em>n&#x27;</em>, or <em>n</em> before a consonant) → ん, <em>-</em> → ー. Turn it off when you type with a Japanese
+keyboard (IME). <strong>Delete profile</strong> deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+notes, statistics) to the trash; another profile opens, or <strong>New language</strong> when it was the last.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -312,7 +319,9 @@ the lesson was about, and comes back to what you got wrong. When you make a mist
 <strong>Send</strong> (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.</p>
 </li>
 <li>
-<p><strong>Study</strong> - your decks as batches to study on your own, as with flash cards: every deck with its number of cards,
+<p><strong>Study</strong> - your decks as batches to study on your own, as with flash cards. The first row, <strong>All due cards</strong>, is
+everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
+item and way once). Then every deck with its number of cards,
 how many are <strong>Due</strong> (their review time has come, or they have a level that was never scheduled, for example from
 WaniKani) and how many are <strong>New</strong> (not learned that way yet). Burned cards and cards due later are left out.
 <strong>Study</strong> opens a session over those cards, the due ones first: a card shows its question (the writing; for a
@@ -323,7 +332,12 @@ two; the next review is set by the new level. <strong>Repeat failed cards</stron
 back later in the same session, after a few other cards, until you answer it with anything but Fail. It still counts
 as failed: only the first answer of a card changes its level. <em>Default</em> follows your <strong>Settings</strong> (on unless you
 turned it off). <strong>Undo</strong> (or Ctrl+Z) takes your last answer back and shows that card again, with its level and next
-review as they were before; press it again to go further back.</p>
+review as they were before; press it again to go further back. A session takes at most <strong>New cards per session</strong>
+new cards (20 unless you set it above the list or in the profile settings; 0 for none); <strong>New</strong> counts only those.
+A grammar point with sentences for reviews (see <strong>Grammar</strong>) is reviewed by typing, as Bunpro does it: one of its
+sentences with the grammar blanked, the translation and the meaning; type the missing part and press Enter
+(<strong>Check</strong>). A wrong answer can be typed once more (a typo is forgiven); the second wrong one fails. Then the full
+sentence and the explanation are shown and <strong>Next</strong> (Enter) grades it Normal, or Fail when it was wrong.</p>
 </li>
 <li>
 <p><strong>Tests</strong> - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
@@ -355,7 +369,11 @@ their lessons.</p>
 example <em>〜ている</em> or <em>Konjunktiv II</em>), its reading if the writing doesn&#x27;t show it, the meaning, the CEFR level, your
 SRS level, an explanation and examples (one per line). A profile can&#x27;t have the same pattern twice. Click a grammar
 point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
-grammar points and click <strong>Add to deck</strong> to put them on a deck.</p>
+grammar points and click <strong>Add to deck</strong> to put them on a deck. In the window of a grammar point <strong>Write with AI</strong> has
+the model (you choose it) write the explanation, an article about the point, and five example sentences in which the
+grammar is marked, each with a translation; <strong>More sentences</strong> writes five more, different from those it has. They
+are saved at once and listed under <strong>Sentences for reviews</strong> (the grammar in bold; the cross removes one, kept by
+<strong>Save</strong>); the Study tab uses them for grammar reviews.</p>
 </li>
 <li>
 <p><strong>Statistics</strong> - what you did in the profile, for the last 7, 30, 90 or 365 days (<strong>Period</strong>): the days you were

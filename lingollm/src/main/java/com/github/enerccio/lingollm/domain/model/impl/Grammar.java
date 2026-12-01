@@ -3,7 +3,9 @@ package com.github.enerccio.lingollm.domain.model.impl;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.github.enerccio.lingollm.domain.model.GrammarSentence;
 import com.google.gson.JsonArray;
+import org.apache.commons.lang3.StringUtils;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import jakarta.persistence.Column;
@@ -33,6 +35,9 @@ public class Grammar extends SrsEntity {
 
     /** The key of the examples in {@link #getDetails()}. */
     public static final String EXAMPLES = "examples";
+
+    /** The key of the marked example sentences in {@link #getDetails()}. */
+    public static final String SENTENCES = "sentences";
 
     /** The pattern, the name of the grammar point. */
     @Column(length = 255)
@@ -139,5 +144,44 @@ public class Grammar extends SrsEntity {
             }
         }
         details.add(EXAMPLES, array);
+    }
+
+    /** The example sentences with the grammar marked (written by the model), in their order. */
+    public List<GrammarSentence> getSentences() {
+        List<GrammarSentence> sentences = new ArrayList<>();
+        JsonElement element = details.get(SENTENCES);
+        if (element != null && element.isJsonArray()) {
+            for (JsonElement value : element.getAsJsonArray()) {
+                if (value.isJsonObject()) {
+                    JsonObject object = value.getAsJsonObject();
+                    GrammarSentence sentence = new GrammarSentence(string(object, "sentence"),
+                            string(object, "target"), string(object, "translation"));
+                    if (sentence.isValid()) {
+                        sentences.add(sentence);
+                    }
+                }
+            }
+        }
+        return sentences;
+    }
+
+    /** Sets the marked example sentences (those whose target is not part of the sentence left out). */
+    public void setSentences(Collection<GrammarSentence> sentences) {
+        JsonArray array = new JsonArray();
+        for (GrammarSentence sentence : sentences) {
+            if (sentence != null && sentence.isValid()) {
+                JsonObject object = new JsonObject();
+                object.addProperty("sentence", sentence.sentence());
+                object.addProperty("target", sentence.target());
+                object.addProperty("translation", StringUtils.defaultString(sentence.translation()));
+                array.add(object);
+            }
+        }
+        details.add(SENTENCES, array);
+    }
+
+    private static String string(JsonObject object, String key) {
+        JsonElement value = object.get(key);
+        return value == null || !value.isJsonPrimitive() ? null : value.getAsString();
     }
 }

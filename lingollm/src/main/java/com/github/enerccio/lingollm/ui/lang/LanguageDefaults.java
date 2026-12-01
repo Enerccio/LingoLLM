@@ -300,6 +300,35 @@ public class LanguageDefaults {
      * {@code questions} (as for the grade test prompt) and {@code problems}. The answer is
      * {@code {"questions": [{"number", "verdict", "explanation"}], "summary": ...}}, one item per question in order.
      */
+    private static final String WRITE_GRAMMAR_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) studies the grammar point "{{name}}"{{#if reading}} (read {{reading}}){{/if}}{{#if meaning}},
+            meaning: {{meaning}}{{/if}}{{#if grammarLevel}}, a {{grammarLevel}} grammar point{{/if}}.
+            {{#if withExplanation}}
+
+            Write "explanation": an article in English (Markdown) that teaches the grammar point: what it means, how it is
+            formed (with what it attaches to and how), when to use it and when not, how it differs from similar grammar the
+            learner may confuse it with, and common mistakes. Keep the examples in it short, each with a translation.
+            {{/if}}
+
+            Write "sentences": {{count}} new example sentences in {{language}} that use the grammar point naturally, varied
+            in topic and form, with words at about the learner's level. For each give "sentence" (the sentence), "target"
+            (the part of the sentence that is the grammar point, copied exactly as it is written in the sentence, as short
+            as possible while still being the whole grammar point there; a learner will have to fill it in) and
+            "translation" (in English).{{#if existing}} Do not repeat these sentences the learner has already:
+            {{#each existing}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            {{#if problems}}
+
+            Your last answer was rejected:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            """;
+
     private static final String REVIEW_ANSWERS_PROMPT = """
             You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
             ({{levelDescription}}) did the exercises below and asks you to go over every answer. The choice and word order
@@ -441,6 +470,7 @@ public class LanguageDefaults {
     private String lessonChatPrompt;
     private String evaluateGradeTestPrompt;
     private String reviewAnswersPrompt;
+    private String writeGrammarPrompt;
 
     static {
         {
@@ -461,6 +491,10 @@ public class LanguageDefaults {
             JAPANESE.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             JAPANESE.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             JAPANESE.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
+            JAPANESE.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT + """
+
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji.
+                    """;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -481,6 +515,7 @@ public class LanguageDefaults {
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             GERMAN.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
+            GERMAN.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
         }
         {
@@ -503,6 +538,7 @@ public class LanguageDefaults {
             CZECH.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             CZECH.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             CZECH.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
+            CZECH.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT;
             CZECH.lessonChatPrompt = LESSON_CHAT_PROMPT + """
                     Always write Czech with all of its diacritics.
                     """;
@@ -579,5 +615,13 @@ public class LanguageDefaults {
 
     public void setReviewAnswersPrompt(String reviewAnswersPrompt) {
         this.reviewAnswersPrompt = reviewAnswersPrompt;
+    }
+
+    public String getWriteGrammarPrompt() {
+        return writeGrammarPrompt;
+    }
+
+    public void setWriteGrammarPrompt(String writeGrammarPrompt) {
+        this.writeGrammarPrompt = writeGrammarPrompt;
     }
 }

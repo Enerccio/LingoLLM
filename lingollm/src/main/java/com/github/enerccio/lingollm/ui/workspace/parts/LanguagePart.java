@@ -13,6 +13,7 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.dialogs.LanguageCreationDialog;
+import com.github.enerccio.lingollm.ui.dialogs.LanguageSettingsDialog;
 import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUI;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
@@ -35,7 +36,8 @@ import java.util.List;
 /**
  * The part of the workspace for learning: a selector of the language profiles of the user above the UI of the
  * language of the selected profile ({@link LanguageUI}). The profile the user left on is remembered in
- * {@link UserSetting#getLastLanguage()}. A user without a profile is asked to create the first one.
+ * {@link UserSetting#getLastLanguage()}. A user without a profile is asked to create the first one. The gear opens the
+ * settings of the selected profile ({@link LanguageSettingsDialog}), where it can also be deleted.
  */
 @Configurable
 @Extendable
@@ -95,6 +97,7 @@ public class LanguagePart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "headerLayout", type = HorizontalLayout.class),
+                    @APILocals(name = "settingsButton", type = Button.class),
                     @APILocals(name = "addLanguageButton", type = Button.class)})
     private Component createHeader() {
         HorizontalLayout headerLayout = new HorizontalLayout();
@@ -112,10 +115,13 @@ public class LanguagePart implements WorkspaceComponent {
             }
         });
 
+        Button settingsButton = new Button(VaadinIcon.COG.create(), event -> openSettingsDialog());
+        settingsButton.setTooltipText(loc.getValue(LL_L.LABEL_PROFILE_SETTINGS));
+
         Button addLanguageButton = new Button(VaadinIcon.PLUS.create(), event -> openCreationDialog(false));
         addLanguageButton.setTooltipText(loc.getValue(LL_L.LABEL_ADD_LANGUAGE));
 
-        headerLayout.add(languageCombo, addLanguageButton);
+        headerLayout.add(languageCombo, settingsButton, addLanguageButton);
         headerLayout.setFlexGrow(1, languageCombo);
         return headerLayout;
     }
@@ -130,6 +136,46 @@ public class LanguagePart implements WorkspaceComponent {
         dialog.setOnSave(created -> selectLanguage(created, true));
         dialog.create();
         dialog.open();
+    }
+
+    /** Opens the settings of the selected profile. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "dialog", type = LanguageSettingsDialog.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    void openSettingsDialog() {
+        if (selectedLanguage == null) {
+            return;
+        }
+        try {
+            LanguageSettingsDialog dialog = new LanguageSettingsDialog(selectedLanguage,
+                    saved -> selectLanguage(saved, false), this::profileDeleted);
+            dialog.create();
+            dialog.open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The profile was deleted: another one opens, or the user is asked to create one. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "deleted", type = Language.class)},
+            locals = {@APILocals(name = "userSetting", type = UserSetting.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    void profileDeleted(Language deleted) {
+        try {
+            UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
+            if (deleted.getId().equals(userSetting.getLastLanguage())) {
+                userSetting.setLastLanguage(null);
+                settingService.save(userSetting);
+            }
+            selectedLanguage = null;
+            firstTimeAsked = false;
+            refresh();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     @PublicAPI(from = "1.0.0",

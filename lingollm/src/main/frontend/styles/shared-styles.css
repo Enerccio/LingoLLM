@@ -280,6 +280,13 @@
     overflow-wrap: anywhere;
 }
 
+.study-blank {
+    display: inline-block;
+    min-width: 4em;
+    border-bottom: 2px solid var(--lumo-primary-color);
+    margin: 0 var(--lumo-space-xs);
+}
+
 .study-back {
     display: flex;
     flex-direction: column;

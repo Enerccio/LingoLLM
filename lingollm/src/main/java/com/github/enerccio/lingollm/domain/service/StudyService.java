@@ -16,6 +16,12 @@ import java.util.List;
  */
 public interface StudyService {
 
+    /** How many new cards a session takes when the profile doesn't say. */
+    int DEFAULT_NEW_CARDS = 20;
+
+    /** How many due items of each kind and way {@link #findDue} loads at most. */
+    int MAX_DUE = 1000;
+
     /** How many cards of a deck can be studied now. */
     record StudyCounts(int due, int fresh) {
 
@@ -31,6 +37,27 @@ public interface StudyService {
      * due later are left out.
      */
     List<SrsReview> studyCards(List<SrsReview> cards, Date now);
+
+    /**
+     * The cards of a session: {@code cards} as {@link #studyCards} orders them with at most {@code newCards} new ones
+     * (the first ones).
+     */
+    List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards);
+
+    /**
+     * Every stored item of the profile whose review is due at {@code now}, each way (words and glyphs both, grammar
+     * forward): what the lessons and the decks scheduled, at most {@link #MAX_DUE} of each kind and way.
+     */
+    List<SrsReview> findDue(Language language, Date now) throws Exception;
+
+    /**
+     * The cards of the batch <i>All due cards</i>: the due items of the profile ({@link #findDue}) and the cards of
+     * all its decks, each item and way once.
+     */
+    List<SrsReview> allCards(Language language, List<SrsReview> deckCards, Date now) throws Exception;
+
+    /** How many new cards a session of the profile takes: its own number, else {@link #DEFAULT_NEW_CARDS}. */
+    int newCardLimit(Language language) throws Exception;
 
     /** {@link #studyCards} counted: new ones and the others. */
     StudyCounts count(List<SrsReview> cards, Date now);

@@ -1,5 +1,13 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanaInput;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.RomajiKana;
+import java.util.Random;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.github.enerccio.lingollm.domain.model.GrammarSentence;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
@@ -45,6 +53,11 @@ import java.util.function.Consumer;
  * way at once. With repeating failed cards on, a failed card comes again later in the session until it passes; those
  * answers move nothing ({@link StudySession}). **Undo** (Ctrl+Z) takes the answers back, the newest first, and puts
  * the levels back. The dialog ends with how many cards were studied and failed.
+ * <p>
+ * A grammar point with marked example sentences ({@code Grammar.getSentences()}) is reviewed as Bunpro does it: one of
+ * its sentences at random with the grammar blanked, its translation and the meaning of the point; the learner types the
+ * missing part (Enter checks it, {@link GrammarSentence#matches}). A wrong answer can be typed once more (a typo is
+ * forgiven); the second wrong one fails. In a Japanese profile the field has kana input ({@link KanaInput}). Then the answer is shown and **Next** (Enter) grades the card Normal or Fail.
  */
 @Configurable
 public class StudyDialog extends Dialog {
@@ -54,6 +67,11 @@ public class StudyDialog extends Dialog {
 
     @Autowired
     private StudyService studyService;
+
+    @Autowired
+    private LanguageService languageService;
+
+    private boolean kanaInput;
 
     private final Language language;
     private final String title;
@@ -73,6 +91,15 @@ public class StudyDialog extends Dialog {
     // a practice session (the random test): the answers move no level, the failed cards go to onFinished at the end
     private Consumer<List<SrsReview>> onFinished;
     private final Button failedButton = new Button();
+    // the typed review of a grammar point: its sentence, the answer field, how often it was tried, the grade it got
+    private Random random = new Random();
+    private GrammarSentence sentence;
+    private final TextField typedField = new TextField();
+    private final Button checkButton = new Button();
+    private final Button nextButton = new Button();
+    private final Span typedMessage = new Span();
+    private int tries;
+    private StudyGrade typedGrade;
 
     /**
      * @param onClose called when the dialog closes (the levels may have changed)
@@ -128,7 +155,30 @@ public class StudyDialog extends Dialog {
             grades.add(button);
         }
 
-        VerticalLayout layout = new VerticalLayout(leftText, card, showButton, grades, lastText);
+        try {
+            kanaInput = KanaInput.isOn(language == null || language.getId() == null ? null
+                    : languageService.find(language.getId()));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        if (kanaInput) {
+            KanaInput.apply(typedField);
+        }
+        typedField.setPlaceholder(loc.getValue(LL_L.MSG_STUDY_TYPE_GRAMMAR));
+        typedField.setWidthFull();
+        typedField.addKeyDownListener(Key.ENTER, event -> check());
+        checkButton.setText(loc.getValue(LL_L.LABEL_CHECK));
+        checkButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        checkButton.addClickListener(event -> check());
+        nextButton.setText(loc.getValue(LL_L.LABEL_NEXT));
+        nextButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        nextButton.addClickListener(event -> next());
+        nextButton.addClickShortcut(Key.ENTER);
+        HorizontalLayout typed = new HorizontalLayout(typedField, checkButton);
+        typed.setWidthFull();
+        typed.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        VerticalLayout layout = new VerticalLayout(leftText, card, typed, typedMessage, showButton, nextButton, grades,
+                lastText);
         layout.setPadding(false);
         layout.setAlignItems(VerticalLayout.Alignment.CENTER);
         add(layout);
@@ -151,6 +201,13 @@ public class StudyDialog extends Dialog {
     private void showCard() {
         card.removeAll();
         answerShown = false;
+        sentence = null;
+        tries = 0;
+        typedGrade = null;
+        typedMessage.setText("");
+        typedMessage.removeClassName(CssStyles.TEXT_DANGER);
+        setTyped(false);
+        nextButton.setVisible(false);
         undoButton.setEnabled(session.canUndo());
         SrsReview current = session.current();
         closeButton.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -173,6 +230,10 @@ public class StudyDialog extends Dialog {
         Span kind = new Span(kind(current));
         kind.addClassName(CssStyles.TEXT_SECONDARY);
         card.add(kind);
+        if (current.item() instanceof Grammar grammar && !grammar.getSentences().isEmpty()) {
+            showSentence(grammar);
+            return;
+        }
         for (String line : front(current)) {
             Span text = new Span(line);
             text.addClassName(card.getComponentCount() == 1 ? LingoLLMCssStyles.STUDY_FRONT : LingoLLMCssStyles.DECK_CARD_TEXT);
@@ -193,7 +254,8 @@ public class StudyDialog extends Dialog {
     /** Shows the answer and the grades (also the button and the space key). */
     public void showAnswer() {
         SrsReview current = session.current();
-        if (current == null || answerShown) {
+        // a typed grammar review shows its answer when it is checked
+        if (current == null || answerShown || sentence != null) {
             return;
         }
         answerShown = true;
@@ -213,6 +275,101 @@ public class StudyDialog extends Dialog {
         card.add(back);
         showButton.setVisible(false);
         grades.setVisible(true);
+    }
+
+    /** The question of a typed grammar review: a sentence with the grammar blanked. */
+    private void showSentence(Grammar grammar) {
+        List<GrammarSentence> sentences = grammar.getSentences();
+        sentence = sentences.get(random.nextInt(sentences.size()));
+        Span blank = new Span();
+        blank.addClassName(LingoLLMCssStyles.STUDY_BLANK);
+        Div text = new Div(new Span(sentence.before()), blank, new Span(sentence.after()));
+        text.addClassNames(LingoLLMCssStyles.DECK_CARD_TEXT, CssStyles.WHITE_SPACE_NORMAL);
+        card.add(text);
+        if (StringUtils.isNotBlank(sentence.translation())) {
+            Span translation = new Span(sentence.translation());
+            translation.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            card.add(translation);
+        }
+        if (StringUtils.isNotBlank(grammar.getMeaning())) {
+            Span meaning = new Span(grammar.getMeaning());
+            meaning.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+            card.add(meaning);
+        }
+        if (session.isRepeat()) {
+            Span again = new Span(loc.getValue(LL_L.MSG_STUDY_AGAIN));
+            again.addClassName(CssStyles.TEXT_DANGER);
+            card.add(again);
+        }
+        showButton.setVisible(false);
+        grades.setVisible(false);
+        setTyped(true);
+        typedField.clear();
+        typedField.focus();
+    }
+
+    private void setTyped(boolean typed) {
+        typedField.setVisible(typed);
+        checkButton.setVisible(typed);
+        typedField.setEnabled(typed);
+    }
+
+    /**
+     * Checks the typed answer of a grammar review (also Enter): right, or wrong the second time, shows the answer;
+     * wrong the first time asks again.
+     */
+    public void check() {
+        if (sentence == null || answerShown) {
+            return;
+        }
+        String answer = typedField.getValue();
+        if (StringUtils.isBlank(answer)) {
+            return;
+        }
+        // romaji the browser didn't turn into kana (the script not loaded, a trailing n) are converted here
+        if (sentence.matches(answer) || kanaInput && sentence.matches(RomajiKana.toKana(answer, false))) {
+            typedGrade = StudyGrade.NORMAL;
+            typedMessage.setText(loc.getValue(LL_L.ENUM_VERDICT_CORRECT));
+            typedMessage.removeClassName(CssStyles.TEXT_DANGER);
+            typedMessage.addClassName(CssStyles.TEXT_SUCCESS);
+        } else if (++tries < 2) {
+            typedMessage.setText(loc.getValue(LL_L.MSG_STUDY_TRY_AGAIN));
+            typedMessage.addClassName(CssStyles.TEXT_DANGER);
+            typedField.clear();
+            typedField.focus();
+            return;
+        } else {
+            typedGrade = StudyGrade.FAIL;
+            typedMessage.setText(loc.getValue(LL_L.ENUM_VERDICT_WRONG) + " · " + loc.getValue(LL_L.LABEL_YOUR_ANSWER)
+                    + ": " + answer.trim());
+            typedMessage.addClassName(CssStyles.TEXT_DANGER);
+        }
+        answerShown = true;
+        typedField.setEnabled(false);
+        checkButton.setVisible(false);
+        Div back = new Div();
+        back.addClassName(LingoLLMCssStyles.STUDY_BACK);
+        Span target = new Span(sentence.target());
+        target.addClassNames(CssStyles.TEXT_SEMIBOLD, CssStyles.TEXT_PRIMARY);
+        Div full = new Div(new Span(sentence.before()), target, new Span(sentence.after()));
+        full.addClassNames(LingoLLMCssStyles.DECK_CARD_TEXT, CssStyles.WHITE_SPACE_NORMAL);
+        back.add(full);
+        Grammar grammar = (Grammar) session.current().item();
+        Span name = new Span(grammar.getName() + (reading(grammar) == null ? "" : " (" + reading(grammar) + ")"));
+        name.addClassName(CssStyles.TEXT_SEMIBOLD);
+        back.add(name);
+        if (StringUtils.isNotBlank(grammar.getExplanation())) {
+            back.add(new Markdown(grammar.getExplanation()));
+        }
+        card.add(back);
+        nextButton.setVisible(true);
+    }
+
+    /** Grades a checked grammar review as it went (also Enter). */
+    public void next() {
+        if (typedGrade != null) {
+            answer(typedGrade);
+        }
     }
 
     /** Grades the current card (its answer must be shown) and shows the next one (also the buttons and keys 1-4). */
@@ -361,6 +518,27 @@ public class StudyDialog extends Dialog {
     /** Only for the tests: the session. */
     public StudySession getSession() {
         return session;
+    }
+
+    /** Only for the tests: types an answer of a grammar review and checks it. */
+    public void typeAnswer(String answer) {
+        typedField.setValue(answer);
+        check();
+    }
+
+    /** Only for the tests: the sentence of the grammar review shown, {@code null} for another card. */
+    public GrammarSentence getSentence() {
+        return sentence;
+    }
+
+    /** Only for the tests: the grade a checked grammar review gets. */
+    public StudyGrade getTypedGrade() {
+        return typedGrade;
+    }
+
+    /** Only for the tests: which sentence a grammar review takes. */
+    public void setRandom(Random random) {
+        this.random = random;
     }
 
     /** Only for the tests: whether the grades are shown (the answer is). */

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849472578853">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849474257135">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849472578853" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849474257135" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849474257135" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849472578853" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849472578853" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849474257135" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849474257135" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -200,7 +200,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `StepProgressDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `LanguageSettingsDialog`, `NoteDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |">
@@ -235,7 +235,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>AddToDeckDialog</code>, <code translate="no" v-pre>StudyDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>AddToDeckDialog</code>, <code translate="no" v-pre>StudyDialog</code>, <code translate="no" v-pre>LanguageSettingsDialog</code>, <code translate="no" v-pre>NoteDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
@@ -392,13 +392,22 @@ phone</a>. <code translate="no" v-pre>PhoneAIPart</code>, <code translate="no" v
 <code translate="no" v-pre>ResourcesPart</code> are shared.</p>
 <h3 id="the-learning-tab-and-the-language-profiles">The Learning tab and the language profiles</h3>
 <p><code translate="no" v-pre>LanguagePart</code> is the first tab. Its header is a <code translate="no" v-pre>ComboBox&lt;Language&gt;</code> of the user&#x27;s profiles (rendered by <code translate="no" v-pre>LanguageItem</code>:
-flag, name, note) and a <strong>+</strong> button that opens <code translate="no" v-pre>LanguageCreationDialog</code>. Below it is the component of the <code translate="no" v-pre>LanguageUI</code>
+flag, name, note), a gear that opens <code translate="no" v-pre>LanguageSettingsDialog(profile, onSaved, onDeleted)</code> (<code translate="no" v-pre>openSettingsDialog</code>) and
+a <strong>+</strong> button that opens <code translate="no" v-pre>LanguageCreationDialog</code>. Below it is the component of the <code translate="no" v-pre>LanguageUI</code>
 that the template of the selected profile creates, <code translate="no" v-pre>Languages.create(workspace)</code>.</p>
 <ul>
 <li>
 <p><code translate="no" v-pre>refresh()</code> loads the profiles, selects the open one, or the one in <code translate="no" v-pre>UserSetting.lastLanguage</code>, or the first; with no
 profile it clears the session language and opens <code translate="no" v-pre>LanguageCreationDialog</code> with <code translate="no" v-pre>setFirstTime(true)</code> once - the dialog
 has no cancel button and does not close on Esc or a click outside (the initial setup).</p>
+</li>
+<li>
+<p><code translate="no" v-pre>LanguageSettingsDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) edits the name and note, <code translate="no" v-pre>Language.studyRepeatFailed</code> (a <code translate="no" v-pre>Select</code>:
+default / yes / no), <code translate="no" v-pre>studyNewCards</code> (an <code translate="no" v-pre>IntegerField</code>, empty for the default) and for a Japanese profile
+<code translate="no" v-pre>kanaInput</code> (a check box; on is stored as <code translate="no" v-pre>null</code>). Saved, <code translate="no" v-pre>selectLanguage(saved, false)</code> updates the selector and the
+tabs. <strong>Delete profile</strong> (confirmed) calls <code translate="no" v-pre>LanguageService.delete(profile, false)</code>, which soft-deletes everything of
+the profile; <code translate="no" v-pre>profileDeleted</code> clears <code translate="no" v-pre>UserSetting.lastLanguage</code> when it was that profile and refreshes, so another
+profile opens or <code translate="no" v-pre>LanguageCreationDialog</code> asks for a new one.</p>
 </li>
 <li>
 <p><code translate="no" v-pre>selectLanguage(language, remember)</code> is the one place a profile is chosen. It fills the session-scoped <code translate="no" v-pre>language</code>
@@ -544,6 +553,11 @@ profile through <code translate="no" v-pre>GrammarService.isDuplicate</code>; th
 explanation and examples (a <code translate="no" v-pre>TextArea</code>, one per line). Saving loads an existing grammar point again first; <strong>Delete</strong>
 asks and deletes softly. <code translate="no" v-pre>refresh()</code> loads the list again (profile changed, tab entered, dialog saved). The grid is
 multi-select: <strong>Add to deck</strong> (enabled while rows are checked) opens the <code translate="no" v-pre>AddToDeckDialog</code> with them.</p>
+<p>For a stored grammar point <code translate="no" v-pre>GrammarDialog</code> lists the marked sentences under <strong>Sentences for reviews</strong> (the target
+<code translate="no" v-pre>TEXT_SEMIBOLD</code> <code translate="no" v-pre>TEXT_PRIMARY</code>, the translation below, a remove button; <strong>Save</strong> stores the list with
+<code translate="no" v-pre>Grammar.setSentences</code>) and has <strong>Write with AI</strong> and <strong>More sentences</strong>: <code translate="no" v-pre>ModelChooser</code>, a <code translate="no" v-pre>TestGenerationDialog</code>
+titled <strong>Writing the grammar point</strong>, then <code translate="no" v-pre>GrammarWritingService.write(grammar, ai, explanation, callback)</code>; the
+callback (through <code translate="no" v-pre>ui.access</code>) puts the new explanation into its field and appends the new sentences.</p>
 <h3 id="the-words-tab">The Words tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>WordsComponent</code> for every language, after the Grammar tab. Its rows are
 <code translate="no" v-pre>DeckItems.words(owner)</code> (the defaults of <code translate="no" v-pre>getDefaultWords()</code> with the stored words in their place, then the stored
@@ -622,12 +636,17 @@ practice and shows only <strong>Right</strong> / <strong>Wrong</strong>.</p>
 <p><strong>Talk about it</strong> (finished lessons) chooses the model with <code translate="no" v-pre>ModelChooser</code> and opens a <code translate="no" v-pre>ChatDialog</code> on
 <code translate="no" v-pre>LessonChatService.chatFor(lesson)</code>, the model named <strong>Tutor</strong>.</p>
 <h3 id="the-study-tab">The Study tab</h3>
-<p><code translate="no" v-pre>StudyComponent</code> shows every deck of the profile as a <code translate="no" v-pre>Batch</code>: its cards as <code translate="no" v-pre>SrsReview</code>s (each card&#x27;s item resolved by
+<p><code translate="no" v-pre>StudyComponent</code> has an <code translate="no" v-pre>IntegerField</code> <strong>New cards per session</strong> (<code translate="no" v-pre>Language.studyNewCards</code>, saved at once; empty for
+<code translate="no" v-pre>StudyService.DEFAULT_NEW_CARDS</code>), then a grid whose first row is <strong>All due cards</strong>, a <code translate="no" v-pre>Batch</code> over a <code translate="no" v-pre>Deck</code> that is not
+stored (<code translate="no" v-pre>isAll()</code>): <code translate="no" v-pre>StudyService.allCards(language, deckCards, now)</code>, the due items of the profile (<code translate="no" v-pre>findDue</code>) and the
+cards of all decks, each key once; it uses the profile&#x27;s default of repeating failed cards. Then it shows every deck of
+the profile as a <code translate="no" v-pre>Batch</code>: its cards as <code translate="no" v-pre>SrsReview</code>s (each card&#x27;s item resolved by
 <code translate="no" v-pre>DeckItems.resolve</code>, in the card&#x27;s direction; a card whose item the language no longer knows is left out) and
 <code translate="no" v-pre>StudyService.count</code> (due and new now, by the clock of the statistics). A row has a <code translate="no" v-pre>ComboBox&lt;RepeatChoice&gt;</code>
 (<em>Default (yes/no)</em>, <em>Yes</em>, <em>No</em> → <code translate="no" v-pre>Deck.repeatFailed</code> <code translate="no" v-pre>null</code> / <code translate="no" v-pre>true</code> / <code translate="no" v-pre>false</code>, saved at once; the default shown is
 <code translate="no" v-pre>StudyService.isRepeatFailedByDefault(language)</code>) and <strong>Study</strong>, enabled while something can be studied, which opens a
-<code translate="no" v-pre>StudyDialog</code> over <code translate="no" v-pre>StudyService.studyCards</code> with a <code translate="no" v-pre>StudySession</code> (<code translate="no" v-pre>isRepeatFailed(deck)</code>; the <code translate="no" v-pre>Random</code> of the gaps is
+<code translate="no" v-pre>StudyDialog</code> over <code translate="no" v-pre>StudyService.sessionCards(cards, now, newCardLimit(language))</code> (<code translate="no" v-pre>studyCards</code> with at most that many
+new ones; the counts of the rows are of those too) with a <code translate="no" v-pre>StudySession</code> (<code translate="no" v-pre>isRepeatFailed(deck)</code>; the <code translate="no" v-pre>Random</code> of the gaps is
 settable for the tests). <code translate="no" v-pre>refresh()</code> runs again when the dialog closes.</p>
 <p><code translate="no" v-pre>StudyDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) shows the current card in a <code translate="no" v-pre>study-card</code>: its kind and direction, the question
 (<code translate="no" v-pre>front</code>: the writing, or for a reverse card the reading and meanings; the first line <code translate="no" v-pre>study-front</code>), a prompt, and for
@@ -640,6 +659,20 @@ says how many cards were studied and failed. <strong>Undo</strong> (Ctrl+Z, enab
 answer back: <code translate="no" v-pre>StudySession.undo()</code> restores the queue, the failed cards and the counts as before it, and for a graded
 answer <code translate="no" v-pre>StudyService.undo</code> puts the level, next and last review of that way back (<code translate="no" v-pre>SrsService.restore</code> with the
 <code translate="no" v-pre>SrsState</code> the session took before the answer).</p>
+<p>A <code translate="no" v-pre>Grammar</code> card with marked sentences (<code translate="no" v-pre>getSentences()</code>) is a typed review instead: <code translate="no" v-pre>showSentence</code> picks one with the
+dialog&#x27;s <code translate="no" v-pre>Random</code> (settable for the tests), shows <code translate="no" v-pre>before()</code>, a <code translate="no" v-pre>study-blank</code> and <code translate="no" v-pre>after()</code>, the translation and the
+meaning, and a <code translate="no" v-pre>TextField</code> with <strong>Check</strong> (Enter; <strong>Show answer</strong> and the grades are hidden, so space and 1-4 type).
+<code translate="no" v-pre>check()</code> compares with <code translate="no" v-pre>GrammarSentence.matches</code> (NFKC, case, spaces and punctuation around ignored; in a profile with
+kana input also the answer through <code translate="no" v-pre>RomajiKana.toKana(answer, false)</code>); the first wrong answer asks again, the second
+fails. Then it shows the sentence with the target in bold, the pattern and the explanation, and <strong>Next</strong> (Enter) calls
+<code translate="no" v-pre>answer(NORMAL)</code> or <code translate="no" v-pre>answer(FAIL)</code>.</p>
+<p><strong>Kana input</strong> (<code translate="no" v-pre>ui.lang.languages.japanese</code>): <code translate="no" v-pre>KanaInput.apply(field[, profile])</code> marks a <code translate="no" v-pre>TextField</code> / <code translate="no" v-pre>TextArea</code>
+with the attribute <code translate="no" v-pre>kana-input</code> and the property <code translate="no" v-pre>kanaTable</code> (<code translate="no" v-pre>RomajiKana.tableJson()</code>); the frontend module
+<code translate="no" v-pre>kana-input.js</code> (<code translate="no" v-pre>@JsModule</code> on <code translate="no" v-pre>KanaInput</code>, no npm package) binds every such field: on <code translate="no" v-pre>input</code> (not while composing)
+it converts with the same rules as <code translate="no" v-pre>RomajiKana.toKana(text, true)</code> (a romaji at the end that may still grow stays), on
+<code translate="no" v-pre>change</code> and Enter with <code translate="no" v-pre>false</code>, keeps the caret counted from the end and fires <code translate="no" v-pre>input</code> again. <code translate="no" v-pre>KanaInput.isOn(profile)</code>:
+a Japanese profile whose <code translate="no" v-pre>kanaInput</code> is not <code translate="no" v-pre>false</code>. Used by <code translate="no" v-pre>StudyDialog</code> and <code translate="no" v-pre>WritingQuestionHandler</code>. The rules live
+twice (Java and the script); <code translate="no" v-pre>RomajiKanaTest</code> holds the cases.</p>
 <p><code translate="no" v-pre>UserPart</code> has the default of repeating failed cards (<code translate="no" v-pre>UserSetting.studyRepeatFailed</code>, a check box saved with the
 other settings). <code translate="no" v-pre>Language.studyRepeatFailed</code> has no screen yet.</p>
 <h3 id="chats">Chats</h3>

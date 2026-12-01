@@ -24,6 +24,14 @@ is selected belongs to it.
 
 The **+** button next to the selector opens **New language**, where the existing profiles are listed above the form.
 
+The gear next to it opens **Profile settings** of the selected profile: its name and note; for the **Study** tab whether
+failed cards come back in a session (*Default* follows your **Settings**) and **New cards per session**; and for a
+Japanese profile **Kana input** (on by default): the fields where you type Japanese answers (grammar reviews, written
+answers in tests and lessons) turn romaji into kana as you type, as WaniKani and Bunpro do: *ka* → か, *KA* → カ,
+*kka* → っか, *nn* (or *n'*, or *n* before a consonant) → ん, *-* → ー. Turn it off when you type with a Japanese
+keyboard (IME). **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+notes, statistics) to the trash; another profile opens, or **New language** when it was the last.
+
 !!!
 The selector is part of the *Learning* tab, so you cannot switch while another tab is open; the other tabs
 (*Settings*, *Inference Providers*...) are the same for all profiles.
@@ -114,7 +122,9 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
   *Correction:* line in English; you may also write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
-- **Study** - your decks as batches to study on your own, as with flash cards: every deck with its number of cards,
+- **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is
+  everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
+  item and way once). Then every deck with its number of cards,
   how many are **Due** (their review time has come, or they have a level that was never scheduled, for example from
   WaniKani) and how many are **New** (not learned that way yet). Burned cards and cards due later are left out.
   **Study** opens a session over those cards, the due ones first: a card shows its question (the writing; for a
@@ -125,7 +135,12 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   back later in the same session, after a few other cards, until you answer it with anything but Fail. It still counts
   as failed: only the first answer of a card changes its level. *Default* follows your **Settings** (on unless you
   turned it off). **Undo** (or Ctrl+Z) takes your last answer back and shows that card again, with its level and next
-  review as they were before; press it again to go further back.
+  review as they were before; press it again to go further back. A session takes at most **New cards per session**
+  new cards (20 unless you set it above the list or in the profile settings; 0 for none); **New** counts only those.
+  A grammar point with sentences for reviews (see **Grammar**) is reviewed by typing, as Bunpro does it: one of its
+  sentences with the grammar blanked, the translation and the meaning; type the missing part and press Enter
+  (**Check**). A wrong answer can be typed once more (a typo is forgiven); the second wrong one fails. Then the full
+  sentence and the explanation are shown and **Next** (Enter) grades it Normal, or Fail when it was wrong.
 - **Tests** - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
   tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
   for the others the points, or *Not finished* / *Not judged*) and how many answers were right (and partly right). The
@@ -149,7 +164,11 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
   point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
-  grammar points and click **Add to deck** to put them on a deck.
+  grammar points and click **Add to deck** to put them on a deck. In the window of a grammar point **Write with AI** has
+  the model (you choose it) write the explanation, an article about the point, and five example sentences in which the
+  grammar is marked, each with a translation; **More sentences** writes five more, different from those it has. They
+  are saved at once and listed under **Sentences for reviews** (the grammar in bold; the cross removes one, kept by
+  **Save**); the Study tab uses them for grammar reviews.
 - **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
   active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
   the logins, the lessons you finished and the **SRS changes**, then the active days

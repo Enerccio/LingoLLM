@@ -50,6 +50,19 @@ public class Language extends ExtendableEntity {
     private Boolean studyRepeatFailed;
 
     /**
+     * How many new cards a study session takes at most; {@code null} for the default
+     * ({@code StudyService.DEFAULT_NEW_CARDS}), 0 for none.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Integer studyNewCards;
+
+    /** Whether typed Japanese answers turn romaji into kana ({@code KanaInput}); {@code null} is on. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean kanaInput;
+
+    /**
      * Data only the {@link Languages language} knows (its own exercises, progress...). Injected, so its keys are
      * stored as {@code languageSpecificData_*} attributes of the extended content.
      */
@@ -67,6 +80,22 @@ public class Language extends ExtendableEntity {
 
     public void setStudyRepeatFailed(Boolean studyRepeatFailed) {
         this.studyRepeatFailed = studyRepeatFailed;
+    }
+
+    public Boolean getKanaInput() {
+        return kanaInput;
+    }
+
+    public void setKanaInput(Boolean kanaInput) {
+        this.kanaInput = kanaInput;
+    }
+
+    public Integer getStudyNewCards() {
+        return studyNewCards;
+    }
+
+    public void setStudyNewCards(Integer studyNewCards) {
+        this.studyNewCards = studyNewCards;
     }
 
     public Languages getLanguage() {

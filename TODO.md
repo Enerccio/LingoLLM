@@ -12,7 +12,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       have just the common tabs. Word lists for them (as the JLPT lists of Japanese) for the Words tab.
 - [ ] More languages (`Languages` enum, `LanguageIcons`, `LanguageDefaults`, a `LanguageUIBase` subclass, its
       `*LanguageDefinitionServiceImpl` bean, `ENUM_LANGUAGE_*`; Czech is the example of a plain one).
-- [ ] Editing and deleting a language profile (`LanguagePart` can only add one), choosing the model of a profile?
+- [x] Editing and deleting a language profile (Profile settings, the gear next to the selector).
+- [ ] Choosing the model of a profile?
 - [ ] Writing tab: sort the kanji by frequency, school grade or JLPT level (the Jōyō data has them).
 - [ ] Keep the view settings of every tab (filters, sorting, shown columns, selected sub-tab...) in the `Language`
       profile (`languageSpecificData` or an extended attribute), so a tab opens again as it was left.
@@ -23,16 +24,16 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [ ] Copy a glyph or word into a deck as its own card with its own SRS progress, e.g. to practise burned items that
       were failed: in the deck they start as new and their progress doesn't touch the original. (Cards already have a
       direction, each with its own level on the item; this would be a level per card instead.)
-- [ ] A screen for the settings of a profile (`Language.studyRepeatFailed` and the like have none yet).
-- [ ] Study tab: a batch of all due cards of the profile (not only by deck), and a limit of new cards per session.
-- [ ] Grammar written by the model: the article (`Grammar.explanation`, when it doesn't come from a book) and example
+- [x] A screen for the settings of a profile (`LanguageSettingsDialog`).
+- [x] Study tab: a batch of all due cards of the profile (not only by deck), and a limit of new cards per session.
+- [x] Grammar written by the model: the article (`Grammar.explanation`, when it doesn't come from a book) and example
       sentences that mark where the grammar point is used (a new extended attribute, e.g. a list of sentences with
       the span of the grammar and a translation). A button writes more sentences for an existing point when the
       learner wants more variety.
-- [ ] Bunpro-style reviews of the grammar in a deck: pick one of its example sentences, blank the part with the grammar,
+- [x] Bunpro-style reviews of the grammar in a deck: pick one of its example sentences, blank the part with the grammar,
       the learner types it; a wrong answer can be typed again once (to forgive a typo) before it counts as wrong. The
       same SRS as glyphs and words.
-- [ ] Kana input without a Japanese keyboard: the text fields of Japanese answers (tests, reviews, the grammar
+- [x] Kana input without a Japanese keyboard: the text fields of Japanese answers (tests, reviews, the grammar
       reviews above) turn typed romaji into kana as it is typed (`ka` → か, `kka` → っか, `nn` → ん, katakana with
       Shift or in a katakana field), like WaniKani and Bunpro do; a toggle to turn it off for learners with a Japanese
       IME. In the browser (e.g. the WanaKana library, as a frontend module or a script of the platform's

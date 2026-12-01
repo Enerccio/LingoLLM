@@ -272,6 +272,8 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean class="com.github.enerccio.lingollm.domain.service.impl.GrammarWritingServiceImpl" />
+
     <bean class="com.github.enerccio.lingollm.domain.service.impl.UserNoteServiceImpl">
         <property name="repository" ref="userNoteRepository" />
     </bean>

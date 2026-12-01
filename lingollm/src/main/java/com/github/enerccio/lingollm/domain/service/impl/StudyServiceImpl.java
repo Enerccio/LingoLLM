@@ -1,5 +1,9 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import java.util.Map;
+import java.util.LinkedHashMap;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
@@ -77,6 +81,74 @@ public class StudyServiceImpl implements StudyService {
         all.addAll(unscheduled);
         all.addAll(fresh);
         return all;
+    }
+
+    @Override
+    public List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards) {
+        List<SrsReview> session = new ArrayList<>();
+        int fresh = 0;
+        for (SrsReview card : studyCards(cards, now)) {
+            if (isNew(card)) {
+                if (fresh >= newCards) {
+                    continue;
+                }
+                fresh++;
+            }
+            session.add(card);
+        }
+        return session;
+    }
+
+    private static boolean isNew(SrsReview card) {
+        return card.due() == null && card.item().getSrsLevel(card.direction()) == SrsLevel.NONE;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<SrsReview> findDue(Language language, Date now) throws Exception {
+        List<SrsReview> due = new ArrayList<>();
+        if (language == null || language.getId() == null) {
+            return due;
+        }
+        for (SrsDirection direction : SrsDirection.values()) {
+            wordService.findDue(language, now, MAX_DUE, direction)
+                    .forEach(word -> due.add(new SrsReview(word, direction)));
+            glyphService.findDue(language, now, MAX_DUE, direction)
+                    .forEach(glyph -> due.add(new SrsReview(glyph, direction)));
+        }
+        grammarService.findDue(language, now, MAX_DUE, SrsDirection.FORWARD)
+                .forEach(grammar -> due.add(new SrsReview(grammar, SrsDirection.FORWARD)));
+        return due;
+    }
+
+    @Override
+    public List<SrsReview> allCards(Language language, List<SrsReview> deckCards, Date now) throws Exception {
+        Map<String, SrsReview> cards = new LinkedHashMap<>();
+        for (SrsReview card : findDue(language, now)) {
+            cards.putIfAbsent(keyOf(card), card);
+        }
+        for (SrsReview card : deckCards) {
+            cards.putIfAbsent(keyOf(card), card);
+        }
+        return new ArrayList<>(cards.values());
+    }
+
+    /** The key of the card of the item that way, as a deck card has it. */
+    static String keyOf(SrsReview card) {
+        return switch (card.item()) {
+            case Word word -> DeckCard.of(word, card.direction()).getKey();
+            case Glyph glyph -> DeckCard.of(glyph, card.direction()).getKey();
+            case Grammar grammar -> DeckCard.of(grammar).getKey();
+            default -> card.item().getClass().getName() + ":" + card.item().getId() + ":" + card.direction();
+        };
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public int newCardLimit(Language language) throws Exception {
+        Language loaded = language == null || language.getId() == null ? null : languageService.find(language.getId());
+        Integer limit = loaded == null ? null : loaded.getStudyNewCards();
+        return limit == null ? DEFAULT_NEW_CARDS : Math.max(0, limit);
     }
 
     @Override

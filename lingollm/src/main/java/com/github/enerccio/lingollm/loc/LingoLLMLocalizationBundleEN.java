@@ -184,6 +184,16 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_TEXT, "Text");
         setValue(LL_L.LABEL_FOR_LESSON_PLANNER, "Send to the lesson planner");
         setValue(LL_L.LABEL_CHANGED, "Changed");
+        setValue(LL_L.LABEL_NEW_CARDS_PER_SESSION, "New cards per session");
+        setValue(LL_L.LABEL_ALL_DUE_CARDS, "All due cards");
+        setValue(LL_L.LABEL_WRITE_WITH_AI, "Write with AI");
+        setValue(LL_L.LABEL_MORE_SENTENCES, "More sentences");
+        setValue(LL_L.LABEL_MARKED_SENTENCES, "Sentences for reviews");
+        setValue(LL_L.LABEL_WRITING_GRAMMAR, "Writing the grammar point");
+        setValue(LL_L.LABEL_CHECK, "Check");
+        setValue(LL_L.LABEL_PROFILE_SETTINGS, "Profile settings");
+        setValue(LL_L.LABEL_DELETE_PROFILE, "Delete profile");
+        setValue(LL_L.LABEL_KANA_INPUT, "Kana input");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -377,5 +387,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_NOT_ANSWERED, "Not answered yet");
         setValue(LL_L.MSG_NO_NOTES, "No notes yet.");
         setValue(LL_L.MSG_FOR_LESSON_PLANNER_HINT, "The model reads the note when it writes your daily and extra lessons.");
+        setValue(LL_L.MSG_NEW_CARDS_DEFAULT, "Empty for the default (%s), 0 for none.");
+        setValue(LL_L.MSG_NO_MARKED_SENTENCES, "None yet. Write with AI or More sentences has the model write them; the grammar reviews use them.");
+        setValue(LL_L.MSG_GRAMMAR_NOT_WRITTEN, "The grammar point could not be written: %s");
+        setValue(LL_L.MSG_STUDY_TYPE_GRAMMAR, "Type the missing part");
+        setValue(LL_L.MSG_STUDY_TRY_AGAIN, "Not quite. Try once more.");
+        setValue(LL_L.MSG_CONFIRM_DELETE_PROFILE, "The profile %s will be deleted with its lessons, tests, words, grammar, decks, notes and statistics (to the trash). Continue?");
+        setValue(LL_L.MSG_KANA_INPUT_HINT, "Typed answers turn romaji into kana as you type (ka → か, KA → カ, kka → っか, nn → ん). Turn it off when you type with a Japanese keyboard (IME).");
     }
 }
