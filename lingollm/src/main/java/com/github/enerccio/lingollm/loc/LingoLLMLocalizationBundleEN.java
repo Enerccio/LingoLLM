@@ -165,6 +165,12 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_RECENT_CHATS, "Recent chats");
         setValue(LL_L.LABEL_CONTINUE_TODAYS_LESSON, "Continue today's lesson");
         setValue(LL_L.LABEL_LAST_LESSON, "Last lesson");
+        setValue(LL_L.LABEL_RANDOM_TEST, "Random test");
+        setValue(LL_L.LABEL_SRS_LEVELS, "SRS levels");
+        setValue(LL_L.LABEL_NOT_PRACTISED_FOR, "Not practised for at least (days)");
+        setValue(LL_L.LABEL_NUMBER_OF_CARDS, "Number of cards");
+        setValue(LL_L.LABEL_FAILED_CARDS, "Failed cards");
+        setValue(LL_L.LABEL_LOWER_SRS_LEVEL, "Lower their SRS level");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -347,5 +353,10 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_LEARNED_OF, "%s of %s learned");
         setValue(LL_L.MSG_MISTAKES_TO_PRACTISE, "%s items you got wrong recently");
         setValue(LL_L.MSG_NO_LESSON_TODAY, "Today's lesson is not written yet.");
+        setValue(LL_L.MSG_RANDOM_TEST_MATCHING, "%s cards match.");
+        setValue(LL_L.MSG_RANDOM_TEST_NOTHING, "No characters match the choice.");
+        setValue(LL_L.MSG_RANDOM_TEST_FAILED, "You failed %s of %s cards. Lower their SRS level as a wrong answer does, or copy them to a deck, a new one or an existing one, which lowers it too.");
+        setValue(LL_L.MSG_RANDOM_TEST_NO_FAILS, "You failed none of %s cards.");
+        setValue(LL_L.MSG_SRS_LEVELS_LOWERED, "The SRS level of %s cards was lowered.");
     }
 }

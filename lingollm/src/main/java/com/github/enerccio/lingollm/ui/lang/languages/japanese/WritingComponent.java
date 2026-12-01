@@ -8,6 +8,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.ui.dialogs.AddToDeckDialog;
+import com.github.enerccio.lingollm.ui.dialogs.RandomTestDialog;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
@@ -323,6 +324,7 @@ public class WritingComponent implements LanguageUIComponent {
         private final Div cards = new Div();
         private final Button moreButton = new Button();
         private final Button massChangeButton = new Button();
+        private final Button randomTestButton = new Button();
         private final HorizontalLayout massBar = new HorizontalLayout();
         private final Span selectedCount = new Span();
         private final ComboBox<SrsLevel> levelCombo = new ComboBox<>();
@@ -353,7 +355,16 @@ public class WritingComponent implements LanguageUIComponent {
             massChangeButton.setText(loc.getValue(LL_L.LABEL_MASS_CHANGE));
             massChangeButton.setIcon(Solid.LIST_CHECK.create());
             massChangeButton.addClickListener(event -> setSelectionMode(!selectionMode));
-            HorizontalLayout toolbar = new HorizontalLayout(filterField, massChangeButton);
+            randomTestButton.setText(loc.getValue(LL_L.LABEL_RANDOM_TEST));
+            randomTestButton.setIcon(Solid.SHUFFLE.create());
+            randomTestButton.addClickListener(event -> {
+                RandomTestDialog dialog = randomTestDialog();
+                if (dialog != null) {
+                    dialog.create();
+                    dialog.open();
+                }
+            });
+            HorizontalLayout toolbar = new HorizontalLayout(filterField, massChangeButton, randomTestButton);
             toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
             toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
             layout.add(toolbar, createMassBar());
@@ -439,6 +450,18 @@ public class WritingComponent implements LanguageUIComponent {
             return glyphs.isEmpty() ? null : new AddToDeckDialog(owner.getLanguage(), glyphs, WritingComponent.this::glyphChanged);
         }
 
+        /** The random test over every character of the script as the learner has it, {@code null} on an error. */
+        RandomTestDialog randomTestDialog() {
+            try {
+                List<Glyph> all = glyphService.withStored(owner.getLanguage(), script, defaults.apply(""));
+                return new RandomTestDialog(owner.getLanguage(), loc.getValue(script.getLabel()), all,
+                        WritingComponent.this::glyphChanged);
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+                return null;
+            }
+        }
+
         /** Shows the first page of the list as the filter has it; a selection is dropped. */
         void refresh() {
             filtered = defaults.apply(StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT));
@@ -493,6 +516,11 @@ public class WritingComponent implements LanguageUIComponent {
         AddToDeckDialog dialog = glyphs.deckDialog();
         dialog.create();
         dialog.addTo(deck, null, directions);
+    }
+
+    /** Only for the tests: the random test of a script. */
+    RandomTestDialog randomTestDialog(int list) {
+        return lists.get(list).randomTestDialog();
     }
 
     /** Only for the tests: selects the cards of a script, as the mass change does. */

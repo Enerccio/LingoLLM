@@ -13,6 +13,11 @@ database starts at `V1`.
 
 ### Added
 
+- **Random test** in the Writing tab (every script): characters chosen at random by SRS level, direction, days since
+  the last practice and number, studied as in the Study tab without moving any level (`RandomTestDialog`,
+  `StudyDialog.setPractice`, `StudySession.failedCards`). At the end the failed ones can have their level lowered or
+  be copied to a new or existing deck, which lowers it too (`RandomTestResultDialog`;
+  `AddToDeckDialog.setInitialDirections`).
 - The **Today** tab, first in a profile: the next step (the deck with the most due cards, today's lesson, the recent
   mistakes), tiles (reviews due now, login streak, level, lessons and SRS changes today), the decks to study, the
   lessons and the recent chats, the progress by SRS stage each way and the reviews of the next 24 hours

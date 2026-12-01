@@ -78,7 +78,7 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`, `Czech`). |
 | `ui.lang.languages.common` | `LanguageString` and its metadata, the data and handlers of test questions and groups (`TestQuestionHandler`, `TestQuestionGroupHandler`, implementations in `impl`). |
 | `ui.lang.languages.japanese` | `Furigana`, `KanaAlignment` (the furigana from the reading of a text in kana), the Jōyō kanji list (`Joyo`, `KanjiDef`, `JlptLevel`, `SchoolGrade`), the JLPT word lists (`JlptWords`, `WordDef`, `JapaneseWord`), the kanji reading question. |
-| `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`, `TestResultDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `LessonDialog`, `ChatDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog` (a new language profile; the first-start flow), `TestGenerationDialog`, `TestDialog`, `TestResultDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `LessonDialog`, `ChatDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `RandomTestDialog`, `RandomTestResultDialog`. |
 | `ui.components` | `MessageImages` (images of attachments), `LanguageStringComponent`, `SrsBadge`, `DirectionGroup` (the way words and glyphs go on a deck). |
 | `ui.widgets` | `LanguageItem` (flag + name of a language or profile). |
 | `ui` | `LingoLLMCssStyles` - LingoLLM's CSS class names (the platform's are `CssStyles`). |

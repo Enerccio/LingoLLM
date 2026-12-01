@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849446899955">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849453295060">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849446899955" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849453295060" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849446899955" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849453295060" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849446899955" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849453295060" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -386,6 +386,15 @@ To give many characters the same level at once, click <strong>Mass change</stron
 ticks it), <strong>Select all</strong> / <strong>Select none</strong> select the cards shown so far, and <strong>Set SRS level</strong> gives the selected
 ones the level you chose, and <strong>Add to deck</strong> puts them on a deck (see <strong>Decks</strong>). Click <strong>Mass change</strong> again to leave
 it.</p>
+<p><strong>Random test</strong> (next to <strong>Mass change</strong>, in every script) tests you on characters chosen at random. Choose the
+<strong>SRS levels</strong> to test (all but <em>Not learned</em> and <em>Burned</em> at first), the <strong>Direction</strong> (writing → reading,
+reading → writing or both), <strong>Not practised for at least</strong> a number of days (empty for any; a character never
+practised counts as not practised), the <strong>Number of cards</strong> and whether failed cards come again; the dialog says how
+many cards match. <strong>Start</strong> opens a study session as in the <strong>Study</strong> tab, but your answers move no SRS level. When
+the last card is answered, a window lists the cards you failed and offers <strong>Lower their SRS level</strong> (each as a wrong
+answer lowers it, the way you were tested) or <strong>Add to deck</strong>, which copies the failed characters to a new deck (type
+its name) or an existing one, the tested ways chosen, and lowers their level too. <strong>Failed cards</strong> at the end of the
+session opens that window again.</p>
 <p>Click a card to change the reading, both SRS levels (<em>writing → reading</em> and <em>reading → writing</em>) and, for a kanji, its readings, meanings and the words you know with it; <strong>Reset to default</strong> brings back the original data. LingoLLM stores only the characters you
 changed.</p>
 <p>The <strong>Kanji</strong> tab also has the settings of the profile:</p>

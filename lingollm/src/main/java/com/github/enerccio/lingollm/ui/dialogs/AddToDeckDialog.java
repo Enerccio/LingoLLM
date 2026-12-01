@@ -52,6 +52,7 @@ public class AddToDeckDialog extends Dialog {
     private DirectionGroup directions;
     /** The name of a new deck typed into the combo box, {@code null} when an existing one is chosen. */
     private String newDeckName;
+    private List<SrsDirection> initialDirections = DirectionGroup.FORWARD;
 
     /**
      * @param items   stored items or defaults of the language
@@ -92,6 +93,7 @@ public class AddToDeckDialog extends Dialog {
         }
 
         directions = new DirectionGroup(loc);
+        directions.setValue(initialDirections);
         directions.setVisible(items.stream().anyMatch(SrsEntity::isReversible));
 
         VerticalLayout layout = new VerticalLayout(deckCombo, directions);
@@ -138,6 +140,16 @@ public class AddToDeckDialog extends Dialog {
             UIUtils.internalServerError(loc, e);
             return 0;
         }
+    }
+
+    /** The ways chosen at first (call before {@link #create()}), forward unless set. */
+    public void setInitialDirections(List<SrsDirection> ways) {
+        this.initialDirections = ways;
+    }
+
+    /** The ways chosen. */
+    public List<SrsDirection> getDirections() {
+        return directions.getValue();
     }
 
     /** Only for the tests: the decks offered. */

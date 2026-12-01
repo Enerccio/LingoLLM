@@ -46,14 +46,16 @@ public class StudySession {
         }
     }
 
-    private record Step(Slot slot, List<Slot> queue, Set<Slot> repeated, int studied, int failed, boolean graded,
-                        StudyGrade grade, SrsState before) {
+    private record Step(Slot slot, List<Slot> queue, Set<Slot> repeated, List<Slot> failedSlots, int studied,
+                        int failed, boolean graded, StudyGrade grade, SrsState before) {
     }
 
     private final List<Slot> slots = new ArrayList<>();
     private LinkedList<Slot> queue = new LinkedList<>();
     private Set<Slot> repeated = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Deque<Step> history = new ArrayDeque<>();
+    // the cards whose first answer was fail, in the order they were answered
+    private List<Slot> failedSlots = new ArrayList<>();
     private final boolean repeatFailed;
     private final Random random;
     private int studied;
@@ -104,6 +106,11 @@ public class StudySession {
         return repeatFailed;
     }
 
+    /** The cards whose first answer was fail, in the order they were answered. */
+    public List<SrsReview> failedCards() {
+        return failedSlots.stream().map(slot -> slot.card).toList();
+    }
+
     /** Whether there is an answer to take back. */
     public boolean canUndo() {
         return !history.isEmpty();
@@ -121,12 +128,14 @@ public class StudySession {
         }
         boolean first = !repeated.contains(slot);
         SrsState before = SrsState.of(slot.card.item(), slot.card.direction());
-        history.push(new Step(slot, new ArrayList<>(queue), copy(repeated), studied, failed, first, grade, before));
+        history.push(new Step(slot, new ArrayList<>(queue), copy(repeated), new ArrayList<>(failedSlots), studied,
+                failed, first, grade, before));
         queue.pollFirst();
         if (first) {
             studied++;
             if (grade.isFail()) {
                 failed++;
+                failedSlots.add(slot);
             }
         }
         boolean again = repeatFailed && grade.isFail();
@@ -148,6 +157,7 @@ public class StudySession {
         Step step = history.pop();
         queue = new LinkedList<>(step.queue());
         repeated = step.repeated();
+        failedSlots = step.failedSlots();
         studied = step.studied();
         failed = step.failed();
         return new Undone(step.slot().card, step.graded(), step.grade(), step.before());

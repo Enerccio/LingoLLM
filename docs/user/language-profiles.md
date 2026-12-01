@@ -175,6 +175,16 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   ones the level you chose, and **Add to deck** puts them on a deck (see **Decks**). Click **Mass change** again to leave
   it.
 
+  **Random test** (next to **Mass change**, in every script) tests you on characters chosen at random. Choose the
+  **SRS levels** to test (all but *Not learned* and *Burned* at first), the **Direction** (writing → reading,
+  reading → writing or both), **Not practised for at least** a number of days (empty for any; a character never
+  practised counts as not practised), the **Number of cards** and whether failed cards come again; the dialog says how
+  many cards match. **Start** opens a study session as in the **Study** tab, but your answers move no SRS level. When
+  the last card is answered, a window lists the cards you failed and offers **Lower their SRS level** (each as a wrong
+  answer lowers it, the way you were tested) or **Add to deck**, which copies the failed characters to a new deck (type
+  its name) or an existing one, the tested ways chosen, and lowers their level too. **Failed cards** at the end of the
+  session opens that window again.
+
   Click a card to change the reading, both SRS levels (*writing → reading* and *reading → writing*) and, for a kanji, its readings, meanings and the words you know with it; **Reset to default** brings back the original data. LingoLLM stores only the characters you
   changed.
 

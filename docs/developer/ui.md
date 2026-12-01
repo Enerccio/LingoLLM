@@ -245,6 +245,20 @@ framed) and a bar shows how many are selected, **Select all** / **Select none** 
 with **Set SRS level**, which calls `GlyphService.setSrsLevel(language, glyphs, level)` and loads the list again. The mode
 stays on until the button is clicked again; the selection is dropped when the list is loaded again (filter, change).
 
+**Random test** (next to it) opens a `RandomTestDialog` (`ui.dialogs`) over every glyph of the script as the learner
+has it (`GlyphService.withStored` over all the defaults): a `CheckboxGroup<SrsLevel>`, a `DirectionGroup`, the days
+since the last practice (`IntegerField`, empty for any) and the number of cards (`DEFAULT_COUNT` 20), repeat failed
+(`StudyService.isRepeatFailedByDefault`). The static `candidates(items, levels, ways, days, now)` gives an
+`SrsReview` per item and way (reverse only for reversible items) whose level that way is chosen and whose
+`getLastReviewed(way)` is missing or older; `pick(cards, count, random)` shuffles and cuts them. **Start** opens a
+`StudyDialog` with `setPractice(onFinished)`: no answer calls `StudyService.grade` / `undo`, and when the session is
+finished `onFinished` gets `StudySession.failedCards()` (the cards whose first answer was fail, kept through undo);
+**Failed cards** in the footer calls it again. It opens `RandomTestResultDialog`: the failed cards as `SrsBadge`
+chips, **Lower their SRS level** (`lower()`, once: `StudyService.grade(..., FAIL)` each way, a default failed both ways
+graded as the glyph stored by the first) and **Add to deck** (`AddToDeckDialog` with the failed glyphs,
+`setInitialDirections` the tested ways; after adding, the defaults the deck stored are swapped for the stored glyphs
+and the levels lowered).
+
 The Kanji tab has the settings of the profile on top, kept in `Language.languageSpecificData` by `JapaneseSettings`:
 **Hide the meanings and furigana of burned kanji** (`hideBurned`; the meanings on the cards of burned kanji show a hint until clicked, the click does not open the editor)
 and the WaniKani API key (`wanikaniApiKey`, encrypted with `Configuration.encrypt`; never sent back to the browser, the
@@ -425,7 +439,7 @@ deck offers only what it does not have both ways.
 
 `AddToDeckDialog` (package `ui.dialogs`) adds what the tabs Words, Grammar and Writing selected: a `ComboBox<Deck>` of
 the decks of the profile that takes a custom value as the name of a new deck, and the `DirectionGroup` when an item is
-reversible; `addTo(deck, newName, directions)` makes the deck when needed and calls `DeckCardService.addItems`. The text of a card uses `deck-card-text`,
+reversible (`setInitialDirections` before `create()`, `getDirections()`); `addTo(deck, newName, directions)` makes the deck when needed and calls `DeckCardService.addItems`. The text of a card uses `deck-card-text`,
 the SRS level is the `SrsBadge` component (`ui.components`, also used by `GlyphCard`).
 
 ### Platform widgets and dialogs

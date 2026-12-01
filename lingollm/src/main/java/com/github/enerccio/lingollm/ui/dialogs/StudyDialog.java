@@ -36,6 +36,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * A study session of the Study tab, as Anki does it: a card shows its question (the writing; the reading and meaning
@@ -69,6 +70,9 @@ public class StudyDialog extends Dialog {
     private final Button undoButton = new Button();
     private boolean answerShown;
     private boolean changed;
+    // a practice session (the random test): the answers move no level, the failed cards go to onFinished at the end
+    private Consumer<List<SrsReview>> onFinished;
+    private final Button failedButton = new Button();
 
     /**
      * @param onClose called when the dialog closes (the levels may have changed)
@@ -78,6 +82,15 @@ public class StudyDialog extends Dialog {
         this.title = title;
         this.session = session;
         this.onClose = onClose;
+    }
+
+    /**
+     * Makes this a practice session, as the random test of the Writing tab is: no answer moves a level, and when the
+     * last card is answered {@code onFinished} gets the cards whose first answer was fail (also **Failed cards**, the
+     * button of the end).
+     */
+    public void setPractice(Consumer<List<SrsReview>> onFinished) {
+        this.onFinished = onFinished;
     }
 
     public void create() {
@@ -127,7 +140,10 @@ public class StudyDialog extends Dialog {
         undoButton.addClickShortcut(Key.KEY_Z, KeyModifier.CONTROL);
         closeButton.setText(loc.getValue(L.LABEL_CLOSE));
         closeButton.addClickListener(event -> close());
-        getFooter().add(undoButton, closeButton);
+        failedButton.setText(loc.getValue(LL_L.LABEL_FAILED_CARDS));
+        failedButton.addClickListener(event -> onFinished.accept(session.failedCards()));
+        failedButton.setVisible(false);
+        getFooter().add(undoButton, failedButton, closeButton);
         showCard();
     }
 
@@ -138,13 +154,19 @@ public class StudyDialog extends Dialog {
         undoButton.setEnabled(session.canUndo());
         SrsReview current = session.current();
         closeButton.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        failedButton.setVisible(false);
         if (current == null) {
             leftText.setText("");
             card.add(new Span(String.format(loc.getValue(LL_L.MSG_STUDY_DONE), session.getStudied(),
                     session.getFailed())));
             showButton.setVisible(false);
             grades.setVisible(false);
-            closeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            if (onFinished != null && session.getFailed() > 0) {
+                failedButton.setVisible(true);
+                failedButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            } else {
+                closeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            }
             return;
         }
         leftText.setText(String.format(loc.getValue(LL_L.MSG_STUDY_LEFT), session.remaining()));
@@ -200,7 +222,7 @@ public class StudyDialog extends Dialog {
         }
         SrsReview current = session.current();
         StudySession.Answer answer = session.answer(grade);
-        if (answer.graded()) {
+        if (answer.graded() && onFinished == null) {
             try {
                 SrsLevel before = answer.before().level();
                 SrsEntity saved = studyService.grade(language, current, grade);
@@ -215,6 +237,9 @@ public class StudyDialog extends Dialog {
             lastText.setText(name(current) + ": " + loc.getValue(grade.getLabel()));
         }
         showCard();
+        if (onFinished != null && session.isFinished()) {
+            onFinished.accept(session.failedCards());
+        }
     }
 
     /**
@@ -226,7 +251,7 @@ public class StudyDialog extends Dialog {
             return;
         }
         StudySession.Undone undone = session.undo();
-        if (undone.graded()) {
+        if (undone.graded() && onFinished == null) {
             try {
                 SrsEntity saved = studyService.undo(language, undone.card(), undone.before());
                 session.replace(undone.card().item(), saved);
