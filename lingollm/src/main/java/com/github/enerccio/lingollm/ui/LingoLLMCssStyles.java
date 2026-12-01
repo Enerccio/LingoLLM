@@ -64,4 +64,8 @@ public final class LingoLLMCssStyles {
     public static final String CHAT_MESSAGE = "chat-message";
     public static final String CHAT_MESSAGE_LEARNER = "chat-message-learner";
     public static final String CHAT_MESSAGE_TUTOR = "chat-message-tutor";
+    /** The button on a learner's message the model corrected. */
+    public static final String CHAT_CORRECTION = "chat-correction";
+    /** The popover with the correction. */
+    public static final String CHAT_CORRECTION_POPOVER = "chat-correction-popover";
 }

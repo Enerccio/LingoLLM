@@ -194,6 +194,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_PROFILE_SETTINGS, "Profile settings");
         setValue(LL_L.LABEL_DELETE_PROFILE, "Delete profile");
         setValue(LL_L.LABEL_KANA_INPUT, "Kana input");
+        setValue(LL_L.LABEL_CORRECTION, "Correction");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");

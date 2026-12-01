@@ -125,8 +125,9 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   says so and shows only **Right** or **Wrong**), so you can't push an item up by practising it before its review is
   due; it still counts as a lesson in the statistics. **Talk about it** (on a finished lesson) opens a chat with a
   tutor, the model you choose: it greets you and asks questions in the language, at your level, that make you use what
-  the lesson was about, and comes back to what you got wrong. When you make a mistake it starts its answer with a
-  *Correction:* line in English; you may also write in English or ask for help. Its answer appears as it is written;
+  the lesson was about, and comes back to what you got wrong. When you make a mistake it corrects you in English: the
+  correction is not in its answer, your message gets a red mark instead, click it to read the correction. You may also
+  write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
 - **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is
   everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
@@ -162,7 +163,9 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   want to talk about (leave it empty and your partner chooses), then the model; the chat opens and your partner greets
   you and asks the first question. Your partner talks at your level, takes what you wrote about your level into
   account, uses the words you know and gives you chances to use the ones you are reviewing; when you make a mistake it
-  starts its answer with a *Correction:* line in English, and you may write in English or ask for help. **Send** (or
+  corrects you in English (the red mark on your message, click it to read the correction), and you may write in
+  English or ask for help. In a Japanese
+  profile the readings your partner gives for harder words are shown as furigana over them. **Send** (or
   Ctrl+Enter) sends your message. The list shows your chats, newest first, with their topic: click one to go on with
   it, the bin moves it to the trash. The chats about lessons (**Talk about it**) are not in this list, they stay with
   their lessons.

@@ -6,9 +6,12 @@ import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageString;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStringBuilder;
 import com.github.enerccio.lingollm.ui.lang.languages.common.LanguageStringMetadata;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Furigana, the reading of a part of a Japanese {@link LanguageString}: the metadata of the type {@link #TYPE} covers
@@ -82,6 +85,150 @@ public final class Furigana {
             i += Character.charCount(codePoint);
         }
         return any;
+    }
+
+    /** How far back a word with kanji before a reading in brackets may reach (kanji and okurigana). */
+    private static final int MAX_WORD = 10;
+
+    /**
+     * Turns the readings a model writes in brackets after a word, {@code 普段（ふだん）} or {@code 起（お）きる}, into
+     * furigana: HTML {@code <ruby>} for a {@code Markdown} component, which keeps these tags. The reading covers the
+     * word from a kanji up to the bracket, as long as it fits the word: its kana must be in the reading at their places
+     * ({@code 食べ物（たべもの）} gets たべ... over 食 and もの over 物, the べ stays in the text). The longest such word
+     * wins. Brackets with anything else than kana, brackets after no kanji and code ({@code `...`}) stay as they are.
+     *
+     * @return the text with ruby, null for null
+     */
+    public static String bracketsToRuby(String text) {
+        if (text == null || text.indexOf('（') < 0 && text.indexOf('(') < 0) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder(text.length() + 64);
+        String[] parts = text.split("`", -1);
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                out.append('`');
+            }
+            // the odd parts are between backticks: code
+            out.append(i % 2 == 0 ? rubyOf(parts[i]) : parts[i]);
+        }
+        return out.toString();
+    }
+
+    private static String rubyOf(String text) {
+        StringBuilder out = new StringBuilder(text.length() + 64);
+        int copied = 0;
+        int i = 0;
+        while (i < text.length()) {
+            char open = text.charAt(i);
+            char close = open == '（' ? '）' : open == '(' ? ')' : 0;
+            int end = close == 0 ? -1 : text.indexOf(close, i + 1);
+            if (end < 0) {
+                i++;
+                continue;
+            }
+            String reading = text.substring(i + 1, end);
+            Ruby ruby = isKana(reading) ? ruby(text, copied, i, reading) : null;
+            if (ruby == null) {
+                i++;
+                continue;
+            }
+            out.append(text, copied, ruby.start()).append(ruby.html());
+            i = end + 1;
+            copied = i;
+        }
+        return out.append(text, copied, text.length()).toString();
+    }
+
+    /** A word with its furigana: where the word starts in the text and its HTML. */
+    private record Ruby(int start, String html) {
+    }
+
+    /**
+     * The ruby of the word that ends at {@code bracket} and starts no earlier than {@code from}, null when no word
+     * fits the reading.
+     */
+    private static Ruby ruby(String text, int from, int bracket, String reading) {
+        int limit = Math.max(from, bracket - MAX_WORD);
+        int start = bracket;
+        while (start > limit && isWordChar(text.charAt(start - 1))) {
+            start--;
+        }
+        String normalized = toHiragana(reading);
+        // the longest word first: from the first kanji that starts a run of kanji
+        for (int s = start; s < bracket; s++) {
+            if (!isKanji(text.charAt(s)) || s > start && isKanji(text.charAt(s - 1))) {
+                continue;
+            }
+            String html = fit(text.substring(s, bracket), reading, normalized);
+            if (html != null) {
+                return new Ruby(s, html);
+            }
+        }
+        return null;
+    }
+
+    /** The word as HTML with the reading split over its runs of kanji, null when the reading does not fit it. */
+    private static String fit(String word, String reading, String normalized) {
+        List<String> runs = new ArrayList<>();
+        StringBuilder regex = new StringBuilder();
+        int i = 0;
+        while (i < word.length()) {
+            int j = i;
+            boolean kanji = isKanji(word.charAt(i));
+            while (j < word.length() && isKanji(word.charAt(j)) == kanji) {
+                j++;
+            }
+            String run = word.substring(i, j);
+            runs.add(run);
+            regex.append(kanji ? "(.+?)" : "(" + Pattern.quote(toHiragana(run)) + ")");
+            i = j;
+        }
+        Matcher matcher = Pattern.compile(regex.toString()).matcher(normalized);
+        if (!matcher.matches()) {
+            return null;
+        }
+        StringBuilder html = new StringBuilder();
+        for (int r = 0; r < runs.size(); r++) {
+            String run = runs.get(r);
+            if (isKanji(run.charAt(0))) {
+                html.append("<ruby>").append(run).append("<rp>（</rp><rt>")
+                        .append(reading, matcher.start(r + 1), matcher.end(r + 1)).append("</rt><rp>）</rp></ruby>");
+            } else {
+                html.append(run);
+            }
+        }
+        return html.toString();
+    }
+
+    private static boolean isKana(String text) {
+        if (text.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (!(c >= 'ぁ' && c <= 'ゖ' || c >= 'ァ' && c <= 'ヺ' || c == 'ー')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isKanji(char c) {
+        return Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN;
+    }
+
+    private static boolean isWordChar(char c) {
+        return isKanji(c) || c >= 'ぁ' && c <= 'ゖ' || c >= 'ァ' && c <= 'ヺ' || c == 'ー';
+    }
+
+    private static String toHiragana(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            out.append(c >= 'ァ' && c <= 'ヶ' ? (char) (c - 0x60) : c);
+        }
+        return out.toString();
     }
 
     /**

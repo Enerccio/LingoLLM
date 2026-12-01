@@ -310,6 +310,11 @@ database starts at `V1`.
 
 ### Changed
 
+- The correction of a mistake in a free chat or the chat of a lesson is no longer the first line of the model's
+  answer: the learner's message gets a mark that shows it in a popover (`TutorReply`). The prompts ask for the
+  correction as a paragraph followed by an empty line.
+- Japanese readings the model writes in brackets after a word, 普段（ふだん）, are shown as furigana over the word
+  in free chats, lesson chats, lesson explanations and grammar explanations (`Furigana.bracketsToRuby`).
 - **Synchronize with WaniKani** shows a progress dialog with the step that runs and how many items are read, until
   the synchronization ends. Plugins: `WaniKaniService.synchronize(language, apiKey, SyncProgress)` reports the steps
   (`SyncStep`).
@@ -377,6 +382,8 @@ database starts at `V1`.
 
 ### Fixed
 
+- Enter pressed twice in the topic of a new free chat started two chats.
+- In a chat, *You* ran into the text of the learner's message.
 - The tests of Czech and German could not be written with Claude (the Anthropic extension): the API rejected the schema
   as a grammar too large, because every text in it had an optional `metadata` list of annotations. A text the model
   writes is now only its `rawString` for every language, as it already was for Japanese

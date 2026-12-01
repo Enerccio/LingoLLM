@@ -33,6 +33,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
 import com.vaadin.flow.component.markdown.Markdown;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import org.apache.commons.lang3.StringUtils;
@@ -270,7 +271,7 @@ public class StudyDialog extends Dialog {
             back.add(text);
         }
         if (current.item() instanceof Grammar grammar && StringUtils.isNotBlank(grammar.getExplanation())) {
-            back.add(new Markdown(grammar.getExplanation()));
+            back.add(new Markdown(Furigana.bracketsToRuby(grammar.getExplanation())));
         }
         card.add(back);
         showButton.setVisible(false);
@@ -359,7 +360,7 @@ public class StudyDialog extends Dialog {
         name.addClassName(CssStyles.TEXT_SEMIBOLD);
         back.add(name);
         if (StringUtils.isNotBlank(grammar.getExplanation())) {
-            back.add(new Markdown(grammar.getExplanation()));
+            back.add(new Markdown(Furigana.bracketsToRuby(grammar.getExplanation())));
         }
         card.add(back);
         nextButton.setVisible(true);

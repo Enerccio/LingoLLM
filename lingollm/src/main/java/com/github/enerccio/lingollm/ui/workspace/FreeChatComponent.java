@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
@@ -110,8 +111,17 @@ public class FreeChatComponent implements LanguageUIComponent {
     public void onLeave() {
     }
 
+    /**
+     * Asks for the topic. A dialog starts one chat only: Enter pressed twice clicks its button twice before it is
+     * closed.
+     */
     private void askTopic() {
-        new TextInputDialog.Builder(loc.getValue(LL_L.MSG_TOPIC_QUESTION), topic -> chooseModel(ai -> start(topic, ai)))
+        AtomicBoolean answered = new AtomicBoolean();
+        new TextInputDialog.Builder(loc.getValue(LL_L.MSG_TOPIC_QUESTION), topic -> {
+            if (answered.compareAndSet(false, true)) {
+                chooseModel(ai -> start(topic, ai));
+            }
+        })
                 .inputMessageLabel(loc.getValue(LL_L.LABEL_TOPIC))
                 .showCancel(true)
                 .build().open();

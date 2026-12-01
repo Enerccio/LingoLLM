@@ -184,6 +184,7 @@ public enum LL_L implements LocalizationKey {
     LABEL_PROFILE_SETTINGS,
     LABEL_DELETE_PROFILE,
     LABEL_KANA_INPUT,
+    LABEL_CORRECTION,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,

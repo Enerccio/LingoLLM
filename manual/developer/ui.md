@@ -231,6 +231,14 @@ Vaadin 25 the overlay is inside the shadow DOM of the dialog, so a style sheet r
 over the text it covers. An `AnnotationFilter` hides annotations - `KanjiReadingHandler` hides the furigana over its
 target kanji with `Furigana.hideOver`. The text goes into the DOM as text nodes, never as HTML.
 
+Text the model writes in Markdown (chat answers, lesson and grammar explanations) has the readings it put in brackets
+after Japanese words (`普段（ふだん）`, `起（お）きる`). `Furigana.bracketsToRuby` turns them into `<ruby>` before the
+text goes to a `Markdown` component, whose sanitizer keeps `ruby`, `rt` and `rp`. The reading must be kana and fit the
+word that ends at the bracket: a run of kanji, or kanji with okurigana whose kana are in the reading at their places
+(`食べ物（たべもの）` gets た over 食 and もの over 物). The longest such word wins, so a particle stays outside. Other
+brackets and code between backticks stay as they are. `ChatDialog` keeps the raw streamed text and converts all of it
+on every chunk, so a reading shows as furigana once its closing bracket arrives.
+
 An `AnnotationConcealer` draws an annotation covered instead (class `annotation-concealed`, the `rt` is transparent on a
 grey field) until the learner clicks it (a DOM listener on the `ruby` removes the class). A component takes the concealer
 of its UI when it is made (`LanguageStringComponent.setDefaultConcealer(ui, concealer)`, kept as component data of the
@@ -465,13 +473,24 @@ other settings). `Language.studyRepeatFailed` has no screen yet.
 `chat-message` bubble, `chat-message-learner` at the right as plain text, `chat-message-tutor` at the left as
 `Markdown`, named by the `partner` key), a status line while the model writes, and a `TextArea` with **Send**
 (Ctrl+Enter). It calls `FreeChatService.reply`: with no text when it opens on a chat whose last word isn't the model's
-(the model begins, or answers a message whose answer failed), the chunks go to `Markdown.appendContent` of a new
-bubble (through `ui.access`, or directly when the thread holds the session), `onReply` sets the saved text, and a
-failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the answer.
+(the model begins, or answers a message whose answer failed), the chunks are collected and the whole text so far is
+set on the `Markdown` of a new bubble (through `ui.access`, or directly when the thread holds the session), `onReply`
+sets the saved text, and a failed or cancelled answer removes the half-written bubble. Closing the dialog cancels the
+answer.
+
+The prompts of both chats ask the model to begin an answer to a mistake with a paragraph that starts with
+`Correction:` and an empty line after it. `TutorReply.parse(answer, complete)` splits it off (up to the first blank
+line, else the first line; an answer that is only a correction stays whole); while the answer is written, a correction
+that has not ended is held back (`complete` false). The bubble shows the rest, and the correction goes over the
+learner's message before it: an inline button (`chat-correction`, `EXCLAMATION_CIRCLE_O`, tooltip *Correction*) with
+a `Popover` (`chat-correction-popover`) holding the correction as `Markdown`. A cancelled answer takes its correction
+away again. An answer with no learner's message before it keeps its correction in the text. Help the learner asked
+for is not a correction and stays in the answer.
 
 `FreeChatComponent` (the Free chat tab) lists `FreeChatService.findFreeNewestFirst` in a `Grid` (created, topic
 (`FreeChat.prompt`, else *Chosen by your partner*), a bin with `ConfirmDialog` that deletes the chat to the trash).
-**New chat** asks for the topic with the platform's `TextInputDialog` (empty allowed), then the model
+**New chat** asks for the topic with the platform's `TextInputDialog` (empty allowed; the dialog starts one chat only,
+as Enter pressed twice clicks its button twice before it closes), then the model
 (`ModelChooser`), makes the chat with `createFreeChat(language, topic, getDefaultWords())` and opens it; a click on a
 row chooses the model and opens it. The model is named **Partner**.
 

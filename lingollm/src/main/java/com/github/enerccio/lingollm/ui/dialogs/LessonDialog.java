@@ -37,6 +37,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
 import com.vaadin.flow.component.markdown.Markdown;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -118,7 +119,8 @@ public class LessonDialog extends Dialog {
         setWidth("760px");
         setResizable(true);
 
-        Markdown explanation = new Markdown(StringUtils.defaultString(lesson.getExplanation()));
+        Markdown explanation = new Markdown(
+                Furigana.bracketsToRuby(StringUtils.defaultString(lesson.getExplanation())));
         explanation.addClassName(CssStyles.FULL_WIDTH);
 
         items.setPadding(false);

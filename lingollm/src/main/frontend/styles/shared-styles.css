@@ -425,3 +425,13 @@
     align-self: flex-start;
     background: var(--lumo-contrast-5pct);
 }
+
+.chat-correction {
+    margin-inline-start: var(--lumo-space-xs);
+    vertical-align: middle;
+}
+
+.chat-correction-popover vaadin-markdown {
+    display: block;
+    max-width: min(360px, 80vw);
+}

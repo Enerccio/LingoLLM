@@ -58,4 +58,38 @@ class FuriganaTest {
         assertThatThrownBy(() -> Furigana.annotate(builder, 0, 3, "にほん")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Furigana.annotate(builder, 0, 2, null)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    private static String ruby(String kanji, String kana) {
+        return "<ruby>" + kanji + "<rp>（</rp><rt>" + kana + "</rt><rp>）</rp></ruby>";
+    }
+
+    @Test
+    void readingsInBracketsBecomeRuby() {
+        assertThat(Furigana.bracketsToRuby("普段（ふだん）、朝は何時（なんじ）に起（お）きますか？"))
+                .isEqualTo(ruby("普段", "ふだん") + "、朝は" + ruby("何時", "なんじ") + "に" + ruby("起", "お")
+                        + "きますか？");
+        // ASCII brackets too, and katakana in the reading
+        assertThat(Furigana.bracketsToRuby("猫(ねこ)と珈琲（コーヒー）")).isEqualTo(ruby("猫", "ねこ") + "と"
+                + ruby("珈琲", "コーヒー"));
+    }
+
+    @Test
+    void theReadingIsSplitOverTheKanjiOfAWordWithOkurigana() {
+        assertThat(Furigana.bracketsToRuby("食べ物（たべもの）が好き"))
+                .isEqualTo(ruby("食", "た") + "べ" + ruby("物", "もの") + "が好き");
+        assertThat(Furigana.bracketsToRuby("起きる（おきる）")).isEqualTo(ruby("起", "お") + "きる");
+        // a particle before the word is not in the reading, so it stays out
+        assertThat(Furigana.bracketsToRuby("今日はいい天気（てんき）"))
+                .isEqualTo("今日はいい" + ruby("天気", "てんき"));
+    }
+
+    @Test
+    void otherBracketsAndCodeStayAsTheyAre() {
+        assertThat(Furigana.bracketsToRuby("Japanese (日本語) is fun")).isEqualTo("Japanese (日本語) is fun");
+        assertThat(Furigana.bracketsToRuby("ねこ（cat）と（ねこ）")).isEqualTo("ねこ（cat）と（ねこ）");
+        assertThat(Furigana.bracketsToRuby("`猫（ねこ）` and 猫（ねこ）"))
+                .isEqualTo("`猫（ねこ）` and " + ruby("猫", "ねこ"));
+        assertThat(Furigana.bracketsToRuby("German text (ohne Kanji)")).isEqualTo("German text (ohne Kanji)");
+        assertThat(Furigana.bracketsToRuby(null)).isNull();
+    }
 }

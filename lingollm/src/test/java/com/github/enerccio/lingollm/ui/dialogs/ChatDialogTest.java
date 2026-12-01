@@ -106,4 +106,28 @@ class ChatDialogTest extends LingoLLMTestBase {
                 "You: Ja, ich habe eine Katze.", "Partner: Toll!");
         assertThat(llm.getCompletionRequests()).hasSize(requests);
     }
+
+    @Test
+    void aCorrectionGoesOverTheLearnersMessage() throws Exception {
+        llm.enqueue(MockLLMResponse.text("Hallo! Hast du eine Katze?"));
+        FreeChat chat = lessonChatService.chatFor(lesson);
+        ChatDialog dialog = new ChatDialog(chat, ai, "Tiere", LL_L.LABEL_TUTOR);
+        dialog.create();
+        waitFor(dialog);
+
+        llm.enqueue(MockLLMResponse.chunks("Correction: Ich habe eine Katze ", "(haben, not hat).\n", "\nToll! ",
+                "Wie heißt sie?"));
+        dialog.ask("Ja, ich hat eine Katze.");
+        waitFor(dialog);
+        assertThat(dialog.messageTexts()).containsExactly("Tutor: Hallo! Hast du eine Katze?",
+                "You: Ja, ich hat eine Katze.", "Tutor: Toll! Wie heißt sie?");
+        assertThat(dialog.correctionTexts()).containsExactly("Correction: Ich habe eine Katze (haben, not hat).");
+
+        // opened again: the same
+        ChatDialog again = new ChatDialog(freeChatService.find(chat.getId()), ai, "Tiere", LL_L.LABEL_TUTOR);
+        again.create();
+        assertThat(again.messageTexts()).containsExactly("Tutor: Hallo! Hast du eine Katze?",
+                "You: Ja, ich hat eine Katze.", "Tutor: Toll! Wie heißt sie?");
+        assertThat(again.correctionTexts()).containsExactly("Correction: Ich habe eine Katze (haben, not hat).");
+    }
 }

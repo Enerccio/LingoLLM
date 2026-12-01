@@ -27,7 +27,11 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
@@ -41,7 +45,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A chat with the model ({@link FreeChatService#reply}): a free chat or the chat of a lesson. The messages, the
@@ -74,7 +80,17 @@ public class ChatDialog extends Dialog {
     private boolean busy;
     private Div streaming;
     private Markdown streamingText;
+    /** What the model has written of the answer so far, the readings in brackets not yet turned into furigana. */
+    private final StringBuilder streamed = new StringBuilder();
     private LLMRole lastRole;
+    /** The learner's message shown last: a correction in the model's answer goes over it. */
+    private Div lastLearner;
+    /** The corrections shown, by the bubble of the learner's message. */
+    private final Map<Div, Correction> corrections = new HashMap<>();
+
+    /** The mark of a corrected message: the button and the text in its popover. */
+    private record Correction(Button button, Popover popover, Markdown text) {
+    }
 
     /**
      * @param ai      the model that answers
@@ -135,13 +151,17 @@ public class ChatDialog extends Dialog {
         }
     }
 
+    /**
+     * The bubble of a message. The correction at the start of a model's answer goes over the learner's message before
+     * it ({@link TutorReply}).
+     */
     private Div bubble(LLMRole role, String text) {
         boolean tutor = role == LLMRole.ASSISTANT;
         Span who = new Span(loc.getValue(tutor ? partner : LL_L.LABEL_LEARNER));
-        who.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_XS);
+        who.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_XS, CssStyles.DISPLAY_BLOCK);
         Component body;
         if (tutor) {
-            body = new Markdown(StringUtils.defaultString(text));
+            body = new Markdown(Furigana.bracketsToRuby(answerText(text, true)));
         } else {
             Span span = new Span(StringUtils.defaultString(text));
             span.addClassName(CssStyles.PRE_WRAP);
@@ -150,7 +170,55 @@ public class ChatDialog extends Dialog {
         Div bubble = new Div(who, body);
         bubble.addClassNames(LingoLLMCssStyles.CHAT_MESSAGE,
                 tutor ? LingoLLMCssStyles.CHAT_MESSAGE_TUTOR : LingoLLMCssStyles.CHAT_MESSAGE_LEARNER);
+        if (!tutor) {
+            lastLearner = bubble;
+        }
         return bubble;
+    }
+
+    /**
+     * The part of the model's answer the answer's bubble shows: without the correction, which goes over the learner's
+     * last message. An answer with no learner's message before it keeps its correction.
+     */
+    private String answerText(String answer, boolean complete) {
+        if (lastLearner == null) {
+            return StringUtils.defaultString(answer);
+        }
+        TutorReply reply = TutorReply.parse(answer, complete);
+        setCorrection(lastLearner, reply.correction());
+        return reply.text();
+    }
+
+    /** Marks the learner's message as corrected: a button that shows the correction in a popover. */
+    private void setCorrection(Div learner, String correction) {
+        if (correction == null) {
+            return;
+        }
+        Correction shown = corrections.computeIfAbsent(learner, bubble -> {
+            Button button = new Button(VaadinIcon.EXCLAMATION_CIRCLE_O.create());
+            button.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);
+            button.setTooltipText(loc.getValue(LL_L.LABEL_CORRECTION));
+            button.setAriaLabel(loc.getValue(LL_L.LABEL_CORRECTION));
+            button.addClassName(LingoLLMCssStyles.CHAT_CORRECTION);
+            Markdown text = new Markdown();
+            Popover popover = new Popover();
+            popover.setTarget(button);
+            popover.setPosition(PopoverPosition.BOTTOM_END);
+            popover.addClassName(LingoLLMCssStyles.CHAT_CORRECTION_POPOVER);
+            popover.add(text);
+            bubble.add(button);
+            return new Correction(button, popover, text);
+        });
+        shown.text().setContent(Furigana.bracketsToRuby(correction));
+    }
+
+    /** Removes the correction an answer that was not finished put over the learner's message. */
+    private void removeCorrection(Div learner) {
+        Correction shown = learner == null ? null : corrections.remove(learner);
+        if (shown != null) {
+            shown.popover().setTarget(null);
+            learner.remove(shown.button());
+        }
     }
 
     private void sendClicked() {
@@ -190,8 +258,10 @@ public class ChatDialog extends Dialog {
                             streaming = bubble(LLMRole.ASSISTANT, "");
                             streamingText = (Markdown) streaming.getChildren().skip(1).findFirst().orElseThrow();
                             messages.add(streaming);
+                            streamed.setLength(0);
                         }
-                        streamingText.appendContent(chunk);
+                        streamed.append(chunk);
+                        streamingText.setContent(Furigana.bracketsToRuby(answerText(streamed.toString(), false)));
                         streaming.scrollIntoView();
                     });
                 }
@@ -203,7 +273,7 @@ public class ChatDialog extends Dialog {
                             streaming = bubble(LLMRole.ASSISTANT, reply.getContents());
                             messages.add(streaming);
                         } else {
-                            streamingText.setContent(reply.getContents());
+                            streamingText.setContent(Furigana.bracketsToRuby(answerText(reply.getContents(), true)));
                         }
                         streaming.scrollIntoView();
                         lastRole = LLMRole.ASSISTANT;
@@ -238,6 +308,7 @@ public class ChatDialog extends Dialog {
     private void answered() {
         if (streaming != null && lastRole != LLMRole.ASSISTANT) {
             messages.remove(streaming);
+            removeCorrection(lastLearner);
         }
         streaming = null;
         streamingText = null;
@@ -294,6 +365,12 @@ public class ChatDialog extends Dialog {
             String text = body instanceof Markdown markdown ? markdown.getContent() : ((Span) body).getText();
             return who + ": " + text;
         }).toList();
+    }
+
+    /** Only for the tests: the corrections over the learner's messages, in the order of the messages. */
+    List<String> correctionTexts() {
+        return messages.getChildren().filter(corrections::containsKey)
+                .map(bubble -> corrections.get(bubble).text().getContent()).toList();
     }
 
     /** Only for the tests: the model is answering. */

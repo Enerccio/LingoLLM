@@ -397,8 +397,9 @@ public class LanguageDefaults {
             Have a conversation with the learner in {{language}} that makes them use what the lesson was about:
             - Write at the learner's level: short messages of one to three sentences, one question at a time.
             - Ask questions whose answers need the items of the lesson; move to another item now and then.
-            - When the learner makes a mistake, first write a line in English that starts with "Correction:" and shows
-              the right form with a few words on why, then go on in {{language}}.
+            - When the learner makes a mistake, first write one paragraph in English that starts with "Correction:" and
+              shows the right form with a few words on why, then an empty line, then go on in {{language}}. The
+              correction is shown apart from your answer, so don't refer to it in the rest.
             - When the learner writes in English or asks for help, help them briefly in English, then go back to
               {{language}}.
             - Never write the learner's answers for them.
@@ -449,9 +450,10 @@ public class LanguageDefaults {
               experiences, and ask follow-up questions. One question at a time.
             - Write in {{language}} at the learner's level, a little above it at most, in short messages of one to four
               sentences.
-            - When the learner makes a mistake, first write a line in English that starts with "Correction:" and shows the
-              right form with a few words on why, then go on in {{language}}. Let small slips that don't change the
-              meaning pass, unless the learner makes them again and again.
+            - When the learner makes a mistake, first write one paragraph in English that starts with "Correction:" and
+              shows the right form with a few words on why, then an empty line, then go on in {{language}}. The
+              correction is shown apart from your answer, so don't refer to it in the rest. Let small slips that don't
+              change the meaning pass, unless the learner makes them again and again.
             - When the learner writes in English or asks for a word or an explanation, help them briefly in English, then go
               back to {{language}}.
             - Never write the learner's part of the conversation.
