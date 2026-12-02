@@ -494,6 +494,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_WRITING_TEST, "The model writes questions about what you have practised...");
         setValue(LL_L.MSG_PROFILE_MODEL_HINT, "Writes the lessons, tests, chats, stories and grammar of this profile, unless a task below has its own model. Empty uses your models of the settings, or asks when you have none.");
         setValue(LL_L.LABEL_MODELS_BY_TASK, "Models by task");
+        setValue(LL_L.LABEL_CLONE_MODEL, "Clone model");
         setValue(LL_L.ENUM_MODEL_TASK_CHAT, "Chats");
         setValue(LL_L.ENUM_MODEL_TASK_LESSONS, "Lessons");
         setValue(LL_L.ENUM_MODEL_TASK_TESTS, "Tests");

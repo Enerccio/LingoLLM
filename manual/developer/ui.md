@@ -664,8 +664,9 @@ the field; `UIUtils.showValidationErrors(loc, e)` formats a binder's `Validation
 model API (`InferenceException`: wrong key, wrong URL, timeout...) go through `UIUtils.inferenceError(loc, e)`, which
 shows the localized cause (`InferenceErrors`) as a notification and falls back to `internalServerError` for anything
 else. `AIPart` / `PhoneAIPart` list the user's AIs and the shared ones with the platform's dialogs; the add button is
-shown only when `AIService.canCreate()` (administrators, and users with the `CREATE_AI` permission). The services refuse
-the same things themselves.
+shown only when `AIService.canCreate()` (administrators, and users with the `CREATE_AI` permission), as is the clone
+button of an own AI (`cloneModel`: a `TextInputDialog` for the name, `AIService.cloneAI`, then an `AIDialog` on the
+copy). The services refuse the same things themselves.
 
 ### Saving
 

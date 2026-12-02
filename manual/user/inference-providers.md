@@ -45,7 +45,11 @@ With the [Docker version](getting-started/docker-server.md), `localhost` means t
 ## Adding a provider
 
 Open the **Inference Providers** tab and click **Add Inference Provider**. Existing providers are edited with the pen
-button and deleted with the trash button. The add button is only there for administrators and for users an
+button and deleted with the trash button. The copy button (**Clone model**) makes a new provider with all the settings
+of one of yours, the API key included, and opens it: the way to have the same model twice with other settings (e.g.
+the Anthropic one with prompt caching for chats and without it for the rest, see
+[Which model does a task](language-profiles.md#which-model-does-a-task)) without typing the key again, which a
+provider such as Anthropic shows only once. The copy is not shared and has no limits of users. The add button is only there for administrators and for users an
 administrator gave the [permission](administration/users.md#users-and-providers) to create providers.
 
 At the top of the dialog:

@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.ui.dialogs.AIDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.AILimitInfoDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.AILimitsDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.TextInputDialog;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -57,6 +58,7 @@ public class PhoneAIPart implements WorkspaceComponent {
     private Button addModelButton;
     private final Map<Long, Usage> usages = new HashMap<>();
     private boolean administrator;
+    private boolean canCreate;
 
     public PhoneAIPart(Workspace workspace) {
         this.workspace = workspace;
@@ -140,6 +142,7 @@ public class PhoneAIPart implements WorkspaceComponent {
             parameters = {@APIParameter(name = "ai", type = AI.class)},
             locals = {@APILocals(name = "editButton", type = Button.class),
                     @APILocals(name = "deleteButton", type = Button.class),
+                    @APILocals(name = "cloneButton", type = Button.class),
                     @APILocals(name = "infoButton", type = Button.class),
                     @APILocals(name = "limitsButton", type = Button.class),
                     @APILocals(name = "actions", type = HorizontalLayout.class)})
@@ -162,6 +165,10 @@ public class PhoneAIPart implements WorkspaceComponent {
                 }));
         deleteButton.setThemeName("error tertiary");
 
+        // a copy with the same settings and API key, e.g. the same model with other settings
+        Button cloneButton = new Button(Solid.CLONE.create(), event -> cloneModel(ai));
+        cloneButton.setTooltipText(loc.getValue(LL_L.LABEL_CLONE_MODEL));
+
         // what the user used of a shared AI and what they are limited to
         Button infoButton = new Button(Solid.INFO_CIRCLE.create(), event -> AILimitInfoDialog.show(ai));
         infoButton.setTooltipText(loc.getValue(L.LABEL_YOUR_LIMITS));
@@ -175,13 +182,43 @@ public class PhoneAIPart implements WorkspaceComponent {
         boolean own = aiService.isOwnedByCurrentUser(ai);
         editButton.setVisible(own);
         deleteButton.setVisible(own);
+        cloneButton.setVisible(own && canCreate);
         limitsButton.setVisible(own && ai.isShared() && administrator);
 
-        HorizontalLayout actions = new HorizontalLayout(infoButton, limitsButton, editButton, deleteButton);
+        HorizontalLayout actions = new HorizontalLayout(infoButton, limitsButton, editButton, cloneButton,
+                deleteButton);
         actions.setSpacing(false);
         actions.setAlignItems(FlexComponent.Alignment.CENTER);
         actions.addClassName(CssStyles.FLEX_SHRINK_0);
         return actions;
+    }
+
+    /**
+     * Asks for a name and makes a copy of the AI with all its settings ({@code AIService.cloneAI}: the API key too,
+     * which a provider may not show again), then opens the copy to change what differs.
+     */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ai", type = AI.class)})
+    void cloneModel(AI ai) {
+        new TextInputDialog.Builder(loc.getValue(LL_L.LABEL_CLONE_MODEL), name -> {
+            try {
+                AI copy = aiService.cloneAI(ai, name);
+                refreshGrid();
+                AIDialog dialog = new AIDialog(copy);
+                dialog.setOnSave(this::refreshGrid);
+                dialog.create();
+                dialog.open();
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        })
+                .showCancel(true)
+                .messageRequired()
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(ai.getName() + " (" + loc.getValue(L.LABEL_COPY) + ")")
+                .build()
+                .open();
     }
 
     @PublicAPI(from = "1.0.0",
@@ -205,7 +242,8 @@ public class PhoneAIPart implements WorkspaceComponent {
             administrator = aiService.isAdministrator();
             usages.clear();
             usageService.findAllForUser().forEach(usage -> usages.put(usage.getAi().getId(), usage));
-            addModelButton.setVisible(aiService.canCreate());
+            canCreate = aiService.canCreate();
+            addModelButton.setVisible(canCreate);
             grid.setItems(connections);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);

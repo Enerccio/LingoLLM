@@ -30,6 +30,9 @@ database starts at `V1`.
   chats only. A task takes the profile's model of the task, the profile's model, the user's model of the task, then the
   default model (`ModelTask`, `Language.taskModels`, `UserSetting.taskModels`; `ModelChooser.choose` takes the task).
   The HTTP API has them as `models` of a profile.
+- **Clone model** in the Inference Providers tab (desktop and phone): a copy of one of your providers with all its
+  settings and the API key (the platform's `AIService.cloneAI`), opened at once to change what differs, so the same
+  model can be set up twice without the key, which Anthropic shows only once.
 - **SRS filters** in the Words, Grammar and Writing tabs: show only one SRS stage (not learned, apprentice, guru,
   master, enlightened, burned; a word or character either way) and filter by how often your reviews were right (no
   reviews yet, under 50/75/90 %, 90 % or more), from the review history. In the Writing tab they search the whole list

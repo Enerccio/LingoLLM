@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.UsageService;
 import com.github.enerccio.llm.commons.domain.traits.APILocals;
+import com.github.enerccio.llm.commons.domain.traits.APIParameter;
 import com.github.enerccio.llm.commons.domain.traits.APIReturn;
 import com.github.enerccio.llm.commons.domain.traits.Extendable;
 import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
@@ -58,6 +59,7 @@ public class AIPart implements WorkspaceComponent {
     private Button addModelButton;
     private final Map<Long, Usage> usages = new HashMap<>();
     private boolean administrator;
+    private boolean canCreate;
     private VerticalLayout mainLayout;
 
     public AIPart(Workspace workspace) {
@@ -156,6 +158,10 @@ public class AIPart implements WorkspaceComponent {
                     }));
             deleteButton.setThemeName("error tertiary");
 
+            // a copy with the same settings and API key, e.g. the same model with other settings
+            Button cloneButton = new Button(Solid.CLONE.create(), event -> cloneModel(ai));
+            cloneButton.setTooltipText(loc.getValue(LL_L.LABEL_CLONE_MODEL));
+
             // what the user used of a shared AI and what they are limited to
             Button infoButton = new Button(Solid.INFO_CIRCLE.create(), event -> AILimitInfoDialog.show(ai));
             infoButton.setTooltipText(loc.getValue(L.LABEL_YOUR_LIMITS));
@@ -169,9 +175,10 @@ public class AIPart implements WorkspaceComponent {
             boolean own = aiService.isOwnedByCurrentUser(ai);
             editButton.setVisible(own);
             deleteButton.setVisible(own);
+            cloneButton.setVisible(own && canCreate);
             limitsButton.setVisible(own && ai.isShared() && administrator);
 
-            actions.add(infoButton, limitsButton, editButton, deleteButton);
+            actions.add(infoButton, limitsButton, editButton, cloneButton, deleteButton);
             return actions;
         }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_GIANT);
 
@@ -181,6 +188,34 @@ public class AIPart implements WorkspaceComponent {
         refreshGrid();
 
         return mainLayout;
+    }
+
+    /**
+     * Asks for a name and makes a copy of the AI with all its settings ({@code AIService.cloneAI}: the API key too,
+     * which a provider may not show again), then opens the copy to change what differs.
+     */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ai", type = AI.class)})
+    void cloneModel(AI ai) {
+        new TextInputDialog.Builder(loc.getValue(LL_L.LABEL_CLONE_MODEL), name -> {
+            try {
+                AI copy = aiService.cloneAI(ai, name);
+                refreshGrid();
+                AIDialog dialog = new AIDialog(copy);
+                dialog.setOnSave(this::refreshGrid);
+                dialog.create();
+                dialog.open();
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        })
+                .showCancel(true)
+                .messageRequired()
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(ai.getName() + " (" + loc.getValue(L.LABEL_COPY) + ")")
+                .build()
+                .open();
     }
 
     @PublicAPI(from = "1.0.0",
@@ -204,7 +239,8 @@ public class AIPart implements WorkspaceComponent {
             administrator = aiService.isAdministrator();
             usages.clear();
             usageService.findAllForUser().forEach(usage -> usages.put(usage.getAi().getId(), usage));
-            addModelButton.setVisible(aiService.canCreate());
+            canCreate = aiService.canCreate();
+            addModelButton.setVisible(canCreate);
             grid.setItems(connections);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);

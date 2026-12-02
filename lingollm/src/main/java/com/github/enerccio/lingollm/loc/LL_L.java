@@ -227,6 +227,7 @@ public enum LL_L implements LocalizationKey {
     LABEL_ADD_SENTENCE,
     LABEL_WRITE_MISSING_SENTENCES,
     LABEL_MODELS_BY_TASK,
+    LABEL_CLONE_MODEL,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849550945904">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849551873431">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849550945904" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849551873431" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849550945904" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849551873431" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849550945904" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849550945904" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849551873431" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849551873431" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -862,8 +862,9 @@ the field; <code translate="no" v-pre>UIUtils.showValidationErrors(loc, e)</code
 model API (<code translate="no" v-pre>InferenceException</code>: wrong key, wrong URL, timeout...) go through <code translate="no" v-pre>UIUtils.inferenceError(loc, e)</code>, which
 shows the localized cause (<code translate="no" v-pre>InferenceErrors</code>) as a notification and falls back to <code translate="no" v-pre>internalServerError</code> for anything
 else. <code translate="no" v-pre>AIPart</code> / <code translate="no" v-pre>PhoneAIPart</code> list the user&#x27;s AIs and the shared ones with the platform&#x27;s dialogs; the add button is
-shown only when <code translate="no" v-pre>AIService.canCreate()</code> (administrators, and users with the <code translate="no" v-pre>CREATE_AI</code> permission). The services refuse
-the same things themselves.</p>
+shown only when <code translate="no" v-pre>AIService.canCreate()</code> (administrators, and users with the <code translate="no" v-pre>CREATE_AI</code> permission), as is the clone
+button of an own AI (<code translate="no" v-pre>cloneModel</code>: a <code translate="no" v-pre>TextInputDialog</code> for the name, <code translate="no" v-pre>AIService.cloneAI</code>, then an <code translate="no" v-pre>AIDialog</code> on the
+copy). The services refuse the same things themselves.</p>
 <h3 id="saving">Saving</h3>
 <p>Forms either save automatically (value change listeners call an <code translate="no" v-pre>autosave()</code> method of the part, guarded so that
 loading values into the fields doesn&#x27;t trigger a save) or have an explicit <em>Save</em>, as the <em>Settings</em> tab does.
