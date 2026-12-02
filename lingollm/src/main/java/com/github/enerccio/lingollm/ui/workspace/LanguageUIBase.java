@@ -14,6 +14,8 @@ import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationConcealer;
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
+import com.google.gson.JsonPrimitive;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
@@ -166,10 +168,23 @@ public abstract class LanguageUIBase implements LanguageUI {
             tabToComponent.put(tab, component);
         }
 
+        updateTabs();
+        // the tab the learner left the profile on
+        ViewSettings view = new ViewSettings(this::getLanguage, "workspace");
+        view.custom("tab", stored -> tabToComponent.entrySet().stream()
+                .filter(entry -> entry.getValue().getClass().getSimpleName().equals(stored.getAsString()))
+                .map(Map.Entry::getKey)
+                .filter(Tab::isEnabled)
+                .findFirst().ifPresent(tabSheet::setSelectedTab));
+        view.restore();
+
         active = tabToComponent.get(tabSheet.getSelectedTab());
         tabSheet.addSelectedChangeListener(event -> {
             LanguageUIComponent previous = active;
             active = tabToComponent.get(event.getSelectedTab());
+            if (active != null && !isGradeMissing()) {
+                view.changed("tab", new JsonPrimitive(active.getClass().getSimpleName()));
+            }
             if (shown) {
                 if (previous != null) {
                     previous.onLeave();
@@ -179,8 +194,6 @@ public abstract class LanguageUIBase implements LanguageUI {
                 }
             }
         });
-
-        updateTabs();
         return tabSheet;
     }
 

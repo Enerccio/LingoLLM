@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.TestType;
@@ -137,13 +138,13 @@ public class TestsComponent implements LanguageUIComponent {
         grid.addClassName(CssStyles.FULL_SIZE);
         grid.addColumn(row -> row.attempt().result().getCreation() == null ? ""
                         : loc.getDateHourFormat().format(row.attempt().result().getCreation()))
-                .setHeader(loc.getValue(LL_L.LABEL_DATE)).setAutoWidth(true).setFlexGrow(0)
+                .setHeader(loc.getValue(LL_L.LABEL_DATE)).setKey("date").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(row -> row.attempt().result().getCreation(),
                         Comparator.nullsFirst(Comparator.naturalOrder())));
         grid.addColumn(row -> loc.getValue(row.attempt().test().getType().getLabel()))
-                .setHeader(loc.getValue(L.LABEL_TYPE)).setAutoWidth(true).setFlexGrow(0).setSortable(true);
+                .setHeader(loc.getValue(L.LABEL_TYPE)).setKey("type").setAutoWidth(true).setFlexGrow(0).setSortable(true);
         grid.addColumn(row -> StringUtils.defaultString(row.attempt().test().getName()))
-                .setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1).setSortable(true);
+                .setHeader(loc.getValue(L.LABEL_NAME)).setKey("name").setFlexGrow(1).setSortable(true);
         grid.addColumn(this::resultText).setHeader(loc.getValue(LL_L.LABEL_RESULT)).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(this::rightText).setHeader(loc.getValue(LL_L.LABEL_RIGHT_ANSWERS)).setAutoWidth(true)
                 .setFlexGrow(0);
@@ -158,6 +159,9 @@ public class TestsComponent implements LanguageUIComponent {
         grid.setDetailsVisibleOnClick(false);
 
         layout.add(newTestButton, emptyText, grid);
+        ViewSettings view = new ViewSettings(owner::getLanguage, "tests");
+        view.sort("sort", grid);
+        view.restore();
         refresh();
         return layout;
     }

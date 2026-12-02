@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.ui.workspace;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.ui.components.SrsFilters;
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
 import java.util.function.Predicate;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
@@ -24,6 +25,8 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridSortOrder;
+import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -72,6 +75,7 @@ public class WordsComponent implements LanguageUIComponent {
     private final ComboBox<CEFR> levelFilter = new ComboBox<>();
     private final Checkbox studiedOnly = new Checkbox();
     private final SrsFilters srsFilters = new SrsFilters(this::applyFilter);
+    private final ViewSettings view = new ViewSettings(this::language, "words");
     private final Button newButton = new Button();
     private final Button deckButton = new Button();
     private final Span emptyText = new Span();
@@ -130,32 +134,36 @@ public class WordsComponent implements LanguageUIComponent {
                     Span name = new Span(word.getName());
                     name.addClassName(LingoLLMCssStyles.DECK_CARD_TEXT);
                     return name;
-                })).setHeader(loc.getValue(LL_L.LABEL_WORD)).setAutoWidth(true).setFlexGrow(0)
+                })).setHeader(loc.getValue(LL_L.LABEL_WORD)).setKey("word").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(Word::getName, Comparator.nullsLast(Comparator.naturalOrder())));
         grid.addColumn(word -> StringUtils.defaultString(word.getReading()))
-                .setHeader(loc.getValue(LL_L.LABEL_READING)).setAutoWidth(true).setFlexGrow(0).setSortable(true);
+                .setHeader(loc.getValue(LL_L.LABEL_READING)).setKey("reading").setAutoWidth(true).setFlexGrow(0).setSortable(true);
         grid.addColumn(word -> String.join(", ", word.getMeanings()))
                 .setHeader(loc.getValue(LL_L.LABEL_MEANINGS)).setFlexGrow(1);
         grid.addColumn(word -> word.getLevel() == null ? "" : loc.getValue(word.getLevel().getLabel()))
-                .setHeader(loc.getValue(LL_L.LABEL_LEVEL)).setAutoWidth(true).setFlexGrow(0)
+                .setHeader(loc.getValue(LL_L.LABEL_LEVEL)).setKey("level").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(Word::getLevel, Comparator.nullsLast(Comparator.naturalOrder())));
         grid.addColumn(new ComponentRenderer<>(word -> new SrsBadge(loc, word.getSrsLevel())))
-                .setHeader(loc.getValue(LL_L.LABEL_SRS_LEVEL)).setAutoWidth(true).setFlexGrow(0)
+                .setHeader(loc.getValue(LL_L.LABEL_SRS_LEVEL)).setKey("srs").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(word -> word.getSrsLevel().getStage()));
         grid.addColumn(word -> word.getNextReview() == null ? "" : loc.getDateHourFormat().format(word.getNextReview()))
-                .setHeader(loc.getValue(LL_L.LABEL_NEXT_REVIEW)).setAutoWidth(true).setFlexGrow(0)
+                .setHeader(loc.getValue(LL_L.LABEL_NEXT_REVIEW)).setKey("nextReview").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(Word::getNextReview, Comparator.nullsLast(Comparator.<Date>naturalOrder())));
         grid.addColumn(new ComponentRenderer<>(word -> new SrsBadge(loc, word.getReverseSrsLevel())))
-                .setHeader(loc.getValue(LL_L.LABEL_REVERSE_SRS_LEVEL)).setAutoWidth(true).setFlexGrow(0)
+                .setHeader(loc.getValue(LL_L.LABEL_REVERSE_SRS_LEVEL)).setKey("reverseSrs").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(word -> word.getReverseSrsLevel().getStage()));
         grid.addColumn(word -> word.getReverseNextReview() == null ? ""
                         : loc.getDateHourFormat().format(word.getReverseNextReview()))
-                .setHeader(loc.getValue(LL_L.LABEL_REVERSE_NEXT_REVIEW)).setAutoWidth(true).setFlexGrow(0)
+                .setHeader(loc.getValue(LL_L.LABEL_REVERSE_NEXT_REVIEW)).setKey("reverseNextReview").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(Word::getReverseNextReview,
                         Comparator.nullsLast(Comparator.<Date>naturalOrder())));
         grid.addItemClickListener(event -> open(event.getItem()));
 
         layout.add(toolbar, emptyText, grid);
+        view.text("filter", filterField).choice("level", levelFilter, CEFR.class).bool("studiedOnly", studiedOnly)
+                .sort("sort", grid);
+        srsFilters.bind(view);
+        view.restore();
         refresh();
         return layout;
     }
@@ -267,6 +275,17 @@ public class WordsComponent implements LanguageUIComponent {
     /** Only for the tests: the SRS filters. */
     SrsFilters srsFilters() {
         return srsFilters;
+    }
+
+    /** Only for the tests: sorts the grid by the column of the key. */
+    void sortBy(String key, SortDirection direction) {
+        grid.sort(List.of(new GridSortOrder<>(grid.getColumnByKey(key), direction)));
+    }
+
+    /** Only for the tests: the sort order of the grid ({@code key DIRECTION}, joined by commas). */
+    String sortOrder() {
+        return String.join(", ", grid.getSortOrder().stream()
+                .map(order -> order.getSorted().getKey() + " " + order.getDirection().name()).toList());
     }
 
     /** Only for the tests: checks the shown rows that match. */

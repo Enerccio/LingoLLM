@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.ui.workspace;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.ui.components.SrsFilters;
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
 import java.util.function.Predicate;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
@@ -86,6 +87,7 @@ public class GrammarComponent implements LanguageUIComponent {
     private final Button deckButton = new Button();
     private final Button sentencesButton = new Button();
     private final SrsFilters srsFilters = new SrsFilters(this::applyFilter);
+    private final ViewSettings view = new ViewSettings(this::language, "grammar");
     // set while the model writes the missing sentences
     private CancellationToken writing;
     private TestGenerationDialog writingDialog;
@@ -157,6 +159,9 @@ public class GrammarComponent implements LanguageUIComponent {
         grid.addItemClickListener(event -> open(event.getItem()));
 
         layout.add(toolbar, emptyText, grid);
+        view.text("filter", filterField);
+        srsFilters.bind(view);
+        view.restore();
         refresh();
         return layout;
     }

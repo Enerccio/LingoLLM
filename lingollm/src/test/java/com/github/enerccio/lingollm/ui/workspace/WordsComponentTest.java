@@ -22,6 +22,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.google.gson.JsonObject;
+import com.vaadin.flow.data.provider.SortDirection;
+
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -121,6 +124,40 @@ class WordsComponentTest extends LingoLLMTestBase {
         assertThat(tab.shown()).isEmpty();
         tab.srsFilters().set(null, null);
         assertThat(tab.shown()).hasSizeGreaterThan(2);
+    }
+
+    @Test
+    void theFiltersAndTheSortingAreKeptInTheProfile() throws Exception {
+        own("むずかしい", SrsLevel.APPRENTICE_2);
+        own("やさしい", SrsLevel.GURU_1);
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WordsComponent tab = new WordsComponent(japanese);
+        tab.create();
+        tab.filter("しい", null, true);
+        tab.srsFilters().set(SrsStage.GURU, null);
+        tab.sortBy("reading", SortDirection.DESCENDING);
+        assertThat(tab.shown()).extracting(Word::getName).containsExactly("やさしい");
+
+        Language loaded = languageService.find(language.getId());
+        JsonObject stored = loaded.getViewSettings().getAsJsonObject("words");
+        assertThat(stored.get("filter").getAsString()).isEqualTo("しい");
+        assertThat(stored.get("studiedOnly").getAsBoolean()).isTrue();
+        assertThat(stored.get("srsStage").getAsString()).isEqualTo("GURU");
+        assertThat(stored.has("level")).isFalse();
+
+        Japanese again = new Japanese(Languages.JAPANESE, null);
+        again.setLanguage(loaded);
+        WordsComponent reopened = new WordsComponent(again);
+        reopened.create();
+        assertThat(reopened.shown()).extracting(Word::getName).containsExactly("やさしい");
+        assertThat(reopened.sortOrder()).isEqualTo("reading DESCENDING");
+
+        // a stored value that no longer fits is skipped
+        loaded.getViewSettings().getAsJsonObject("words").addProperty("srsStage", "NO_SUCH_STAGE");
+        WordsComponent stale = new WordsComponent(again);
+        stale.create();
+        assertThat(stale.shown()).extracting(Word::getName).containsExactlyInAnyOrder("やさしい", "むずかしい");
     }
 
     private Word own(String name, SrsLevel level) throws Exception {

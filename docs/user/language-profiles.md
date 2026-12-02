@@ -24,13 +24,21 @@ is selected belongs to it.
 
 The **+** button next to the selector opens **New language**, where the existing profiles are listed above the form.
 
-The gear next to it opens **Profile settings** of the selected profile: its name and note; for the **Study** tab whether
+The gear next to it opens **Profile settings** of the selected profile: its name and note; the **Model** that writes
+everything for this profile (lessons, tests, chats, stories, grammar), when it should not be your default model (empty
+uses the default model of your **Settings**, or asks when you have none; a model you can no longer use is passed over);
+for the **Study** tab whether
 failed cards come back in a session (*Default* follows your **Settings**) and **New cards per session**; and for a
 Japanese profile **Kana input** (on by default): the fields where you type Japanese answers (grammar reviews, written
 answers in tests and lessons) turn romaji into kana as you type, as WaniKani and Bunpro do: *ka* → か, *KA* → カ,
 *kka* → っか, *nn* (or *n'*, or *n* before a consonant) → ん, *-* → ー. Turn it off when you type with a Japanese
 keyboard (IME). **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or **New language** when it was the last.
+
+Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the **Level** tab
+leads anyway), the filters and the sorting of **Words**, the filter and SRS filters of **Grammar**, the sub-tab, filters
+and kanji order of **Writing**, the category of **Notes**, the period of **Statistics** and the sorting of **Tests**.
+Switching profiles or logging in again opens them as they were.
 
 !!!
 The selector is part of the *Learning* tab, so you cannot switch while another tab is open; the other tabs

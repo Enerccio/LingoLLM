@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849521890258">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849523307883">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849521890258" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849523307883" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849521890258" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849523307883" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849521890258" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849521890258" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849523307883" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849523307883" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -402,7 +402,9 @@ profile it clears the session language and opens <code translate="no" v-pre>Lang
 has no cancel button and does not close on Esc or a click outside (the initial setup).</p>
 </li>
 <li>
-<p><code translate="no" v-pre>LanguageSettingsDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) edits the name and note, <code translate="no" v-pre>Language.studyRepeatFailed</code> (a <code translate="no" v-pre>Select</code>:
+<p><code translate="no" v-pre>LanguageSettingsDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) edits the name and note, <code translate="no" v-pre>Language.model</code> (a <code translate="no" v-pre>ComboBox&lt;AI&gt;</code> of
+<code translate="no" v-pre>AIService.findAllForUser()</code>, stored as the uuid of the AI, empty for <code translate="no" v-pre>null</code>; the placeholder names the user&#x27;s default
+model), <code translate="no" v-pre>Language.studyRepeatFailed</code> (a <code translate="no" v-pre>Select</code>:
 default / yes / no), <code translate="no" v-pre>studyNewCards</code> (an <code translate="no" v-pre>IntegerField</code>, empty for the default) and for a Japanese profile
 <code translate="no" v-pre>kanaInput</code> (a check box; on is stored as <code translate="no" v-pre>null</code>). Saved, <code translate="no" v-pre>selectLanguage(saved, false)</code> updates the selector and the
 tabs. <strong>Delete profile</strong> (confirmed) calls <code translate="no" v-pre>LanguageService.delete(profile, false)</code>, which soft-deletes everything of
@@ -427,7 +429,8 @@ them through <code translate="no" v-pre>getGlyphScripts()</code>, <code translat
 <code translate="no" v-pre>LanguageDefaults</code>, the <code translate="no" v-pre>LanguageUI</code> constructor, its label key), its <code translate="no" v-pre>ENUM_LANGUAGE_*</code> key in <code translate="no" v-pre>LL_L</code> and its text in
 <code translate="no" v-pre>LingoLLMLocalizationBundleEN</code>, and a <code translate="no" v-pre>LanguageDefinitionService</code> bean.</p>
 <h3 id="the-grade-test-and-the-test-dialog">The grade test and the test dialog</h3>
-<p><code translate="no" v-pre>GradeUIComponent.takeGradeTest()</code> picks the AI with <code translate="no" v-pre>ModelChooser</code> (<code translate="no" v-pre>UserSetting.defaultModel</code> if the user can use it, the only AI, or a
+<p><code translate="no" v-pre>GradeUIComponent.takeGradeTest()</code> picks the AI with <code translate="no" v-pre>ModelChooser</code> (the <code translate="no" v-pre>Language.model</code> of the session&#x27;s profile,
+else <code translate="no" v-pre>UserSetting.defaultModel</code>, each only if the user can use it, else the only AI, or a
 <code translate="no" v-pre>ListSelectDialog</code>), then <code translate="no" v-pre>generate</code>: it opens the modal <code translate="no" v-pre>TestGenerationDialog</code> (it blocks the rest of the UI; a progress
 bar, &quot;written / left&quot; and <strong>Stop Generation</strong>) and calls <code translate="no" v-pre>LanguageDefinitionService.createGaugeTest</code> (one request
 for the whole test; <code translate="no" v-pre>TestCallback.onProgress(done, total)</code> counts questions, 0 at the start and all when they are accepted, and moves the bar; the definition comes
@@ -604,7 +607,19 @@ way is in it, <code translate="no" v-pre>NOT_LEARNED</code> only when neither wa
 <code translate="no" v-pre>BELOW_75</code>, <code translate="no" v-pre>BELOW_90</code>, <code translate="no" v-pre>AT_LEAST_90</code> of <code translate="no" v-pre>ReviewCounts.percentRight()</code>). <code translate="no" v-pre>matcher(language, type)</code> reads
 <code translate="no" v-pre>ReviewRecordService.countByItem(language, type)</code> once (only when the accuracy is set; an unstored default has no
 reviews) and returns the <code translate="no" v-pre>Predicate&lt;SrsEntity&gt;</code> the tab adds to its own filter; <code translate="no" v-pre>matcher(stage, accuracy, counts)</code> is
-the same without the service, for the tests. <strong>Add to
+the same without the service, for the tests; <code translate="no" v-pre>bind(view)</code> keeps both in a <code translate="no" v-pre>ViewSettings</code> (<code translate="no" v-pre>srsStage</code>, <code translate="no" v-pre>rightAnswers</code>).</p>
+<p><code translate="no" v-pre>ViewSettings</code> (package <code translate="no" v-pre>ui.components</code>) keeps how a view was left in the profile: <code translate="no" v-pre>Language.viewSettings</code> (an injected
+<code translate="no" v-pre>JsonObject</code>, <code translate="no" v-pre>viewSettings_*</code> attributes) holds one JSON object per view key (<code translate="no" v-pre>workspace</code>, <code translate="no" v-pre>words</code>, <code translate="no" v-pre>grammar</code>,
+<code translate="no" v-pre>writing</code>, <code translate="no" v-pre>writing.hiragana</code> / <code translate="no" v-pre>.katakana</code> / <code translate="no" v-pre>.kanji</code>, <code translate="no" v-pre>notes</code>, <code translate="no" v-pre>statistics</code>, <code translate="no" v-pre>tests</code>). A view makes one with
+<code translate="no" v-pre>new ViewSettings(owner::getLanguage, key)</code>, binds its controls (<code translate="no" v-pre>text</code>, <code translate="no" v-pre>bool</code>, <code translate="no" v-pre>choice</code> of an enum by name, <code translate="no" v-pre>integer</code>,
+<code translate="no" v-pre>value</code> with its own JSON mapping, <code translate="no" v-pre>sort</code> of a <code translate="no" v-pre>Grid</code> by column keys, <code translate="no" v-pre>custom</code> for state it keeps itself and reports with
+<code translate="no" v-pre>changed(name, json)</code>), then calls <code translate="no" v-pre>restore()</code> once the controls are built: each gets its stored value (one that no
+longer fits, such as an enum constant that is gone, throws and is skipped). Value change listeners fire while
+restoring; a view whose refresh is expensive skips it while <code translate="no" v-pre>isRestoring()</code> and refreshes once after. Every later change
+is stored at once with <code translate="no" v-pre>LanguageService.saveViewSettings(profile, key, values)</code>, which loads the profile, sets the key
+and saves it (other changes are kept) and sets it on the given object too. <code translate="no" v-pre>LanguageUIBase.create</code> keeps the selected
+tab (<code translate="no" v-pre>workspace.tab</code>, the simple class name of the component) and selects it after <code translate="no" v-pre>updateTabs</code> when it is enabled; it
+is not stored while the profile has no level. <strong>Add to
 deck</strong> (enabled while rows are checked) opens the <code translate="no" v-pre>AddToDeckDialog</code> with them. A click, or <strong>New word</strong>, opens <code translate="no" v-pre>WordDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its <code translate="no" v-pre>getKey()</code>), required and
 checked against the defaults and the stored words (<code translate="no" v-pre>ERROR_WORD_EXISTS</code>) for a new one; meanings (comma list, as in

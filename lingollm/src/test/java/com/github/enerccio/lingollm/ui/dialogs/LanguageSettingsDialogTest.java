@@ -7,6 +7,11 @@ import com.github.enerccio.lingollm.domain.model.impl.UserNote;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
 import com.github.enerccio.lingollm.domain.service.UserNoteService;
+import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.workspace.ModelChooser;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
@@ -32,6 +37,12 @@ class LanguageSettingsDialogTest extends LingoLLMTestBase {
 
     @Autowired
     private StudyService studyService;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Autowired
+    private Language currentLanguage;
 
     private Language language;
     private UI ui;
@@ -88,5 +99,51 @@ class LanguageSettingsDialogTest extends LingoLLMTestBase {
         assertThat(deleted).hasSize(1);
         assertThat(languageService.find(language.getId()).isDeleted()).isTrue();
         assertThat(noteService.find(note.getId()).isDeleted()).isTrue();
+    }
+
+    @Test
+    void theModelOfTheProfileWinsOverTheDefaultModel() throws Exception {
+        AI first = createAI();
+        AI second = createAI();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setDefaultModel(first.getId());
+        settingService.save(setting);
+        currentLanguage.setId(language.getId());
+        try {
+            assertThat(chosen()).isEqualTo(first.getId());
+
+            LanguageSettingsDialog dialog = new LanguageSettingsDialog(language, profile -> {
+            }, profile -> {
+            });
+            dialog.create();
+            assertThat(dialog.modelCombo.getValue()).isNull();
+            assertThat(dialog.modelCombo.getPlaceholder()).contains(first.getName());
+            dialog.modelCombo.setValue(dialog.modelCombo.getListDataView().getItems()
+                    .filter(model -> model.getId().equals(second.getId())).findFirst().orElseThrow());
+            dialog.save();
+            assertThat(languageService.find(language.getId()).getModel()).isEqualTo(second.getUuid());
+            assertThat(chosen()).isEqualTo(second.getId());
+
+            // a model the user can no longer use is passed over
+            aiService.delete(aiService.find(second.getId()), false);
+            assertThat(chosen()).isEqualTo(first.getId());
+
+            LanguageSettingsDialog again = new LanguageSettingsDialog(language, profile -> {
+            }, profile -> {
+            });
+            again.create();
+            assertThat(again.modelCombo.getValue()).isNull();
+            again.save();
+            assertThat(languageService.find(language.getId()).getModel()).isNull();
+        } finally {
+            currentLanguage.setId(null);
+        }
+    }
+
+    private Long chosen() throws Exception {
+        List<AI> chosen = new ArrayList<>();
+        new ModelChooser().choose("models", LL_L.MSG_LESSON_NO_MODEL, chosen::add);
+        assertThat(chosen).hasSize(1);
+        return chosen.getFirst().getId();
     }
 }

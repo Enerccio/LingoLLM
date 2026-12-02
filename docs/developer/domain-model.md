@@ -220,6 +220,8 @@ by the (empty) fields. The repository then reads the fields back from the JSON a
 | `userGradeFineDetails` | extended attribute | Free text on top of the grade (what the user can and cannot do). |
 | `defaults` | injected extended attribute (`defaults_*`) | `LanguageDefaults` with the texts (prompt templates) of the profile. A text that is null or blank means the user's prompt for the language (`UserSetting.languagePrompts`, edited in Settings → Prompts), else the default of the language (`Languages.defaults`); `LanguageService` (e.g. `getGaugeTestPrompt`) resolves it. |
 | `languageSpecificData` | injected `JsonObject` | Whatever the language's own UI keeps (progress, settings), stored as `languageSpecificData_*`. |
+| `model` | extended attribute | The uuid of the AI that writes everything for the profile (`ModelChooser` takes it before `UserSetting.defaultModel`), null for the default. |
+| `viewSettings` | injected `JsonObject` | How the tabs were left, one JSON object per view key (`ViewSettings`, `LanguageService.saveViewSettings`), stored as `viewSettings_*`. |
 
 ### `LanguageBoundEntity`, `FreeChat`, `FreeChatMessage`
 

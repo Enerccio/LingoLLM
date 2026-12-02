@@ -482,6 +482,7 @@ public enum LL_L implements LocalizationKey {
     MSG_WRITING_SENTENCES,
     MSG_SENTENCES_WRITTEN,
     MSG_SENTENCES_FAILED,
+    MSG_PROFILE_MODEL_HINT,
 
     ;
 }

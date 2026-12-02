@@ -2,11 +2,15 @@ package com.github.enerccio.lingollm.ui.dialogs;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -14,6 +18,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Span;
@@ -25,10 +30,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The settings of a language profile: its name and note, and how the Study tab works for it (whether failed cards come
+ * The settings of a language profile: its name and note, the model that writes everything for it (instead of the
+ * user's default model, see {@code ModelChooser}), and how the Study tab works for it (whether failed cards come
  * again in a session by default, how many new cards a session takes) and for a Japanese profile kana input. The template of a profile can't change. The
  * profile can also be deleted here, with everything that belongs to it (to the trash).
  */
@@ -61,12 +68,19 @@ public class LanguageSettingsDialog extends Dialog {
     @Autowired
     private StudyService studyService;
 
+    @Autowired
+    private AIService aiService;
+
+    @Autowired
+    private SettingService settingService;
+
     private final Language profile;
     private final Consumer<Language> onSaved;
     private final Consumer<Language> onDeleted;
 
     TextField nameField;
     TextArea noteField;
+    ComboBox<AI> modelCombo;
     Select<Repeat> repeatSelect;
     IntegerField newCardsField;
     Checkbox kanaBox;
@@ -99,6 +113,19 @@ public class LanguageSettingsDialog extends Dialog {
         noteField = new TextArea(loc.getValue(LL_L.LABEL_NOTE));
         noteField.setValue(StringUtils.defaultString(shown.getNote()));
         form.add(noteField, 2);
+
+        modelCombo = new ComboBox<>(loc.getValue(L.LABEL_MODEL));
+        modelCombo.setItemLabelGenerator(AI::getName);
+        modelCombo.setClearButtonVisible(true);
+        List<AI> models = aiService.findAllForUser();
+        modelCombo.setItems(models);
+        Long defaultId = settingService.getOrCreate(UserSetting.class).getDefaultModel();
+        models.stream().filter(model -> model.getId().equals(defaultId)).findFirst().ifPresent(model ->
+                modelCombo.setPlaceholder(String.format(loc.getValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT), model.getName())));
+        modelCombo.setHelperText(loc.getValue(LL_L.MSG_PROFILE_MODEL_HINT));
+        models.stream().filter(model -> model.getUuid().equals(shown.getModel())).findFirst()
+                .ifPresent(modelCombo::setValue);
+        form.add(modelCombo, 2);
 
         Span study = new Span(loc.getValue(LL_L.LABEL_STUDY));
         study.addClassName(CssStyles.TEXT_SEMIBOLD);
@@ -156,6 +183,7 @@ public class LanguageSettingsDialog extends Dialog {
             }
             target.setNameOverride(name);
             target.setNote(StringUtils.trimToNull(noteField.getValue()));
+            target.setModel(modelCombo.getValue() == null ? null : modelCombo.getValue().getUuid());
             target.setStudyRepeatFailed(repeatSelect.getValue() == null ? null : repeatSelect.getValue().value);
             Integer newCards = newCardsField.getValue();
             target.setStudyNewCards(newCards == null ? null : Math.max(0, newCards));

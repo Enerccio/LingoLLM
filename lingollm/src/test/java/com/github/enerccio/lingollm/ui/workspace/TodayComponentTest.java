@@ -127,6 +127,28 @@ class TodayComponentTest extends LingoLLMTestBase {
     }
 
     @Test
+    void theProfileOpensOnTheTabItWasLeftOn() throws Exception {
+        graded();
+        japanese.setLanguage(language);
+        japanese.create();
+        japanese.show(WordsComponent.class);
+
+        Japanese again = new Japanese(Languages.JAPANESE, null);
+        again.setLanguage(languageService.find(language.getId()));
+        again.create();
+        assertThat(((LanguageUIBase) again).selected()).isInstanceOf(WordsComponent.class);
+
+        // without a level the grade tab leads, whatever was left
+        Language ungraded = new Language();
+        ungraded.setLanguage(Languages.JAPANESE);
+        ungraded.setViewSettings(languageService.find(language.getId()).getViewSettings());
+        Japanese third = new Japanese(Languages.JAPANESE, null);
+        third.setLanguage(ungraded);
+        third.create();
+        assertThat(((LanguageUIBase) third).selected()).isInstanceOf(GradeUIComponent.class);
+    }
+
+    @Test
     void theForecastCountsEachWayByTheHour() throws Exception {
         stored("今", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
         stored("前", SrsLevel.APPRENTICE_3, NOON.plus(Duration.ofMinutes(90)));

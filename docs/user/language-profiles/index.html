@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849521890258">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849523307883">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849521890258" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849523307883" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849521890258" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849523307883" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849521890258" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849523307883" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -206,13 +206,20 @@ close until you create one: pick the <strong>Language</strong>, change the <stro
 it. LingoLLM remembers the profile you left on and opens it again at the next login. Whatever you create while a profile
 is selected belongs to it.</p>
 <p>The <strong>+</strong> button next to the selector opens <strong>New language</strong>, where the existing profiles are listed above the form.</p>
-<p>The gear next to it opens <strong>Profile settings</strong> of the selected profile: its name and note; for the <strong>Study</strong> tab whether
+<p>The gear next to it opens <strong>Profile settings</strong> of the selected profile: its name and note; the <strong>Model</strong> that writes
+everything for this profile (lessons, tests, chats, stories, grammar), when it should not be your default model (empty
+uses the default model of your <strong>Settings</strong>, or asks when you have none; a model you can no longer use is passed over);
+for the <strong>Study</strong> tab whether
 failed cards come back in a session (<em>Default</em> follows your <strong>Settings</strong>) and <strong>New cards per session</strong>; and for a
 Japanese profile <strong>Kana input</strong> (on by default): the fields where you type Japanese answers (grammar reviews, written
 answers in tests and lessons) turn romaji into kana as you type, as WaniKani and Bunpro do: <em>ka</em> → か, <em>KA</em> → カ,
 <em>kka</em> → っか, <em>nn</em> (or <em>n&#x27;</em>, or <em>n</em> before a consonant) → ん, <em>-</em> → ー. Turn it off when you type with a Japanese
 keyboard (IME). <strong>Delete profile</strong> deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or <strong>New language</strong> when it was the last.</p>
+<p>Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the <strong>Level</strong> tab
+leads anyway), the filters and the sorting of <strong>Words</strong>, the filter and SRS filters of <strong>Grammar</strong>, the sub-tab, filters
+and kanji order of <strong>Writing</strong>, the category of <strong>Notes</strong>, the period of <strong>Statistics</strong> and the sorting of <strong>Tests</strong>.
+Switching profiles or logging in again opens them as they were.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">

@@ -71,6 +71,23 @@ public class Language extends ExtendableEntity {
     private JsonObject languageSpecificData = new JsonObject();
 
     /**
+     * The uuid of the model ({@code AI}) that writes everything for this profile, {@code null} for the user's default
+     * model ({@code ModelChooser}).
+     */
+    @ExtendedAttribute
+    @Transient
+    private String model;
+
+    /**
+     * How the tabs of the profile were left (filters, sorting, the selected tab...), a JSON object per view, see
+     * {@code ViewSettings}. Injected, so its keys are stored as {@code viewSettings_*} attributes of the extended
+     * content.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "viewSettings")
+    @Transient
+    private JsonObject viewSettings = new JsonObject();
+
+    /**
      * The default of the profile for {@link Deck#getRepeatFailed()}: {@code null} takes the user's
      * ({@code UserSetting.getStudyRepeatFailed()}). No screen sets it yet.
      */
@@ -152,5 +169,21 @@ public class Language extends ExtendableEntity {
 
     public void setUserGradeFineDetails(String userGradeFineDetails) {
         this.userGradeFineDetails = userGradeFineDetails;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public JsonObject getViewSettings() {
+        return viewSettings;
+    }
+
+    public void setViewSettings(JsonObject viewSettings) {
+        this.viewSettings = viewSettings == null ? new JsonObject() : viewSettings;
     }
 }

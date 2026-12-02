@@ -161,7 +161,9 @@ that the template of the selected profile creates, `Languages.create(workspace)`
 - `refresh()` loads the profiles, selects the open one, or the one in `UserSetting.lastLanguage`, or the first; with no
   profile it clears the session language and opens `LanguageCreationDialog` with `setFirstTime(true)` once - the dialog
   has no cancel button and does not close on Esc or a click outside (the initial setup).
-- `LanguageSettingsDialog` (package `ui.dialogs`) edits the name and note, `Language.studyRepeatFailed` (a `Select`:
+- `LanguageSettingsDialog` (package `ui.dialogs`) edits the name and note, `Language.model` (a `ComboBox<AI>` of
+  `AIService.findAllForUser()`, stored as the uuid of the AI, empty for `null`; the placeholder names the user's default
+  model), `Language.studyRepeatFailed` (a `Select`:
   default / yes / no), `studyNewCards` (an `IntegerField`, empty for the default) and for a Japanese profile
   `kanaInput` (a check box; on is stored as `null`). Saved, `selectLanguage(saved, false)` updates the selector and the
   tabs. **Delete profile** (confirmed) calls `LanguageService.delete(profile, false)`, which soft-deletes everything of
@@ -183,7 +185,8 @@ them through `getGlyphScripts()`, `getDefaultGlyphs(script)` and `getDefaultWord
 
 ### The grade test and the test dialog
 
-`GradeUIComponent.takeGradeTest()` picks the AI with `ModelChooser` (`UserSetting.defaultModel` if the user can use it, the only AI, or a
+`GradeUIComponent.takeGradeTest()` picks the AI with `ModelChooser` (the `Language.model` of the session's profile,
+else `UserSetting.defaultModel`, each only if the user can use it, else the only AI, or a
 `ListSelectDialog`), then `generate`: it opens the modal `TestGenerationDialog` (it blocks the rest of the UI; a progress
 bar, "written / left" and **Stop Generation**) and calls `LanguageDefinitionService.createGaugeTest` (one request
 for the whole test; `TestCallback.onProgress(done, total)` counts questions, 0 at the start and all when they are accepted, and moves the bar; the definition comes
@@ -389,7 +392,20 @@ way is in it, `NOT_LEARNED` only when neither way is learned) and the `ReviewAcc
 `BELOW_75`, `BELOW_90`, `AT_LEAST_90` of `ReviewCounts.percentRight()`). `matcher(language, type)` reads
 `ReviewRecordService.countByItem(language, type)` once (only when the accuracy is set; an unstored default has no
 reviews) and returns the `Predicate<SrsEntity>` the tab adds to its own filter; `matcher(stage, accuracy, counts)` is
-the same without the service, for the tests. **Add to
+the same without the service, for the tests; `bind(view)` keeps both in a `ViewSettings` (`srsStage`, `rightAnswers`).
+
+`ViewSettings` (package `ui.components`) keeps how a view was left in the profile: `Language.viewSettings` (an injected
+`JsonObject`, `viewSettings_*` attributes) holds one JSON object per view key (`workspace`, `words`, `grammar`,
+`writing`, `writing.hiragana` / `.katakana` / `.kanji`, `notes`, `statistics`, `tests`). A view makes one with
+`new ViewSettings(owner::getLanguage, key)`, binds its controls (`text`, `bool`, `choice` of an enum by name, `integer`,
+`value` with its own JSON mapping, `sort` of a `Grid` by column keys, `custom` for state it keeps itself and reports with
+`changed(name, json)`), then calls `restore()` once the controls are built: each gets its stored value (one that no
+longer fits, such as an enum constant that is gone, throws and is skipped). Value change listeners fire while
+restoring; a view whose refresh is expensive skips it while `isRestoring()` and refreshes once after. Every later change
+is stored at once with `LanguageService.saveViewSettings(profile, key, values)`, which loads the profile, sets the key
+and saves it (other changes are kept) and sets it on the given object too. `LanguageUIBase.create` keeps the selected
+tab (`workspace.tab`, the simple class name of the component) and selects it after `updateTabs` when it is enabled; it
+is not stored while the profile has no level. **Add to
 deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them. A click, or **New word**, opens `WordDialog` (package `ui.dialogs`) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its `getKey()`), required and
 checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a new one; meanings (comma list, as in

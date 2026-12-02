@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.NoteCategory;
 import com.github.enerccio.lingollm.domain.model.impl.UserNote;
@@ -49,6 +50,7 @@ public class NotesComponent implements LanguageUIComponent {
 
     private final Span emptyText = new Span();
     private Select<NoteCategory> categoryFilter;
+    private ViewSettings view;
     private Grid<UserNote> grid;
 
     public NotesComponent(LanguageUIBase owner) {
@@ -68,6 +70,7 @@ public class NotesComponent implements LanguageUIComponent {
 
         Button newButton = new Button(loc.getValue(LL_L.LABEL_NEW_NOTE), Solid.PLUS.create(), event -> edit(null));
         newButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        view = new ViewSettings(owner::getLanguage, "notes");
         categoryFilter = new Select<>();
         categoryFilter.setItems(NoteCategory.values());
         categoryFilter.setEmptySelectionAllowed(true);
@@ -75,7 +78,11 @@ public class NotesComponent implements LanguageUIComponent {
         categoryFilter.setItemLabelGenerator(category -> category == null ? loc.getValue(LL_L.LABEL_ALL_CATEGORIES)
                 : loc.getValue(category.getLabel()));
         categoryFilter.setPlaceholder(loc.getValue(LL_L.LABEL_ALL_CATEGORIES));
-        categoryFilter.addValueChangeListener(event -> refresh());
+        categoryFilter.addValueChangeListener(event -> {
+            if (!view.isRestoring()) {
+                refresh();
+            }
+        });
         HorizontalLayout toolbar = new HorizontalLayout(newButton, categoryFilter);
         toolbar.addClassName(CssStyles.FLEX_WRAP);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
@@ -114,6 +121,8 @@ public class NotesComponent implements LanguageUIComponent {
         grid.addItemClickListener(event -> edit(event.getItem()));
 
         layout.add(toolbar, emptyText, grid);
+        view.choice("category", categoryFilter, NoteCategory.class);
+        view.restore();
         refresh();
         return layout;
     }

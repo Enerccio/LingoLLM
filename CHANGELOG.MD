@@ -13,6 +13,11 @@ database starts at `V1`.
 
 ### Added
 
+- **Profiles remember their tabs**: the selected tab, the filters and sorting of Words, Grammar, Writing (also its
+  sub-tab and kanji order), Notes, Statistics and Tests are kept in the profile (`Language.viewSettings`) and come back
+  when the profile opens again.
+- **Model per profile** in Profile settings: the model that writes the lessons, tests, chats, stories and grammar of
+  the profile, instead of the default model (`Language.model`, the uuid of the AI).
 - **SRS filters** in the Words, Grammar and Writing tabs: show only one SRS stage (not learned, apprentice, guru,
   master, enlightened, burned; a word or character either way) and filter by how often your reviews were right (no
   reviews yet, under 50/75/90 %, 90 % or more), from the review history. In the Writing tab they search the whole list

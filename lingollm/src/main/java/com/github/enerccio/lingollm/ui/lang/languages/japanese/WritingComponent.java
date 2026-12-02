@@ -2,6 +2,8 @@ package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
 import java.util.function.Predicate;
 import com.github.enerccio.lingollm.ui.components.SrsFilters;
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
+import com.google.gson.JsonPrimitive;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -126,6 +128,16 @@ public class WritingComponent implements LanguageUIComponent {
         lists.add(kanji);
         scripts.add(loc.getValue(GlyphScript.KANJI.getLabel()), kanji.create(createSettings()));
         updateSettings();
+        ViewSettings view = new ViewSettings(owner::getLanguage, "writing");
+        view.custom("script", stored -> {
+            int index = stored.getAsInt();
+            if (index >= 0 && index < scripts.getTabCount()) {
+                scripts.setSelectedIndex(index);
+            }
+        });
+        view.restore();
+        scripts.addSelectedChangeListener(event -> view.changed("script",
+                new JsonPrimitive(scripts.getSelectedIndex())));
         return scripts;
     }
 
@@ -329,7 +341,8 @@ public class WritingComponent implements LanguageUIComponent {
         private final GlyphScript script;
         private final Function<String, List<Glyph>> defaults;
         private final TextField filterField = new TextField();
-        private final SrsFilters srsFilters = new SrsFilters(this::refresh);
+        private final ViewSettings view;
+        private final SrsFilters srsFilters = new SrsFilters(this::refreshUnlessRestoring);
         private final Div cards = new Div();
         private final Button moreButton = new Button();
         private final Button massChangeButton = new Button();
@@ -345,6 +358,13 @@ public class WritingComponent implements LanguageUIComponent {
         GlyphList(GlyphScript script, Function<String, List<Glyph>> defaults) {
             this.script = script;
             this.defaults = defaults;
+            this.view = new ViewSettings(owner::getLanguage, "writing." + script.name().toLowerCase(Locale.ROOT));
+        }
+
+        private void refreshUnlessRestoring() {
+            if (!view.isRestoring()) {
+                refresh();
+            }
         }
 
         Component create(Component settings) {
@@ -359,7 +379,7 @@ public class WritingComponent implements LanguageUIComponent {
             filterField.setClearButtonVisible(true);
             filterField.setValueChangeMode(ValueChangeMode.LAZY);
             filterField.setPrefixComponent(Solid.MAGNIFYING_GLASS.create());
-            filterField.addValueChangeListener(event -> refresh());
+            filterField.addValueChangeListener(event -> refreshUnlessRestoring());
 
             massChangeButton.setText(loc.getValue(LL_L.LABEL_MASS_CHANGE));
             massChangeButton.setIcon(Solid.LIST_CHECK.create());
@@ -384,7 +404,7 @@ public class WritingComponent implements LanguageUIComponent {
                 orderSelect.setValue(kanjiOrder);
                 orderSelect.addValueChangeListener(event -> {
                     kanjiOrder = event.getValue() == null ? KanjiOrder.JOYO : event.getValue();
-                    refresh();
+                    refreshUnlessRestoring();
                 });
                 toolbar.add(orderSelect);
             }
@@ -401,6 +421,12 @@ public class WritingComponent implements LanguageUIComponent {
             moreButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             moreButton.addClickListener(event -> showMore());
             layout.add(cards, moreButton);
+            view.text("filter", filterField);
+            srsFilters.bind(view);
+            if (orderSelect != null) {
+                view.choice("order", orderSelect, KanjiOrder.class);
+            }
+            view.restore();
             refresh();
             return layout;
         }

@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.google.gson.JsonPrimitive;
+import com.github.enerccio.lingollm.ui.components.ViewSettings;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.model.impl.DailyStatistic;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -49,6 +51,7 @@ public class StatisticsComponent implements LanguageUIComponent {
     private final LanguageUIBase owner;
 
     private final ComboBox<Integer> periodCombo = new ComboBox<>();
+    private final ViewSettings view;
     private final Div tiles = new Div();
     private final Span emptyText = new Span();
     private Grid<DailyStatistic> grid;
@@ -56,6 +59,7 @@ public class StatisticsComponent implements LanguageUIComponent {
 
     public StatisticsComponent(LanguageUIBase owner) {
         this.owner = owner;
+        this.view = new ViewSettings(owner::getLanguage, "statistics");
     }
 
     @Override
@@ -74,7 +78,7 @@ public class StatisticsComponent implements LanguageUIComponent {
         periodCombo.setItemLabelGenerator(period -> String.format(loc.getValue(LL_L.MSG_LAST_DAYS), period));
         periodCombo.setValue(30);
         periodCombo.addValueChangeListener(event -> {
-            if (event.getValue() != null) {
+            if (event.getValue() != null && !view.isRestoring()) {
                 refresh();
             }
         });
@@ -85,6 +89,14 @@ public class StatisticsComponent implements LanguageUIComponent {
         grid.addClassName(CssStyles.FULL_SIZE);
         createColumns();
         layout.add(periodCombo, tiles, emptyText, grid);
+        view.value("period", periodCombo, period -> period == null ? null : new JsonPrimitive(period), stored -> {
+            int period = stored.getAsInt();
+            if (!PERIODS.contains(period)) {
+                throw new IllegalArgumentException("no such period " + period);
+            }
+            return period;
+        });
+        view.restore();
         refresh();
         return layout;
     }

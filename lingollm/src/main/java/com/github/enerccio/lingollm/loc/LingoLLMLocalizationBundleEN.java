@@ -492,5 +492,6 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_SENTENCES_WRITTEN, "Sentences written for %s grammar points.");
         setValue(LL_L.MSG_SENTENCES_FAILED, "The model could not write the sentences of: %s");
         setValue(LL_L.MSG_WRITING_TEST, "The model writes questions about what you have practised...");
+        setValue(LL_L.MSG_PROFILE_MODEL_HINT, "Writes the lessons, tests, chats, stories and grammar of this profile. Empty uses your default model, or asks when you have none.");
     }
 }

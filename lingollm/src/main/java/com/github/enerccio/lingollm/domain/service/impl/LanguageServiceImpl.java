@@ -33,6 +33,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
+import com.google.gson.JsonObject;
+
 import java.util.function.Function;
 
 public class LanguageServiceImpl extends ExtendableServiceImpl<Language, LanguageRepository> implements LanguageService {
@@ -167,6 +169,34 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
             log.warn("The prompts of the user could not be read, the built-in one is used", e);
         }
         return text.apply(language.getLanguage().defaults);
+    }
+
+    @Override
+    @CommonTx
+    public void saveViewSettings(Language profile, String key, JsonObject settings) throws Exception {
+        if (profile == null || profile.getId() == null || key == null) {
+            return;
+        }
+        Language stored = find(profile.getId());
+        if (stored == null) {
+            return;
+        }
+        put(stored, key, settings);
+        save(stored);
+        if (stored != profile) {
+            put(profile, key, settings);
+        }
+    }
+
+    private static void put(Language language, String key, JsonObject settings) {
+        if (language.getViewSettings() == null) {
+            language.setViewSettings(new JsonObject());
+        }
+        if (settings == null) {
+            language.getViewSettings().remove(key);
+        } else {
+            language.getViewSettings().add(key, settings.deepCopy());
+        }
     }
 
     /**

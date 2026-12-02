@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageRepository;
+import com.google.gson.JsonObject;
 
 /**
  * The language profiles of the current user.
@@ -70,5 +71,12 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
      * {@link #getCreateTestPrompt}.
      */
     String getFreeChatPrompt(Language language);
+
+    /**
+     * Stores how a view of the profile was left ({@link Language#getViewSettings()}) under its key, on the stored
+     * profile (other changes of the profile are kept); {@code null} removes it. Also set on {@code profile} when it is
+     * an object of its own, so a later save of it keeps the settings.
+     */
+    void saveViewSettings(Language profile, String key, JsonObject settings) throws Exception;
 
 }

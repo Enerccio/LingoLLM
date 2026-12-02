@@ -56,6 +56,13 @@ public class SrsFilters {
         return List.of(stageFilter, accuracyFilter);
     }
 
+    /** Keeps the filters in the settings of the view ({@code srsStage}, {@code rightAnswers}). */
+    public SrsFilters bind(ViewSettings view) {
+        view.choice("srsStage", stageFilter, SrsStage.class)
+                .choice("rightAnswers", accuracyFilter, ReviewAccuracy.class);
+        return this;
+    }
+
     /** Whether a filter is set. */
     public boolean isActive() {
         return stageFilter.getValue() != null || accuracyFilter.getValue() != null;
