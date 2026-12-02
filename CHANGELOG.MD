@@ -116,8 +116,9 @@ database starts at `V1`.
 - **Profile settings** (the gear next to the profile selector): name, note, repeating failed cards, new cards per
   session, kana input; **Delete profile** deletes it with everything in it (`LanguageSettingsDialog`).
 - **Kana input** for Japanese answers (grammar reviews, written answers): romaji turn into kana as you type (*ka* → か,
-  *KA* → カ, *kka* → っか, *nn* → ん); off in the profile settings for learners with a Japanese IME (`Language.kanaInput`,
-  `KanaInput`, `RomajiKana`, the frontend module `kana-input.js`).
+  *kka* → っか, *nn* → ん), while a word from a capital on stays Latin (*Tokyo*, *TV*); off in the profile settings or
+  with the **あ / A** button at the end of an answer field (`KanaInputToggle`) for learners with a Japanese IME
+  (`Language.kanaInput`, `KanaInput`, `RomajiKana`, the frontend module `kana-input.js`).
 - The **Notes** tab (after Words): notes of your own with a title, a category (grammar, words, other) and a text,
   filtered by category. **Send to the lesson planner** (in the note and in the list) gives the note to the model when
   it writes a daily or extra lesson (prompt variable `notes`: `category`, `title`, `text`). New entity `UserNote`

@@ -38,9 +38,12 @@ caching for chats and one without it for the rest (see [Which model does a task]
 for the **Study** tab whether
 failed cards come back in a session (*Default* follows your **Settings**) and **New cards per session**; and for a
 Japanese profile **Kana input** (on by default): the fields where you type Japanese answers (grammar reviews, written
-answers in tests and lessons) turn romaji into kana as you type, as WaniKani and Bunpro do: *ka* → か, *KA* → カ,
-*kka* → っか, *nn* (or *n'*, or *n* before a consonant) → ん, *-* → ー. Turn it off when you type with a Japanese
-keyboard (IME). **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+answers in tests and lessons) turn romaji into kana as you type, as WaniKani and Bunpro do: *ka* → か,
+*kka* → っか, *nn* (or *n'*, or *n* before a consonant) → ん, *-* → ー. A word from a capital letter on stays as you
+type it, with the *-*, *.* or *,* right after it, so names and abbreviations can be written in Latin letters: *Tokyo*,
+*TV womiru* → TV をみる, *deVTES* → でVTES. Turn it off when you type with a Japanese keyboard (IME): here, or with
+the **あ** button at the end of an answer field (it shows **A** while kana input is off), which changes this setting
+too. **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or **New language** when it was the last.
 
 Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the **Level** tab

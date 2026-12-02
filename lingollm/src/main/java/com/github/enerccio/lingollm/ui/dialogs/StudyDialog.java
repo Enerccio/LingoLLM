@@ -74,7 +74,6 @@ public class StudyDialog extends Dialog {
     @Autowired
     private LanguageService languageService;
 
-    private boolean kanaInput;
 
     private final Language language;
     private final String title;
@@ -176,13 +175,10 @@ public class StudyDialog extends Dialog {
         }
 
         try {
-            kanaInput = KanaInput.isOn(language == null || language.getId() == null ? null
+            KanaInput.apply(typedField, language == null || language.getId() == null ? null
                     : languageService.find(language.getId()));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
-        }
-        if (kanaInput) {
-            KanaInput.apply(typedField);
         }
         typedField.setPlaceholder(loc.getValue(LL_L.MSG_STUDY_TYPE_GRAMMAR));
         typedField.setWidthFull();
@@ -355,6 +351,8 @@ public class StudyDialog extends Dialog {
             return;
         }
         // romaji the browser didn't turn into kana (the script not loaded, a trailing n) are converted here
+        // as the field is now: its button turns kana input off and on
+        boolean kanaInput = KanaInput.isActive(typedField);
         String typed = kanaInput ? RomajiKana.toKana(answer, false) : answer;
         NearMiss nearMiss = sentence.nearMiss(answer) != null ? sentence.nearMiss(answer)
                 : kanaInput ? sentence.nearMiss(typed) : null;

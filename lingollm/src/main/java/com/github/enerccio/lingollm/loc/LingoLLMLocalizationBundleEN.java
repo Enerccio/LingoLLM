@@ -456,7 +456,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_STUDY_TYPE_PARTS, "Type the %s parts separated by a space.");
         setValue(LL_L.MSG_STUDY_NEAR_MISS, "Good, but that is another grammar point. Try the one this review asks for.");
         setValue(LL_L.MSG_CONFIRM_DELETE_PROFILE, "The profile %s will be deleted with its lessons, tests, words, grammar, decks, notes and statistics (to the trash). Continue?");
-        setValue(LL_L.MSG_KANA_INPUT_HINT, "Typed answers turn romaji into kana as you type (ka → か, KA → カ, kka → っか, nn → ん). Turn it off when you type with a Japanese keyboard (IME).");
+        setValue(LL_L.MSG_KANA_INPUT_HINT, "Typed answers turn romaji into kana as you type (ka → か, kka → っか, nn → ん); a word from a capital on stays as typed (Tokyo, TV). Turn it off when you type with a Japanese keyboard (IME), here or with the あ button at the end of an answer field.");
         setValue(LL_L.MSG_PROMPTS_HINT, "Your own prompts for all your profiles of the language. An empty field uses the built-in prompt, shown greyed out; the info icon of a field fills it in to start from. The model must still answer in the form the built-in prompt asks for.");
         setValue(LL_L.MSG_PROMPT_VARS_FREE_CHAT, "Variables: language, level, levelDescription, impressions, topic, knownWords, practiseItems.");
         setValue(LL_L.MSG_PROMPT_VARS_CREATE_TEST, "Variables: language, levels, languageStringRules, questionCount, questions, kinds, problems, instructions.");

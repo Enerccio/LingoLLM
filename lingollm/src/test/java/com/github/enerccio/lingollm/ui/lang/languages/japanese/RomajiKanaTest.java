@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Romaji become kana as WaniKani does it; while typing, what may still grow stays romaji.
+ * Romaji become kana as WaniKani does it, words typed with a capital stay Latin; while typing, what may still grow
+ * stays romaji.
  */
 class RomajiKanaTest {
 
@@ -21,7 +22,14 @@ class RomajiKanaTest {
             {"hon'ya", "ほんや", "ほんや"},
             {"honnya", "ほんにゃ", "ほんにゃ"},
             {"sonn", "そnn", "そん"},
-            {"KO-HI-", "コーヒー", "コーヒー"},
+            {"ko-hi-", "こーひー", "こーひー"},
+            // a word from a capital on stays as typed, with the punctuation right after it
+            {"KO-HI-", "KO-HI-", "KO-HI-"},
+            {"nichiyoubiniburunodeVTES", "にちようびにぶるのでVTES", "にちようびにぶるのでVTES"},
+            {"Tokyo.", "Tokyo.", "Tokyo."},
+            {"TV womiru.", "TV をみる。", "TV をみる。"},
+            {"OK desu", "OK です", "OK です"},
+            {"Ka", "Ka", "Ka"},
             {"teiru", "ている", "ている"},
             {"tabeteru.", "たべてる。", "たべてる。"},
             {"k", "k", "k"},

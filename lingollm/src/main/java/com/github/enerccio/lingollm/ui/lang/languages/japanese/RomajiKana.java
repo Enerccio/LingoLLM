@@ -6,14 +6,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Romaji to kana as WaniKani and Bunpro do it while the learner types: lower case to hiragana, upper case to katakana,
- * a doubled consonant to a small っ, {@code nn} or {@code n'} (or {@code n} before a consonant) to ん, {@code -} to ー
+ * Romaji to kana as WaniKani and Bunpro do it while the learner types: lower case to hiragana, while a word from a
+ * capital on ({@code Tokyo}, {@code TV}, {@code OK}) stays Latin; a doubled consonant to a small っ, {@code nn} or {@code n'} (or {@code n} before a consonant) to ん, {@code -} to ー
  * and {@code .} {@code ,} to 。 、. The table is the same in the browser ({@code kana-input.js} gets it from
  * {@link #tableJson()}), so the server checks typed answers the same way.
  */
 public final class RomajiKana {
 
-    private static final int KATAKANA_OFFSET = 'ア' - 'あ';
     private static final int MAX_KEY = 4;
     private static final Map<String, String> TABLE = table();
 
@@ -76,20 +75,30 @@ public final class RomajiKana {
         return "aiueo".indexOf(c) >= 0;
     }
 
-    private static String katakana(String hiragana) {
-        StringBuilder out = new StringBuilder(hiragana.length());
-        for (char c : hiragana.toCharArray()) {
-            out.append(c >= 'ぁ' && c <= 'ゖ' ? (char) (c + KATAKANA_OFFSET) : c);
-        }
-        return out.toString();
-    }
-
-    private static String cased(String kana, char first) {
-        return Character.isUpperCase(first) ? katakana(kana) : kana;
+    private static boolean isLetter(char c) {
+        return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z';
     }
 
     /**
-     * Converts the romaji of the text to kana; what is not romaji stays.
+     * The end of the Latin text that starts with a capital at {@code i} (the capital and the letters and {@code '} after
+     * it), {@code -1} when the character at {@code i} is not a capital.
+     */
+    private static int capitalWordEnd(String text, int i) {
+        char c = text.charAt(i);
+        if (c < 'A' || c > 'Z') {
+            return -1;
+        }
+        int end = i + 1;
+        while (end < text.length() && (isLetter(text.charAt(end)) || text.charAt(end) == '\'')) {
+            end++;
+        }
+        return end;
+    }
+
+    /**
+     * Converts the romaji of the text to kana; what is not romaji stays, and so does the rest of a word from a capital
+     * on ({@code Tokyo}, {@code TV}, {@code deVTES} is で and {@code VTES}), with the {@code -}, {@code .} or {@code ,}
+     * right after it.
      *
      * @param typing while typing: a romaji at the end that may still grow (a lone {@code n}, {@code nn}, a consonant)
      *               stays as it is
@@ -103,42 +112,52 @@ public final class RomajiKana {
         int length = text.length();
         while (i < length) {
             char c = text.charAt(i);
-            char lower = Character.toLowerCase(c);
-            char next = i + 1 < length ? Character.toLowerCase(text.charAt(i + 1)) : 0;
-            if (lower == 'n' && !isVowel(next) && next != 'y') {
+            int capitalEnd = capitalWordEnd(text, i);
+            if (capitalEnd >= 0) {
+                out.append(text, i, capitalEnd);
+                i = capitalEnd;
+                continue;
+            }
+            if (!isLetter(c) && out.length() > 0 && isLetter(out.charAt(out.length() - 1))) {
+                // punctuation after a word that stayed Latin stays too
+                out.append(c);
+                i++;
+                continue;
+            }
+            char next = i + 1 < length ? text.charAt(i + 1) : 0;
+            if (c == 'n' && !isVowel(next) && next != 'y') {
                 if (next == '\'') {
-                    out.append(cased("ん", c));
+                    out.append('ん');
                     i += 2;
                 } else if (next == 'n') {
-                    char after = i + 2 < length ? Character.toLowerCase(text.charAt(i + 2)) : 0;
+                    char after = i + 2 < length ? text.charAt(i + 2) : 0;
                     if (after == 0 && typing) {
                         out.append(text, i, length);
                         break;
                     }
-                    out.append(cased("ん", c));
+                    out.append('ん');
                     // before a vowel or y the second n starts the next syllable (konnichiha)
                     i += isVowel(after) || after == 'y' ? 1 : 2;
                 } else if (next == 0) {
-                    out.append(typing ? String.valueOf(c) : cased("ん", c));
+                    out.append(typing ? "n" : "ん");
                     i++;
                 } else {
-                    out.append(cased("ん", c));
+                    out.append('ん');
                     i++;
                 }
                 continue;
             }
-            char third = i + 2 < length ? Character.toLowerCase(text.charAt(i + 2)) : 0;
-            boolean tch = lower == 't' && next == 'c' && third == 'h';
-            if (tch || lower >= 'a' && lower <= 'z' && !isVowel(lower) && lower == next) {
-                out.append(cased("っ", c));
+            char third = i + 2 < length ? text.charAt(i + 2) : 0;
+            boolean tch = c == 't' && next == 'c' && third == 'h';
+            if (tch || c >= 'a' && c <= 'z' && !isVowel(c) && c == next) {
+                out.append('っ');
                 i++;
                 continue;
             }
             String match = null;
             int matched = 0;
             for (int size = Math.min(MAX_KEY, length - i); size > 0; size--) {
-                String key = text.substring(i, i + size).toLowerCase(java.util.Locale.ROOT);
-                String kana = TABLE.get(key);
+                String kana = TABLE.get(text.substring(i, i + size));
                 if (kana != null) {
                     match = kana;
                     matched = size;
@@ -146,7 +165,7 @@ public final class RomajiKana {
                 }
             }
             if (match != null) {
-                out.append(cased(match, c));
+                out.append(match);
                 i += matched;
             } else {
                 out.append(c);

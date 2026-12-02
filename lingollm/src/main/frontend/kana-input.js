@@ -1,25 +1,30 @@
 // Kana input (KanaInput.java): a vaadin-text-field or vaadin-text-area with the attribute kana-input turns typed
 // romaji into kana as it is typed. The table comes from the server (property kanaTable, RomajiKana.tableJson) and the
-// rules are those of RomajiKana.toKana: lower case to hiragana, upper case to katakana, a doubled consonant to っ,
-// nn / n' / n before a consonant to ん; while typing, a romaji at the end that may still grow stays.
-const KATAKANA_OFFSET = 'ア'.charCodeAt(0) - 'あ'.charCodeAt(0);
+// rules are those of RomajiKana.toKana: lower case to hiragana, a word from a capital on (Tokyo, TV) stays Latin with
+// the - . , right after it, a doubled consonant to っ, nn / n' / n before a consonant to ん; while typing, a romaji at
+// the end that may still grow stays.
 const MAX_KEY = 4;
 
 function isVowel(c) {
     return c.length === 1 && 'aiueo'.includes(c);
 }
 
-function katakana(text) {
-    let out = '';
-    for (const c of text) {
-        const code = c.charCodeAt(0);
-        out += code >= 0x3041 && code <= 0x3096 ? String.fromCharCode(code + KATAKANA_OFFSET) : c;
-    }
-    return out;
+function isLetter(c) {
+    return c.length === 1 && ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'));
 }
 
-function cased(kana, first) {
-    return first !== first.toLowerCase() ? katakana(kana) : kana;
+// the end of the Latin text that starts with a capital at i (the capital and the letters and ' after it), -1 when
+// the character at i is not a capital
+function capitalWordEnd(text, i) {
+    const c = text[i];
+    if (!(c >= 'A' && c <= 'Z')) {
+        return -1;
+    }
+    let end = i + 1;
+    while (end < text.length && (isLetter(text[end]) || text[end] === "'")) {
+        end++;
+    }
+    return end;
 }
 
 function toKana(text, table, typing) {
@@ -28,40 +33,51 @@ function toKana(text, table, typing) {
     const length = text.length;
     while (i < length) {
         const c = text[i];
-        const lower = c.toLowerCase();
-        const next = i + 1 < length ? text[i + 1].toLowerCase() : '';
-        if (lower === 'n' && !isVowel(next) && next !== 'y') {
+        const capitalEnd = capitalWordEnd(text, i);
+        if (capitalEnd >= 0) {
+            out += text.substring(i, capitalEnd);
+            i = capitalEnd;
+            continue;
+        }
+        if (!isLetter(c) && out.length > 0 && isLetter(out[out.length - 1])) {
+            // punctuation after a word that stayed Latin stays too
+            out += c;
+            i++;
+            continue;
+        }
+        const next = i + 1 < length ? text[i + 1] : '';
+        if (c === 'n' && !isVowel(next) && next !== 'y') {
             if (next === "'") {
-                out += cased('ん', c);
+                out += 'ん';
                 i += 2;
             } else if (next === 'n') {
-                const after = i + 2 < length ? text[i + 2].toLowerCase() : '';
+                const after = i + 2 < length ? text[i + 2] : '';
                 if (after === '' && typing) {
                     out += text.substring(i);
                     break;
                 }
-                out += cased('ん', c);
+                out += 'ん';
                 i += isVowel(after) || after === 'y' ? 1 : 2;
             } else if (next === '') {
-                out += typing ? c : cased('ん', c);
+                out += typing ? c : 'ん';
                 i++;
             } else {
-                out += cased('ん', c);
+                out += 'ん';
                 i++;
             }
             continue;
         }
-        const third = i + 2 < length ? text[i + 2].toLowerCase() : '';
-        const tch = lower === 't' && next === 'c' && third === 'h';
-        if (tch || (lower >= 'a' && lower <= 'z' && !isVowel(lower) && lower === next)) {
-            out += cased('っ', c);
+        const third = i + 2 < length ? text[i + 2] : '';
+        const tch = c === 't' && next === 'c' && third === 'h';
+        if (tch || (c >= 'a' && c <= 'z' && !isVowel(c) && c === next)) {
+            out += 'っ';
             i++;
             continue;
         }
         let match = null;
         let matched = 0;
         for (let size = Math.min(MAX_KEY, length - i); size > 0; size--) {
-            const kana = table[text.substring(i, i + size).toLowerCase()];
+            const kana = table[text.substring(i, i + size)];
             if (kana !== undefined) {
                 match = kana;
                 matched = size;
@@ -69,7 +85,7 @@ function toKana(text, table, typing) {
             }
         }
         if (match !== null) {
-            out += cased(match, c);
+            out += match;
             i += matched;
         } else {
             out += c;
