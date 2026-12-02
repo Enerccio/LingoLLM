@@ -13,6 +13,10 @@ database starts at `V1`.
 
 ### Added
 
+- **HTTP API for the language profiles** (`/api/v1`, on the platform's API with its keys and device login):
+  `GET /language-templates`, `GET /languages`, `GET /languages/{uuid}`, `POST /languages`, `PATCH /languages/{uuid}`
+  (only the fields sent, `null` clears one), `DELETE /languages/{uuid}` (to the trash), with the name, note, level,
+  model, study settings and kana input of a profile.
 - **Profiles remember their tabs**: the selected tab, the filters and sorting of Words, Grammar, Writing (also its
   sub-tab and kanji order), Notes, Statistics and Tests are kept in the profile (`Language.viewSettings`) and come back
   when the profile opens again.
@@ -462,6 +466,9 @@ database starts at `V1`.
 
 ### Fixed
 
+- A field of a profile (or of anything with extended attributes) set to empty kept its old value on the object the
+  save returned, and a later save of that object brought it back; fixed in the platform
+  (`ExtendableEntityListener.keepCleared`).
 - Enter pressed twice in the topic of a new free chat started two chats (fixed in llm-vaadin-commons
   `DialogShortcuts`, for every dialog sent with Enter).
 - In a chat, *You* ran into the text of the learner's message.

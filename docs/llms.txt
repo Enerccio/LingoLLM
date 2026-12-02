@@ -50,6 +50,7 @@
 - [Database & migrations](https://enerccio.github.io/LingoLLM/developer/database.md): LingoLLM keeps all its data in one SQLite file. The schema is created and upgraded by Flyway migrations, and Hibernate maps the entities onto it but never changes it.
 - [Services](https://enerccio.github.io/LingoLLM/developer/services.md): The service layer holds LingoLLM's logic: everything the UI does to data goes through a service, and services are the main API extensions use. This page describes how services and repositories are built, how transactions and the current user work, and what each service is for.
 - [User interface](https://enerccio.github.io/LingoLLM/developer/ui.md): LingoLLM's UI is written in Java with Vaadin Flow 25: the component tree lives on the server, the browser renders it with Vaadin's web components (Lumo theme, dark color scheme) and sends events back over HTTP and a push WebSocket.
+- [HTTP API](https://enerccio.github.io/LingoLLM/developer/api.md): LingoLLM's calls for other programs (a phone app, scripts) are routes on the platform's HTTP API at /api/v1: JSON over HTTP with Authorization: Bearer credential, a key from Settings → API keys or the token of a device signed in with the device login.
 
 ### Plugin development
 

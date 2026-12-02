@@ -352,4 +352,13 @@
 
     <bean id="germanLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.GermanLanguageDefinitionServiceImpl" />
     <bean id="czechLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.CzechLanguageDefinitionServiceImpl" />
+
+    <!-- LingoLLM's calls on the platform's HTTP API (/api/v1): the language profiles -->
+    <bean class="com.github.enerccio.lingollm.api.LanguageProfilesApi" />
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="TEMPLATES" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="LIST" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="GET" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="CREATE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="UPDATE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="DELETE" /></bean>
 </beans>
