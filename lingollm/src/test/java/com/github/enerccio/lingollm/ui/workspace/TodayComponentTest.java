@@ -17,6 +17,9 @@ import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.impl.StatisticsServiceImpl;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.lingollm.ui.lang.languages.Japanese;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -146,6 +149,67 @@ class TodayComponentTest extends LingoLLMTestBase {
         third.setLanguage(ungraded);
         third.create();
         assertThat(((LanguageUIBase) third).selected()).isInstanceOf(GradeUIComponent.class);
+    }
+
+    @Test
+    void theDockOpensAsItWasLeftSheetsAndTheTabEachShows() throws Exception {
+        graded();
+        // the words in a sheet of their own right of the others, the sheets showing the study and the words
+        JsonArray others = new JsonArray();
+        for (LanguageUIComponent component : components(japanese)) {
+            if (!(component instanceof WordsComponent)) {
+                others.add(component.getClass().getSimpleName());
+            }
+        }
+        JsonObject layout = new JsonObject();
+        JsonArray columns = new JsonArray();
+        columns.add(column(others));
+        JsonArray words = new JsonArray();
+        words.add("WordsComponent");
+        columns.add(column(words));
+        layout.add("columns", columns);
+        JsonObject state = new JsonObject();
+        JsonArray selected = new JsonArray();
+        selected.add("StudyComponent");
+        selected.add("WordsComponent");
+        state.add("selected", selected);
+        JsonObject workspace = new JsonObject();
+        workspace.add("dock", layout);
+        workspace.add("tabs", state);
+        JsonObject settings = new JsonObject();
+        settings.add("workspace", workspace);
+        language.setViewSettings(settings);
+        language = languageService.save(language);
+
+        Japanese again = new Japanese(Languages.JAPANESE, null);
+        again.setLanguage(languageService.find(language.getId()));
+        again.create();
+        LanguageUIBase base = again;
+        assertThat(base.dock().getLayout().getAsJsonArray("columns")).hasSize(2);
+        assertThat(base.visibleComponents()).extracting(c -> c.getClass().getSimpleName())
+                .containsExactly("StudyComponent", "WordsComponent");
+        assertThat(base.components()).allMatch(base::isEnabled);
+
+        // what the sheets show goes back into the profile
+        base.show(TodayComponent.class);
+        JsonObject stored = languageService.find(language.getId()).getViewSettings().getAsJsonObject("workspace");
+        assertThat(stored.getAsJsonObject("tabs").getAsJsonArray("selected"))
+                .extracting(JsonElement::getAsString).containsExactly("TodayComponent", "WordsComponent");
+    }
+
+    private static List<LanguageUIComponent> components(Japanese japanese) throws Exception {
+        japanese.create();
+        return ((LanguageUIBase) japanese).components();
+    }
+
+    private static JsonObject column(JsonArray tabs) {
+        JsonObject group = new JsonObject();
+        group.add("tabs", tabs);
+        JsonArray groups = new JsonArray();
+        groups.add(group);
+        JsonObject column = new JsonObject();
+        column.add("groups", groups);
+        return column;
     }
 
     @Test

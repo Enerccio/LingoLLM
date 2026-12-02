@@ -15,26 +15,32 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationConcealer;
 import com.github.enerccio.lingollm.ui.components.ViewSettings;
-import com.google.gson.JsonPrimitive;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
+import com.github.enerccio.llm.commons.ui.widgets.TabDock;
+import com.github.enerccio.lingollm.ui.workspace.phone.PhoneWorkspace;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.vaadin.flow.component.tabs.Tab;
-import com.vaadin.flow.component.tabs.TabSheet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Base of the UI of a language: what the workspace shows for the language profile the user works with, a tab sheet
- * of {@link LanguageUIComponent}s (today, the lessons, the study, the level, the tests, the free chat, the fiction, the grammar, the
- * words, the decks, the statistics). Until the profile has a level
- * ({@link Language#getUserGrade()}) only the {@link GradeUIComponent} is usable, the other tabs are frozen. It works
- * on a phone and on a desktop, the tabs scroll sideways when they do not fit. A language with its own exercises
+ * Base of the UI of a language: what the workspace shows for the language profile the user works with, a
+ * {@link TabDock} of {@link LanguageUIComponent}s (today, the lessons, the study, the level, the tests, the free chat, the
+ * fiction, the grammar, the words, the decks, the statistics). On a desktop the learner can drag a tab into a sheet of its
+ * own beside or under the others (the layout and the tab each sheet shows are kept in the profile, view key
+ * {@code workspace}); no tab can be closed or minimized. On a phone it is one plain tab sheet whose tabs scroll sideways.
+ * Until the profile has a level ({@link Language#getUserGrade()}) only the {@link GradeUIComponent} is usable, the other
+ * tabs (and the layout) are frozen. A language with its own exercises
  * extends it and adds its tabs in {@link #createComponents()}.
  */
 @Configurable
@@ -50,11 +56,14 @@ public abstract class LanguageUIBase implements LanguageUI {
     protected final Languages languageTemplate;
     protected Language language;
 
-    private TabSheet tabSheet;
+    private TabDock dock;
     private GradeUIComponent gradeComponent;
-    private final Map<Tab, LanguageUIComponent> tabToComponent = new LinkedHashMap<>();
-    private LanguageUIComponent active;
-    // whether the user looks at the learning tab of the workspace, so the entered component is the one visible
+    // the tabs by their id in the dock (the simple name of the class of the component)
+    private final Map<String, LanguageUIComponent> components = new LinkedHashMap<>();
+    private final Map<String, Tab> tabs = new LinkedHashMap<>();
+    // the tabs on the screen: the one each sheet of the dock shows
+    private Set<String> visible = new LinkedHashSet<>();
+    // whether the user looks at the learning tab of the workspace, so the visible components are entered
     private boolean shown;
 
     public LanguageUIBase(Languages language, Workspace workspace) {
@@ -159,42 +168,86 @@ public abstract class LanguageUIBase implements LanguageUI {
     @Override
     public Component create() throws Exception {
         updateAnnotationConcealer();
-        tabSheet = new TabSheet();
-        tabSheet.addClassName(CssStyles.FULL_SIZE);
+        // side by side sheets don't fit on a phone
+        dock = new TabDock(!(workspace instanceof PhoneWorkspace));
+        dock.addClassName(CssStyles.FULL_SIZE);
 
-        tabToComponent.clear();
+        components.clear();
+        tabs.clear();
         for (LanguageUIComponent component : createComponents()) {
-            Tab tab = tabSheet.add(component.getName(), component.create());
-            tabToComponent.put(tab, component);
+            String id = idOf(component);
+            components.put(id, component);
+            // every tab stays on the screen: none can be minimized (or closed)
+            dock.setMinimizable(id, false);
+            tabs.put(id, dock.add(id, component.getName(), component.create()));
         }
 
-        updateTabs();
-        // the tab the learner left the profile on
+        // how the learner left the tabs of the profile: the layout of the dock and the tab each sheet shows
         ViewSettings view = new ViewSettings(this::getLanguage, "workspace");
-        view.custom("tab", stored -> tabToComponent.entrySet().stream()
-                .filter(entry -> entry.getValue().getClass().getSimpleName().equals(stored.getAsString()))
-                .map(Map.Entry::getKey)
-                .filter(Tab::isEnabled)
-                .findFirst().ifPresent(tabSheet::setSelectedTab));
-        view.restore();
-
-        active = tabToComponent.get(tabSheet.getSelectedTab());
-        tabSheet.addSelectedChangeListener(event -> {
-            LanguageUIComponent previous = active;
-            active = tabToComponent.get(event.getSelectedTab());
-            if (active != null && !isGradeMissing()) {
-                view.changed("tab", new JsonPrimitive(active.getClass().getSimpleName()));
-            }
-            if (shown) {
-                if (previous != null) {
-                    previous.onLeave();
-                }
-                if (active != null) {
-                    active.onEnter();
-                }
+        view.custom("dock", stored -> {
+            if (stored.isJsonObject()) {
+                dock.setLayout(stored.getAsJsonObject());
             }
         });
-        return tabSheet;
+        view.custom("tabs", stored -> {
+            if (stored.isJsonObject()) {
+                dock.restoreState(stored.getAsJsonObject());
+            }
+        });
+        // the one tab of the profiles from before the dock
+        view.custom("tab", stored -> {
+            if (stored.isJsonPrimitive() && components.containsKey(stored.getAsString())) {
+                dock.select(stored.getAsString());
+            }
+        });
+        view.restore();
+        updateTabs();
+
+        visible = visibleIds();
+        dock.setOnLayoutChange(() -> view.changed("dock", dock.getLayout()));
+        dock.setOnStateChange(() -> {
+            if (!isGradeMissing()) {
+                view.changed("tabs", dock.storeState());
+            }
+            visibilityChanged();
+        });
+        return dock;
+    }
+
+    private static String idOf(LanguageUIComponent component) {
+        return component.getClass().getSimpleName();
+    }
+
+    /** The tabs the sheets of the dock show. */
+    private Set<String> visibleIds() {
+        Set<String> ids = new LinkedHashSet<>();
+        JsonElement selected = dock == null ? null : dock.storeState().get("selected");
+        if (selected != null && selected.isJsonArray()) {
+            selected.getAsJsonArray().forEach(id -> {
+                if (components.containsKey(id.getAsString())) {
+                    ids.add(id.getAsString());
+                }
+            });
+        }
+        return ids;
+    }
+
+    /** A sheet shows another tab: the one it hid is left, the one it shows is entered (while the user looks). */
+    private void visibilityChanged() {
+        Set<String> now = visibleIds();
+        if (shown) {
+            for (String id : visible) {
+                if (!now.contains(id)) {
+                    components.get(id).onLeave();
+                }
+            }
+            for (String id : now) {
+                if (!visible.contains(id)) {
+                    components.get(id).onEnter();
+                }
+            }
+        }
+        visible = now;
     }
 
     /**
@@ -205,60 +258,71 @@ public abstract class LanguageUIBase implements LanguageUI {
     }
 
     /**
-     * Freezes the tabs other than the grade one while the profile has no level, and unfreezes them once it has.
-     * Called when the profile changes.
+     * Freezes the tabs other than the grade one (and the layout of the dock) while the profile has no level, and
+     * unfreezes them once it has. Called when the profile changes.
      */
     protected void updateTabs() {
-        if (tabSheet == null) {
+        if (dock == null) {
             return;
         }
         boolean gradeMissing = isGradeMissing();
-        for (Map.Entry<Tab, LanguageUIComponent> entry : tabToComponent.entrySet()) {
-            if (entry.getValue() != gradeComponent) {
-                entry.getKey().setEnabled(!gradeMissing);
-            }
-        }
-        if (gradeMissing && gradeComponent != null) {
-            tabSheet.setSelectedTab(tabOf(gradeComponent));
+        String gradeId = gradeComponent == null ? null : idOf(gradeComponent);
+        dock.setTabsEnabled(!gradeMissing, gradeId);
+        if (gradeMissing && gradeId != null) {
+            dock.select(gradeId);
         }
     }
 
     /** The tab of the type, {@code null} when this language has none. */
     public <T extends LanguageUIComponent> T component(Class<T> type) {
-        return tabToComponent.values().stream().filter(type::isInstance).map(type::cast).findFirst().orElse(null);
+        return components.values().stream().filter(type::isInstance).map(type::cast).findFirst().orElse(null);
     }
 
-    /** Selects the tab of the type (when it can be used) and returns it, {@code null} when there is none. */
+    /**
+     * Shows the tab of the type (when it can be used) in whichever sheet the learner put it, and returns it,
+     * {@code null} when there is none.
+     */
     public <T extends LanguageUIComponent> T show(Class<T> type) {
         T component = component(type);
-        Tab tab = component == null ? null : tabOf(component);
-        if (tab != null && tab.isEnabled()) {
-            tabSheet.setSelectedTab(tab);
+        if (component != null && isEnabled(component)) {
+            dock.select(idOf(component));
         }
         return component;
     }
 
     /** Only for the tests: the tabs in order. */
     List<LanguageUIComponent> components() {
-        return List.copyOf(tabToComponent.values());
+        return List.copyOf(components.values());
     }
 
-    /** Only for the tests: the selected tab. */
+    /**
+     * Only for the tests: the tab shown last (by the learner or {@link #show}), else the one the first sheet shows.
+     */
     LanguageUIComponent selected() {
-        return tabSheet == null ? null : tabToComponent.get(tabSheet.getSelectedTab());
+        if (dock == null) {
+            return null;
+        }
+        String current = dock.getCurrentId();
+        if (current == null || !visibleIds().contains(current)) {
+            current = visibleIds().stream().findFirst().orElse(null);
+        }
+        return current == null ? null : components.get(current);
+    }
+
+    /** Only for the tests: the tabs on the screen. */
+    List<LanguageUIComponent> visibleComponents() {
+        return visibleIds().stream().map(components::get).toList();
+    }
+
+    /** Only for the tests: the dock. */
+    TabDock dock() {
+        return dock;
     }
 
     /** Only for the tests: whether the tab can be used. */
     boolean isEnabled(LanguageUIComponent component) {
-        Tab tab = tabOf(component);
+        Tab tab = component == null ? null : tabs.get(idOf(component));
         return tab != null && tab.isEnabled();
-    }
-
-    private Tab tabOf(LanguageUIComponent component) {
-        return tabToComponent.entrySet().stream()
-                .filter(entry -> entry.getValue() == component)
-                .map(Map.Entry::getKey)
-                .findFirst().orElse(null);
     }
 
     /**
@@ -285,24 +349,21 @@ public abstract class LanguageUIBase implements LanguageUI {
     public void refresh() throws Exception {
         updateAnnotationConcealer();
         updateTabs();
-        tabToComponent.values().forEach(LanguageUIComponent::refresh);
+        components.values().forEach(LanguageUIComponent::refresh);
     }
 
     @Override
     public void onTabSwitched() throws Exception {
         shown = true;
         updateAnnotationConcealer();
-        if (active != null) {
-            active.onEnter();
-        }
+        visible = visibleIds();
+        visible.forEach(id -> components.get(id).onEnter());
     }
 
     @Override
     public void onTabClosed() throws Exception {
         shown = false;
-        if (active != null) {
-            active.onLeave();
-        }
+        visible.forEach(id -> components.get(id).onLeave());
     }
 
     /**

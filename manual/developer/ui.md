@@ -176,7 +176,9 @@ that the template of the selected profile creates, `Languages.create(workspace)`
   (`LanguageBoundServiceImpl.save`) put what the user creates into the selected profile.
 
 A `LanguageUI` (`getIcon`, `getLanguage`, `setLanguage`, plus the `WorkspaceComponent` methods) is the screen set of one
-language. `LanguageUIBase` supplies the plumbing (a tab per `LanguageUIComponent` of `createComponents()`); `Japanese`, `German` and `Czech`
+language. `LanguageUIBase` supplies the plumbing (a tab per `LanguageUIComponent` of `createComponents()` in the platform's
+`TabDock`, id = the simple class name of the component; detachable on a desktop, `TabDock(false)` on a `PhoneWorkspace`;
+no tab is closable or minimizable); `Japanese`, `German` and `Czech`
 extend it and are the place to add exercises (`Japanese` adds the Writing tab). A language with words or glyphs gives
 them through `getGlyphScripts()`, `getDefaultGlyphs(script)` and `getDefaultWords()` (the static data, none by default;
 `Japanese`: the kana, the Jōyō kanji and the JLPT words), which the Decks tab offers. To add a language: a constant in `Languages` (flag from `LanguageIcons`, defaults from
@@ -406,9 +408,12 @@ the same without the service, for the tests; `bind(view)` keeps both in a `ViewS
 longer fits, such as an enum constant that is gone, throws and is skipped). Value change listeners fire while
 restoring; a view whose refresh is expensive skips it while `isRestoring()` and refreshes once after. Every later change
 is stored at once with `LanguageService.saveViewSettings(profile, key, values)`, which loads the profile, sets the key
-and saves it (other changes are kept) and sets it on the given object too. `LanguageUIBase.create` keeps the selected
-tab (`workspace.tab`, the simple class name of the component) and selects it after `updateTabs` when it is enabled; it
-is not stored while the profile has no level. **Add to
+and saves it (other changes are kept) and sets it on the given object too. `LanguageUIBase.create` keeps the dock's
+layout (`workspace.dock`, `TabDock.getLayout`, stored on every drag) and the tab each sheet shows (`workspace.tabs`,
+`TabDock.storeState`, not stored while the profile has no level), restores both and then calls `updateTabs`; the
+`workspace.tab` of older profiles (one simple class name) is still selected. A component gets `onEnter`/`onLeave` when
+its sheet starts or stops showing it (several are entered at once when they sit in different sheets), and all visible
+ones when the Learning tab is entered or left. **Add to
 deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them. A click, or **New word**, opens `WordDialog` (package `ui.dialogs`) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its `getKey()`), required and
 checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a new one; meanings (comma list, as in
@@ -421,9 +426,10 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 `LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
 `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
 `StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
-the profile has no level: `updateTabs()` then disables every tab but the grade one and selects it. Tabs reach each other
-through `component(Class)` (the tab of the type, `null` when the language has none) and `show(Class)` (also selects it
-when it is enabled).
+the profile has no level: `updateTabs()` then disables every tab but the grade one (`TabDock.setTabsEnabled`, which
+also freezes dragging) and selects it. Tabs reach each other
+through `component(Class)` (the tab of the type, `null` when the language has none) and `show(Class)` (also selects it,
+in whichever sheet it is, when it is enabled).
 
 `TodayComponent` only reads; `refresh()` (also `onEnter`, and after a study session it started) rebuilds a `Scroller`
 of `TODAY_SECTION`s (`LingoLLMCssStyles.TODAY*`):

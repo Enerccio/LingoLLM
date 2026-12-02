@@ -402,6 +402,11 @@ database starts at `V1`.
 
 ### Changed
 
+- **The tabs of a language profile are a dock** (the platform's `TabDock`): on a computer a tab can be dragged into a
+  sheet of its own beside or under the others; no tab can be closed or minimized. The profile keeps the arrangement and
+  the tab each sheet shows (view settings `workspace.dock` and `workspace.tabs`; `workspace.tab` of older profiles is
+  still read). The phone keeps one tab sheet. Plugins: `LanguageUIBase` has a `TabDock` instead of a `TabSheet`, and
+  several `LanguageUIComponent`s can be entered at once.
 - **Updating from Admin → Update**: the update watcher (`tools/update-watcher`: `watch.sh`, and `install.sh` for its
   systemd units `lingollm-update.service` / `.path` / `.timer`) runs `rebuild.sh` when the tab asks for an update and
   writes the branch, the newest commit and the result of the last update for the tab. `rebuild.sh` / `rebuild.bat`

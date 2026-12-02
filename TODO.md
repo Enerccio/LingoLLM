@@ -41,6 +41,16 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       `JavascriptLibrary`), with the same tables on the server for checking (`Kana` has the romaji of every kana).
 - [x] Fiction section: the learner proposes a plot, the model writes a short story at the chosen level, a second pass
       writes questions about it (a test). Maybe later also as a part of lessons.
+- [ ] Sort the glyphs, words and grammar in WaniKani's order (level, then its lesson position) when the profile is
+      linked to WaniKani.
+- [ ] An ascending / descending switch next to the sorter of the glyphs, words and grammar lists.
+- [ ] A deck combo box in every list of items (grammar, glyphs, words) to add an item to the chosen deck right from the
+      list, as the existing adding does (with the reverse direction for glyphs and words, and the "copy as its own card"
+      option instead of the item itself).
+- [ ] More filters for the glyphs, words and grammar lists, so the existing mass **Add to deck** can pick exactly the
+      items wanted (which ones? e.g. in / not in a deck, WaniKani level).
+- [ ] Shift-click selects a range in those lists (from the last checked item to the clicked one), for the mass
+      **Add to deck**.
 
 ## Platform
 

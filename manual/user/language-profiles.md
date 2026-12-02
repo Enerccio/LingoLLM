@@ -83,6 +83,12 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
 **Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Fiction**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
 (and **Writing** for Japanese).
 
+On a computer the tabs are a dock: drag a tab by its title into a sheet of its own beside or under the others, for
+example **Words** next to **Study**, and each sheet shows its own tab. Drag it back onto another sheet's tabs to put it
+there again. The tabs can't be closed or hidden. Each profile remembers how you arranged its tabs and which tab each
+sheet showed, and opens that way again. Until the profile has a level only the **Level** tab can be used and the tabs
+can't be moved.
+
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
   step: studying the deck with the most due cards (**Study n cards: deck**), else writing or continuing today's lesson,
   else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
