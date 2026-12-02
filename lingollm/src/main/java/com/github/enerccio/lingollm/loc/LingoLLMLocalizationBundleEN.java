@@ -212,6 +212,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_SORT_BY, "Sort by");
         setValue(LL_L.LABEL_OWN_PROGRESS, "own progress");
         setValue(LL_L.LABEL_ADD_AS_COPIES, "Copies with their own progress (they start as new, the originals keep theirs)");
+        setValue(LL_L.LABEL_BUNPRO_API_KEY, "Bunpro API key");
+        setValue(LL_L.LABEL_SYNC_BUNPRO, "Synchronize with Bunpro");
+        setValue(LL_L.LABEL_BUNPRO_SYNCING, "Synchronizing with Bunpro");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -290,6 +293,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_KANJI_ORDER_GRADE, "School grade");
         setValue(LL_L.ENUM_KANJI_ORDER_JLPT, "JLPT level");
         setValue(LL_L.ENUM_KANJI_ORDER_STROKES, "Stroke count");
+        setValue(LL_L.ENUM_BUNPRO_STEP_GRAMMAR_READING, "Reading your grammar reviews: %s read");
+        setValue(LL_L.ENUM_BUNPRO_STEP_GRAMMAR_SAVING, "Storing %s changed grammar points");
+        setValue(LL_L.ENUM_BUNPRO_STEP_VOCABULARY_READING, "Reading your vocabulary reviews: %s read");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -302,6 +308,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ERROR_WANIKANI_FAILED, "The synchronization with WaniKani failed: %s");
         setValue(LL_L.ERROR_GRAMMAR_EXISTS, "The profile already has the grammar point %s.");
         setValue(LL_L.ERROR_WORD_EXISTS, "The profile already has the word %s with this reading.");
+        setValue(LL_L.ERROR_BUNPRO_UNAUTHORIZED, "Bunpro refused the API key. Copy it again from the Bunpro settings.");
+        setValue(LL_L.ERROR_BUNPRO_FAILED, "The synchronization with Bunpro failed: %s");
 
         // --- MSG ---
         setValue(LL_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -427,5 +435,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROMPT_VARS_EVALUATE_GRADE_TEST, "Variables: language, questionCount, questions (number, level, kind, instructions, context, choices, correct, answer, verdict, otherOrders), problems.");
         setValue(LL_L.MSG_PROMPT_VARS_REVIEW_ANSWERS, "Variables: language, level, levelDescription, questionCount, questions (as for the grade test), problems.");
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_GRAMMAR, "Variables: language, level, levelDescription, name, reading, meaning, grammarLevel, withExplanation, count, existing, problems.");
+        setValue(LL_L.MSG_BUNPRO_SYNCED, "Synchronized with Bunpro: %s grammar reviews, %s grammar points changed; %s vocabulary reviews, %s words changed.");
+        setValue(LL_L.MSG_BUNPRO_NO_KEY, "Enter your Bunpro API key first.");
     }
 }

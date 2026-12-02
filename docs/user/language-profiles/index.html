@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849507900066">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849510188571">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849507900066" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849510188571" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849507900066" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849507900066" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -381,7 +381,28 @@ grammar points and click <strong>Add to deck</strong> to put them on a deck. In 
 the model (you choose it) write the explanation, an article about the point, and five example sentences in which the
 grammar is marked, each with a translation; <strong>More sentences</strong> writes five more, different from those it has. They
 are saved at once and listed under <strong>Sentences for reviews</strong> (the grammar in bold; the cross removes one, kept by
-<strong>Save</strong>); the Study tab uses them for grammar reviews.</p>
+<strong>Save</strong>); the Study tab uses them for grammar reviews.
+For Japanese the toolbar also has <strong>Bunpro API key</strong> and <strong>Synchronize with Bunpro</strong>: it takes the grammar points and
+vocabulary you study on <a href="https://bunpro.jp">Bunpro</a> over, with their SRS levels. Copy the API key from the Bunpro
+settings, paste it and click the button; a dialog shows which step runs. The key is stored encrypted, so later
+synchronizations don&#x27;t need it typed again. Bunpro has no official API: this uses the one of its website, which
+Bunpro allows but may change, and it limits how fast it may be asked, so a large account takes a minute or two.</p>
+<ul>
+<li>
+<p>A grammar point is matched by its Bunpro id, else by its pattern; one you made yourself keeps what you wrote and
+gets the SRS level (and the reading, meaning and level when it had none). Others are added with Bunpro&#x27;s pattern,
+reading (when the furigana read kanji), meaning and JLPT level (as CEFR: N5 A1 to N1 C1).</p>
+</li>
+<li>
+<p>Vocabulary becomes words of the profile (in the <strong>Words</strong> tab), as with WaniKani: a word of the JLPT lists written
+and read the same gets the level, another is added with Bunpro&#x27;s reading and meanings.</p>
+</li>
+<li>
+<p>Bunpro&#x27;s streak becomes the level: beginner (0-3) the apprentice levels, adept (4-6) apprentice 4 and guru,
+seasoned (7-9) master, expert (10-11) enlightened, master (12) burned. Ghost and self-study reviews are not read.
+Only the level is taken over, not when Bunpro schedules the next review.</p>
+</li>
+</ul>
 </li>
 <li>
 <p><strong>Statistics</strong> - what you did in the profile, for the last 7, 30, 90 or 365 days (<strong>Period</strong>): the days you were

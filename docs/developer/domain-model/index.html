@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849507900066">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849510188571">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849507900066" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849510188571" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849507900066" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849507900066" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849507900066" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849510188571" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -834,8 +834,9 @@ suffixes ignored, <code translate="no" v-pre>find(expression, reading)</code>, <
 level <code translate="no" v-pre>NONE</code>) with <code translate="no" v-pre>level</code> = <code translate="no" v-pre>JlptLevel.toCefr()</code>: N5 A1, N4 A2, N3 B1, N2 B2, N1 C1. That mapping is an approximation:
 there is no official one, and it fits vocabulary (the sizes of the lists) better than the whole language.
 <code translate="no" v-pre>WordService.withStored(language, defaults)</code> replaces the defaults by the stored words with the same name and reading;
-<code translate="no" v-pre>setSrsLevel</code> and <code translate="no" v-pre>reset</code> work as for glyphs. A word is also stored when a WaniKani synchronization gives it a level;
-vocabulary the JLPT lists do not have becomes a stored word of its own (no default, <code translate="no" v-pre>level</code> <code translate="no" v-pre>null</code>).</p>
+<code translate="no" v-pre>setSrsLevel</code> and <code translate="no" v-pre>reset</code> work as for glyphs. A word is also stored when a WaniKani or Bunpro synchronization gives it a
+level; vocabulary the JLPT lists do not have becomes a stored word of its own (no default; <code translate="no" v-pre>level</code> <code translate="no" v-pre>null</code>, or from
+Bunpro&#x27;s JLPT level when it has one).</p>
 <h3 id="grammar-grammar-points"><code translate="no" v-pre>Grammar</code> (grammar points)</h3>
 <p>A <code translate="no" v-pre>Grammar</code> is one grammar point of a profile. Unlike words and glyphs there is no static data: every grammar point is
 stored (made by the learner, later imported) and deleted softly to the trash.</p>
@@ -845,7 +846,7 @@ stored (made by the learner, later imported) and deleted softly to the trash.</p
 | `level` | column (by name) | `CEFR`, `null` when not known. |
 | `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
 | `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
-| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation)` objects, the target a part of the sentence; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds. |">
+| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation)` objects, the target a part of the sentence; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds (`bunproId`, the id of the Bunpro grammar point a synchronization matches it by). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -879,7 +880,7 @@ stored (made by the learner, later imported) and deleted softly to the trash.</p
 <tr>
 <td><code translate="no" v-pre>details</code></td>
 <td>injected <code translate="no" v-pre>JsonObject</code> (<code translate="no" v-pre>details_*</code>)</td>
-<td>The <code translate="no" v-pre>examples</code> (<code translate="no" v-pre>getExamples</code>, string array), the <code translate="no" v-pre>sentences</code> (<code translate="no" v-pre>getSentences</code> / <code translate="no" v-pre>setSentences</code>: <code translate="no" v-pre>GrammarSentence(sentence, target, translation)</code> objects, the target a part of the sentence; written by <code translate="no" v-pre>GrammarWritingService</code>, blanked by the grammar reviews) and what a language or an import adds.</td>
+<td>The <code translate="no" v-pre>examples</code> (<code translate="no" v-pre>getExamples</code>, string array), the <code translate="no" v-pre>sentences</code> (<code translate="no" v-pre>getSentences</code> / <code translate="no" v-pre>setSentences</code>: <code translate="no" v-pre>GrammarSentence(sentence, target, translation)</code> objects, the target a part of the sentence; written by <code translate="no" v-pre>GrammarWritingService</code>, blanked by the grammar reviews) and what a language or an import adds (<code translate="no" v-pre>bunproId</code>, the id of the Bunpro grammar point a synchronization matches it by).</td>
 </tr>
 </tbody>
 </table>

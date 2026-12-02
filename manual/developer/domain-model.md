@@ -336,8 +336,9 @@ suffixes ignored, `find(expression, reading)`, `level(text)`); `JapaneseWord.of`
 level `NONE`) with `level` = `JlptLevel.toCefr()`: N5 A1, N4 A2, N3 B1, N2 B2, N1 C1. That mapping is an approximation:
 there is no official one, and it fits vocabulary (the sizes of the lists) better than the whole language.
 `WordService.withStored(language, defaults)` replaces the defaults by the stored words with the same name and reading;
-`setSrsLevel` and `reset` work as for glyphs. A word is also stored when a WaniKani synchronization gives it a level;
-vocabulary the JLPT lists do not have becomes a stored word of its own (no default, `level` `null`).
+`setSrsLevel` and `reset` work as for glyphs. A word is also stored when a WaniKani or Bunpro synchronization gives it a
+level; vocabulary the JLPT lists do not have becomes a stored word of its own (no default; `level` `null`, or from
+Bunpro's JLPT level when it has one).
 
 ### `Grammar` (grammar points)
 
@@ -350,7 +351,7 @@ stored (made by the learner, later imported) and deleted softly to the trash.
 | `level` | column (by name) | `CEFR`, `null` when not known. |
 | `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
 | `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
-| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation)` objects, the target a part of the sentence; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds. |
+| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation)` objects, the target a part of the sentence; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds (`bunproId`, the id of the Bunpro grammar point a synchronization matches it by). |
 
 ### SRS levels and `DailyStatistic`
 

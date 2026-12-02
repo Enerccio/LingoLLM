@@ -183,6 +183,19 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   grammar is marked, each with a translation; **More sentences** writes five more, different from those it has. They
   are saved at once and listed under **Sentences for reviews** (the grammar in bold; the cross removes one, kept by
   **Save**); the Study tab uses them for grammar reviews.
+  For Japanese the toolbar also has **Bunpro API key** and **Synchronize with Bunpro**: it takes the grammar points and
+  vocabulary you study on [Bunpro](https://bunpro.jp) over, with their SRS levels. Copy the API key from the Bunpro
+  settings, paste it and click the button; a dialog shows which step runs. The key is stored encrypted, so later
+  synchronizations don't need it typed again. Bunpro has no official API: this uses the one of its website, which
+  Bunpro allows but may change, and it limits how fast it may be asked, so a large account takes a minute or two.
+  - A grammar point is matched by its Bunpro id, else by its pattern; one you made yourself keeps what you wrote and
+    gets the SRS level (and the reading, meaning and level when it had none). Others are added with Bunpro's pattern,
+    reading (when the furigana read kanji), meaning and JLPT level (as CEFR: N5 A1 to N1 C1).
+  - Vocabulary becomes words of the profile (in the **Words** tab), as with WaniKani: a word of the JLPT lists written
+    and read the same gets the level, another is added with Bunpro's reading and meanings.
+  - Bunpro's streak becomes the level: beginner (0-3) the apprentice levels, adept (4-6) apprentice 4 and guru,
+    seasoned (7-9) master, expert (10-11) enlightened, master (12) burned. Ghost and self-study reviews are not read.
+    Only the level is taken over, not when Bunpro schedules the next review.
 - **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
   active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
   the logins, the lessons you finished and the **SRS changes**, then the active days

@@ -13,6 +13,13 @@ database starts at `V1`.
 
 ### Added
 
+- **Synchronize with Bunpro** in the Grammar tab of a Japanese profile: the grammar points and vocabulary you study on
+  Bunpro come over with their SRS levels (Bunpro's streak mapped by stage, master is burned). Grammar points are
+  matched by their Bunpro id or pattern, else added with Bunpro's pattern, reading, meaning and JLPT level; vocabulary
+  becomes words as with WaniKani. The API key is stored encrypted in the profile. Bunpro has no official API, so this
+  uses the one of its website, which may change. `BunproService`; `Grammar.details.bunproId`;
+  `JapaneseSettings.getBunproApiKey` / `setBunproApiKey`. Plugins: `LanguageUIBase.createGrammarTools(onChanged)` lets a
+  language add a `ToolbarPart` to the Grammar tab.
 - **Copies with their own progress** on a deck (the check box in **Add to deck**): the card has its own SRS level and
   schedule, starts as new and never changes its word or glyph (to practise burned items you failed, for example).
   `DeckCard.ownProgress`, `ownLevel`, `ownNextReview`, `ownLastReviewed` (extended attributes, no migration);

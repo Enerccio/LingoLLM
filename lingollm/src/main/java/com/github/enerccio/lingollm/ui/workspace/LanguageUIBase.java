@@ -126,6 +126,15 @@ public abstract class LanguageUIBase implements LanguageUI {
     }
 
     /**
+     * What the language adds to the toolbar of the Grammar tab (e.g. an import of grammar points), none by default.
+     *
+     * @param onChanged to run when the controls changed the grammar points of the profile
+     */
+    public ToolbarPart createGrammarTools(Runnable onChanged) {
+        return null;
+    }
+
+    /**
      * What covers the annotations of the strings this UI shows until the learner clicks them (e.g. the furigana over
      * burned kanji), null for nothing. Asked again whenever the profile or what the learner knows changes.
      */

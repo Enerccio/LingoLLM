@@ -13,6 +13,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       `*LanguageDefinitionServiceImpl` bean, `ENUM_LANGUAGE_*`; Czech is the example of a plain one).
 - [x] Editing and deleting a language profile (Profile settings, the gear next to the selector).
 - [ ] Choosing the model of a profile?
+- [x] Bunpro: the grammar points and vocabulary of a Bunpro account with their SRS levels (Grammar tab of Japanese).
+      Maybe later: Bunpro's next review dates, so its schedule carries over, and its ghost reviews.
 - [x] Writing tab: sort the kanji by frequency, school grade or JLPT level (the Jōyō data has them).
 - [ ] Keep the view settings of every tab (filters, sorting, shown columns, selected sub-tab...) in the `Language`
       profile (`languageSpecificData` or an extended attribute), so a tab opens again as it was left.

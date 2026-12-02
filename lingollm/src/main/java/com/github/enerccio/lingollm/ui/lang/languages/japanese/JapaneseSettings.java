@@ -9,12 +9,14 @@ import org.apache.commons.lang3.StringUtils;
  * The settings of a Japanese language profile, kept in its {@link Language#getLanguageSpecificData()}: whether what
  * the learner burned is hidden ({@value #HIDE_BURNED}: the meanings of burned kanji in the Writing tab and the
  * furigana over them, revealed by a click) and the WaniKani API key ({@value #WANIKANI_API_KEY}, encrypted with the
- * installation key) the SRS levels are synchronized with.
+ * installation key) the SRS levels are synchronized with, and the Bunpro API key ({@value #BUNPRO_API_KEY}, encrypted
+ * the same way) grammar and vocabulary come over with.
  */
 public final class JapaneseSettings {
 
     public static final String HIDE_BURNED = "hideBurned";
     public static final String WANIKANI_API_KEY = "wanikaniApiKey";
+    public static final String BUNPRO_API_KEY = "bunproApiKey";
 
     private JapaneseSettings() {
     }
@@ -31,19 +33,37 @@ public final class JapaneseSettings {
 
     /** The WaniKani API key in plain text, null when there is none (or it can't be decrypted). */
     public static String getWaniKaniApiKey(Language language, Configuration configuration) {
-        JsonElement value = language == null ? null : language.getLanguageSpecificData().get(WANIKANI_API_KEY);
+        return getKey(language, WANIKANI_API_KEY, configuration);
+    }
+
+    /** Stores the WaniKani API key encrypted, a blank one removes it; the profile has to be saved. */
+    public static void setWaniKaniApiKey(Language language, String apiKey, Configuration configuration) {
+        setKey(language, WANIKANI_API_KEY, apiKey, configuration);
+    }
+
+    /** The Bunpro API key in plain text, null when there is none (or it can't be decrypted). */
+    public static String getBunproApiKey(Language language, Configuration configuration) {
+        return getKey(language, BUNPRO_API_KEY, configuration);
+    }
+
+    /** Stores the Bunpro API key encrypted, a blank one removes it; the profile has to be saved. */
+    public static void setBunproApiKey(Language language, String apiKey, Configuration configuration) {
+        setKey(language, BUNPRO_API_KEY, apiKey, configuration);
+    }
+
+    private static String getKey(Language language, String name, Configuration configuration) {
+        JsonElement value = language == null ? null : language.getLanguageSpecificData().get(name);
         if (value == null || !value.isJsonPrimitive()) {
             return null;
         }
         return StringUtils.trimToNull(configuration.decrypt(value.getAsString()));
     }
 
-    /** Stores the WaniKani API key encrypted, a blank one removes it; the profile has to be saved. */
-    public static void setWaniKaniApiKey(Language language, String apiKey, Configuration configuration) {
+    private static void setKey(Language language, String name, String apiKey, Configuration configuration) {
         if (StringUtils.isBlank(apiKey)) {
-            language.getLanguageSpecificData().remove(WANIKANI_API_KEY);
+            language.getLanguageSpecificData().remove(name);
         } else {
-            language.getLanguageSpecificData().addProperty(WANIKANI_API_KEY, configuration.encrypt(apiKey.trim()));
+            language.getLanguageSpecificData().addProperty(name, configuration.encrypt(apiKey.trim()));
         }
     }
 }

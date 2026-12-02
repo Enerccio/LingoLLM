@@ -335,6 +335,11 @@ profile through `GrammarService.isDuplicate`; the field shows the error), readin
 explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
 asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved). The grid is
 multi-select: **Add to deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them.
+A language adds controls to the toolbar through `LanguageUIBase.createGrammarTools(onChanged)` (a `ToolbarPart`:
+`create()` once, `refresh()` on every `refresh()` of the tab; `null` by default). `Japanese` returns `BunproSyncPart`:
+the Bunpro API key (`JapaneseSettings.bunproApiKey`, encrypted like the WaniKani key, never sent back) and **Synchronize
+with Bunpro**, which runs `BunproService.synchronize` on a virtual thread with the `StepProgressDialog`, as the WaniKani
+synchronization of the Writing tab does, and loads the grid again when it worked.
 
 For a stored grammar point `GrammarDialog` lists the marked sentences under **Sentences for reviews** (the target
 `TEXT_SEMIBOLD` `TEXT_PRIMARY`, the translation below, a remove button; **Save** stores the list with

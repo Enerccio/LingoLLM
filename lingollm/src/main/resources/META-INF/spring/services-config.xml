@@ -328,6 +328,7 @@
     <bean id="japaneseLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.JapaneseLanguageDefinitionServiceImpl" />
 
     <bean id="waniKaniService" class="com.github.enerccio.lingollm.domain.service.impl.languages.WaniKaniServiceImpl" />
+    <bean id="bunproService" class="com.github.enerccio.lingollm.domain.service.impl.languages.BunproServiceImpl" />
 
     <bean id="germanLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.GermanLanguageDefinitionServiceImpl" />
     <bean id="czechLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.CzechLanguageDefinitionServiceImpl" />

@@ -7,6 +7,7 @@ import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService;
 import com.github.enerccio.lingollm.ui.components.LanguageStringComponent.AnnotationConcealer;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.BunproSyncPart;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseWord;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Joyo;
@@ -16,6 +17,7 @@ import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.WritingComponent;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUIComponent;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUIBase;
+import com.github.enerccio.lingollm.ui.workspace.ToolbarPart;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -72,6 +74,12 @@ public class Japanese extends LanguageUIBase {
     @Override
     public List<Word> getDefaultWords() {
         return JapaneseWord.all();
+    }
+
+    /** The import from Bunpro (grammar and vocabulary). */
+    @Override
+    public ToolbarPart createGrammarTools(Runnable onChanged) {
+        return new BunproSyncPart(this, onChanged);
     }
 
     /**

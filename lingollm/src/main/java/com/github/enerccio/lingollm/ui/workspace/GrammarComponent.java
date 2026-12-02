@@ -37,7 +37,8 @@ import java.util.Set;
 /**
  * The tab Grammar of a language profile: the grammar points of the learner ({@link Grammar}) in a grid, easiest level
  * first, with a filter (pattern, reading, meaning) and **New grammar point**; a click on a row opens the
- * {@link GrammarDialog}. The checked rows go to a deck with **Add to deck**.
+ * {@link GrammarDialog}. The checked rows go to a deck with **Add to deck**. A language may add its own controls to
+ * the toolbar ({@link LanguageUIBase#createGrammarTools(Runnable)}, the Bunpro import of Japanese).
  */
 @Configurable
 public class GrammarComponent implements LanguageUIComponent {
@@ -61,6 +62,7 @@ public class GrammarComponent implements LanguageUIComponent {
     private final Span emptyText = new Span();
     private Grid<Grammar> grid;
     private ListDataProvider<Grammar> provider;
+    private ToolbarPart tools;
 
     public GrammarComponent(LanguageUIBase owner) {
         this.owner = owner;
@@ -93,6 +95,10 @@ public class GrammarComponent implements LanguageUIComponent {
         HorizontalLayout toolbar = new HorizontalLayout(filterField, newButton, deckButton);
         toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        tools = owner.createGrammarTools(this::refresh);
+        if (tools != null) {
+            toolbar.add(tools.create());
+        }
 
         emptyText.setText(loc.getValue(LL_L.MSG_NO_GRAMMAR));
 
@@ -179,6 +185,9 @@ public class GrammarComponent implements LanguageUIComponent {
             grid.setItems(provider);
             applyFilter();
             newButton.setEnabled(hasProfile);
+            if (tools != null) {
+                tools.refresh();
+            }
             emptyText.setVisible(points.isEmpty());
             grid.setVisible(!points.isEmpty());
         } catch (Exception e) {
