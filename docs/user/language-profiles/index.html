@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849560272078">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849560272078" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -376,9 +376,12 @@ everything of the profile due now in one session: what the lessons scheduled and
 item and way once). Then every deck with its number of cards,
 how many are <strong>Due</strong> (their review time has come, or they have a level that was never scheduled, for example from
 WaniKani) and how many are <strong>New</strong> (not learned that way yet). Burned cards and cards due later are left out.
-<strong>Study</strong> opens a session over those cards, the due ones first, from the lowest SRS level up and shuffled within a
-level (so cards you learned together don&#x27;t always come in the same order), then the new ones: the first ones of the
-deck, shuffled. A card shows its question (the writing; for a
+<strong>Order</strong> says how a session of the deck orders its cards (for <strong>All due cards</strong> it is the profile&#x27;s): <em>Most
+needed</em> (the default: the lowest SRS level first), <em>Order added</em> (as the cards were put on the deck) or <em>Random</em>.
+For <em>Most needed</em> the second box, <strong>Same level</strong>, orders the cards of one level: <em>Random</em> (the default, so cards you
+learned together don&#x27;t always come in the same order), <em>Order added</em> or <em>Most failed</em> (the items you answered wrong
+most often in your review history first). The due cards always come first, then the new ones: the first ones of the
+deck, in the same order. <strong>Study</strong> opens a session over those cards. A card shows its question (the writing; for a
 <em>reading → writing</em> card the reading and meaning; for a grammar point its pattern), <strong>Show answer</strong> (or the space
 key) shows the rest, and you say how well you knew it: <strong>Fail</strong>, <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong> (or the keys 1-4).
 Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy
@@ -515,7 +518,9 @@ them were right. Every answer is kept in the review history; one you take back i
 <li>
 <p><strong>Words</strong> - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
 of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
-<strong>SRS level</strong> and when it is next reviewed, then the same for <em>reading → writing</em>. Click a column header to sort by it. The filter finds a word by its
+<strong>SRS level</strong> and when it is next reviewed, then the same for <em>reading → writing</em> (for Japanese also the <strong>WaniKani</strong>
+level of the words a WaniKani synchronization brought or updated). Click a column header to sort by it, again to
+reverse. The filter finds a word by its
 writing, reading or a meaning; the level box shows one CEFR level; <strong>Only words I study</strong> hides the words you have
 not started (either way). The <strong>SRS level</strong> box shows the words with either way in one stage (<em>Not learned</em>, <em>Apprentice</em>, <em>Guru</em>, <em>Master</em>, <em>Enlightened</em>, <em>Burned</em>), and <strong>Right answers</strong> how often your reviews of it were right (<em>No reviews yet</em>, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). Tick words and click <strong>Add to deck</strong> to put them on a deck (see <strong>Decks</strong>). Click a word to
 change its meanings, level and both SRS levels (LingoLLM stores only the words you changed;
@@ -558,9 +563,11 @@ Every character is a card with its readings (for a kanji also its first meanings
 in its own colour); hover a card to see all of it. The cards fill the width of the window. The kanji come 120 at a time,
 <strong>Show more</strong> at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning. The <strong>SRS level</strong> box shows one stage (<em>Not learned</em>, <em>Apprentice</em>, <em>Guru</em>, <em>Master</em>, <em>Enlightened</em>, <em>Burned</em>), and <strong>Right answers</strong> how often your reviews of it were right (<em>No reviews yet</em>, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). With these the whole list of the script is searched, not only the cards shown.
 <strong>Sort by</strong> (kanji only) orders the kanji by the <em>Jōyō list</em> (the default), <em>Frequency</em> (most frequent in newspapers
-first), <em>School grade</em> (grade 1 first, secondary school last), <em>JLPT level</em> (N5 first) or <em>Stroke count</em>. Kanji
-with the same value come in order of frequency, and kanji without the value (no grade, no JLPT level, no frequency
-rank) come last.
+first), <em>School grade</em> (grade 1 first, secondary school last), <em>JLPT level</em> (N5 first), <em>Stroke count</em> or
+<em>WaniKani</em> (WaniKani&#x27;s levels and lessons, after a synchronization with WaniKani). The arrow button next to it
+reverses the order (N1 first, most strokes first...); the profile remembers both. Kanji with the same value come in
+order of frequency, and kanji without the value (no grade, no JLPT level, no frequency rank, not in WaniKani) come
+last either way.
 To give many characters the same level at once, click <strong>Mass change</strong>: every card gets a check box (a click on a card
 ticks it), <strong>Select all</strong> / <strong>Select none</strong> select the cards shown so far, and <strong>Set SRS level</strong> gives the selected
 ones the level you chose, and <strong>Add to deck</strong> puts them on a deck (see <strong>Decks</strong>). Click <strong>Mass change</strong> again to leave

@@ -446,7 +446,8 @@ lists them for the Notes tab; `findForLessonPlanner` the marked ones, oldest fir
 
 ### `Deck` and `DeckCard`
 
-A `Deck` (`name` column, `description` and `repeatFailed` extended attributes) is a set of cards the learner puts
+A `Deck` (`name` column, `description`, `repeatFailed`, `studyOrder` and `studyTieOrder` extended attributes; the
+order of a session, `StudyCardOrder`, `null` is most needed / random, the profile has the same two for *All due cards*) is a set of cards the learner puts
 together in a profile and studies in the Study tab (`repeatFailed`: whether a failed card comes again in a session;
 `null` takes the profile's `Language.studyRepeatFailed`, then `UserSetting.studyRepeatFailed`; the profile also has the
 extended attributes `studyNewCards`, how many new cards a session takes, and `kanaInput`, whether Japanese answers have

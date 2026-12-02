@@ -1,5 +1,10 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.select.Select;
+import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
+import com.github.enerccio.lingollm.domain.collections.StudyTieOrder;
+import com.github.enerccio.lingollm.domain.collections.StudyOrder;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -39,7 +44,8 @@ import java.util.Random;
  * the decks, with the new cards of all decks, {@link StudyService#allCards}), then every deck as a batch to study, with
  * its cards, how many are due and new in a session ({@link StudyService#sessionCards}: at most
  * {@link StudyService#newCardLimit} new ones, set above the list for the profile), whether failed cards come again in
- * a session (the deck's own choice or the default of the profile / the user) and **Study**, which opens a
+ * a session (the deck's own choice or the default of the profile / the user), the order of a session
+ * ({@link StudyCardOrder}: the deck's, the profile's for <i>All due cards</i>) and **Study**, which opens a
  * {@link StudyDialog} over the cards of a session.
  */
 @Configurable
@@ -135,6 +141,8 @@ public class StudyComponent implements LanguageUIComponent {
         grid.addColumn(new ComponentRenderer<>(batch -> batch.isAll() ? new Span(repeatDefaultText())
                         : repeatCombo(batch))).setHeader(loc.getValue(LL_L.LABEL_REPEAT_FAILED))
                 .setAutoWidth(true).setFlexGrow(0);
+        grid.addColumn(new ComponentRenderer<>(this::orderChoice)).setHeader(loc.getValue(LL_L.LABEL_STUDY_ORDER))
+                .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(new ComponentRenderer<>(batch -> {
             Button study = new Button(loc.getValue(LL_L.LABEL_STUDY), Solid.GRADUATION_CAP.create(),
                     event -> study(batch));
@@ -186,6 +194,75 @@ public class StudyComponent implements LanguageUIComponent {
         return combo;
     }
 
+    /**
+     * The order of a deck's sessions (for <i>All due cards</i> the profile's): the order, and for most needed the order
+     * of the cards of the same level.
+     */
+    private Component orderChoice(Batch batch) {
+        StudyCardOrder current = batch.isAll() ? profileOrder() : StudyCardOrder.of(batch.deck());
+        Select<StudyOrder> orderSelect = new Select<>();
+        orderSelect.setItems(StudyOrder.values());
+        orderSelect.setItemLabelGenerator(order -> loc.getValue(order.getLabel()));
+        orderSelect.setValue(current.order());
+        orderSelect.setAriaLabel(loc.getValue(LL_L.LABEL_STUDY_ORDER));
+        Select<StudyTieOrder> tieSelect = new Select<>();
+        tieSelect.setItems(StudyTieOrder.values());
+        tieSelect.setItemLabelGenerator(tie -> loc.getValue(tie.getLabel()));
+        tieSelect.setValue(current.tie());
+        tieSelect.setAriaLabel(loc.getValue(LL_L.LABEL_STUDY_TIE_ORDER));
+        tieSelect.setTooltipText(loc.getValue(LL_L.LABEL_STUDY_TIE_ORDER));
+        tieSelect.setVisible(current.order() == StudyOrder.MOST_NEEDED);
+        orderSelect.addValueChangeListener(event -> {
+            if (event.isFromClient() && event.getValue() != null) {
+                tieSelect.setVisible(event.getValue() == StudyOrder.MOST_NEEDED);
+                setOrder(batch, new StudyCardOrder(event.getValue(), tieSelect.getValue()));
+            }
+        });
+        tieSelect.addValueChangeListener(event -> {
+            if (event.isFromClient() && event.getValue() != null) {
+                setOrder(batch, new StudyCardOrder(orderSelect.getValue(), event.getValue()));
+            }
+        });
+        HorizontalLayout layout = new HorizontalLayout(orderSelect, tieSelect);
+        layout.setSpacing(true);
+        layout.setPadding(false);
+        return layout;
+    }
+
+    private StudyCardOrder profileOrder() {
+        try {
+            return StudyCardOrder.of(languageService.find(owner.getLanguage()));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return StudyCardOrder.DEFAULT;
+        }
+    }
+
+    /** Keeps the order of the deck's sessions, of the profile's for <i>All due cards</i>. */
+    void setOrder(Batch batch, StudyCardOrder order) {
+        try {
+            if (batch.isAll()) {
+                Language loaded = languageService.find(owner.getLanguage());
+                if (loaded != null) {
+                    loaded.setStudyOrder(order.order());
+                    loaded.setStudyTieOrder(order.tie());
+                    languageService.save(loaded);
+                }
+                return;
+            }
+            Deck loaded = deckService.find(batch.deck().getId());
+            if (loaded != null) {
+                loaded.setStudyOrder(order.order());
+                loaded.setStudyTieOrder(order.tie());
+                deckService.save(loaded);
+                batch.deck().setStudyOrder(order.order());
+                batch.deck().setStudyTieOrder(order.tie());
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     /** Keeps the deck's choice of repeating failed cards. */
     void setRepeat(Deck deck, RepeatChoice choice) {
         try {
@@ -231,10 +308,12 @@ public class StudyComponent implements LanguageUIComponent {
             String name;
             boolean repeat;
             List<SrsReview> all;
+            StudyCardOrder order;
             if (batch.isAll()) {
                 name = loc.getValue(LL_L.LABEL_ALL_DUE_CARDS);
                 repeat = studyService.isRepeatFailedByDefault(language);
                 all = studyService.allCards(language, allDeckCards(), now);
+                order = StudyCardOrder.of(languageService.find(language));
             } else {
                 Deck deck = deckService.find(batch.deck().getId());
                 if (deck == null || deck.isDeleted()) {
@@ -243,8 +322,10 @@ public class StudyComponent implements LanguageUIComponent {
                 name = deck.getName();
                 repeat = studyService.isRepeatFailed(deck);
                 all = cards(deck);
+                order = StudyCardOrder.of(deck);
             }
-            List<SrsReview> cards = studyService.sessionCards(all, now, studyService.newCardLimit(language));
+            List<SrsReview> cards = studyService.sessionCards(language, all, now, studyService.newCardLimit(language),
+                    order);
             if (cards.isEmpty()) {
                 return null;
             }

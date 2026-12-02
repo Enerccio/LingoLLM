@@ -16,6 +16,7 @@ import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.lingollm.ui.lang.languages.Japanese;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseWord;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,6 +96,19 @@ class WordsComponentTest extends LingoLLMTestBase {
         assertThat(tab.shown()).extracting(Word::getName).containsExactly("ニャンコ");
         tab.filter("ねこ", CEFR.A1, false);
         assertThat(tab.shown()).extracting(Word::getName).contains("猫").allMatch(name -> !name.equals("ニャンコ"));
+    }
+
+    @Test
+    void japaneseWordsHaveASortableWaniKaniColumn() throws Exception {
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WordsComponent tab = new WordsComponent(japanese);
+        tab.create();
+        tab.sortBy("wanikani", SortDirection.DESCENDING);
+        assertThat(tab.sortOrder()).isEqualTo("wanikani DESCENDING");
+
+        assertThat(JapaneseWord.wanikaniOrder(3, 42)).isGreaterThan(JapaneseWord.wanikaniOrder(2, 9_999));
+        assertThat(JapaneseWord.wanikaniLevel(JapaneseWord.wanikaniOrder(12, 7))).isEqualTo(12);
     }
 
     @Test

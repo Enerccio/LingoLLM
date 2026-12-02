@@ -5,18 +5,25 @@ import com.github.enerccio.llm.commons.Configuration;
 import com.google.gson.JsonElement;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * The settings of a Japanese language profile, kept in its {@link Language#getLanguageSpecificData()}: whether what
  * the learner burned is hidden ({@value #HIDE_BURNED}: the meanings of burned kanji in the Writing tab and the
  * furigana over them, revealed by a click) and the WaniKani API key ({@value #WANIKANI_API_KEY}, encrypted with the
  * installation key) the SRS levels are synchronized with, and the Bunpro API key ({@value #BUNPRO_API_KEY}, encrypted
- * the same way) grammar and vocabulary come over with.
+ * the same way) grammar and vocabulary come over with, and WaniKani's order of the kanji
+ * ({@value #WANIKANI_KANJI_ORDER}) the Writing tab can sort by.
  */
 public final class JapaneseSettings {
 
     public static final String HIDE_BURNED = "hideBurned";
     public static final String WANIKANI_API_KEY = "wanikaniApiKey";
     public static final String BUNPRO_API_KEY = "bunproApiKey";
+    /** The kanji of WaniKani in its order (level, then lesson position), one string, from the last synchronization. */
+    public static final String WANIKANI_KANJI_ORDER = "wanikaniKanjiOrder";
 
     private JapaneseSettings() {
     }
@@ -49,6 +56,22 @@ public final class JapaneseSettings {
     /** Stores the Bunpro API key encrypted, a blank one removes it; the profile has to be saved. */
     public static void setBunproApiKey(Language language, String apiKey, Configuration configuration) {
         setKey(language, BUNPRO_API_KEY, apiKey, configuration);
+    }
+
+    /** The position of every kanji in WaniKani's order (from 0), empty before the first synchronization. */
+    public static Map<String, Integer> getWaniKaniKanjiOrder(Language language) {
+        JsonElement value = language == null ? null : language.getLanguageSpecificData().get(WANIKANI_KANJI_ORDER);
+        if (value == null || !value.isJsonPrimitive()) {
+            return Map.of();
+        }
+        Map<String, Integer> order = new HashMap<>();
+        value.getAsString().codePoints().forEach(c -> order.putIfAbsent(Character.toString(c), order.size()));
+        return order;
+    }
+
+    /** Keeps WaniKani's order of the kanji; the profile has to be saved. */
+    public static void setWaniKaniKanjiOrder(Language language, List<String> kanji) {
+        language.getLanguageSpecificData().addProperty(WANIKANI_KANJI_ORDER, String.join("", kanji));
     }
 
     private static String getKey(Language language, String name, Configuration configuration) {

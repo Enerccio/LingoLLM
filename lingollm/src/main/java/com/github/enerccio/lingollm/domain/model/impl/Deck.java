@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
+import com.github.enerccio.lingollm.domain.collections.StudyOrder;
+import com.github.enerccio.lingollm.domain.collections.StudyTieOrder;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.Column;
@@ -30,6 +32,34 @@ public class Deck extends LanguageBoundEntity {
     @ExtendedAttribute
     @Transient
     private Boolean repeatFailed;
+
+    /**
+     * The order of the cards of a study session ({@code StudyCardOrder}); {@code null} is the default, most needed.
+     */
+    @ExtendedAttribute
+    @Transient
+    private StudyOrder studyOrder;
+
+    /** The order of the cards of the same level when the order is most needed; {@code null} is random. */
+    @ExtendedAttribute
+    @Transient
+    private StudyTieOrder studyTieOrder;
+
+    public StudyOrder getStudyOrder() {
+        return studyOrder;
+    }
+
+    public void setStudyOrder(StudyOrder studyOrder) {
+        this.studyOrder = studyOrder;
+    }
+
+    public StudyTieOrder getStudyTieOrder() {
+        return studyTieOrder;
+    }
+
+    public void setStudyTieOrder(StudyTieOrder studyTieOrder) {
+        this.studyTieOrder = studyTieOrder;
+    }
 
     public Boolean getRepeatFailed() {
         return repeatFailed;

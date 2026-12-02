@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.vaadin.flow.component.grid.Grid;
 import com.github.enerccio.lingollm.loc.LL_L;
 
 import com.github.enerccio.llm.commons.CssStyles;
@@ -135,6 +136,13 @@ public abstract class LanguageUIBase implements LanguageUI {
      */
     public List<Word> getDefaultWords() {
         return List.of();
+    }
+
+    /**
+     * Adds the columns the language has for its words to the grid of the Words tab (after the CEFR level), sortable with
+     * a key (it is kept in the view settings), none by default. Japanese: the WaniKani level.
+     */
+    public void addWordColumns(Grid<Word> grid) {
     }
 
     /**

@@ -143,6 +143,7 @@ public class WordsComponent implements LanguageUIComponent {
         grid.addColumn(word -> word.getLevel() == null ? "" : loc.getValue(word.getLevel().getLabel()))
                 .setHeader(loc.getValue(LL_L.LABEL_LEVEL)).setKey("level").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(Word::getLevel, Comparator.nullsLast(Comparator.naturalOrder())));
+        owner.addWordColumns(grid);
         grid.addColumn(new ComponentRenderer<>(word -> new SrsBadge(loc, word.getSrsLevel())))
                 .setHeader(loc.getValue(LL_L.LABEL_SRS_LEVEL)).setKey("srs").setAutoWidth(true).setFlexGrow(0)
                 .setComparator(Comparator.comparing(word -> word.getSrsLevel().getStage()));

@@ -18,6 +18,8 @@ public final class JapaneseWord {
     public static final String FORMS = "forms";
     public static final String READINGS = "readings";
     public static final String JLPT = "jlpt";
+    /** The place of the word in WaniKani's order, {@link #wanikaniOrder}, set by the synchronization. */
+    public static final String WANIKANI = "wanikani";
 
     private JapaneseWord() {
     }
@@ -72,6 +74,30 @@ public final class JapaneseWord {
             word.getDetails().remove(JLPT);
         } else {
             word.getDetails().addProperty(JLPT, level.number());
+        }
+    }
+
+    /** The place of a subject in WaniKani's order: its level, then its lesson position within the level. */
+    public static int wanikaniOrder(int level, int lessonPosition) {
+        return level * 10_000 + Math.max(0, Math.min(9_999, lessonPosition));
+    }
+
+    /** The WaniKani level of a place in its order. */
+    public static int wanikaniLevel(int order) {
+        return order / 10_000;
+    }
+
+    /** The place of the word in WaniKani's order ({@link #wanikaniOrder}), empty when WaniKani has not given it. */
+    public static Optional<Integer> getWaniKani(Word word) {
+        JsonElement element = word.getDetails().get(WANIKANI);
+        return element == null || !element.isJsonPrimitive() ? Optional.empty() : Optional.of(element.getAsInt());
+    }
+
+    public static void setWaniKani(Word word, Integer order) {
+        if (order == null) {
+            word.getDetails().remove(WANIKANI);
+        } else {
+            word.getDetails().addProperty(WANIKANI, order);
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
+import java.util.function.ToLongFunction;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
@@ -40,10 +42,27 @@ public interface StudyService {
     List<SrsReview> studyCards(List<SrsReview> cards, Date now);
 
     /**
+     * As {@link #studyCards(List, Date)}, the due cards and those with a level but no schedule each in the given order
+     * ({@code failures}: the wrong answers of the card's item, for {@code StudyTieOrder.MOST_FAILED}); the new ones as
+     * given.
+     */
+    List<SrsReview> studyCards(List<SrsReview> cards, Date now, StudyCardOrder order,
+                               ToLongFunction<SrsReview> failures);
+
+    /**
      * The cards of a session: {@code cards} as {@link #studyCards} orders them with at most {@code newCards} new ones
      * (the first ones, shuffled).
      */
     List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards);
+
+    /**
+     * The cards of a session in the order of the deck or profile: the due ones as {@link #studyCards(List, Date,
+     * StudyCardOrder, ToLongFunction)} orders them, then at most {@code newCards} new ones (the first ones) in that order
+     * too (for most needed by its rule for the same level). For most failed the wrong answers come from the review
+     * history of the profile.
+     */
+    List<SrsReview> sessionCards(Language language, List<SrsReview> cards, Date now, int newCards,
+                                 StudyCardOrder order) throws Exception;
 
     /**
      * Every stored item of the profile whose review is due at {@code now}, each way (words and glyphs both, grammar

@@ -13,6 +13,15 @@ database starts at `V1`.
 
 ### Added
 
+- **Order of study sessions per deck** (Study tab, **Order**): *Most needed* (lowest SRS level first, the default),
+  *Order added* or *Random*; for *Most needed* the order within a level (**Same level**): *Random* (the default),
+  *Order added* or *Most failed* (most wrong answers in the review history first). *All due cards* keeps its order in
+  the profile. `Deck` / `Language` `studyOrder` and `studyTieOrder`; `StudyService.sessionCards(language, cards, now,
+  newCards, StudyCardOrder)`.
+- **Kanji sort direction and WaniKani order** (Writing tab): a button reverses **Sort by** (kanji without the value stay
+  last); *WaniKani* sorts by WaniKani's levels and lessons, which a WaniKani synchronization now keeps in the profile.
+  The Words tab of Japanese has a sortable **WaniKani** column (the level of the words a synchronization brought or
+  updated). `KanjiOrder.comparator(descending, wanikani)`; `LanguageUIBase.addWordColumns(grid)`.
 - **On'yomi in hiragana** (Japanese profiles, Profile settings, off by default): the on readings of kanji are shown in
   hiragana on the kanji cards, in the kanji editor (typed in hiragana, kept in katakana) and in study sessions; the
   Writing filter finds an on reading typed in hiragana either way. HTTP API: `onyomiHiragana` of a profile.
@@ -406,9 +415,9 @@ database starts at `V1`.
 
 ### Changed
 
-- **Study order:** the due cards of a session go from the lowest SRS level up, shuffled within a level, instead of by
-  due time (cards learned together came in the order they were added); the new cards are the first ones of the deck,
-  shuffled.
+- **Study order:** by default the due cards of a session go from the lowest SRS level up, shuffled within a level,
+  instead of by due time (cards learned together came in the order they were added); the new cards are the first ones
+  of the deck, shuffled.
 - **The tabs of a language profile are a dock** (the platform's `TabDock`): on a computer a tab can be dragged into a
   sheet of its own beside or under the others; no tab can be closed or minimized. The profile keeps the arrangement and
   the tab each sheet shows (view settings `workspace.dock` and `workspace.tabs`; `workspace.tab` of older profiles is

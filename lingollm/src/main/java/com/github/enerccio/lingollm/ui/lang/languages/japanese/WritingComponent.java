@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
+import java.util.Map;
 import java.util.function.Predicate;
 import com.github.enerccio.lingollm.ui.components.SrsFilters;
 import com.github.enerccio.lingollm.ui.components.ViewSettings;
@@ -103,7 +104,9 @@ public class WritingComponent implements LanguageUIComponent {
     private Button syncButton;
     private boolean internalEvent;
     private KanjiOrder kanjiOrder = KanjiOrder.JOYO;
+    private boolean descending;
     private Select<KanjiOrder> orderSelect;
+    private Button directionButton;
 
     public WritingComponent(LanguageUIBase owner) {
         this.owner = owner;
@@ -160,7 +163,8 @@ public class WritingComponent implements LanguageUIComponent {
                         || matches(Kana.toHiragana(reading), filter))
                         || def.kunReadings().stream().anyMatch(reading -> matches(reading, filter))
                         || def.meanings().stream().anyMatch(meaning -> matches(meaning, filter)))
-                .sorted(kanjiOrder.comparator())
+                .sorted(kanjiOrder.comparator(descending, kanjiOrder == KanjiOrder.WANIKANI
+                        ? JapaneseSettings.getWaniKaniKanjiOrder(owner.getLanguage()) : Map.of()))
                 .map(KanjiGlyph::of)
                 .toList();
     }
@@ -408,7 +412,11 @@ public class WritingComponent implements LanguageUIComponent {
                     kanjiOrder = event.getValue() == null ? KanjiOrder.JOYO : event.getValue();
                     refreshUnlessRestoring();
                 });
-                toolbar.add(orderSelect);
+                directionButton = new Button();
+                directionButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+                directionButton.addClickListener(event -> reverse());
+                setDescending(descending);
+                toolbar.add(orderSelect, directionButton);
             }
             toolbar.add(massChangeButton, randomTestButton);
             toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
@@ -427,10 +435,18 @@ public class WritingComponent implements LanguageUIComponent {
             srsFilters.bind(view);
             if (orderSelect != null) {
                 view.choice("order", orderSelect, KanjiOrder.class);
+                view.custom("descending", stored -> setDescending(stored.isJsonPrimitive() && stored.getAsBoolean()));
             }
             view.restore();
             refresh();
             return layout;
+        }
+
+        /** Reverses the order of the kanji and keeps the direction in the view settings. */
+        private void reverse() {
+            setDescending(!descending);
+            view.changed("descending", new JsonPrimitive(descending));
+            refreshUnlessRestoring();
         }
 
         /** The bar of the selection mode: select all or none of the shown cards, and give the selected a level. */
@@ -584,6 +600,20 @@ public class WritingComponent implements LanguageUIComponent {
         AddToDeckDialog dialog = glyphs.deckDialog();
         dialog.create();
         dialog.addTo(deck, null, directions);
+    }
+
+    /** The direction of the kanji order, shown on its button (an arrow and the tooltip). */
+    private void setDescending(boolean descending) {
+        this.descending = descending;
+        directionButton.setIcon(descending ? Solid.ARROW_UP_WIDE_SHORT.create() : Solid.ARROW_DOWN_SHORT_WIDE.create());
+        String text = loc.getValue(descending ? LL_L.LABEL_SORT_DESCENDING : LL_L.LABEL_SORT_ASCENDING);
+        directionButton.setAriaLabel(text);
+        directionButton.setTooltipText(text);
+    }
+
+    /** Only for the tests: reverses the order of the kanji as the button does. */
+    void toggleDirection() {
+        lists.get(2).reverse();
     }
 
     /** Only for the tests: chooses the order of the kanji as the learner does. */

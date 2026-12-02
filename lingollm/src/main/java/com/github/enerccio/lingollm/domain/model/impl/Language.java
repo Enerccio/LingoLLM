@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.model.impl;
 
+import com.github.enerccio.lingollm.domain.collections.StudyOrder;
+import com.github.enerccio.lingollm.domain.collections.StudyTieOrder;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.ModelTask;
@@ -72,6 +74,18 @@ public class Language extends ExtendableEntity {
     private Boolean onyomiHiragana;
 
     /**
+     * The order of the cards of a session of <i>All due cards</i> ({@code StudyCardOrder}); {@code null} is the default, most needed.
+     */
+    @ExtendedAttribute
+    @Transient
+    private StudyOrder studyOrder;
+
+    /** The order of the cards of the same level when the order is most needed; {@code null} is random. */
+    @ExtendedAttribute
+    @Transient
+    private StudyTieOrder studyTieOrder;
+
+    /**
      * Data only the {@link Languages language} knows (its own exercises, progress...). Injected, so its keys are
      * stored as {@code languageSpecificData_*} attributes of the extended content.
      */
@@ -123,6 +137,22 @@ public class Language extends ExtendableEntity {
 
     public void setKanaInput(Boolean kanaInput) {
         this.kanaInput = kanaInput;
+    }
+
+    public StudyOrder getStudyOrder() {
+        return studyOrder;
+    }
+
+    public void setStudyOrder(StudyOrder studyOrder) {
+        this.studyOrder = studyOrder;
+    }
+
+    public StudyTieOrder getStudyTieOrder() {
+        return studyTieOrder;
+    }
+
+    public void setStudyTieOrder(StudyTieOrder studyTieOrder) {
+        this.studyTieOrder = studyTieOrder;
     }
 
     public Boolean getOnyomiHiragana() {

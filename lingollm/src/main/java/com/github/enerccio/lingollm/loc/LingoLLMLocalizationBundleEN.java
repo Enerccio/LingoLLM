@@ -237,6 +237,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_ADD_SENTENCE, "Add sentence");
         setValue(LL_L.LABEL_WRITE_MISSING_SENTENCES, "Write missing sentences");
         setValue(LL_L.LABEL_ONYOMI_HIRAGANA, "On'yomi in hiragana");
+        setValue(LL_L.LABEL_STUDY_ORDER, "Order");
+        setValue(LL_L.LABEL_STUDY_TIE_ORDER, "Same level");
+        setValue(LL_L.LABEL_SORT_ASCENDING, "Ascending");
+        setValue(LL_L.LABEL_SORT_DESCENDING, "Descending");
+        setValue(LL_L.LABEL_WANIKANI, "WaniKani");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -326,6 +331,13 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_ACCURACY_BELOW_75, "Under 75 % right");
         setValue(LL_L.ENUM_ACCURACY_BELOW_90, "Under 90 % right");
         setValue(LL_L.ENUM_ACCURACY_AT_LEAST_90, "90 % right or more");
+        setValue(LL_L.ENUM_STUDY_ORDER_INSERTION, "Order added");
+        setValue(LL_L.ENUM_STUDY_ORDER_MOST_NEEDED, "Most needed");
+        setValue(LL_L.ENUM_STUDY_ORDER_RANDOM, "Random");
+        setValue(LL_L.ENUM_STUDY_TIE_ORDER_INSERTION, "Order added");
+        setValue(LL_L.ENUM_STUDY_TIE_ORDER_RANDOM, "Random");
+        setValue(LL_L.ENUM_STUDY_TIE_ORDER_MOST_FAILED, "Most failed");
+        setValue(LL_L.ENUM_KANJI_ORDER_WANIKANI, "WaniKani");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849560272078">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849560272078" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849560272078" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849561157041" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -501,9 +501,11 @@ first meanings, and the SRS level as a badge coloured by its group of stages (<c
 tooltip has all of it. A click or Enter opens <code translate="no" v-pre>GlyphDialog</code> (reading, SRS level, for a kanji also on, kun, meanings and
 words; <strong>Reset to default</strong> for a stored glyph). An unstored glyph has no id, so <code translate="no" v-pre>Glyph.equals</code> compares the script and
 the character instead (<code translate="no" v-pre>BaseEntity</code> compares ids, which would make all the defaults equal). The kanji toolbar has a
-<code translate="no" v-pre>Select&lt;KanjiOrder&gt;</code> (<strong>Sort by</strong>): <code translate="no" v-pre>KanjiOrder</code> (<code translate="no" v-pre>JOYO</code>, <code translate="no" v-pre>FREQUENCY</code>, <code translate="no" v-pre>GRADE</code>, <code translate="no" v-pre>JLPT</code>, <code translate="no" v-pre>STROKES</code>) gives the comparator
-of the <code translate="no" v-pre>KanjiDef</code>s (ties by frequency, then the Jōyō index; built on <code translate="no" v-pre>Joyo.BY_*</code>), and the list is sorted before it is
-paged. The order lives in the component, not in the profile.</p>
+<code translate="no" v-pre>Select&lt;KanjiOrder&gt;</code> (<strong>Sort by</strong>) and a direction button: <code translate="no" v-pre>KanjiOrder</code> (<code translate="no" v-pre>JOYO</code>, <code translate="no" v-pre>FREQUENCY</code>, <code translate="no" v-pre>GRADE</code>, <code translate="no" v-pre>JLPT</code>, <code translate="no" v-pre>STROKES</code>,
+<code translate="no" v-pre>WANIKANI</code>) gives <code translate="no" v-pre>comparator(descending, wanikani)</code> of the <code translate="no" v-pre>KanjiDef</code>s (a key per order, missing values last in both
+directions, ties by <code translate="no" v-pre>Joyo.BY_FREQUENCY</code>; <code translate="no" v-pre>WANIKANI</code> takes the positions of <code translate="no" v-pre>JapaneseSettings.getWaniKaniKanjiOrder</code>,
+which the WaniKani synchronization fills), and the list is sorted before it is paged. Both are view settings of the
+kanji list (<code translate="no" v-pre>order</code>, <code translate="no" v-pre>descending</code>).</p>
 <p><strong>Mass change</strong> (next to the filter) turns on the selection mode of the list: every card shows a check box in its corner
 (<code translate="no" v-pre>GlyphCard.setSelectionMode</code>; a click on the card ticks it instead of opening the editor, the selected cards are
 framed) and a bar shows how many are selected, <strong>Select all</strong> / <strong>Select none</strong> (the cards shown so far) and an SRS level
@@ -581,7 +583,9 @@ profile through <code translate="no" v-pre>GrammarService.isDuplicate</code>; th
 explanation and examples (a <code translate="no" v-pre>TextArea</code>, one per line). Saving loads an existing grammar point again first; <strong>Delete</strong>
 asks and deletes softly. <code translate="no" v-pre>refresh()</code> loads the list again (profile changed, tab entered, dialog saved). The grid is
 multi-select: <strong>Add to deck</strong> (enabled while rows are checked) opens the <code translate="no" v-pre>AddToDeckDialog</code> with them.
-A language adds controls to the toolbar through <code translate="no" v-pre>LanguageUIBase.createGrammarTools(onChanged)</code> (a <code translate="no" v-pre>ToolbarPart</code>:
+The Words grid gets the columns of the language from <code translate="no" v-pre>LanguageUIBase.addWordColumns(grid)</code> (none by default;
+<code translate="no" v-pre>Japanese</code>: <strong>WaniKani</strong>, key <code translate="no" v-pre>wanikani</code>, the level from <code translate="no" v-pre>JapaneseWord.getWaniKani</code>, sorted by WaniKani&#x27;s order).</p>
+<p>A language adds controls to the toolbar through <code translate="no" v-pre>LanguageUIBase.createGrammarTools(onChanged)</code> (a <code translate="no" v-pre>ToolbarPart</code>:
 <code translate="no" v-pre>create()</code> once, <code translate="no" v-pre>refresh()</code> on every <code translate="no" v-pre>refresh()</code> of the tab; <code translate="no" v-pre>null</code> by default). <code translate="no" v-pre>Japanese</code> returns <code translate="no" v-pre>BunproSyncPart</code>:
 the Bunpro API key (<code translate="no" v-pre>JapaneseSettings.bunproApiKey</code>, encrypted like the WaniKani key, never sent back) and <strong>Synchronize
 with Bunpro</strong>, which runs <code translate="no" v-pre>BunproService.synchronize</code> on a virtual thread with the <code translate="no" v-pre>StepProgressDialog</code>, as the WaniKani
@@ -707,8 +711,11 @@ the profile as a <code translate="no" v-pre>Batch</code>: its cards as <code tra
 <code translate="no" v-pre>DeckItems.resolve</code>, in the card&#x27;s direction; a card whose item the language no longer knows is left out) and
 <code translate="no" v-pre>StudyService.count</code> (due and new now, by the clock of the statistics). A row has a <code translate="no" v-pre>ComboBox&lt;RepeatChoice&gt;</code>
 (<em>Default (yes/no)</em>, <em>Yes</em>, <em>No</em> → <code translate="no" v-pre>Deck.repeatFailed</code> <code translate="no" v-pre>null</code> / <code translate="no" v-pre>true</code> / <code translate="no" v-pre>false</code>, saved at once; the default shown is
-<code translate="no" v-pre>StudyService.isRepeatFailedByDefault(language)</code>) and <strong>Study</strong>, enabled while something can be studied, which opens a
-<code translate="no" v-pre>StudyDialog</code> over <code translate="no" v-pre>StudyService.sessionCards(cards, now, newCardLimit(language))</code> (<code translate="no" v-pre>studyCards</code> with at most that many
+<code translate="no" v-pre>StudyService.isRepeatFailedByDefault(language)</code>), the order (<code translate="no" v-pre>orderChoice</code>: a <code translate="no" v-pre>Select&lt;StudyOrder&gt;</code> and, for
+<code translate="no" v-pre>MOST_NEEDED</code>, a <code translate="no" v-pre>Select&lt;StudyTieOrder&gt;</code>, saved at once by <code translate="no" v-pre>setOrder</code> into <code translate="no" v-pre>Deck.studyOrder</code> / <code translate="no" v-pre>studyTieOrder</code>, for
+<em>All due cards</em> into the same attributes of the <code translate="no" v-pre>Language</code>; <code translate="no" v-pre>StudyCardOrder.of(deck|language)</code> reads them, <code translate="no" v-pre>null</code> is
+most needed / random) and <strong>Study</strong>, enabled while something can be studied, which opens a
+<code translate="no" v-pre>StudyDialog</code> over <code translate="no" v-pre>StudyService.sessionCards(language, cards, now, newCardLimit(language), order)</code> (<code translate="no" v-pre>studyCards</code> with at most that many
 new ones; the counts of the rows are of those too) with a <code translate="no" v-pre>StudySession</code> (<code translate="no" v-pre>isRepeatFailed(deck)</code>; the <code translate="no" v-pre>Random</code> of the gaps is
 settable for the tests). <code translate="no" v-pre>refresh()</code> runs again when the dialog closes.</p>
 <p><code translate="no" v-pre>StudyDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) shows the current card in a <code translate="no" v-pre>study-card</code>: its kind and direction, the question

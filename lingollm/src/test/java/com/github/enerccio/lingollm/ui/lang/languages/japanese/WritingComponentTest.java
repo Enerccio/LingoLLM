@@ -118,6 +118,39 @@ class WritingComponentTest extends LingoLLMTestBase {
         writing.setKanjiOrder(KanjiOrder.GRADE);
         assertThat(Joyo.getInstance().find(cards(grid).getFirst().getGlyph().getName()).orElseThrow().grade())
                 .isEqualTo(SchoolGrade.GRADE_1);
+
+        // descending: the other end first, the kanji without a value still last
+        writing.setKanjiOrder(KanjiOrder.JLPT);
+        writing.toggleDirection();
+        assertThat(Joyo.getInstance().find(cards(grid).getFirst().getGlyph().getName()).orElseThrow().jlpt())
+                .isEqualTo(JlptLevel.N1);
+        assertThat(languageService.find(language.getId()).getViewSettings().toString()).contains("descending");
+        writing.setKanjiOrder(KanjiOrder.STROKES);
+        List<Integer> descending = cards(grid).stream()
+                .map(card -> Joyo.getInstance().find(card.getGlyph().getName()).orElseThrow().strokes()).toList();
+        assertThat(descending).isSortedAccordingTo(java.util.Comparator.reverseOrder());
+        writing.toggleDirection();
+    }
+
+    @Test
+    void kanjiSortInWaniKanisOrderAfterASynchronization() throws Exception {
+        JapaneseSettings.setWaniKaniKanjiOrder(language, List.of("人", "大", "一"));
+        language = languageService.save(language);
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WritingComponent writing = new WritingComponent(japanese);
+        writing.create();
+        Div grid = writing.cardGrids().get(2);
+        writing.setKanjiOrder(KanjiOrder.WANIKANI);
+        assertThat(cards(grid).subList(0, 3)).extracting(card -> card.getGlyph().getName())
+                .containsExactly("人", "大", "一");
+        // the kanji WaniKani does not have follow, the more common first
+        assertThat(cards(grid).get(3).getGlyph().getName()).isEqualTo(Joyo.getInstance().all().stream()
+                .filter(def -> !Set.of("人", "大", "一").contains(def.kanji())).sorted(Joyo.BY_FREQUENCY)
+                .findFirst().orElseThrow().kanji());
+        writing.toggleDirection();
+        assertThat(cards(grid).subList(0, 3)).extracting(card -> card.getGlyph().getName())
+                .containsExactly("一", "大", "人");
     }
 
     @Test

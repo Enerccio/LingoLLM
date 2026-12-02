@@ -1,5 +1,8 @@
 package com.github.enerccio.lingollm.ui.lang.languages;
 
+import com.github.enerccio.lingollm.loc.LL_L;
+import java.util.Comparator;
+import com.vaadin.flow.component.grid.Grid;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
@@ -77,6 +80,16 @@ public class Japanese extends LanguageUIBase {
     }
 
     /** The import from Bunpro (grammar and vocabulary). */
+    /** The WaniKani level of the words the synchronization gave one, sorted by WaniKani's order (level, lesson). */
+    @Override
+    public void addWordColumns(Grid<Word> grid) {
+        grid.addColumn(word -> JapaneseWord.getWaniKani(word).map(order -> String.valueOf(JapaneseWord.wanikaniLevel(order)))
+                        .orElse(""))
+                .setHeader(loc.getValue(LL_L.LABEL_WANIKANI)).setKey("wanikani").setAutoWidth(true).setFlexGrow(0)
+                .setComparator(Comparator.comparing(word -> JapaneseWord.getWaniKani(word).orElse(null),
+                        Comparator.nullsLast(Comparator.<Integer>naturalOrder())));
+    }
+
     @Override
     public ToolbarPart createGrammarTools(Runnable onChanged) {
         return new BunproSyncPart(this, onChanged);

@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.service.impl.languages;
 
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
@@ -58,6 +60,9 @@ public class WaniKaniServiceImpl implements WaniKaniService {
     @Autowired
     private WordService wordService;
 
+    @Autowired
+    private LanguageService languageService;
+
     private String apiUrl = "https://api.wanikani.com/v2";
 
     private final HttpClient client = HttpClient.newBuilder()
@@ -83,14 +88,18 @@ public class WaniKaniServiceImpl implements WaniKaniService {
     private int[] synchronizeKanji(Language language, String key, SyncProgress progress) throws Exception {
         // the characters of the kanji subjects by their id (radicals and vocabulary are not asked for)
         Map<Long, String> characters = new HashMap<>();
+        // WaniKani's order of the kanji, for sorting the Writing tab
+        Map<String, Integer> order = new HashMap<>();
         for (JsonObject subject : readAll(apiUrl + "/subjects?types=kanji", key, SyncStep.KANJI_SUBJECTS, 0,
                 progress)) {
             JsonObject data = subject.getAsJsonObject("data");
             String kanji = data == null ? null : string(data.get("characters"));
             if (kanji != null) {
                 characters.put(subject.get("id").getAsLong(), kanji);
+                order.putIfAbsent(kanji, orderOf(data));
             }
         }
+        saveKanjiOrder(language, order);
 
         Joyo joyo = Joyo.getInstance();
         Map<String, SrsLevel> levels = new LinkedHashMap<>();
@@ -134,6 +143,35 @@ public class WaniKaniServiceImpl implements WaniKaniService {
         return new int[]{assignments, changed.size()};
     }
 
+    /** The place of a subject in WaniKani's order, {@code JapaneseWord.wanikaniOrder}. */
+    private static int orderOf(JsonObject data) {
+        JsonElement level = data.get("level");
+        JsonElement position = data.get("lesson_position");
+        return JapaneseWord.wanikaniOrder(level == null || !level.isJsonPrimitive() ? 99 : level.getAsInt(),
+                position == null || !position.isJsonPrimitive() ? 0 : position.getAsInt());
+    }
+
+    /** Keeps WaniKani's order of the kanji in the profile, when it changed. */
+    private void saveKanjiOrder(Language language, Map<String, Integer> order) throws Exception {
+        if (order.isEmpty() || language == null || language.getId() == null) {
+            return;
+        }
+        List<String> kanji = order.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
+                .map(Map.Entry::getKey).toList();
+        Language profile = languageService.find(language.getId());
+        if (profile == null) {
+            return;
+        }
+        JsonElement stored = profile.getLanguageSpecificData().get(JapaneseSettings.WANIKANI_KANJI_ORDER);
+        if (stored != null && stored.isJsonPrimitive() && stored.getAsString().equals(String.join("", kanji))) {
+            return;
+        }
+        JapaneseSettings.setWaniKaniKanjiOrder(profile, kanji);
+        languageService.save(profile);
+        JapaneseSettings.setWaniKaniKanjiOrder(language, kanji);
+    }
+
     /**
      * The levels of the vocabulary (also the kana-only one): how many vocabulary assignments there are and how many words
      * changed. Only the subjects with an assignment are read, by their ids.
@@ -162,6 +200,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
                 SrsLevel level = levels.get(subject.get("id").getAsLong());
                 Word word = level == null ? null : word(subject.getAsJsonObject("data"));
                 if (word != null) {
+                    JapaneseWord.setWaniKani(word, orderOf(subject.getAsJsonObject("data")));
                     words.put(word.getKey(), word);
                     wordLevels.put(word.getKey(), level);
                 }
@@ -185,10 +224,12 @@ public class WaniKaniServiceImpl implements WaniKaniService {
                 }
                 word = candidate;
                 word.setLanguage(language);
-            } else if (word.getSrsLevel() == level) {
+            } else if (word.getSrsLevel() == level
+                    && JapaneseWord.getWaniKani(word).equals(JapaneseWord.getWaniKani(candidate))) {
                 continue;
             }
             word.setSrsLevel(level);
+            JapaneseWord.setWaniKani(word, JapaneseWord.getWaniKani(candidate).orElse(null));
             changed.add(word);
         }
         progress.onProgress(SyncStep.VOCABULARY_SAVING, changed.size());

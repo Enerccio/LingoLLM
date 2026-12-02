@@ -4,6 +4,11 @@ import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Random;
+import com.github.enerccio.lingollm.domain.collections.DeckCardType;
+import com.github.enerccio.lingollm.domain.service.dto.ReviewCounts;
+import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
+import java.util.function.ToLongFunction;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
@@ -71,6 +76,12 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     public List<SrsReview> studyCards(List<SrsReview> cards, Date now) {
+        return studyCards(cards, now, StudyCardOrder.DEFAULT, card -> 0);
+    }
+
+    @Override
+    public List<SrsReview> studyCards(List<SrsReview> cards, Date now, StudyCardOrder order,
+                                      ToLongFunction<SrsReview> failures) {
         List<SrsReview> due = new ArrayList<>();
         List<SrsReview> unscheduled = new ArrayList<>();
         List<SrsReview> fresh = new ArrayList<>();
@@ -90,19 +101,37 @@ public class StudyServiceImpl implements StudyService {
                 unscheduled.add(card);
             }
         }
-        List<SrsReview> all = new ArrayList<>(byLevel(due));
-        all.addAll(byLevel(unscheduled));
+        List<SrsReview> all = new ArrayList<>(arrange(due, order, failures));
+        all.addAll(arrange(unscheduled, order, failures));
         all.addAll(fresh);
         return all;
     }
 
-    /** The cards from the lowest level up, those of the same level in random order (not in the order they came). */
-    private List<SrsReview> byLevel(List<SrsReview> cards) {
-        List<SrsReview> shuffled = new ArrayList<>(cards);
-        Collections.shuffle(shuffled, random);
-        // stable: the shuffle stays within each level
-        shuffled.sort(Comparator.comparing(SrsReview::level));
-        return shuffled;
+    /**
+     * The cards in the order: as they came, shuffled, or from the lowest level up with the cards of the same level as
+     * they came, shuffled or the most failed first.
+     */
+    private List<SrsReview> arrange(List<SrsReview> cards, StudyCardOrder order, ToLongFunction<SrsReview> failures) {
+        List<SrsReview> arranged = new ArrayList<>(cards);
+        switch (order.order()) {
+            case INSERTION -> {
+            }
+            case RANDOM -> Collections.shuffle(arranged, random);
+            case MOST_NEEDED -> {
+                // the sorts are stable: what comes before stays within each level
+                Comparator<SrsReview> byLevel = Comparator.comparing(SrsReview::level);
+                switch (order.tie()) {
+                    case INSERTION -> arranged.sort(byLevel);
+                    case RANDOM -> {
+                        Collections.shuffle(arranged, random);
+                        arranged.sort(byLevel);
+                    }
+                    case MOST_FAILED -> arranged.sort(byLevel.thenComparing(
+                            Comparator.comparingLong(failures).reversed()));
+                }
+            }
+        }
+        return arranged;
     }
 
     /** Only for the tests: the random order of the cards of the same level. */
@@ -112,9 +141,38 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     public List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards) {
+        return sessionCards(cards, now, newCards, StudyCardOrder.DEFAULT, card -> 0);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<SrsReview> sessionCards(Language language, List<SrsReview> cards, Date now, int newCards,
+                                        StudyCardOrder order) throws Exception {
+        ToLongFunction<SrsReview> failures = card -> 0;
+        if (order.needsFailures()) {
+            Map<DeckCardType, Map<Long, ReviewCounts>> counts = new EnumMap<>(DeckCardType.class);
+            for (DeckCardType type : DeckCardType.values()) {
+                counts.put(type, reviewRecordService.countByItem(language, type));
+            }
+            failures = card -> {
+                DeckCardType type = switch (card.item()) {
+                    case Word _ -> DeckCardType.WORD;
+                    case Glyph _ -> DeckCardType.GLYPH;
+                    default -> DeckCardType.GRAMMAR;
+                };
+                Long id = card.item().getId();
+                ReviewCounts count = id == null ? null : counts.get(type).get(id);
+                return count == null ? 0 : count.wrong();
+            };
+        }
+        return sessionCards(cards, now, newCards, order, failures);
+    }
+
+    private List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards, StudyCardOrder order,
+                                         ToLongFunction<SrsReview> failures) {
         List<SrsReview> session = new ArrayList<>();
         List<SrsReview> fresh = new ArrayList<>();
-        for (SrsReview card : studyCards(cards, now)) {
+        for (SrsReview card : studyCards(cards, now, order, failures)) {
             if (isNew(card)) {
                 // the first ones are taken (a deck's order says what is learned next), then they are shuffled
                 if (fresh.size() < newCards) {
@@ -124,8 +182,8 @@ public class StudyServiceImpl implements StudyService {
                 session.add(card);
             }
         }
-        Collections.shuffle(fresh, random);
-        session.addAll(fresh);
+        // all new: the level of none, so most needed orders them by its rule for the same level
+        session.addAll(arrange(fresh, order, failures));
         return session;
     }
 

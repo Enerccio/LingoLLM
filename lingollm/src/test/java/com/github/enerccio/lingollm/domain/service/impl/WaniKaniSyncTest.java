@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
@@ -112,6 +113,11 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
         return "{\"id\":" + id + ",\"object\":\"kanji\",\"data\":{\"characters\":\"" + characters + "\"}}";
     }
 
+    private static String subject(long id, String characters, int level, int lessonPosition) {
+        return "{\"id\":" + id + ",\"object\":\"kanji\",\"data\":{\"characters\":\"" + characters + "\",\"level\":"
+                + level + ",\"lesson_position\":" + lessonPosition + "}}";
+    }
+
     private static String assignment(long subject, int stage) {
         return "{\"id\":" + (1000 + subject) + ",\"object\":\"assignment\",\"data\":{\"subject_id\":" + subject
                 + ",\"subject_type\":\"kanji\",\"srs_stage\":" + stage + "}}";
@@ -173,6 +179,7 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
         assertThat(meet.getReading()).isEqualTo("あう");
         assertThat(meet.getLevel()).isEqualTo(CEFR.A1);
         assertThat(meet.getMeanings()).contains("to meet");
+        assertThat(JapaneseWord.getWaniKani(meet)).as("its place in WaniKani's order").isPresent();
         assertThat(wordService.findByNames(language, List.of("ああ")).getFirst().getSrsLevel()).isEqualTo(SrsLevel.GURU_1);
         // not in the lists: a word of its own, as WaniKani has it
         Word crab = wordService.findByNames(language, List.of("鰐蟹")).getFirst();
@@ -195,9 +202,9 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
     void takesTheLevelsOfTheJoyoKanjiOver() throws Exception {
         noVocabulary();
         pages.put("/subjects?types=kanji", collection("/subjects?types=kanji&page_after_id=2",
-                subject(1, "日") + "," + subject(2, "月")));
+                subject(1, "日", 1, 2) + "," + subject(2, "月", 1, 1)));
         pages.put("/subjects?types=kanji&page_after_id=2", collection(null,
-                subject(3, "火") + "," + subject(4, "々") + "," + subject(5, "水")));
+                subject(3, "火", 2, 0) + "," + subject(4, "々", 1, 0) + "," + subject(5, "水")));
         pages.put("/assignments?subject_types=kanji", collection("/assignments?subject_types=kanji&page_after_id=3",
                 assignment(1, 9) + "," + assignment(2, 5)));
         pages.put("/assignments?subject_types=kanji&page_after_id=3", collection(null,
@@ -223,6 +230,9 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
         Glyph storedWater = glyphService.findByNames(language, GlyphScript.KANJI, List.of("水")).getFirst();
         assertThat(KanjiGlyph.getWords(storedWater)).containsExactly("水曜日");
         assertThat(glyphService.burned(language, GlyphScript.KANJI)).containsExactly("日");
+        // WaniKani's order of all its kanji (level, then lesson position; 水 has none), for the Writing tab
+        Map<String, Integer> order = JapaneseSettings.getWaniKaniKanjiOrder(languageService.find(language.getId()));
+        assertThat(order).containsExactlyInAnyOrderEntriesOf(Map.of("々", 0, "月", 1, "日", 2, "火", 3, "水", 4));
 
         // nothing changed on WaniKani: nothing is written again
         assertThat(waniKaniService.synchronize(language, KEY).updated()).isZero();

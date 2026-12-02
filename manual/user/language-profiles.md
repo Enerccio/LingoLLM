@@ -177,9 +177,12 @@ can't be moved.
   item and way once). Then every deck with its number of cards,
   how many are **Due** (their review time has come, or they have a level that was never scheduled, for example from
   WaniKani) and how many are **New** (not learned that way yet). Burned cards and cards due later are left out.
-  **Study** opens a session over those cards, the due ones first, from the lowest SRS level up and shuffled within a
-  level (so cards you learned together don't always come in the same order), then the new ones: the first ones of the
-  deck, shuffled. A card shows its question (the writing; for a
+  **Order** says how a session of the deck orders its cards (for **All due cards** it is the profile's): *Most
+  needed* (the default: the lowest SRS level first), *Order added* (as the cards were put on the deck) or *Random*.
+  For *Most needed* the second box, **Same level**, orders the cards of one level: *Random* (the default, so cards you
+  learned together don't always come in the same order), *Order added* or *Most failed* (the items you answered wrong
+  most often in your review history first). The due cards always come first, then the new ones: the first ones of the
+  deck, in the same order. **Study** opens a session over those cards. A card shows its question (the writing; for a
   *reading → writing* card the reading and meaning; for a grammar point its pattern), **Show answer** (or the space
   key) shows the rest, and you say how well you knew it: **Fail**, **Hard**, **Normal** or **Easy** (or the keys 1-4).
   Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy
@@ -286,7 +289,9 @@ can't be moved.
   them were right. Every answer is kept in the review history; one you take back in the **Study** tab is removed.
 - **Words** - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
   of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
-  **SRS level** and when it is next reviewed, then the same for *reading → writing*. Click a column header to sort by it. The filter finds a word by its
+  **SRS level** and when it is next reviewed, then the same for *reading → writing* (for Japanese also the **WaniKani**
+  level of the words a WaniKani synchronization brought or updated). Click a column header to sort by it, again to
+  reverse. The filter finds a word by its
   writing, reading or a meaning; the level box shows one CEFR level; **Only words I study** hides the words you have
   not started (either way). The **SRS level** box shows the words with either way in one stage (*Not learned*, *Apprentice*, *Guru*, *Master*, *Enlightened*, *Burned*), and **Right answers** how often your reviews of it were right (*No reviews yet*, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). Tick words and click **Add to deck** to put them on a deck (see **Decks**). Click a word to
   change its meanings, level and both SRS levels (LingoLLM stores only the words you changed;
@@ -324,9 +329,11 @@ can't be moved.
   in its own colour); hover a card to see all of it. The cards fill the width of the window. The kanji come 120 at a time,
   **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning. The **SRS level** box shows one stage (*Not learned*, *Apprentice*, *Guru*, *Master*, *Enlightened*, *Burned*), and **Right answers** how often your reviews of it were right (*No reviews yet*, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). With these the whole list of the script is searched, not only the cards shown.
   **Sort by** (kanji only) orders the kanji by the *Jōyō list* (the default), *Frequency* (most frequent in newspapers
-  first), *School grade* (grade 1 first, secondary school last), *JLPT level* (N5 first) or *Stroke count*. Kanji
-  with the same value come in order of frequency, and kanji without the value (no grade, no JLPT level, no frequency
-  rank) come last.
+  first), *School grade* (grade 1 first, secondary school last), *JLPT level* (N5 first), *Stroke count* or
+  *WaniKani* (WaniKani's levels and lessons, after a synchronization with WaniKani). The arrow button next to it
+  reverses the order (N1 first, most strokes first...); the profile remembers both. Kanji with the same value come in
+  order of frequency, and kanji without the value (no grade, no JLPT level, no frequency rank, not in WaniKani) come
+  last either way.
   To give many characters the same level at once, click **Mass change**: every card gets a check box (a click on a card
   ticks it), **Select all** / **Select none** select the cards shown so far, and **Set SRS level** gives the selected
   ones the level you chose, and **Add to deck** puts them on a deck (see **Decks**). Click **Mass change** again to leave

@@ -12,7 +12,10 @@ import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.collections.StudyOrder;
+import com.github.enerccio.lingollm.domain.collections.StudyTieOrder;
 import com.github.enerccio.lingollm.domain.service.StudyService;
+import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
 import com.github.enerccio.lingollm.domain.service.impl.StudyServiceImpl;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
@@ -265,6 +268,31 @@ class StudyComponentTest extends LingoLLMTestBase {
         study.setRepeat(deck, RepeatChoice.DEFAULT);
         assertThat(deckService.find(deck.getId()).getRepeatFailed()).isNull();
         assertThat(studyService.isRepeatFailed(deck)).isTrue();
+    }
+
+    @Test
+    void theOrderIsKeptOnTheDeckAndForAllDueCardsOnTheProfile() throws Exception {
+        Deck deck = deck();
+        StudyComponent study = new StudyComponent(japanese);
+        study.create();
+        study.setOrder(deckBatch(study), new StudyCardOrder(StudyOrder.MOST_NEEDED, StudyTieOrder.MOST_FAILED));
+        Deck stored = deckService.find(deck.getId());
+        assertThat(StudyCardOrder.of(stored)).isEqualTo(new StudyCardOrder(StudyOrder.MOST_NEEDED,
+                StudyTieOrder.MOST_FAILED));
+
+        study.setOrder(study.allBatch(), new StudyCardOrder(StudyOrder.INSERTION, StudyTieOrder.RANDOM));
+        assertThat(StudyCardOrder.of(languageService.find(language.getId())).order()).isEqualTo(StudyOrder.INSERTION);
+        assertThat(StudyCardOrder.of(deckService.find(deck.getId())).order()).as("the deck keeps its own")
+                .isEqualTo(StudyOrder.MOST_NEEDED);
+
+        // the order added: the due cards as the deck has them, then the new ones
+        StudyDialog dialog = study.studyDialog(deckBatch(study));
+        assertThat(dialog).isNotNull();
+        study.setOrder(deckBatch(study), new StudyCardOrder(StudyOrder.INSERTION, null));
+        dialog = study.studyDialog(deckBatch(study));
+        dialog.create();
+        assertThat(dialog.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
+                .containsExactly("会う", "知", "会う", "青");
     }
 
     @Test

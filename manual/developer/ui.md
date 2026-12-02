@@ -268,9 +268,11 @@ first meanings, and the SRS level as a badge coloured by its group of stages (`s
 tooltip has all of it. A click or Enter opens `GlyphDialog` (reading, SRS level, for a kanji also on, kun, meanings and
 words; **Reset to default** for a stored glyph). An unstored glyph has no id, so `Glyph.equals` compares the script and
 the character instead (`BaseEntity` compares ids, which would make all the defaults equal). The kanji toolbar has a
-`Select<KanjiOrder>` (**Sort by**): `KanjiOrder` (`JOYO`, `FREQUENCY`, `GRADE`, `JLPT`, `STROKES`) gives the comparator
-of the `KanjiDef`s (ties by frequency, then the Jōyō index; built on `Joyo.BY_*`), and the list is sorted before it is
-paged. The order lives in the component, not in the profile.
+`Select<KanjiOrder>` (**Sort by**) and a direction button: `KanjiOrder` (`JOYO`, `FREQUENCY`, `GRADE`, `JLPT`, `STROKES`,
+`WANIKANI`) gives `comparator(descending, wanikani)` of the `KanjiDef`s (a key per order, missing values last in both
+directions, ties by `Joyo.BY_FREQUENCY`; `WANIKANI` takes the positions of `JapaneseSettings.getWaniKaniKanjiOrder`,
+which the WaniKani synchronization fills), and the list is sorted before it is paged. Both are view settings of the
+kanji list (`order`, `descending`).
 
 **Mass change** (next to the filter) turns on the selection mode of the list: every card shows a check box in its corner
 (`GlyphCard.setSelectionMode`; a click on the card ticks it instead of opening the editor, the selected cards are
@@ -361,6 +363,9 @@ profile through `GrammarService.isDuplicate`; the field shows the error), readin
 explanation and examples (a `TextArea`, one per line). Saving loads an existing grammar point again first; **Delete**
 asks and deletes softly. `refresh()` loads the list again (profile changed, tab entered, dialog saved). The grid is
 multi-select: **Add to deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them.
+The Words grid gets the columns of the language from `LanguageUIBase.addWordColumns(grid)` (none by default;
+`Japanese`: **WaniKani**, key `wanikani`, the level from `JapaneseWord.getWaniKani`, sorted by WaniKani's order).
+
 A language adds controls to the toolbar through `LanguageUIBase.createGrammarTools(onChanged)` (a `ToolbarPart`:
 `create()` once, `refresh()` on every `refresh()` of the tab; `null` by default). `Japanese` returns `BunproSyncPart`:
 the Bunpro API key (`JapaneseSettings.bunproApiKey`, encrypted like the WaniKani key, never sent back) and **Synchronize
@@ -491,8 +496,11 @@ the profile as a `Batch`: its cards as `SrsReview`s (each card's item resolved b
 `DeckItems.resolve`, in the card's direction; a card whose item the language no longer knows is left out) and
 `StudyService.count` (due and new now, by the clock of the statistics). A row has a `ComboBox<RepeatChoice>`
 (*Default (yes/no)*, *Yes*, *No* → `Deck.repeatFailed` `null` / `true` / `false`, saved at once; the default shown is
-`StudyService.isRepeatFailedByDefault(language)`) and **Study**, enabled while something can be studied, which opens a
-`StudyDialog` over `StudyService.sessionCards(cards, now, newCardLimit(language))` (`studyCards` with at most that many
+`StudyService.isRepeatFailedByDefault(language)`), the order (`orderChoice`: a `Select<StudyOrder>` and, for
+`MOST_NEEDED`, a `Select<StudyTieOrder>`, saved at once by `setOrder` into `Deck.studyOrder` / `studyTieOrder`, for
+*All due cards* into the same attributes of the `Language`; `StudyCardOrder.of(deck|language)` reads them, `null` is
+most needed / random) and **Study**, enabled while something can be studied, which opens a
+`StudyDialog` over `StudyService.sessionCards(language, cards, now, newCardLimit(language), order)` (`studyCards` with at most that many
 new ones; the counts of the rows are of those too) with a `StudySession` (`isRepeatFailed(deck)`; the `Random` of the gaps is
 settable for the tests). `refresh()` runs again when the dialog closes.
 

@@ -2,7 +2,11 @@ package com.github.enerccio.lingollm.domain.service.impl;
 
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.collections.StudyOrder;
+import com.github.enerccio.lingollm.domain.collections.StudyTieOrder;
+import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
+import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
 import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import org.junit.jupiter.api.Test;
 
@@ -12,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -81,5 +86,63 @@ class StudyOrderTest {
             orders.add(session);
         }
         assertThat(orders).hasSizeGreaterThan(1);
+    }
+
+    private static List<SrsReview> mixed() {
+        return List.of(
+                card("g", SrsLevel.GURU_1, NOW.minus(Duration.ofHours(1))),
+                card("a2", SrsLevel.APPRENTICE_2, NOW.minus(Duration.ofHours(2))),
+                card("x", SrsLevel.APPRENTICE_1, NOW.minus(Duration.ofHours(3))),
+                card("y", SrsLevel.APPRENTICE_1, NOW.minus(Duration.ofHours(4))),
+                card("z", SrsLevel.APPRENTICE_1, NOW.minus(Duration.ofHours(5))),
+                card("new1", SrsLevel.NONE, null),
+                card("new2", SrsLevel.NONE, null));
+    }
+
+    @Test
+    void theOrderAddedKeepsTheDecksOrderDueFirst() {
+        StudyServiceImpl service = new StudyServiceImpl();
+        StudyCardOrder order = new StudyCardOrder(StudyOrder.INSERTION, null);
+        assertThat(names(service.studyCards(mixed(), Date.from(NOW), order, card -> 0)))
+                .containsExactly("g", "a2", "x", "y", "z", "new1", "new2");
+    }
+
+    @Test
+    void mostNeededGoesByLevelThenByTheRuleForTheSameLevel() {
+        StudyServiceImpl service = new StudyServiceImpl();
+        assertThat(names(service.studyCards(mixed(), Date.from(NOW),
+                new StudyCardOrder(StudyOrder.MOST_NEEDED, StudyTieOrder.INSERTION), card -> 0)))
+                .containsExactly("x", "y", "z", "a2", "g", "new1", "new2");
+        Map<String, Long> wrong = Map.of("y", 1L, "z", 5L);
+        assertThat(names(service.studyCards(mixed(), Date.from(NOW),
+                new StudyCardOrder(StudyOrder.MOST_NEEDED, StudyTieOrder.MOST_FAILED),
+                card -> wrong.getOrDefault(((Word) card.item()).getName(), 0L))))
+                .containsExactly("z", "y", "x", "a2", "g", "new1", "new2");
+    }
+
+    @Test
+    void randomMixesTheLevelsButKeepsTheDueBeforeTheNew() throws Exception {
+        StudyServiceImpl service = new StudyServiceImpl();
+        Set<List<String>> orders = new HashSet<>();
+        for (int seed = 0; seed < 20; seed++) {
+            service.setRandom(new Random(seed * 1_000_003L + 17));
+            List<String> order = names(service.sessionCards(null, mixed(), Date.from(NOW), 2,
+                    new StudyCardOrder(StudyOrder.RANDOM, null)));
+            assertThat(order.subList(0, 5)).containsExactlyInAnyOrder("g", "a2", "x", "y", "z");
+            assertThat(order.subList(5, 7)).containsExactlyInAnyOrder("new1", "new2");
+            orders.add(order.subList(0, 5));
+        }
+        assertThat(orders).as("not by level").anyMatch(order -> !order.getFirst().equals("x")
+                && !order.getFirst().equals("y") && !order.getFirst().equals("z"));
+    }
+
+    @Test
+    void aSettingNotMadeIsMostNeededAndRandom() {
+        assertThat(new StudyCardOrder(null, null)).isEqualTo(StudyCardOrder.DEFAULT);
+        assertThat(StudyCardOrder.of(new Deck())).isEqualTo(StudyCardOrder.DEFAULT);
+        Deck deck = new Deck();
+        deck.setStudyOrder(StudyOrder.MOST_NEEDED);
+        deck.setStudyTieOrder(StudyTieOrder.MOST_FAILED);
+        assertThat(StudyCardOrder.of(deck).needsFailures()).isTrue();
     }
 }
