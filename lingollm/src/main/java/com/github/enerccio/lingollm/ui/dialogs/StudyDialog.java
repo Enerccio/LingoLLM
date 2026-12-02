@@ -8,6 +8,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.github.enerccio.lingollm.domain.model.GrammarSentence;
+import com.github.enerccio.lingollm.domain.model.GrammarSentence.NearMiss;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
@@ -21,6 +22,7 @@ import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.lingollm.domain.service.dto.StudySession;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.components.GrammarSentenceView;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -99,12 +101,29 @@ public class StudyDialog extends Dialog {
     private final Button checkButton = new Button();
     private final Button nextButton = new Button();
     private final Span typedMessage = new Span();
-    private int tries;
+    // the last wrong answer typed, null before any; whether the card had a wrong one
+    private String lastWrong;
+    private boolean wasWrong;
+    // the sentence of a typed grammar review, filled with a checked answer
+    private final Div question = new Div();
+    // the hints of a typed grammar review under the sentence, how many are shown (Space in the empty field, Hint)
+    private final Div hintArea = new Div();
+    private final Button hintButton = new Button();
+    private int hintLevel = DEFAULT_HINT_LEVEL;
     private StudyGrade typedGrade;
 
     /**
      * @param onClose called when the dialog closes (the levels may have changed)
      */
+    /**
+     * The hints of a grammar review, one more for each level: 1 the English words of the blank, 2 the whole
+     * translation, 3 also the clue of the grammar point (its meaning when it has none); 0 none.
+     */
+    static final int HINT_LEVELS = 4;
+
+    /** The hint level a grammar review starts at: the translation. */
+    static final int DEFAULT_HINT_LEVEL = 2;
+
     public StudyDialog(Language language, String title, StudySession session, Runnable onClose) {
         this.language = language;
         this.title = title;
@@ -168,6 +187,13 @@ public class StudyDialog extends Dialog {
         typedField.setPlaceholder(loc.getValue(LL_L.MSG_STUDY_TYPE_GRAMMAR));
         typedField.setWidthFull();
         typedField.addKeyDownListener(Key.ENTER, event -> check());
+        // Space in the empty field shows the next hint instead of typing a space
+        typedField.getElement().addEventListener("keydown", event -> nextHint())
+                .setFilter("event.key === ' ' && !event.target.value")
+                .preventDefault();
+        hintButton.setIcon(Solid.LIGHTBULB.create());
+        hintButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+        hintButton.addClickListener(event -> nextHint());
         checkButton.setText(loc.getValue(LL_L.LABEL_CHECK));
         checkButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         checkButton.addClickListener(event -> check());
@@ -175,7 +201,7 @@ public class StudyDialog extends Dialog {
         nextButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         nextButton.addClickListener(event -> next());
         nextButton.addClickShortcut(Key.ENTER);
-        HorizontalLayout typed = new HorizontalLayout(typedField, checkButton);
+        HorizontalLayout typed = new HorizontalLayout(hintButton, typedField, checkButton);
         typed.setWidthFull();
         typed.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         VerticalLayout layout = new VerticalLayout(leftText, card, typed, typedMessage, showButton, nextButton, grades,
@@ -203,10 +229,12 @@ public class StudyDialog extends Dialog {
         card.removeAll();
         answerShown = false;
         sentence = null;
-        tries = 0;
+        lastWrong = null;
+        wasWrong = false;
+        gradeButtons.values().forEach(button -> button.setVisible(true));
         typedGrade = null;
         typedMessage.setText("");
-        typedMessage.removeClassName(CssStyles.TEXT_DANGER);
+        typedMessage.removeClassNames(CssStyles.TEXT_DANGER, CssStyles.TEXT_SUCCESS);
         setTyped(false);
         nextButton.setVisible(false);
         undoButton.setEnabled(session.canUndo());
@@ -282,20 +310,17 @@ public class StudyDialog extends Dialog {
     private void showSentence(Grammar grammar) {
         List<GrammarSentence> sentences = grammar.getSentences();
         sentence = sentences.get(random.nextInt(sentences.size()));
-        Span blank = new Span();
-        blank.addClassName(LingoLLMCssStyles.STUDY_BLANK);
-        Div text = new Div(new Span(sentence.before()), blank, new Span(sentence.after()));
-        text.addClassNames(LingoLLMCssStyles.DECK_CARD_TEXT, CssStyles.WHITE_SPACE_NORMAL);
-        card.add(text);
-        if (StringUtils.isNotBlank(sentence.translation())) {
-            Span translation = new Span(sentence.translation());
-            translation.addClassName(CssStyles.WHITE_SPACE_NORMAL);
-            card.add(translation);
-        }
-        if (StringUtils.isNotBlank(grammar.getMeaning())) {
-            Span meaning = new Span(grammar.getMeaning());
-            meaning.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
-            card.add(meaning);
+        question.removeAll();
+        question.addClassNames(LingoLLMCssStyles.DECK_CARD_TEXT, CssStyles.WHITE_SPACE_NORMAL);
+        question.add(GrammarSentenceView.question(sentence, null, null));
+        card.add(question);
+        hintArea.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+        card.add(hintArea);
+        renderHints();
+        if (sentence.parts().size() > 1) {
+            Span parts = new Span(String.format(loc.getValue(LL_L.MSG_STUDY_TYPE_PARTS), sentence.parts().size()));
+            parts.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+            card.add(parts);
         }
         if (session.isRepeat()) {
             Span again = new Span(loc.getValue(LL_L.MSG_STUDY_AGAIN));
@@ -311,13 +336,15 @@ public class StudyDialog extends Dialog {
 
     private void setTyped(boolean typed) {
         typedField.setVisible(typed);
+        hintButton.setVisible(typed);
         checkButton.setVisible(typed);
         typedField.setEnabled(typed);
     }
 
     /**
-     * Checks the typed answer of a grammar review (also Enter): right, or wrong the second time, shows the answer;
-     * wrong the first time asks again.
+     * Checks the typed answer of a grammar review (also Enter). Right shows the answer (graded Normal, Hard after a
+     * wrong try). Wrong says so and keeps the answer to be corrected; the same wrong answer checked again (Enter twice)
+     * fails the card and shows the answer.
      */
     public void check() {
         if (sentence == null || answerShown) {
@@ -328,15 +355,29 @@ public class StudyDialog extends Dialog {
             return;
         }
         // romaji the browser didn't turn into kana (the script not loaded, a trailing n) are converted here
-        if (sentence.matches(answer) || kanaInput && sentence.matches(RomajiKana.toKana(answer, false))) {
-            typedGrade = StudyGrade.NORMAL;
+        String typed = kanaInput ? RomajiKana.toKana(answer, false) : answer;
+        NearMiss nearMiss = sentence.nearMiss(answer) != null ? sentence.nearMiss(answer)
+                : kanaInput ? sentence.nearMiss(typed) : null;
+        typedMessage.removeClassNames(CssStyles.TEXT_DANGER, CssStyles.TEXT_SUCCESS, LingoLLMCssStyles.TEXT_WARNING);
+        if (sentence.matches(answer) || kanaInput && sentence.matches(typed)) {
+            typedGrade = wasWrong ? StudyGrade.HARD : StudyGrade.NORMAL;
             typedMessage.setText(loc.getValue(LL_L.ENUM_VERDICT_CORRECT));
-            typedMessage.removeClassName(CssStyles.TEXT_DANGER);
             typedMessage.addClassName(CssStyles.TEXT_SUCCESS);
-        } else if (++tries < 2) {
-            typedMessage.setText(loc.getValue(LL_L.MSG_STUDY_TRY_AGAIN));
+            fillQuestion(typed.trim(), CssStyles.TEXT_SUCCESS);
+        } else if (nearMiss != null) {
+            // good language, another grammar point: neither right nor wrong, the learner tries again
+            typedMessage.setText(StringUtils.defaultIfBlank(nearMiss.nudge(), loc.getValue(LL_L.MSG_STUDY_NEAR_MISS)));
+            typedMessage.addClassName(LingoLLMCssStyles.TEXT_WARNING);
+            fillQuestion(typed.trim(), LingoLLMCssStyles.TEXT_WARNING);
+            lastWrong = null;
+            typedField.focus();
+            return;
+        } else if (!typed.trim().equals(lastWrong)) {
+            lastWrong = typed.trim();
+            wasWrong = true;
+            typedMessage.setText(loc.getValue(LL_L.MSG_STUDY_WRONG_RETRY));
             typedMessage.addClassName(CssStyles.TEXT_DANGER);
-            typedField.clear();
+            fillQuestion(typed.trim(), CssStyles.TEXT_DANGER);
             typedField.focus();
             return;
         } else {
@@ -350,11 +391,14 @@ public class StudyDialog extends Dialog {
         checkButton.setVisible(false);
         Div back = new Div();
         back.addClassName(LingoLLMCssStyles.STUDY_BACK);
-        Span target = new Span(sentence.target());
-        target.addClassNames(CssStyles.TEXT_SEMIBOLD, CssStyles.TEXT_PRIMARY);
-        Div full = new Div(new Span(sentence.before()), target, new Span(sentence.after()));
+        Div full = GrammarSentenceView.sentence(sentence);
         full.addClassNames(LingoLLMCssStyles.DECK_CARD_TEXT, CssStyles.WHITE_SPACE_NORMAL);
         back.add(full);
+        if (StringUtils.isNotBlank(sentence.reading())) {
+            Span reading = new Span(sentence.reading());
+            reading.addClassName(CssStyles.TEXT_SECONDARY);
+            back.add(reading);
+        }
         Grammar grammar = (Grammar) session.current().item();
         Span name = new Span(grammar.getName() + (reading(grammar) == null ? "" : " (" + reading(grammar) + ")"));
         name.addClassName(CssStyles.TEXT_SEMIBOLD);
@@ -363,10 +407,62 @@ public class StudyDialog extends Dialog {
             back.add(new Markdown(Furigana.bracketsToRuby(grammar.getExplanation())));
         }
         card.add(back);
-        nextButton.setVisible(true);
+        if (typedGrade == StudyGrade.FAIL) {
+            // a failed answer is graded Fail, nothing to choose
+            nextButton.setVisible(true);
+            nextButton.focus();
+        } else {
+            // a right answer: the learner chooses how well they knew it; the suggested grade has the focus (Enter)
+            gradeButtons.get(StudyGrade.FAIL).setVisible(false);
+            grades.setVisible(true);
+            gradeButtons.get(typedGrade).focus();
+        }
     }
 
-    /** Grades a checked grammar review as it went (also Enter). */
+    /** Shows the next hint level, after the last one none again (Space in the empty answer field, Hint). */
+    public void nextHint() {
+        if (sentence == null) {
+            return;
+        }
+        hintLevel = (hintLevel + 1) % HINT_LEVELS;
+        renderHints();
+    }
+
+    /** The hints of the current level under the sentence, and the level on the Hint button. */
+    private void renderHints() {
+        hintArea.removeAll();
+        hintButton.setText(loc.getValue(LL_L.LABEL_HINT) + " " + "●".repeat(hintLevel) + "○".repeat(HINT_LEVELS - 1
+                - hintLevel));
+        if (sentence == null) {
+            return;
+        }
+        if (hintLevel == 1) {
+            Div words = GrammarSentenceView.translationHint(sentence);
+            hintArea.add(words != null ? words : GrammarSentenceView.translation(sentence));
+        } else if (hintLevel >= 2 && StringUtils.isNotBlank(sentence.translation())) {
+            hintArea.add(GrammarSentenceView.translation(sentence));
+        }
+        if (hintLevel >= 3 && session.current() != null && session.current().item() instanceof Grammar grammar) {
+            String clue = StringUtils.isNotBlank(grammar.getClue()) ? grammar.getClue() : grammar.getMeaning();
+            if (StringUtils.isNotBlank(clue)) {
+                Div line = GrammarSentenceView.highlighted(clue);
+                line.addComponentAsFirst(Solid.LIGHTBULB.create());
+                line.addClassName(CssStyles.TEXT_SECONDARY);
+                hintArea.add(line);
+            }
+        }
+    }
+
+    /** Shows the checked answer in the blank, in the class of its verdict (the cue moves above the sentence). */
+    private void fillQuestion(String answer, String verdictClass) {
+        question.removeAll();
+        question.add(GrammarSentenceView.question(sentence, answer, verdictClass));
+    }
+
+    /**
+     * Grades a checked grammar review (also Enter): a failed one Fail, a right one with the suggested grade (Normal,
+     * Hard after a wrong try) when no grade button was clicked.
+     */
     public void next() {
         if (typedGrade != null) {
             answer(typedGrade);
@@ -545,5 +641,28 @@ public class StudyDialog extends Dialog {
     /** Only for the tests: whether the grades are shown (the answer is). */
     public boolean isAnswerShown() {
         return answerShown;
+    }
+
+    /** Only for the tests: the grades the learner can choose (none while they are hidden). */
+    public List<StudyGrade> shownGrades() {
+        if (!grades.isVisible()) {
+            return List.of();
+        }
+        return gradeButtons.entrySet().stream().filter(entry -> entry.getValue().isVisible()).map(Map.Entry::getKey)
+                .toList();
+    }
+
+    /** Only for the tests: the message under the answer field. */
+    public String typedMessageText() {
+        return typedMessage.getText();
+    }
+
+    /** Only for the tests: the hint level and the texts of the hints shown. */
+    public int getHintLevel() {
+        return hintLevel;
+    }
+
+    public List<String> hintTexts() {
+        return hintArea.getChildren().map(child -> child.getElement().getTextRecursively()).toList();
     }
 }

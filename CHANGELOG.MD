@@ -13,6 +13,17 @@ database starts at `V1`.
 
 ### Added
 
+- **Grammar reviews as Bunpro has them**: the sentences for reviews now have a cue in the blank (what is missing or its
+  nuance), the word to change in brackets after the sentence, the kana reading of a Japanese answer, other answers
+  that are right too, answers that are another grammar point (an orange nudge, not a failure), and a translation with
+  the words for the blank highlighted; grammar split in a sentence (German *weil … bin*) has a blank per part. **Hint**
+  or Space in the empty field cycles the help: the words for the blank, the translation, a clue about the grammar
+  point in the language. A wrong answer is marked and can be corrected; Enter on the same wrong answer shows the right
+  one and fails the card. A right one lets you choose Hard, Normal or Easy. The grammar window shows the new parts,
+  can **Add sentence** by hand and has a **Clue** field; **Write missing sentences** in the Grammar tab writes the
+  sentences of every grammar point without them. The model writes the new fields with the default prompt **Grammar
+  writing prompt** (a prompt changed in the settings keeps its old text and gets no cues or near misses). Plugins:
+  `GrammarSentence` has the fields `hint`, `reading`, `cue`, `alternatives`, `nearMisses`; `Grammar.clue`.
 - **Take new test** in the Tests tab: the model writes a test of ten questions about what you have practised (your
   recent mistakes first, then words, characters and grammar points you have started learning, the less known ones
   more often), and grades every answer when you finish it; an unfinished test can be continued and a test whose grading

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849514779143">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849518326043">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849514779143" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849518326043" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849514779143" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849518326043" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -858,7 +858,8 @@ stored (made by the learner, later imported) and deleted softly to the trash.</p
 | `level` | column (by name) | `CEFR`, `null` when not known. |
 | `srsLevel` | column (by name) | `SrsLevel`, as for glyphs and words. |
 | `reading`, `meaning`, `explanation` | extended attributes | How the pattern is read (for Japanese the kana), what it means (short), how it is used. |
-| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation)` objects, the target a part of the sentence; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds (`bunproId`, the id of the Bunpro grammar point a synchronization matches it by). |">
+| `clue` | extended attribute | One sentence in the learned language about what the grammar point expresses, key words in `**bold**`: the last hint of a grammar review (written by `GrammarWritingService`, editable in the dialog). |
+| `details` | injected `JsonObject` (`details_*`) | The `examples` (`getExamples`, string array), the `sentences` (`getSentences` / `setSentences`: `GrammarSentence(sentence, target, translation, hint, reading, cue, alternatives, nearMisses)` objects: the target copied from the sentence, the parts of grammar split in it separated by `…` and found in order (`parts()`, `segments()`, `isValid()`); the translation with the words of the target in `**bold**` (`translationPieces()`); `hint` the dictionary form of the word to change; `reading` (Japanese kana) and `alternatives` also accepted by `matches`; `cue` the label in the blank; `nearMisses` (`NearMiss(answer, nudge)`, `nearMiss(answer)`) answers that are another grammar point; written by `GrammarWritingService`, blanked by the grammar reviews) and what a language or an import adds (`bunproId`, the id of the Bunpro grammar point a synchronization matches it by). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -890,9 +891,14 @@ stored (made by the learner, later imported) and deleted softly to the trash.</p
 <td>How the pattern is read (for Japanese the kana), what it means (short), how it is used.</td>
 </tr>
 <tr>
+<td><code translate="no" v-pre>clue</code></td>
+<td>extended attribute</td>
+<td>One sentence in the learned language about what the grammar point expresses, key words in <code translate="no" v-pre>**bold**</code>: the last hint of a grammar review (written by <code translate="no" v-pre>GrammarWritingService</code>, editable in the dialog).</td>
+</tr>
+<tr>
 <td><code translate="no" v-pre>details</code></td>
 <td>injected <code translate="no" v-pre>JsonObject</code> (<code translate="no" v-pre>details_*</code>)</td>
-<td>The <code translate="no" v-pre>examples</code> (<code translate="no" v-pre>getExamples</code>, string array), the <code translate="no" v-pre>sentences</code> (<code translate="no" v-pre>getSentences</code> / <code translate="no" v-pre>setSentences</code>: <code translate="no" v-pre>GrammarSentence(sentence, target, translation)</code> objects, the target a part of the sentence; written by <code translate="no" v-pre>GrammarWritingService</code>, blanked by the grammar reviews) and what a language or an import adds (<code translate="no" v-pre>bunproId</code>, the id of the Bunpro grammar point a synchronization matches it by).</td>
+<td>The <code translate="no" v-pre>examples</code> (<code translate="no" v-pre>getExamples</code>, string array), the <code translate="no" v-pre>sentences</code> (<code translate="no" v-pre>getSentences</code> / <code translate="no" v-pre>setSentences</code>: <code translate="no" v-pre>GrammarSentence(sentence, target, translation, hint, reading, cue, alternatives, nearMisses)</code> objects: the target copied from the sentence, the parts of grammar split in it separated by <code translate="no" v-pre>…</code> and found in order (<code translate="no" v-pre>parts()</code>, <code translate="no" v-pre>segments()</code>, <code translate="no" v-pre>isValid()</code>); the translation with the words of the target in <code translate="no" v-pre>**bold**</code> (<code translate="no" v-pre>translationPieces()</code>); <code translate="no" v-pre>hint</code> the dictionary form of the word to change; <code translate="no" v-pre>reading</code> (Japanese kana) and <code translate="no" v-pre>alternatives</code> also accepted by <code translate="no" v-pre>matches</code>; <code translate="no" v-pre>cue</code> the label in the blank; <code translate="no" v-pre>nearMisses</code> (<code translate="no" v-pre>NearMiss(answer, nudge)</code>, <code translate="no" v-pre>nearMiss(answer)</code>) answers that are another grammar point; written by <code translate="no" v-pre>GrammarWritingService</code>, blanked by the grammar reviews) and what a language or an import adds (<code translate="no" v-pre>bunproId</code>, the id of the Bunpro grammar point a synchronization matches it by).</td>
 </tr>
 </tbody>
 </table>

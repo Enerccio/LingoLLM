@@ -139,9 +139,20 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   review as they were before; press it again to go further back. A session takes at most **New cards per session**
   new cards (20 unless you set it above the list or in the profile settings; 0 for none); **New** counts only those.
   A grammar point with sentences for reviews (see **Grammar**) is reviewed by typing, as Bunpro does it: one of its
-  sentences with the grammar blanked, the translation and the meaning; type the missing part and press Enter
-  (**Check**). A wrong answer can be typed once more (a typo is forgiven); the second wrong one fails. Then the full
-  sentence and the explanation are shown and **Next** (Enter) grades it Normal, or Fail when it was wrong.
+  sentences with the grammar blanked. The blank shows a short cue (what is missing or its nuance, such as *advice,
+  conditional*) and the word to change follows the sentence in brackets in its dictionary form, so you are tested on
+  the grammar and not on vocabulary: 眠いなら仮眠を＿＿＿。(とる). Grammar split in the sentence (German *weil … bin*,
+  *habe … gespielt*) has a blank for each part; type the parts separated by a space. In a Japanese profile type kana
+  (romaji turn into kana). **Hint** or Space in the empty answer field shows more help, then less again: the English
+  words for the blank, the whole translation (shown at first), and a short sentence about the grammar point in the
+  language itself. Press Enter (**Check**):
+  - Right: the answer is shown in the sentence with the explanation, and you grade it **Hard**, **Normal** or **Easy**
+    (Enter takes Normal, or Hard when you got it wrong first).
+  - Wrong: it says so in red and keeps your answer, so you can fix it and press Enter again; pressing Enter again on the
+    same wrong answer gives up: the right answer is shown and **Next** grades the card Fail.
+  - Another grammar point that fits the sentence (〜たらいい where 〜ばいい is asked for): neither right nor wrong, a
+    hint in orange steers you to the grammar point asked for and you try again.
+  Some sentences accept more than one answer (another politeness level, a contraction).
 - **Tests** - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
   tests. **Take new test** has the model write a test of what you have practised: ten questions about the words,
   characters and grammar points you have started learning, the ones you got wrong in the last two weeks first, then a
@@ -188,10 +199,18 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
   point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
   grammar points and click **Add to deck** to put them on a deck. In the window of a grammar point **Write with AI** has
-  the model (you choose it) write the explanation, an article about the point, and five example sentences in which the
-  grammar is marked, each with a translation; **More sentences** writes five more, different from those it has. They
-  are saved at once and listed under **Sentences for reviews** (the grammar in bold; the cross removes one, kept by
-  **Save**); the Study tab uses them for grammar reviews.
+  the model (you choose it) write the explanation, an article about the point, a one-sentence **Clue** in the language
+  (the last hint of a review), and five sentences for reviews; **More sentences** writes five more, different from those
+  it has. Each sentence has the part you will type, the cue shown in the blank, the dictionary form of the word to
+  change, the reading (Japanese), the answers that are right too, answers that are another grammar point with a hint
+  that steers you back, and a translation with the words for the blank in bold. They are saved at once and listed under
+  **Sentences for reviews** (the part to type highlighted, the rest in brackets; the cross removes one that the model got
+  wrong, kept by **Save**). **Add sentence** below the list adds one you write yourself: copy the part to type from the
+  sentence (split grammar as *habe … gespielt*), and put the words for the blank in `**bold**` in the translation. The
+  Study tab uses the sentences for grammar reviews. **Write missing sentences** in the toolbar has the model write the
+  sentences of every grammar point that has none yet (and its explanation and clue when it lacks them), one after
+  another; grammar points the lessons added have none until then. Bunpro's API does not give its example sentences,
+  so they are written by the model.
   For Japanese the toolbar also has **Bunpro API key** and **Synchronize with Bunpro**: it takes the grammar points and
   vocabulary you study on [Bunpro](https://bunpro.jp) over, with their SRS levels. Copy the API key from the Bunpro
   settings, paste it and click the button; a dialog shows which step runs. The key is stored encrypted, so later

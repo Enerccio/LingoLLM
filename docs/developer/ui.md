@@ -351,11 +351,19 @@ the Bunpro API key (`JapaneseSettings.bunproApiKey`, encrypted like the WaniKani
 with Bunpro**, which runs `BunproService.synchronize` on a virtual thread with the `StepProgressDialog`, as the WaniKani
 synchronization of the Writing tab does, and loads the grid again when it worked.
 
-For a stored grammar point `GrammarDialog` lists the marked sentences under **Sentences for reviews** (the target
-`TEXT_SEMIBOLD` `TEXT_PRIMARY`, the translation below, a remove button; **Save** stores the list with
-`Grammar.setSentences`) and has **Write with AI** and **More sentences**: `ModelChooser`, a `TestGenerationDialog`
-titled **Writing the grammar point**, then `GrammarWritingService.write(grammar, ai, explanation, callback)`; the
-callback (through `ui.access`) puts the new explanation into its field and appends the new sentences.
+For a stored grammar point `GrammarDialog` lists the marked sentences under **Sentences for reviews**
+(`GrammarSentenceView.sentence`: the parts of the target `TEXT_SEMIBOLD` `TEXT_PRIMARY`; hint, reading, cue,
+alternatives and near misses in brackets; `GrammarSentenceView.translation` below; a remove button; **Save** stores the
+list with `Grammar.setSentences` and the **Clue** field with `setClue`). **Add sentence** (a `Details` with a
+`FormLayout`) appends a `GrammarSentence` written by hand when `isValid()` (alternatives separated by `;`). **Write with
+AI** and **More sentences**: `ModelChooser`, a `TestGenerationDialog` titled **Writing the grammar point**, then
+`GrammarWritingService.write(grammar, ai, explanation, callback)`; the callback (through `ui.access`) puts the new
+explanation and clue into their fields and appends the new sentences.
+
+**Write missing sentences** (toolbar of `GrammarComponent`): `withoutSentences()` (the profile's grammar points with no
+sentences, in grid order), `ModelChooser`, then `GrammarWritingService.write` for each in turn (`explanation` when the
+point has none) with a `TestGenerationDialog` (status and progress); a failure is logged and listed at the end, Stop
+cancels the current request and the rest.
 
 ### The Words tab
 
@@ -460,12 +468,23 @@ answer `StudyService.undo` puts the level, next and last review of that way back
 `SrsState` the session took before the answer).
 
 A `Grammar` card with marked sentences (`getSentences()`) is a typed review instead: `showSentence` picks one with the
-dialog's `Random` (settable for the tests), shows `before()`, a `study-blank` and `after()`, the translation and the
-meaning, and a `TextField` with **Check** (Enter; **Show answer** and the grades are hidden, so space and 1-4 type).
-`check()` compares with `GrammarSentence.matches` (NFKC, case, spaces and punctuation around ignored; in a profile with
-kana input also the answer through `RomajiKana.toKana(answer, false)`); the first wrong answer asks again, the second
-fails. Then it shows the sentence with the target in bold, the pattern and the explanation, and **Next** (Enter) calls
-`answer(NORMAL)` or `answer(FAIL)`.
+dialog's `Random` (settable for the tests) and shows `GrammarSentenceView.question(sentence, null, null)` (a
+`study-blank` per part of the target, the cue in the first, the hint in brackets after the sentence), the hints and a
+`TextField` with **Check** (Enter; **Show answer** and the grades are hidden, so 1-4 type). The hints (`hintArea`,
+`renderHints`) have `HINT_LEVELS` (4) levels, `DEFAULT_HINT_LEVEL` 2, kept from card to card: 1 the bold words of the
+translation (`translationHint`), 2 the translation (`translation`, bold parts highlighted), 3 also the clue of the
+grammar point (its meaning when it has none); `nextHint()` (the lightbulb **Hint** button, whose text shows the level as
+dots, or Space in the empty field: a `keydown` DOM listener filtered on `event.key === ' ' && !event.target.value`,
+`preventDefault`) goes one up, after 3 to 0. `check()` compares with `GrammarSentence.matches` (the parts joined by a
+space, with or without it; NFKC, case, spaces and punctuation around ignored; the reading and the alternatives too; in
+a profile with kana input also the answer through `RomajiKana.toKana(answer, false)`):
+- right: `fillQuestion` puts the answer in the blank (`study-blank-filled text-success`; the cue moves above the
+  sentence), the back shows the sentence with the target highlighted, the reading, the pattern and the explanation, and
+  the grades without Fail; the suggested one (`NORMAL`, `HARD` after a wrong try) has the focus, so Enter takes it;
+- a near miss (`GrammarSentence.nearMiss`): its nudge (or `MSG_STUDY_NEAR_MISS`) in `text-warning`, the answer in the
+  blank in that color; nothing counts, the learner tries again;
+- wrong: `MSG_STUDY_WRONG_RETRY` in red, the answer stays in the field and in the blank (`text-danger`); the same wrong
+  answer checked again shows the back and **Next** (focused, Enter) calls `answer(FAIL)`.
 
 **Kana input** (`ui.lang.languages.japanese`): `KanaInput.apply(field[, profile])` marks a `TextField` / `TextArea`
 with the attribute `kana-input` and the property `kanaTable` (`RomajiKana.tableJson()`); the frontend module

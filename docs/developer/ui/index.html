@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849514779143">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849518326043">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849514779143" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849518326043" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849514779143" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849518326043" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -577,11 +577,18 @@ A language adds controls to the toolbar through <code translate="no" v-pre>Langu
 the Bunpro API key (<code translate="no" v-pre>JapaneseSettings.bunproApiKey</code>, encrypted like the WaniKani key, never sent back) and <strong>Synchronize
 with Bunpro</strong>, which runs <code translate="no" v-pre>BunproService.synchronize</code> on a virtual thread with the <code translate="no" v-pre>StepProgressDialog</code>, as the WaniKani
 synchronization of the Writing tab does, and loads the grid again when it worked.</p>
-<p>For a stored grammar point <code translate="no" v-pre>GrammarDialog</code> lists the marked sentences under <strong>Sentences for reviews</strong> (the target
-<code translate="no" v-pre>TEXT_SEMIBOLD</code> <code translate="no" v-pre>TEXT_PRIMARY</code>, the translation below, a remove button; <strong>Save</strong> stores the list with
-<code translate="no" v-pre>Grammar.setSentences</code>) and has <strong>Write with AI</strong> and <strong>More sentences</strong>: <code translate="no" v-pre>ModelChooser</code>, a <code translate="no" v-pre>TestGenerationDialog</code>
-titled <strong>Writing the grammar point</strong>, then <code translate="no" v-pre>GrammarWritingService.write(grammar, ai, explanation, callback)</code>; the
-callback (through <code translate="no" v-pre>ui.access</code>) puts the new explanation into its field and appends the new sentences.</p>
+<p>For a stored grammar point <code translate="no" v-pre>GrammarDialog</code> lists the marked sentences under <strong>Sentences for reviews</strong>
+(<code translate="no" v-pre>GrammarSentenceView.sentence</code>: the parts of the target <code translate="no" v-pre>TEXT_SEMIBOLD</code> <code translate="no" v-pre>TEXT_PRIMARY</code>; hint, reading, cue,
+alternatives and near misses in brackets; <code translate="no" v-pre>GrammarSentenceView.translation</code> below; a remove button; <strong>Save</strong> stores the
+list with <code translate="no" v-pre>Grammar.setSentences</code> and the <strong>Clue</strong> field with <code translate="no" v-pre>setClue</code>). <strong>Add sentence</strong> (a <code translate="no" v-pre>Details</code> with a
+<code translate="no" v-pre>FormLayout</code>) appends a <code translate="no" v-pre>GrammarSentence</code> written by hand when <code translate="no" v-pre>isValid()</code> (alternatives separated by <code translate="no" v-pre>;</code>). <strong>Write with
+AI</strong> and <strong>More sentences</strong>: <code translate="no" v-pre>ModelChooser</code>, a <code translate="no" v-pre>TestGenerationDialog</code> titled <strong>Writing the grammar point</strong>, then
+<code translate="no" v-pre>GrammarWritingService.write(grammar, ai, explanation, callback)</code>; the callback (through <code translate="no" v-pre>ui.access</code>) puts the new
+explanation and clue into their fields and appends the new sentences.</p>
+<p><strong>Write missing sentences</strong> (toolbar of <code translate="no" v-pre>GrammarComponent</code>): <code translate="no" v-pre>withoutSentences()</code> (the profile&#x27;s grammar points with no
+sentences, in grid order), <code translate="no" v-pre>ModelChooser</code>, then <code translate="no" v-pre>GrammarWritingService.write</code> for each in turn (<code translate="no" v-pre>explanation</code> when the
+point has none) with a <code translate="no" v-pre>TestGenerationDialog</code> (status and progress); a failure is logged and listed at the end, Stop
+cancels the current request and the rest.</p>
 <h3 id="the-words-tab">The Words tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>WordsComponent</code> for every language, after the Grammar tab. Its rows are
 <code translate="no" v-pre>DeckItems.words(owner)</code> (the defaults of <code translate="no" v-pre>getDefaultWords()</code> with the stored words in their place, then the stored
@@ -684,12 +691,31 @@ answer back: <code translate="no" v-pre>StudySession.undo()</code> restores the 
 answer <code translate="no" v-pre>StudyService.undo</code> puts the level, next and last review of that way back (<code translate="no" v-pre>SrsService.restore</code> with the
 <code translate="no" v-pre>SrsState</code> the session took before the answer).</p>
 <p>A <code translate="no" v-pre>Grammar</code> card with marked sentences (<code translate="no" v-pre>getSentences()</code>) is a typed review instead: <code translate="no" v-pre>showSentence</code> picks one with the
-dialog&#x27;s <code translate="no" v-pre>Random</code> (settable for the tests), shows <code translate="no" v-pre>before()</code>, a <code translate="no" v-pre>study-blank</code> and <code translate="no" v-pre>after()</code>, the translation and the
-meaning, and a <code translate="no" v-pre>TextField</code> with <strong>Check</strong> (Enter; <strong>Show answer</strong> and the grades are hidden, so space and 1-4 type).
-<code translate="no" v-pre>check()</code> compares with <code translate="no" v-pre>GrammarSentence.matches</code> (NFKC, case, spaces and punctuation around ignored; in a profile with
-kana input also the answer through <code translate="no" v-pre>RomajiKana.toKana(answer, false)</code>); the first wrong answer asks again, the second
-fails. Then it shows the sentence with the target in bold, the pattern and the explanation, and <strong>Next</strong> (Enter) calls
-<code translate="no" v-pre>answer(NORMAL)</code> or <code translate="no" v-pre>answer(FAIL)</code>.</p>
+dialog&#x27;s <code translate="no" v-pre>Random</code> (settable for the tests) and shows <code translate="no" v-pre>GrammarSentenceView.question(sentence, null, null)</code> (a
+<code translate="no" v-pre>study-blank</code> per part of the target, the cue in the first, the hint in brackets after the sentence), the hints and a
+<code translate="no" v-pre>TextField</code> with <strong>Check</strong> (Enter; <strong>Show answer</strong> and the grades are hidden, so 1-4 type). The hints (<code translate="no" v-pre>hintArea</code>,
+<code translate="no" v-pre>renderHints</code>) have <code translate="no" v-pre>HINT_LEVELS</code> (4) levels, <code translate="no" v-pre>DEFAULT_HINT_LEVEL</code> 2, kept from card to card: 1 the bold words of the
+translation (<code translate="no" v-pre>translationHint</code>), 2 the translation (<code translate="no" v-pre>translation</code>, bold parts highlighted), 3 also the clue of the
+grammar point (its meaning when it has none); <code translate="no" v-pre>nextHint()</code> (the lightbulb <strong>Hint</strong> button, whose text shows the level as
+dots, or Space in the empty field: a <code translate="no" v-pre>keydown</code> DOM listener filtered on <code translate="no" v-pre>event.key === ' ' &amp;&amp; !event.target.value</code>,
+<code translate="no" v-pre>preventDefault</code>) goes one up, after 3 to 0. <code translate="no" v-pre>check()</code> compares with <code translate="no" v-pre>GrammarSentence.matches</code> (the parts joined by a
+space, with or without it; NFKC, case, spaces and punctuation around ignored; the reading and the alternatives too; in
+a profile with kana input also the answer through <code translate="no" v-pre>RomajiKana.toKana(answer, false)</code>):</p>
+<ul>
+<li>
+<p>right: <code translate="no" v-pre>fillQuestion</code> puts the answer in the blank (<code translate="no" v-pre>study-blank-filled text-success</code>; the cue moves above the
+sentence), the back shows the sentence with the target highlighted, the reading, the pattern and the explanation, and
+the grades without Fail; the suggested one (<code translate="no" v-pre>NORMAL</code>, <code translate="no" v-pre>HARD</code> after a wrong try) has the focus, so Enter takes it;</p>
+</li>
+<li>
+<p>a near miss (<code translate="no" v-pre>GrammarSentence.nearMiss</code>): its nudge (or <code translate="no" v-pre>MSG_STUDY_NEAR_MISS</code>) in <code translate="no" v-pre>text-warning</code>, the answer in the
+blank in that color; nothing counts, the learner tries again;</p>
+</li>
+<li>
+<p>wrong: <code translate="no" v-pre>MSG_STUDY_WRONG_RETRY</code> in red, the answer stays in the field and in the blank (<code translate="no" v-pre>text-danger</code>); the same wrong
+answer checked again shows the back and <strong>Next</strong> (focused, Enter) calls <code translate="no" v-pre>answer(FAIL)</code>.</p>
+</li>
+</ul>
 <p><strong>Kana input</strong> (<code translate="no" v-pre>ui.lang.languages.japanese</code>): <code translate="no" v-pre>KanaInput.apply(field[, profile])</code> marks a <code translate="no" v-pre>TextField</code> / <code translate="no" v-pre>TextArea</code>
 with the attribute <code translate="no" v-pre>kana-input</code> and the property <code translate="no" v-pre>kanaTable</code> (<code translate="no" v-pre>RomajiKana.tableJson()</code>); the frontend module
 <code translate="no" v-pre>kana-input.js</code> (<code translate="no" v-pre>@JsModule</code> on <code translate="no" v-pre>KanaInput</code>, no npm package) binds every such field: on <code translate="no" v-pre>input</code> (not while composing)

@@ -285,6 +285,25 @@
     min-width: 4em;
     border-bottom: 2px solid var(--lumo-primary-color);
     margin: 0 var(--lumo-space-xs);
+    padding: 0 var(--lumo-space-s);
+    text-align: center;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* a checked answer in the blank: as large as the sentence, colored by the verdict */
+.study-blank-filled {
+    font-size: inherit;
+    color: inherit;
+}
+
+.text-warning,
+.study-blank-filled.text-warning {
+    color: var(--lumo-warning-text-color, #b7791f);
+}
+
+.study-blank-filled.text-danger {
+    color: var(--lumo-error-text-color);
 }
 
 .study-back {

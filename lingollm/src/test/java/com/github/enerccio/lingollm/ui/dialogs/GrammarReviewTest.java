@@ -80,7 +80,17 @@ class GrammarReviewTest extends LingoLLMTestBase {
         JsonObject object = new JsonObject();
         object.addProperty("sentence", sentence);
         object.addProperty("target", target);
-        object.addProperty("translation", "Translation of " + sentence);
+        object.addProperty("hint", "");
+        object.addProperty("reading", "");
+        object.addProperty("cue", "conjunction");
+        object.add("alternatives", new JsonArray());
+        JsonArray nearMisses = new JsonArray();
+        JsonObject miss = new JsonObject();
+        miss.addProperty("answer", "da");
+        miss.addProperty("nudge", "Try the everyday one.");
+        nearMisses.add(miss);
+        object.add("nearMisses", nearMisses);
+        object.addProperty("translation", "**Because** of " + sentence);
         return object;
     }
 
@@ -89,6 +99,7 @@ class GrammarReviewTest extends LingoLLMTestBase {
         if (explanation != null) {
             answer.addProperty("explanation", explanation);
         }
+        answer.addProperty("clue", "Sagt den **Grund**.");
         JsonArray sentences = new JsonArray();
         for (int i = 0; i < sentencesAndTargets.length; i += 2) {
             sentences.add(sentence(sentencesAndTargets[i], sentencesAndTargets[i + 1]));
@@ -132,10 +143,14 @@ class GrammarReviewTest extends LingoLLMTestBase {
                 .contains("- Ich bleibe, weil es regnet.").doesNotContain("{{");
         assertThat(llm.getCompletionRequests().get(1).getPromptText()).contains("/sentences/2/target");
         assertThat(written.getExplanation()).isEqualTo("## weil\nA subordinating conjunction.");
+        assertThat(written.getClue()).isEqualTo("Sagt den **Grund**.");
         assertThat(grammarService.find(grammar.getId()).getSentences()).hasSize(5)
                 .first().satisfies(s -> {
                     assertThat(s.before()).isEqualTo("Er lacht, ");
                     assertThat(s.after()).isEqualTo(" er froh ist.");
+                    assertThat(s.cue()).isEqualTo("conjunction");
+                    assertThat(s.nearMisses()).extracting(GrammarSentence.NearMiss::answer).containsExactly("da");
+                    assertThat(s.translationPieces()).containsExactly("", "Because", " of Er lacht, weil er froh ist.");
                 });
 
         // more sentences: no explanation, the known ones are listed, the explanation stays
@@ -165,6 +180,29 @@ class GrammarReviewTest extends LingoLLMTestBase {
         GrammarSentence german = new GrammarSentence("Ich bleibe, weil es regnet.", "Weil", "");
         assertThat(german.matches("weil")).isTrue();
         assertThat(german.matches("ｗｅｉｌ")).as("wide forms").isTrue();
+
+        // grammar split in the sentence: the parts typed with a space, in order
+        GrammarSentence split = new GrammarSentence("Ich bleibe zu Hause, weil ich krank bin.", "weil … bin",
+                "I stay **because** I **am** ill.", "sein", "", "conjunction", List.of("da bin"), List.of());
+        assertThat(split.isValid()).isTrue();
+        assertThat(split.segments()).extracting(GrammarSentence.Segment::blank)
+                .containsExactly(false, true, false, true, false);
+        assertThat(split.matches("weil bin")).isTrue();
+        assertThat(split.matches("weilbin")).isTrue();
+        assertThat(split.matches("bin weil")).isFalse();
+        assertThat(split.matches("da bin")).as("an alternative").isTrue();
+        assertThat(new GrammarSentence("Weil ich krank bin, bleibe ich.", "bin … Weil", "").isValid()).as("out of order")
+                .isFalse();
+
+        // the reading of Japanese is accepted, a near miss is found
+        GrammarSentence japanese = new GrammarSentence("地図アプリを使えばいいですよ。", "使えばいい",
+                "You **should just use** a map app.", "使う", "つかえばいい", "advice, conditional", List.of(),
+                List.of(new GrammarSentence.NearMiss("つかったらいい", "Try the 〜ば form.")));
+        assertThat(japanese.matches("つかえばいい")).isTrue();
+        assertThat(japanese.matches("使えばいい")).isTrue();
+        assertThat(japanese.matches("つかったらいい")).isFalse();
+        assertThat(japanese.nearMiss("つかったらいい").nudge()).isEqualTo("Try the 〜ば form.");
+        assertThat(japanese.nearMiss("つかえばいい")).isNull();
     }
 
     @Test
@@ -175,7 +213,7 @@ class GrammarReviewTest extends LingoLLMTestBase {
         grammar = grammarService.save(grammar);
         SrsReview card = new SrsReview(grammar, SrsDirection.FORWARD);
 
-        // a typo, then right: Normal
+        // right at once: the learner chooses the grade (no Fail), Enter takes Normal
         StudyDialog dialog = new StudyDialog(language, "Grammar", new StudySession(List.of(card), false, new Random(1)),
                 () -> {
                 });
@@ -184,25 +222,76 @@ class GrammarReviewTest extends LingoLLMTestBase {
         assertThat(dialog.getSentence().target()).isEqualTo("weil");
         dialog.showAnswer();
         assertThat(dialog.isAnswerShown()).as("typed, not shown").isFalse();
-        dialog.typeAnswer("wiel");
-        assertThat(dialog.isAnswerShown()).isFalse();
         dialog.typeAnswer("weil");
         assertThat(dialog.isAnswerShown()).isTrue();
         assertThat(dialog.getTypedGrade()).isEqualTo(StudyGrade.NORMAL);
+        assertThat(dialog.shownGrades()).containsExactly(StudyGrade.HARD, StudyGrade.NORMAL, StudyGrade.EASY);
         dialog.next();
         assertThat(dialog.getSession().isFinished()).isTrue();
         Grammar graded = grammarService.find(grammar.getId());
         assertThat(graded.getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_4);
 
-        // wrong twice: Fail
+        // wrong, corrected: Hard is suggested
+        StudyDialog corrected = new StudyDialog(language, "Grammar",
+                new StudySession(List.of(new SrsReview(graded, SrsDirection.FORWARD)), false, new Random(1)), () -> {
+        });
+        corrected.create();
+        corrected.typeAnswer("wiel");
+        assertThat(corrected.isAnswerShown()).isFalse();
+        assertThat(corrected.typedMessageText()).startsWith("Wrong.");
+        corrected.typeAnswer("weil");
+        assertThat(corrected.getTypedGrade()).isEqualTo(StudyGrade.HARD);
+        corrected.answer(StudyGrade.EASY);
+        graded = grammarService.find(grammar.getId());
+        assertThat(graded.getSrsLevel()).as("the grade the learner chose").isEqualTo(SrsLevel.GURU_2);
+
+        // a different wrong answer may be typed again; the same one checked twice fails, no grade to choose
         StudyDialog again = new StudyDialog(language, "Grammar",
                 new StudySession(List.of(new SrsReview(graded, SrsDirection.FORWARD)), false, new Random(1)), () -> {
         });
         again.create();
         again.typeAnswer("denn");
         again.typeAnswer("obwohl");
+        assertThat(again.isAnswerShown()).isFalse();
+        again.typeAnswer("obwohl");
+        assertThat(again.isAnswerShown()).isTrue();
         assertThat(again.getTypedGrade()).isEqualTo(StudyGrade.FAIL);
+        assertThat(again.shownGrades()).isEmpty();
         again.next();
-        assertThat(grammarService.find(grammar.getId()).getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_3);
+        assertThat(grammarService.find(grammar.getId()).getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_4);
+    }
+
+    @Test
+    void aNearMissIsNeitherRightNorWrongAndTheHintsCycle() throws Exception {
+        Grammar grammar = weil();
+        grammar.setClue("Sagt den **Grund**.");
+        grammar.setSentences(List.of(new GrammarSentence("Ich bleibe zu Hause, weil ich krank bin.", "weil … bin",
+                "I stay home **because** I **am** ill.", "sein", "", "conjunction", List.of(),
+                List.of(new GrammarSentence.NearMiss("da bin", "Try the everyday one.")))));
+        grammar.setSrsLevel(SrsLevel.APPRENTICE_3);
+        grammar = grammarService.save(grammar);
+        StudyDialog dialog = new StudyDialog(language, "Grammar",
+                new StudySession(List.of(new SrsReview(grammar, SrsDirection.FORWARD)), false, new Random(1)), () -> {
+        });
+        dialog.create();
+
+        // the translation first, then the clue, none, only the words of the blank
+        assertThat(dialog.getHintLevel()).isEqualTo(StudyDialog.DEFAULT_HINT_LEVEL);
+        assertThat(dialog.hintTexts()).containsExactly("I stay home because I am ill.");
+        dialog.nextHint();
+        assertThat(dialog.hintTexts()).containsExactly("I stay home because I am ill.", "Sagt den Grund.");
+        dialog.nextHint();
+        assertThat(dialog.hintTexts()).isEmpty();
+        dialog.nextHint();
+        assertThat(dialog.hintTexts()).containsExactly("because … am");
+
+        dialog.typeAnswer("da bin");
+        assertThat(dialog.isAnswerShown()).isFalse();
+        assertThat(dialog.typedMessageText()).isEqualTo("Try the everyday one.");
+        // the near miss twice is still no failure
+        dialog.typeAnswer("da bin");
+        assertThat(dialog.isAnswerShown()).isFalse();
+        dialog.typeAnswer("weil bin");
+        assertThat(dialog.getTypedGrade()).as("a near miss is no wrong try").isEqualTo(StudyGrade.NORMAL);
     }
 }

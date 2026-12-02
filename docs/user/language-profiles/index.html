@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849514779143">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849518326043">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849514779143" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849518326043" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -336,9 +336,28 @@ turned it off). <strong>Undo</strong> (or Ctrl+Z) takes your last answer back an
 review as they were before; press it again to go further back. A session takes at most <strong>New cards per session</strong>
 new cards (20 unless you set it above the list or in the profile settings; 0 for none); <strong>New</strong> counts only those.
 A grammar point with sentences for reviews (see <strong>Grammar</strong>) is reviewed by typing, as Bunpro does it: one of its
-sentences with the grammar blanked, the translation and the meaning; type the missing part and press Enter
-(<strong>Check</strong>). A wrong answer can be typed once more (a typo is forgiven); the second wrong one fails. Then the full
-sentence and the explanation are shown and <strong>Next</strong> (Enter) grades it Normal, or Fail when it was wrong.</p>
+sentences with the grammar blanked. The blank shows a short cue (what is missing or its nuance, such as <em>advice,
+conditional</em>) and the word to change follows the sentence in brackets in its dictionary form, so you are tested on
+the grammar and not on vocabulary: 眠いなら仮眠を＿＿＿。(とる). Grammar split in the sentence (German <em>weil … bin</em>,
+<em>habe … gespielt</em>) has a blank for each part; type the parts separated by a space. In a Japanese profile type kana
+(romaji turn into kana). <strong>Hint</strong> or Space in the empty answer field shows more help, then less again: the English
+words for the blank, the whole translation (shown at first), and a short sentence about the grammar point in the
+language itself. Press Enter (<strong>Check</strong>):</p>
+<ul>
+<li>
+<p>Right: the answer is shown in the sentence with the explanation, and you grade it <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong>
+(Enter takes Normal, or Hard when you got it wrong first).</p>
+</li>
+<li>
+<p>Wrong: it says so in red and keeps your answer, so you can fix it and press Enter again; pressing Enter again on the
+same wrong answer gives up: the right answer is shown and <strong>Next</strong> grades the card Fail.</p>
+</li>
+<li>
+<p>Another grammar point that fits the sentence (〜たらいい where 〜ばいい is asked for): neither right nor wrong, a
+hint in orange steers you to the grammar point asked for and you try again.
+Some sentences accept more than one answer (another politeness level, a contraction).</p>
+</li>
+</ul>
 </li>
 <li>
 <p><strong>Tests</strong> - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
@@ -395,10 +414,18 @@ example <em>〜ている</em> or <em>Konjunktiv II</em>), its reading if the wri
 SRS level, an explanation and examples (one per line). A profile can&#x27;t have the same pattern twice. Click a grammar
 point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
 grammar points and click <strong>Add to deck</strong> to put them on a deck. In the window of a grammar point <strong>Write with AI</strong> has
-the model (you choose it) write the explanation, an article about the point, and five example sentences in which the
-grammar is marked, each with a translation; <strong>More sentences</strong> writes five more, different from those it has. They
-are saved at once and listed under <strong>Sentences for reviews</strong> (the grammar in bold; the cross removes one, kept by
-<strong>Save</strong>); the Study tab uses them for grammar reviews.
+the model (you choose it) write the explanation, an article about the point, a one-sentence <strong>Clue</strong> in the language
+(the last hint of a review), and five sentences for reviews; <strong>More sentences</strong> writes five more, different from those
+it has. Each sentence has the part you will type, the cue shown in the blank, the dictionary form of the word to
+change, the reading (Japanese), the answers that are right too, answers that are another grammar point with a hint
+that steers you back, and a translation with the words for the blank in bold. They are saved at once and listed under
+<strong>Sentences for reviews</strong> (the part to type highlighted, the rest in brackets; the cross removes one that the model got
+wrong, kept by <strong>Save</strong>). <strong>Add sentence</strong> below the list adds one you write yourself: copy the part to type from the
+sentence (split grammar as <em>habe … gespielt</em>), and put the words for the blank in <code translate="no" v-pre>**bold**</code> in the translation. The
+Study tab uses the sentences for grammar reviews. <strong>Write missing sentences</strong> in the toolbar has the model write the
+sentences of every grammar point that has none yet (and its explanation and clue when it lacks them), one after
+another; grammar points the lessons added have none until then. Bunpro&#x27;s API does not give its example sentences,
+so they are written by the model.
 For Japanese the toolbar also has <strong>Bunpro API key</strong> and <strong>Synchronize with Bunpro</strong>: it takes the grammar points and
 vocabulary you study on <a href="https://bunpro.jp">Bunpro</a> over, with their SRS levels. Copy the API key from the Bunpro
 settings, paste it and click the button; a dialog shows which step runs. The key is stored encrypted, so later

@@ -4,6 +4,7 @@ import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.lingollm.domain.model.GrammarSentence;
+import com.github.enerccio.lingollm.domain.model.GrammarSentence.NearMiss;
 import com.google.gson.JsonArray;
 import org.apache.commons.lang3.StringUtils;
 import com.google.gson.JsonElement;
@@ -65,6 +66,14 @@ public class Grammar extends SrsEntity {
     private String explanation;
 
     /**
+     * One short sentence in the learned language that says what the grammar point expresses without using it, the key
+     * words in {@code **bold**}: the last hint of a grammar review.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String clue;
+
+    /**
      * The examples ({@value #EXAMPLES}) and what a language or an import adds, stored as {@code details_*} attributes
      * of the extended content.
      */
@@ -113,6 +122,14 @@ public class Grammar extends SrsEntity {
         this.explanation = explanation;
     }
 
+    public String getClue() {
+        return clue;
+    }
+
+    public void setClue(String clue) {
+        this.clue = clue;
+    }
+
     public JsonObject getDetails() {
         return details;
     }
@@ -146,7 +163,10 @@ public class Grammar extends SrsEntity {
         details.add(EXAMPLES, array);
     }
 
-    /** The example sentences with the grammar marked (written by the model), in their order. */
+    /**
+     * The example sentences with the grammar marked (written by the model), in their order: the fill-in-the-blank
+     * reviews of the grammar point ({@link GrammarSentence}).
+     */
     public List<GrammarSentence> getSentences() {
         List<GrammarSentence> sentences = new ArrayList<>();
         JsonElement element = details.get(SENTENCES);
@@ -154,8 +174,26 @@ public class Grammar extends SrsEntity {
             for (JsonElement value : element.getAsJsonArray()) {
                 if (value.isJsonObject()) {
                     JsonObject object = value.getAsJsonObject();
+                    List<String> alternatives = new ArrayList<>();
+                    if (object.get("alternatives") != null && object.get("alternatives").isJsonArray()) {
+                        object.getAsJsonArray("alternatives").forEach(alternative -> {
+                            if (alternative.isJsonPrimitive()) {
+                                alternatives.add(alternative.getAsString());
+                            }
+                        });
+                    }
+                    List<NearMiss> nearMisses = new ArrayList<>();
+                    if (object.get("nearMisses") != null && object.get("nearMisses").isJsonArray()) {
+                        object.getAsJsonArray("nearMisses").forEach(miss -> {
+                            if (miss.isJsonObject()) {
+                                nearMisses.add(new NearMiss(string(miss.getAsJsonObject(), "answer"),
+                                        string(miss.getAsJsonObject(), "nudge")));
+                            }
+                        });
+                    }
                     GrammarSentence sentence = new GrammarSentence(string(object, "sentence"),
-                            string(object, "target"), string(object, "translation"));
+                            string(object, "target"), string(object, "translation"), string(object, "hint"),
+                            string(object, "reading"), string(object, "cue"), alternatives, nearMisses);
                     if (sentence.isValid()) {
                         sentences.add(sentence);
                     }
@@ -174,6 +212,30 @@ public class Grammar extends SrsEntity {
                 object.addProperty("sentence", sentence.sentence());
                 object.addProperty("target", sentence.target());
                 object.addProperty("translation", StringUtils.defaultString(sentence.translation()));
+                if (StringUtils.isNotBlank(sentence.hint())) {
+                    object.addProperty("hint", sentence.hint());
+                }
+                if (StringUtils.isNotBlank(sentence.reading())) {
+                    object.addProperty("reading", sentence.reading());
+                }
+                if (StringUtils.isNotBlank(sentence.cue())) {
+                    object.addProperty("cue", sentence.cue());
+                }
+                if (!sentence.alternatives().isEmpty()) {
+                    JsonArray alternatives = new JsonArray();
+                    sentence.alternatives().forEach(alternatives::add);
+                    object.add("alternatives", alternatives);
+                }
+                if (!sentence.nearMisses().isEmpty()) {
+                    JsonArray nearMisses = new JsonArray();
+                    for (NearMiss miss : sentence.nearMisses()) {
+                        JsonObject value = new JsonObject();
+                        value.addProperty("answer", miss.answer());
+                        value.addProperty("nudge", StringUtils.defaultString(miss.nudge()));
+                        nearMisses.add(value);
+                    }
+                    object.add("nearMisses", nearMisses);
+                }
                 array.add(object);
             }
         }

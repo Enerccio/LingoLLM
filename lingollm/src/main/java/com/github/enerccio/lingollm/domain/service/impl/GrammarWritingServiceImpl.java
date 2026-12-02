@@ -3,7 +3,9 @@ package com.github.enerccio.lingollm.domain.service.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.GrammarSentence;
+import com.github.enerccio.lingollm.domain.model.GrammarSentence.NearMiss;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
@@ -80,8 +82,20 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
         ObjectNode sentenceProperties = sentence.putObject("properties");
         sentenceProperties.putObject("sentence").put("type", "string");
         sentenceProperties.putObject("target").put("type", "string");
+        sentenceProperties.putObject("hint").put("type", "string");
+        sentenceProperties.putObject("reading").put("type", "string");
+        sentenceProperties.putObject("cue").put("type", "string");
+        sentenceProperties.putObject("alternatives").put("type", "array").putObject("items").put("type", "string");
+        ObjectNode nearMiss = JSON.createObjectNode();
+        nearMiss.put("type", "object");
+        nearMiss.putObject("properties").putObject("answer").put("type", "string");
+        ((ObjectNode) nearMiss.get("properties")).putObject("nudge").put("type", "string");
+        nearMiss.putArray("required").add("answer").add("nudge");
+        nearMiss.put("additionalProperties", false);
+        sentenceProperties.putObject("nearMisses").put("type", "array").set("items", nearMiss);
         sentenceProperties.putObject("translation").put("type", "string");
-        sentence.putArray("required").add("sentence").add("target").add("translation");
+        sentence.putArray("required").add("sentence").add("target").add("hint").add("reading").add("cue")
+                .add("alternatives").add("nearMisses").add("translation");
         sentence.put("additionalProperties", false);
 
         ObjectNode schema = JSON.createObjectNode();
@@ -90,6 +104,7 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
         if (explanation) {
             properties.putObject("explanation").put("type", "string");
         }
+        properties.putObject("clue").put("type", "string");
         ObjectNode list = properties.putObject("sentences");
         list.put("type", "array").put("minItems", count).put("maxItems", count);
         list.set("items", sentence);
@@ -97,6 +112,7 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
         if (explanation) {
             required.add("explanation");
         }
+        required.add("clue");
         required.add("sentences");
         schema.put("additionalProperties", false);
         return schema;
@@ -178,6 +194,7 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
             }
             List<String> errors = new ArrayList<>(check.valid() ? List.of() : check.errors());
             String article = null;
+            String clue = null;
             List<GrammarSentence> sentences = new ArrayList<>();
             if (errors.isEmpty()) {
                 JsonObject answer = JsonParser.parseString(StructuredOutputs.cleanJson(text)).getAsJsonObject();
@@ -187,6 +204,10 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
                         errors.add("/explanation: must not be blank");
                     }
                 }
+                clue = trim(answer.get("clue"));
+                if (StringUtils.isBlank(clue)) {
+                    errors.add("/clue: must not be blank");
+                }
                 Set<String> known = new HashSet<>();
                 grammar.getSentences().forEach(sentence -> known.add(sentence.sentence()));
                 known.addAll(grammar.getExamples());
@@ -194,9 +215,12 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
                 for (int i = 0; i < list.size(); i++) {
                     JsonObject item = list.get(i).getAsJsonObject();
                     GrammarSentence sentence = new GrammarSentence(trim(item.get("sentence")),
-                            trim(item.get("target")), trim(item.get("translation")));
-                    if (!sentence.isValid()) {
-                        errors.add("/sentences/" + i + "/target: must be a part of the sentence, copied exactly");
+                            trim(item.get("target")), trim(item.get("translation")), trim(item.get("hint")),
+                            trim(item.get("reading")), trim(item.get("cue")), strings(item.get("alternatives")),
+                            nearMisses(item.get("nearMisses")));
+                    String problem = problem(sentence, profile.getLanguage());
+                    if (problem != null) {
+                        errors.add("/sentences/" + i + "/" + problem);
                     } else if (!known.add(sentence.sentence())) {
                         errors.add("/sentences/" + i + "/sentence: the learner has this sentence already");
                     } else {
@@ -221,6 +245,10 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
             }
             if (article != null) {
                 target.setExplanation(article);
+            }
+            // a clue of the learner's own is kept unless the whole grammar point is written again
+            if (clue != null && (explanation || StringUtils.isBlank(target.getClue()))) {
+                target.setClue(clue);
             }
             List<GrammarSentence> all = new ArrayList<>(target.getSentences());
             all.addAll(sentences);
@@ -263,4 +291,58 @@ public class GrammarWritingServiceImpl implements GrammarWritingService {
     private interface Step {
         void run() throws Exception;
     }
+    /**
+     * What is wrong with a written sentence (a JSON Pointer below the sentence and the problem), null when nothing: the
+     * parts of the target must be in the sentence in order, the translation must mark the target in bold, and a
+     * Japanese target with kanji needs its reading in kana.
+     */
+    static String problem(GrammarSentence sentence, Languages language) {
+        if (!sentence.isValid()) {
+            return "target: every part must be a part of the sentence, copied exactly, in the order of the sentence"
+                    + " (parts separated by \" " + GrammarSentence.PART_SEPARATOR + " \")";
+        }
+        if (sentence.translationPieces().size() < 3) {
+            return "translation: put the words that translate the target in **bold**";
+        }
+        if (language == Languages.JAPANESE && hasKanji(sentence.target())) {
+            if (StringUtils.isBlank(sentence.reading())) {
+                return "reading: the target has kanji, give its reading in hiragana";
+            }
+            if (hasKanji(sentence.reading())) {
+                return "reading: write the reading in hiragana only";
+            }
+        }
+        return null;
+    }
+
+    private static List<NearMiss> nearMisses(JsonElement element) {
+        List<NearMiss> values = new ArrayList<>();
+        if (element != null && element.isJsonArray()) {
+            element.getAsJsonArray().forEach(value -> {
+                if (value.isJsonObject()) {
+                    JsonObject object = value.getAsJsonObject();
+                    values.add(new NearMiss(Writing.trim(object.get("answer")), Writing.trim(object.get("nudge"))));
+                }
+            });
+        }
+        return values;
+    }
+
+    private static List<String> strings(JsonElement element) {
+        List<String> values = new ArrayList<>();
+        if (element != null && element.isJsonArray()) {
+            element.getAsJsonArray().forEach(value -> {
+                if (value.isJsonPrimitive()) {
+                    values.add(value.getAsString());
+                }
+            });
+        }
+        return values;
+    }
+
+    private static boolean hasKanji(String text) {
+        return text != null && text.codePoints()
+                .anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN);
+    }
+
 }

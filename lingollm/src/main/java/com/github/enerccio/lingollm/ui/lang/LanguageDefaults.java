@@ -311,11 +311,40 @@ public class LanguageDefaults {
             learner may confuse it with, and common mistakes. Keep the examples in it short, each with a translation.
             {{/if}}
 
+            Write "clue": one short sentence in {{language}} at the learner's level that says what the grammar point
+            expresses and when it is used, without using it or naming it, with its key words in **bold**. It is the
+            last hint a learner gets when they can't remember the grammar point.
+
             Write "sentences": {{count}} new example sentences in {{language}} that use the grammar point naturally, varied
-            in topic and form, with words at about the learner's level. For each give "sentence" (the sentence), "target"
-            (the part of the sentence that is the grammar point, copied exactly as it is written in the sentence, as short
-            as possible while still being the whole grammar point there; a learner will have to fill it in) and
-            "translation" (in English).{{#if existing}} Do not repeat these sentences the learner has already:
+            in topic and form, with words at about the learner's level. They are fill-in-the-blank reviews of the grammar
+            point: the learner sees the sentence with "target" blanked, the hint in the blank and the translation, and
+            types the target. For each give:
+            - "sentence": the sentence.
+            - "target": the part of the sentence the learner fills in, copied exactly as it is written in the sentence: the
+              grammar point together with the form of the word it attaches to (a conjugated verb or adjective, a noun with
+              its particle), so that typing it tests the grammar and not vocabulary; as short as that allows. Where the
+              grammar is split in the sentence (a verb sent to the end, a two-part verb form), give its parts in the order
+              of the sentence separated by " … ", each copied exactly; the learner types them separated by a space. Never
+              put into the target what is not the grammar or the word it changes: no other words of the clause, no
+              question particle, no punctuation.
+            - "hint": the dictionary form of the word inside the target that is not the grammar itself, shown in brackets
+              after the sentence so that only the grammar is tested; empty when the target is only grammar. The hint
+              names only a word that is in the target.
+            - "cue": a short English label shown in the blank, a few words: what kind of grammar is missing or its
+              nuance ("particle", "conjunction", "emphatic, advice", "past, polite"), so that only one grammar point
+              fits; never the answer itself.
+            - "alternatives": other answers that are just as right in this sentence (another politeness level, a
+              contraction, a synonymous form of the same grammar point), written as the learner types them; an empty
+              list when there are none. Never a different grammar point.
+            - "nearMisses": answers a learner may well type that are good {{language}} and fit the sentence but are a
+              different grammar point (a similar grammar with another nuance), each with "answer" (as the learner types
+              it) and "nudge" (one short English sentence that steers the learner towards the grammar point asked for
+              without giving it away, e.g. "Let's try a grammar point with a more positive nuance."); an empty list when
+              there are none.
+            - "reading": how the target is read where its writing does not say it, else empty.
+            - "translation": the sentence in natural English that reads well on its own, with the words that translate
+              the target in **bold** (Markdown) where they stand; never add words in brackets.{{#if existing}}
+            Do not repeat these sentences the learner has already:
             {{#each existing}}
             - {{this}}
             {{/each}}
@@ -521,7 +550,9 @@ public class LanguageDefaults {
             JAPANESE.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
             JAPANESE.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT + """
 
-                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji.
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji. The "reading" of a target
+                    with kanji is the whole target in hiragana (the learner types kana): 作っています → つくっています;
+                    empty when the target has no kanji. Write the "alternatives" and the answers of the "nearMisses" in hiragana.
                     """;
             JAPANESE.writeStoryPrompt = WRITE_STORY_PROMPT + """
 

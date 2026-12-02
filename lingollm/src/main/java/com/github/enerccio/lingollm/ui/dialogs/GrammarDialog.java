@@ -4,7 +4,10 @@ import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.model.GrammarSentence;
 import com.github.enerccio.lingollm.domain.service.GrammarWritingService;
 import com.github.enerccio.lingollm.domain.service.GrammarWritingService.GrammarCallback;
+import com.github.enerccio.lingollm.ui.components.GrammarSentenceView;
 import com.github.enerccio.lingollm.ui.workspace.ModelChooser;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.details.Details;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
@@ -87,6 +90,7 @@ public class GrammarDialog extends Dialog {
     ComboBox<CEFR> levelCombo;
     ComboBox<SrsLevel> srsCombo;
     TextArea explanationField;
+    TextField clueField;
     TextArea examplesField;
     private final List<GrammarSentence> sentences = new ArrayList<>();
     private final Div sentenceList = new Div();
@@ -143,6 +147,10 @@ public class GrammarDialog extends Dialog {
         explanationField = new TextArea(loc.getValue(LL_L.LABEL_EXPLANATION));
         explanationField.setValue(StringUtils.defaultString(shown.getExplanation()));
         form.add(explanationField, 2);
+        clueField = new TextField(loc.getValue(LL_L.LABEL_CLUE));
+        clueField.setHelperText(loc.getValue(LL_L.MSG_CLUE_HELP));
+        clueField.setValue(StringUtils.defaultString(shown.getClue()));
+        form.add(clueField, 2);
         examplesField = new TextArea(loc.getValue(LL_L.LABEL_EXAMPLES));
         examplesField.setHelperText(loc.getValue(LL_L.MSG_EXAMPLES_HINT));
         examplesField.setValue(String.join("\n", shown.getExamples()));
@@ -152,6 +160,7 @@ public class GrammarDialog extends Dialog {
         sentencesTitle.addClassName(CssStyles.TEXT_SEMIBOLD);
         form.add(sentencesTitle, 2);
         form.add(sentenceList, 2);
+        form.add(createSentenceForm(), 2);
         renderSentences();
         add(form);
 
@@ -207,6 +216,7 @@ public class GrammarDialog extends Dialog {
             target.setLevel(levelCombo.getValue());
             target.setSrsLevel(srsCombo.getValue());
             target.setExplanation(StringUtils.trimToNull(explanationField.getValue()));
+            target.setClue(StringUtils.trimToNull(clueField.getValue()));
             target.setExamples(lines(examplesField.getValue()));
             target.setSentences(sentences);
             grammarService.save(target);
@@ -240,11 +250,31 @@ public class GrammarDialog extends Dialog {
             return;
         }
         for (GrammarSentence sentence : List.copyOf(sentences)) {
-            Span target = new Span(sentence.target());
-            target.addClassNames(CssStyles.TEXT_SEMIBOLD, CssStyles.TEXT_PRIMARY);
-            Div text = new Div(new Span(sentence.before()), target, new Span(sentence.after()));
+            Div text = GrammarSentenceView.sentence(sentence);
             text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
-            Div translation = new Div(StringUtils.defaultString(sentence.translation()));
+            List<String> notes = new ArrayList<>();
+            if (StringUtils.isNotBlank(sentence.hint())) {
+                notes.add(loc.getValue(LL_L.LABEL_HINT) + ": " + sentence.hint());
+            }
+            if (StringUtils.isNotBlank(sentence.reading())) {
+                notes.add(loc.getValue(LL_L.LABEL_READING) + ": " + sentence.reading());
+            }
+            if (StringUtils.isNotBlank(sentence.cue())) {
+                notes.add(loc.getValue(LL_L.LABEL_CUE) + ": " + sentence.cue());
+            }
+            if (!sentence.alternatives().isEmpty()) {
+                notes.add(loc.getValue(LL_L.LABEL_ALTERNATIVES) + ": " + String.join("; ", sentence.alternatives()));
+            }
+            if (!sentence.nearMisses().isEmpty()) {
+                notes.add(loc.getValue(LL_L.LABEL_NEAR_MISSES) + ": " + String.join("; ",
+                        sentence.nearMisses().stream().map(GrammarSentence.NearMiss::answer).toList()));
+            }
+            if (!notes.isEmpty()) {
+                Span details = new Span(" (" + String.join(" · ", notes) + ")");
+                details.addClassName(CssStyles.TEXT_SECONDARY);
+                text.add(details);
+            }
+            Div translation = GrammarSentenceView.translation(sentence);
             translation.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
             Button remove = new Button(VaadinIcon.CLOSE_SMALL.create(), event -> {
                 sentences.remove(sentence);
@@ -257,6 +287,51 @@ public class GrammarDialog extends Dialog {
             row.setFlexGrow(1, row.getComponentAt(0));
             sentenceList.add(row);
         }
+    }
+
+    /**
+     * The fields of a sentence written by hand: the sentence, the blanked part (copied from it, split grammar with
+     * {@value GrammarSentence#PART_SEPARATOR}), the hint, the reading, the cue, other right answers (separated by
+     * {@code ;}) and the translation; <i>Add sentence</i> puts it
+     * in the list (kept by Save) when the blanked part is in the sentence.
+     */
+    private Component createSentenceForm() {
+        TextField sentenceField = new TextField(loc.getValue(LL_L.LABEL_SENTENCE));
+        TextField targetField = new TextField(loc.getValue(LL_L.LABEL_BLANKED_PART));
+        targetField.setHelperText(loc.getValue(LL_L.MSG_BLANKED_PART_HELP));
+        TextField hintField = new TextField(loc.getValue(LL_L.LABEL_HINT));
+        hintField.setHelperText(loc.getValue(LL_L.MSG_HINT_HELP));
+        TextField readingField = new TextField(loc.getValue(LL_L.LABEL_READING));
+        TextField cueField = new TextField(loc.getValue(LL_L.LABEL_CUE));
+        cueField.setHelperText(loc.getValue(LL_L.MSG_CUE_HELP));
+        TextField alternativesField = new TextField(loc.getValue(LL_L.LABEL_ALTERNATIVES));
+        alternativesField.setHelperText(loc.getValue(LL_L.MSG_ALTERNATIVES_HELP));
+        TextField translationField = new TextField(loc.getValue(LL_L.LABEL_TRANSLATION));
+        translationField.setHelperText(loc.getValue(LL_L.MSG_TRANSLATION_BOLD_HELP));
+        Button add = new Button(loc.getValue(LL_L.LABEL_ADD_SENTENCE), VaadinIcon.PLUS.create(), event -> {
+            GrammarSentence sentence = new GrammarSentence(StringUtils.trimToNull(sentenceField.getValue()),
+                    StringUtils.trimToNull(targetField.getValue()), StringUtils.trimToNull(translationField.getValue()),
+                    StringUtils.trimToNull(hintField.getValue()), StringUtils.trimToNull(readingField.getValue()),
+                    StringUtils.trimToNull(cueField.getValue()), Arrays.asList(alternativesField.getValue().split(";")),
+                    List.of());
+            if (!sentence.isValid()) {
+                targetField.setErrorMessage(loc.getValue(LL_L.ERROR_SENTENCE_TARGET));
+                targetField.setInvalid(true);
+                return;
+            }
+            targetField.setInvalid(false);
+            sentences.add(sentence);
+            List.of(sentenceField, targetField, hintField, readingField, cueField, alternativesField, translationField)
+                    .forEach(TextField::clear);
+            renderSentences();
+        });
+        FormLayout fields = new FormLayout(sentenceField, targetField, hintField, readingField, cueField,
+                alternativesField, translationField);
+        fields.setColspan(sentenceField, 2);
+        fields.setColspan(translationField, 2);
+        Details details = new Details(loc.getValue(LL_L.LABEL_ADD_SENTENCE), new Div(fields, add));
+        details.addClassName(CssStyles.FULL_WIDTH);
+        return details;
     }
 
     /** Has the model write the grammar point: the explanation too, or only more sentences. */
@@ -292,6 +367,9 @@ public class GrammarDialog extends Dialog {
                         stopWriting();
                         if (explanation) {
                             explanationField.setValue(StringUtils.defaultString(written.getExplanation()));
+                        }
+                        if (explanation || clueField.isEmpty()) {
+                            clueField.setValue(StringUtils.defaultString(written.getClue()));
                         }
                         // the new sentences after those kept here
                         for (GrammarSentence sentence : written.getSentences()) {

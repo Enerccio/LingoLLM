@@ -227,6 +227,15 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_REVIEWS, "Reviews");
         setValue(LL_L.LABEL_TAKE_NEW_TEST, "Take new test");
         setValue(LL_L.LABEL_CONTINUE_TEST, "Continue");
+        setValue(LL_L.LABEL_SENTENCE, "Sentence");
+        setValue(LL_L.LABEL_BLANKED_PART, "Blanked part");
+        setValue(LL_L.LABEL_HINT, "Hint");
+        setValue(LL_L.LABEL_CUE, "Cue");
+        setValue(LL_L.LABEL_CLUE, "Clue");
+        setValue(LL_L.LABEL_ALTERNATIVES, "Also right");
+        setValue(LL_L.LABEL_NEAR_MISSES, "Other grammar");
+        setValue(LL_L.LABEL_ADD_SENTENCE, "Add sentence");
+        setValue(LL_L.LABEL_WRITE_MISSING_SENTENCES, "Write missing sentences");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -321,6 +330,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ERROR_EXTENSION_STOP_FAILED, "Failed to stop extension: %s");
         setValue(LL_L.ERROR_WANIKANI_UNAUTHORIZED, "WaniKani refused the API key. Check it in the WaniKani settings (API Tokens).");
         setValue(LL_L.ERROR_WANIKANI_FAILED, "The synchronization with WaniKani failed: %s");
+        setValue(LL_L.ERROR_SENTENCE_TARGET, "Copy the blanked part from the sentence exactly; separate the parts of split grammar with …");
         setValue(LL_L.ERROR_GRAMMAR_EXISTS, "The profile already has the grammar point %s.");
         setValue(LL_L.ERROR_WORD_EXISTS, "The profile already has the word %s with this reading.");
         setValue(LL_L.ERROR_BUNPRO_UNAUTHORIZED, "Bunpro refused the API key. Copy it again from the Bunpro settings.");
@@ -437,7 +447,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_NO_MARKED_SENTENCES, "None yet. Write with AI or More sentences has the model write them; the grammar reviews use them.");
         setValue(LL_L.MSG_GRAMMAR_NOT_WRITTEN, "The grammar point could not be written: %s");
         setValue(LL_L.MSG_STUDY_TYPE_GRAMMAR, "Type the missing part");
-        setValue(LL_L.MSG_STUDY_TRY_AGAIN, "Not quite. Try once more.");
+        setValue(LL_L.MSG_STUDY_WRONG_RETRY, "Wrong. Correct your answer and press Enter, or press Enter again to see the right one.");
+        setValue(LL_L.MSG_STUDY_TYPE_PARTS, "Type the %s parts separated by a space.");
+        setValue(LL_L.MSG_STUDY_NEAR_MISS, "Good, but that is another grammar point. Try the one this review asks for.");
         setValue(LL_L.MSG_CONFIRM_DELETE_PROFILE, "The profile %s will be deleted with its lessons, tests, words, grammar, decks, notes and statistics (to the trash). Continue?");
         setValue(LL_L.MSG_KANA_INPUT_HINT, "Typed answers turn romaji into kana as you type (ka → か, KA → カ, kka → っか, nn → ん). Turn it off when you type with a Japanese keyboard (IME).");
         setValue(LL_L.MSG_PROMPTS_HINT, "Your own prompts for all your profiles of the language. An empty field uses the built-in prompt, shown greyed out; the info icon of a field fills it in to start from. The model must still answer in the form the built-in prompt asks for.");
@@ -464,6 +476,16 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_STORY, "Variables: language, level, levelDescription, plot, words, problems.");
         setValue(LL_L.MSG_NOTHING_PRACTISED, "You have not practised anything yet: take a lesson or study a deck first, the test asks about what you have practised.");
         setValue(LL_L.MSG_PRACTICE_TEST_NAME, "Test of %s");
+        setValue(LL_L.MSG_BLANKED_PART_HELP, "What you type, copied from the sentence; split grammar as \"habe … gespielt\".");
+        setValue(LL_L.MSG_HINT_HELP, "The dictionary form of the word in the blank, shown in brackets after the sentence.");
+        setValue(LL_L.MSG_CUE_HELP, "Shown in the blank: what is missing or its nuance (\"particle\", \"emphatic, advice\").");
+        setValue(LL_L.MSG_CLUE_HELP, "The last hint of a review: what the grammar expresses, in the language, key words in **bold**.");
+        setValue(LL_L.MSG_ALTERNATIVES_HELP, "Other answers that are right too, separated by ;");
+        setValue(LL_L.MSG_TRANSLATION_BOLD_HELP, "Put the words that translate the blanked part in **bold**.");
+        setValue(LL_L.MSG_NO_MISSING_SENTENCES, "Every grammar point has sentences for reviews.");
+        setValue(LL_L.MSG_WRITING_SENTENCES, "The model writes sentences for %s...");
+        setValue(LL_L.MSG_SENTENCES_WRITTEN, "Sentences written for %s grammar points.");
+        setValue(LL_L.MSG_SENTENCES_FAILED, "The model could not write the sentences of: %s");
         setValue(LL_L.MSG_WRITING_TEST, "The model writes questions about what you have practised...");
     }
 }

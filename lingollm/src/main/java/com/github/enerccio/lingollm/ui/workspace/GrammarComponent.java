@@ -4,6 +4,21 @@ import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
+import com.github.enerccio.lingollm.domain.service.GrammarWritingService;
+import com.github.enerccio.lingollm.domain.service.GrammarWritingService.GrammarCallback;
+import com.github.enerccio.lingollm.ui.dialogs.TestGenerationDialog;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
+import com.vaadin.flow.server.VaadinSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.context.request.RequestAttributes;
+import java.util.ArrayList;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.lingollm.ui.components.SrsBadge;
@@ -54,11 +69,20 @@ public class GrammarComponent implements LanguageUIComponent {
     @Autowired
     private GrammarService grammarService;
 
+    @Autowired
+    private GrammarWritingService grammarWritingService;
+
+    private static final Logger log = LoggerFactory.getLogger(GrammarComponent.class);
+
     private final LanguageUIBase owner;
 
     private final TextField filterField = new TextField();
     private final Button newButton = new Button();
     private final Button deckButton = new Button();
+    private final Button sentencesButton = new Button();
+    // set while the model writes the missing sentences
+    private CancellationToken writing;
+    private TestGenerationDialog writingDialog;
     private final Span emptyText = new Span();
     private Grid<Grammar> grid;
     private ListDataProvider<Grammar> provider;
@@ -92,7 +116,10 @@ public class GrammarComponent implements LanguageUIComponent {
         deckButton.setIcon(Solid.LAYER_GROUP.create());
         deckButton.setEnabled(false);
         deckButton.addClickListener(event -> addToDeck());
-        HorizontalLayout toolbar = new HorizontalLayout(filterField, newButton, deckButton);
+        sentencesButton.setText(loc.getValue(LL_L.LABEL_WRITE_MISSING_SENTENCES));
+        sentencesButton.setIcon(Solid.ROBOT.create());
+        sentencesButton.addClickListener(event -> writeMissingSentences());
+        HorizontalLayout toolbar = new HorizontalLayout(filterField, newButton, deckButton, sentencesButton);
         toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         tools = owner.createGrammarTools(this::refresh);
@@ -217,5 +244,135 @@ public class GrammarComponent implements LanguageUIComponent {
     /** Only for the tests: checks the shown rows that match. */
     void select(java.util.function.Predicate<Grammar> rows) {
         shown().stream().filter(rows).forEach(grid::select);
+    }
+
+    /** The grammar points of the profile that have no sentences for reviews, in the order of the grid. */
+    List<Grammar> withoutSentences() throws Exception {
+        return grammarService.findAllForUser(language()).stream()
+                .filter(grammar -> grammar.getSentences().isEmpty())
+                .sorted(ORDER)
+                .toList();
+    }
+
+    /**
+     * Has the model write the sentences for reviews of every grammar point without them, one after another (the
+     * explanation and the clue too where they are missing), with a progress dialog that can stop it.
+     */
+    void writeMissingSentences() {
+        if (writing != null) {
+            return;
+        }
+        try {
+            List<Grammar> missing = withoutSentences();
+            if (missing.isEmpty()) {
+                Notification.success(loc.getValue(LL_L.MSG_NO_MISSING_SENTENCES));
+                return;
+            }
+            new ModelChooser().choose(loc.getValue(LL_L.LABEL_WRITING_GRAMMAR), LL_L.MSG_LESSON_NO_MODEL,
+                    ai -> startWriting(ai, missing));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void startWriting(AI ai, List<Grammar> missing) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        writing = new CancellationToken();
+        writingDialog = new TestGenerationDialog(LL_L.LABEL_WRITE_MISSING_SENTENCES, this::stopWriting);
+        writingDialog.create();
+        writingDialog.open();
+        writeNext(ui, attributes, ai, missing, 0, 0, new ArrayList<>());
+    }
+
+    /** Writes the sentences of {@code missing.get(index)}, then goes on with the next one. */
+    private void writeNext(UI ui, RequestAttributes attributes, AI ai, List<Grammar> missing, int index, int written,
+                           List<String> failed) {
+        if (writing == null) {
+            return;
+        }
+        if (index >= missing.size()) {
+            stopWriting();
+            refresh();
+            Notification.success(String.format(loc.getValue(LL_L.MSG_SENTENCES_WRITTEN), written));
+            if (!failed.isEmpty()) {
+                Notification.error(String.format(loc.getValue(LL_L.MSG_SENTENCES_FAILED), String.join(", ", failed)),
+                        Notification.DURATION_INFINITE);
+            }
+            return;
+        }
+        Grammar grammar = missing.get(index);
+        writingDialog.setStatus(String.format(loc.getValue(LL_L.MSG_WRITING_SENTENCES), grammar.getName()));
+        writingDialog.setProgress(index, missing.size());
+        try {
+            CancellationToken token = grammarWritingService.write(grammar, ai,
+                    StringUtils.isBlank(grammar.getExplanation()), new GrammarCallback() {
+                        @Override
+                        public void onWritten(Grammar saved) {
+                            access(ui, attributes, () -> writeNext(ui, attributes, ai, missing, index + 1,
+                                    written + 1, failed));
+                        }
+
+                        @Override
+                        public void onError(Throwable error) {
+                            log.warn("The sentences of {} were not written: {}", grammar.getName(), error.getMessage());
+                            access(ui, attributes, () -> {
+                                failed.add(grammar.getName());
+                                writeNext(ui, attributes, ai, missing, index + 1, written, failed);
+                            });
+                        }
+
+                        @Override
+                        public void onCancel() {
+                            access(ui, attributes, () -> {
+                                stopWriting();
+                                refresh();
+                            });
+                        }
+                    });
+            if (writing != null) {
+                writing = token;
+            } else {
+                token.cancel();
+            }
+        } catch (Exception e) {
+            stopWriting();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void stopWriting() {
+        CancellationToken token = writing;
+        writing = null;
+        if (writingDialog != null) {
+            writingDialog.close();
+            writingDialog = null;
+        }
+        if (token != null && !token.isCancelled()) {
+            token.cancel();
+        }
+    }
+
+    /**
+     * Runs the change in the session of the user: at once when this thread holds the session, else from the thread of
+     * the inference through {@code ui.access}.
+     */
+    private void access(UI ui, RequestAttributes attributes, Runnable change) {
+        VaadinSession session = ui == null ? null : ui.getSession();
+        if (session == null || session.hasLock()) {
+            change.run();
+            return;
+        }
+        try {
+            ui.access(() -> {
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    change.run();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            });
+        } catch (UIDetachedException e) {
+            log.warn("The UI is gone, the sentences are written no further");
+        }
     }
 }
