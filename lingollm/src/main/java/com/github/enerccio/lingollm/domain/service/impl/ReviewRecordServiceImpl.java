@@ -96,4 +96,15 @@ public class ReviewRecordServiceImpl extends LanguageBoundServiceImpl<ReviewReco
         return getRepository().count(currentUser, language, Date.from(from.atStartOfDay(zone).toInstant()),
                 Date.from(to.plusDays(1).atStartOfDay(zone).toInstant()));
     }
+
+    @Override
+    @CommonTxReadOnly
+    public List<ReviewRecord> findWrong(Language language, int days, int limit) throws Exception {
+        if (language == null || language.getId() == null || limit <= 0) {
+            return List.of();
+        }
+        ZoneId zone = statisticsService.getClock().getZone();
+        LocalDate from = statisticsService.today().minusDays(Math.max(0, days - 1));
+        return getRepository().findWrong(currentUser, language, Date.from(from.atStartOfDay(zone).toInstant()), limit);
+    }
 }

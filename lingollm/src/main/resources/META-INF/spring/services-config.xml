@@ -317,6 +317,8 @@
 
     <bean id="storyWritingService" class="com.github.enerccio.lingollm.domain.service.impl.StoryWritingServiceImpl" />
 
+    <bean id="practiceTestService" class="com.github.enerccio.lingollm.domain.service.impl.PracticeTestServiceImpl" />
+
     <bean id="lessonItemService" class="com.github.enerccio.lingollm.domain.service.impl.LessonItemServiceImpl" />
 
     <bean id="studyService" class="com.github.enerccio.lingollm.domain.service.impl.StudyServiceImpl" />

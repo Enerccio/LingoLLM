@@ -225,6 +225,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_STORY, "Story");
         setValue(LL_L.LABEL_PROMPT_WRITE_STORY, "Story writing prompt");
         setValue(LL_L.LABEL_REVIEWS, "Reviews");
+        setValue(LL_L.LABEL_TAKE_NEW_TEST, "Take new test");
+        setValue(LL_L.LABEL_CONTINUE_TEST, "Continue");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -460,5 +462,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_CONFIRM_DELETE_STORY, "The story %s and its questions will be deleted (to the trash). Continue?");
         setValue(LL_L.MSG_NO_QUESTIONS, "The questions of this story are not written yet.");
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_STORY, "Variables: language, level, levelDescription, plot, words, problems.");
+        setValue(LL_L.MSG_NOTHING_PRACTISED, "You have not practised anything yet: take a lesson or study a deck first, the test asks about what you have practised.");
+        setValue(LL_L.MSG_PRACTICE_TEST_NAME, "Test of %s");
+        setValue(LL_L.MSG_WRITING_TEST, "The model writes questions about what you have practised...");
     }
 }

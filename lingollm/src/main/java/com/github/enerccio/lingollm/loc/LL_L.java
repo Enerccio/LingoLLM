@@ -215,6 +215,8 @@ public enum LL_L implements LocalizationKey {
     LABEL_STORY,
     LABEL_PROMPT_WRITE_STORY,
     LABEL_REVIEWS,
+    LABEL_TAKE_NEW_TEST,
+    LABEL_CONTINUE_TEST,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -450,6 +452,9 @@ public enum LL_L implements LocalizationKey {
     MSG_CONFIRM_DELETE_STORY,
     MSG_NO_QUESTIONS,
     MSG_PROMPT_VARS_WRITE_STORY,
+    MSG_NOTHING_PRACTISED,
+    MSG_PRACTICE_TEST_NAME,
+    MSG_WRITING_TEST,
 
     ;
 }

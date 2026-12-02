@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849513568130">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849514779143">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849513568130" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849514779143" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849513568130" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849514779143" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -532,6 +532,15 @@ judged</em>, the points; a judged grade test also its level), right answers, and
 Result</strong>, enabled for judged attempts, which opens <code translate="no" v-pre>TestResultDialog(test, result, evaluation)</code> (the evaluation is null for
 other tests: the dialog then shows the score). The impressions of a grade test are the item details of its row, shown
 from the start.</p>
+<p><strong>Take new test</strong> (above the table) writes a test of what the learner has practised: <code translate="no" v-pre>newTest</code> warns
+(<code translate="no" v-pre>MSG_NOTHING_PRACTISED</code>) when <code translate="no" v-pre>PracticeTestService.pick</code> is empty, else <code translate="no" v-pre>ModelChooser</code>, a <code translate="no" v-pre>TestGenerationDialog</code>
+titled <strong>Writing the test</strong> and <code translate="no" v-pre>PracticeTestService.create</code>; the saved test is opened at once (<code translate="no" v-pre>take</code>: a
+<code translate="no" v-pre>TestDialog</code> over a new <code translate="no" v-pre>TestResultService.start</code> attempt), and finishing it runs <code translate="no" v-pre>grade</code> with the same model:
+<code translate="no" v-pre>TestJudgingService.judgeWithModel</code> (every answer graded and explained, the summary written), then the
+<code translate="no" v-pre>TestResultDialog</code>. The callbacks run through <code translate="no" v-pre>ui.access</code> when the thread doesn&#x27;t hold the session. The button of a
+row at a <code translate="no" v-pre>TestType.REGULAR</code> test is <strong>Continue</strong> while the attempt is unfinished (<code translate="no" v-pre>take</code> with that attempt, the model
+chosen when it is finished) and <strong>Grade with AI</strong> when it is finished but not judged (<code translate="no" v-pre>grade</code>, model chosen first);
+every other row has <strong>Show Result</strong>.</p>
 <p><code translate="no" v-pre>TestResultDialog</code> offers <strong>Grade with AI</strong> (<code translate="no" v-pre>canGradeWithAi</code>: a finished attempt, not at a grade test, without
 <code translate="no" v-pre>TestResult.aiSummary</code>): <code translate="no" v-pre>ModelChooser</code>, a <code translate="no" v-pre>TestGenerationDialog</code> titled <strong>Judging the answers</strong>, then
 <code translate="no" v-pre>TestJudgingService.judgeWithModel</code>; the callback (through <code translate="no" v-pre>ui.access</code> when the thread doesn&#x27;t hold the session) reloads

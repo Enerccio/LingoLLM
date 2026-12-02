@@ -13,6 +13,11 @@ database starts at `V1`.
 
 ### Added
 
+- **Take new test** in the Tests tab: the model writes a test of ten questions about what you have practised (your
+  recent mistakes first, then words, characters and grammar points you have started learning, the less known ones
+  more often), and grades every answer when you finish it; an unfinished test can be continued and a test whose grading
+  failed graded again from its row. The test moves no SRS level. `PracticeTestService`,
+  `ReviewRecordService.findWrong`.
 - **Fiction** tab: describe a plot and choose a level, and the model writes a short story in the language (with an
   English translation; furigana in Japanese), then five questions about it (four with choices, one written). The
   story is shown above the questions while you answer; the answers are judged and the result opens as in Tests. A

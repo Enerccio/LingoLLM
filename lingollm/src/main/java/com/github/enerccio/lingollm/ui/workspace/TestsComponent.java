@@ -3,18 +3,38 @@ package com.github.enerccio.lingollm.ui.workspace;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.TestType;
+import com.github.enerccio.lingollm.domain.model.impl.Test;
+import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.service.GradeTestService;
 import com.github.enerccio.lingollm.domain.service.GradeTestService.GradeEvaluation;
 import com.github.enerccio.lingollm.domain.service.TestHistoryService;
+import com.github.enerccio.lingollm.domain.service.LanguageDefinitionService.TestCallback;
+import com.github.enerccio.lingollm.domain.service.LessonGenerationService.NothingToLearnException;
+import com.github.enerccio.lingollm.domain.service.PracticeTestService;
 import com.github.enerccio.lingollm.domain.service.TestHistoryService.TestAttempt;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
+import com.github.enerccio.lingollm.domain.service.TestResultService;
+import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.dialogs.TestDialog;
+import com.github.enerccio.lingollm.ui.dialogs.TestGenerationDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TestResultDialog;
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
@@ -22,9 +42,16 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.vaadin.flow.server.VaadinSession;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.web.context.request.RequestAttributes;
+
+import java.text.DateFormat;
+import java.util.Date;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,9 +63,16 @@ import java.util.List;
  * others) and how many answers were right. A grade test shows the impressions of the model under its row. <i>Show
  * Result</i> opens the judged attempt in a {@link TestResultDialog}: every question with the learner's answer, the
  * correct one and the explanation.
+ * <p>
+ * <i>Take new test</i> has the model write a test of what the learner has practised ({@link PracticeTestService}),
+ * opens it at once and has the model grade the answers when it is finished
+ * ({@link TestJudgingService#judgeWithModel}), then shows the result. An unfinished attempt at such a test can be
+ * continued from its row (<i>Continue</i>), a finished one the model has not graded yet graded (<i>Grade with AI</i>).
  */
 @Configurable
 public class TestsComponent implements LanguageUIComponent {
+
+    private static final Logger log = LoggerFactory.getLogger(TestsComponent.class);
 
     @Autowired
     private Localization loc;
@@ -48,6 +82,18 @@ public class TestsComponent implements LanguageUIComponent {
 
     @Autowired
     private GradeTestService gradeTestService;
+
+    @Autowired
+    private PracticeTestService practiceTestService;
+
+    @Autowired
+    private TestService testService;
+
+    @Autowired
+    private TestResultService testResultService;
+
+    @Autowired
+    private TestJudgingService judgingService;
 
     private final LanguageUIBase owner;
 
@@ -60,7 +106,12 @@ public class TestsComponent implements LanguageUIComponent {
     }
 
     private final Span emptyText = new Span();
+    private final Button newTestButton = new Button();
     private Grid<Row> grid;
+
+    // set while the model writes a test or grades the answers
+    private CancellationToken working;
+    private TestGenerationDialog workingDialog;
 
     public TestsComponent(LanguageUIBase owner) {
         this.owner = owner;
@@ -77,6 +128,10 @@ public class TestsComponent implements LanguageUIComponent {
         layout.addClassName(CssStyles.FULL_SIZE);
         layout.setPadding(false);
         emptyText.setText(loc.getValue(LL_L.MSG_NO_TESTS));
+        newTestButton.setText(loc.getValue(LL_L.LABEL_TAKE_NEW_TEST));
+        newTestButton.setIcon(Solid.ROBOT.create());
+        newTestButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        newTestButton.addClickListener(event -> newTest());
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
@@ -92,12 +147,7 @@ public class TestsComponent implements LanguageUIComponent {
         grid.addColumn(this::resultText).setHeader(loc.getValue(LL_L.LABEL_RESULT)).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(this::rightText).setHeader(loc.getValue(LL_L.LABEL_RIGHT_ANSWERS)).setAutoWidth(true)
                 .setFlexGrow(0);
-        grid.addComponentColumn(row -> {
-            Button show = new Button(loc.getValue(LL_L.LABEL_SHOW_RESULT), Solid.LIST_CHECK.create(), event -> show(row));
-            show.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            show.setEnabled(row.attempt().judged());
-            return show;
-        }).setAutoWidth(true).setFlexGrow(0);
+        grid.addComponentColumn(this::actionButton).setAutoWidth(true).setFlexGrow(0);
 
         // the impressions of a grade test under its row
         grid.setItemDetailsRenderer(new ComponentRenderer<>(row -> {
@@ -107,9 +157,30 @@ public class TestsComponent implements LanguageUIComponent {
         }));
         grid.setDetailsVisibleOnClick(false);
 
-        layout.add(emptyText, grid);
+        layout.add(newTestButton, emptyText, grid);
         refresh();
         return layout;
+    }
+
+    /**
+     * The button of a row: <i>Continue</i> for an unfinished attempt at a test of the tab, <i>Grade with AI</i> for a
+     * finished one not graded yet, else <i>Show Result</i> (enabled once the answers are judged).
+     */
+    private Button actionButton(Row row) {
+        TestAttempt attempt = row.attempt();
+        Button button;
+        if (isPractice(attempt) && !attempt.result().isFinished()) {
+            button = new Button(loc.getValue(LL_L.LABEL_CONTINUE_TEST), Solid.PEN.create(),
+                    event -> take(attempt.test(), attempt.result(), null));
+        } else if (isPractice(attempt) && !attempt.judged()) {
+            button = new Button(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), Solid.ROBOT.create(),
+                    event -> grade(attempt.test(), attempt.result(), null));
+        } else {
+            button = new Button(loc.getValue(LL_L.LABEL_SHOW_RESULT), Solid.LIST_CHECK.create(), event -> show(row));
+            button.setEnabled(attempt.judged());
+        }
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        return button;
     }
 
     /** The level of a grade test, the points of the others, or why there is no result. */
@@ -156,6 +227,7 @@ public class TestsComponent implements LanguageUIComponent {
             }
             grid.setVisible(!rows.isEmpty());
             emptyText.setVisible(rows.isEmpty());
+            newTestButton.setEnabled(owner.getLanguage() != null && owner.getLanguage().getId() != null);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -187,6 +259,229 @@ public class TestsComponent implements LanguageUIComponent {
         }
     }
 
+    /** Writes a new test of what the learner has practised, with the model chosen first. */
+    void newTest() {
+        if (working != null) {
+            return;
+        }
+        try {
+            if (practiceTestService.pick(owner.getLanguage()).isEmpty()) {
+                Notification.warning(loc.getValue(LL_L.MSG_NOTHING_PRACTISED));
+                return;
+            }
+            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GENERATING_TEST), LL_L.MSG_GRADE_TEST_NO_MODEL,
+                    this::write);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void write(AI ai) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        try {
+            openWorkingDialog(LL_L.LABEL_GENERATING_TEST, loc.getValue(LL_L.MSG_WRITING_TEST));
+            String name = String.format(loc.getValue(LL_L.MSG_PRACTICE_TEST_NAME),
+                    DateFormat.getDateInstance(DateFormat.MEDIUM, loc.getLocale()).format(new Date()));
+            CancellationToken token = practiceTestService.create(owner.getLanguage(), ai, name, new TestCallback() {
+                @Override
+                public void onTest(Test test) {
+                    access(ui, attributes, () -> {
+                        if (working == null) {
+                            return;
+                        }
+                        stopWorking();
+                        refresh();
+                        take(test, null, ai);
+                    });
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    access(ui, attributes, () -> {
+                        if (working == null) {
+                            return;
+                        }
+                        stopWorking();
+                        Notification.error(String.format(loc.getValue(LL_L.MSG_GRADE_TEST_FAILED),
+                                InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
+                    });
+                }
+
+                @Override
+                public void onCancel() {
+                    access(ui, attributes, () -> stopWorking());
+                }
+
+                @Override
+                public void onProgress(int done, int total) {
+                    access(ui, attributes, () -> {
+                        if (workingDialog != null) {
+                            workingDialog.setProgress(done, total);
+                        }
+                    });
+                }
+            });
+            if (working != null) {
+                working = token;
+            }
+        } catch (NothingToLearnException e) {
+            stopWorking();
+            Notification.warning(loc.getValue(LL_L.MSG_NOTHING_PRACTISED));
+        } catch (Exception e) {
+            stopWorking();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /**
+     * Opens the test: the attempt given (unfinished), else a new one. Finishing it has the answers graded by the model
+     * (the given one, else it is chosen then).
+     */
+    void take(Test test, TestResult result, AI ai) {
+        try {
+            Test loaded = testService.find(test.getId());
+            if (loaded == null) {
+                refresh();
+                return;
+            }
+            TestResult attempt = result != null ? result : testResultService.start(loaded);
+            TestDialog dialog = new TestDialog(loaded, attempt);
+            dialog.setOnFinish(answers -> grade(loaded, attempt, ai));
+            dialog.setOnClose(this::refresh);
+            dialog.create();
+            dialog.open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Has every answer of the finished attempt graded by the model (chosen first when none is given). */
+    void grade(Test test, TestResult result, AI ai) {
+        if (working != null) {
+            return;
+        }
+        try {
+            if (ai == null) {
+                new ModelChooser().choose(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), LL_L.MSG_JUDGING_NO_MODEL,
+                        chosen -> startGrading(test, result, chosen));
+            } else {
+                startGrading(test, result, ai);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void startGrading(Test test, TestResult result, AI ai) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        try {
+            openWorkingDialog(LL_L.LABEL_JUDGING_ANSWERS, loc.getValue(LL_L.MSG_JUDGING_ANSWERS));
+            CancellationToken token = judgingService.judgeWithModel(owner.getLanguage(), result, ai,
+                    new JudgeCallback() {
+                        @Override
+                        public void onJudged(List<JudgedQuestion> judged) {
+                            access(ui, attributes, () -> {
+                                if (working == null) {
+                                    return;
+                                }
+                                stopWorking();
+                                refresh();
+                                openResult(test, result);
+                            });
+                        }
+
+                        @Override
+                        public void onError(Throwable error) {
+                            access(ui, attributes, () -> {
+                                if (working == null) {
+                                    return;
+                                }
+                                stopWorking();
+                                refresh();
+                                Notification.error(String.format(loc.getValue(LL_L.MSG_ANSWERS_NOT_JUDGED),
+                                        InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
+                            });
+                        }
+
+                        @Override
+                        public void onCancel() {
+                            access(ui, attributes, () -> {
+                                stopWorking();
+                                refresh();
+                            });
+                        }
+                    });
+            if (working != null) {
+                working = token;
+            }
+        } catch (Exception e) {
+            stopWorking();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void openResult(Test test, TestResult result) {
+        try {
+            TestResult loaded = testResultService.find(result.getId());
+            TestResultDialog dialog = new TestResultDialog(test, loaded != null ? loaded : result, null);
+            dialog.setOnGraded(this::refresh);
+            dialog.create();
+            dialog.open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void openWorkingDialog(LL_L title, String status) {
+        working = new CancellationToken();
+        workingDialog = new TestGenerationDialog(title, this::stopWorking);
+        workingDialog.create();
+        workingDialog.setStatus(status);
+        workingDialog.open();
+    }
+
+    private void stopWorking() {
+        CancellationToken token = working;
+        working = null;
+        if (workingDialog != null) {
+            workingDialog.close();
+            workingDialog = null;
+        }
+        if (token != null && !token.isCancelled()) {
+            token.cancel();
+        }
+    }
+
+    /**
+     * Runs the change in the session of the user: at once when this thread holds the session, else from the thread of
+     * the inference through {@code ui.access}.
+     */
+    private void access(UI ui, RequestAttributes attributes, Runnable change) {
+        VaadinSession session = ui == null ? null : ui.getSession();
+        if (session == null || session.hasLock()) {
+            change.run();
+            return;
+        }
+        try {
+            ui.access(() -> {
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    change.run();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            });
+        } catch (UIDetachedException e) {
+            log.warn("The UI is gone, the test is not shown");
+        }
+    }
+
+    /** Whether the attempt is at a test of this tab (not a grade test, a lesson or a story). */
+    private static boolean isPractice(TestAttempt attempt) {
+        return attempt.test().getType() == TestType.REGULAR;
+    }
+
     private static boolean isGrade(TestAttempt attempt) {
         return attempt.test().getType() == TestType.GRADE && attempt.judged();
     }
@@ -194,6 +489,11 @@ public class TestsComponent implements LanguageUIComponent {
     /** Only for the tests: the rows of the table. */
     List<Row> shownRows() {
         return grid.getListDataView().getItems().toList();
+    }
+
+    /** Only for the tests: the text of the button of the row. */
+    String actionText(Row row) {
+        return actionButton(row).getText();
     }
 
     /** Only for the tests: whether the impressions are shown under the row. */

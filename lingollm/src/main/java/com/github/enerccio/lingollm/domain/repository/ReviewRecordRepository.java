@@ -28,4 +28,7 @@ public interface ReviewRecordRepository extends LanguageBoundRepository<ReviewRe
 
     /** @return the right and wrong answers of the profile reviewed from {@code from} (included) to {@code to} (not) */
     ReviewCounts count(User user, Language language, Date from, Date to) throws Exception;
+
+    /** @return at most {@code limit} wrong answers of the profile reviewed at or after {@code since}, newest first */
+    List<ReviewRecord> findWrong(User user, Language language, Date since, int limit) throws Exception;
 }

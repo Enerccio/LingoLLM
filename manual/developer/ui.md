@@ -306,6 +306,16 @@ Result**, enabled for judged attempts, which opens `TestResultDialog(test, resul
 other tests: the dialog then shows the score). The impressions of a grade test are the item details of its row, shown
 from the start.
 
+**Take new test** (above the table) writes a test of what the learner has practised: `newTest` warns
+(`MSG_NOTHING_PRACTISED`) when `PracticeTestService.pick` is empty, else `ModelChooser`, a `TestGenerationDialog`
+titled **Writing the test** and `PracticeTestService.create`; the saved test is opened at once (`take`: a
+`TestDialog` over a new `TestResultService.start` attempt), and finishing it runs `grade` with the same model:
+`TestJudgingService.judgeWithModel` (every answer graded and explained, the summary written), then the
+`TestResultDialog`. The callbacks run through `ui.access` when the thread doesn't hold the session. The button of a
+row at a `TestType.REGULAR` test is **Continue** while the attempt is unfinished (`take` with that attempt, the model
+chosen when it is finished) and **Grade with AI** when it is finished but not judged (`grade`, model chosen first);
+every other row has **Show Result**.
+
 `TestResultDialog` offers **Grade with AI** (`canGradeWithAi`: a finished attempt, not at a grade test, without
 `TestResult.aiSummary`): `ModelChooser`, a `TestGenerationDialog` titled **Judging the answers**, then
 `TestJudgingService.judgeWithModel`; the callback (through `ui.access` when the thread doesn't hold the session) reloads

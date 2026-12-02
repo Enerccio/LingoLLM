@@ -97,4 +97,16 @@ public class JpaReviewRecordRepository extends JpaLanguageBoundRepository<Review
         long right = row[0] == null ? 0 : ((Number) row[0]).longValue();
         return new ReviewCounts(right, total - right);
     }
+
+    @Override
+    public List<ReviewRecord> findWrong(User user, Language language, Date since, int limit) throws Exception {
+        return entityManager.createQuery("SELECT e FROM ReviewRecord" + WHERE
+                        + " AND e.correct = false AND e.reviewed >= :since ORDER BY e.reviewed DESC, e.id DESC",
+                        ReviewRecord.class)
+                .setParameter("owner", user.getId())
+                .setParameter("language", language.getId())
+                .setParameter("since", since)
+                .setMaxResults(limit)
+                .getResultList();
+    }
 }

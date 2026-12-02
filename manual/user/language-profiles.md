@@ -149,7 +149,12 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   (**Check**). A wrong answer can be typed once more (a typo is forgiven); the second wrong one fails. Then the full
   sentence and the explanation are shown and **Next** (Enter) grades it Normal, or Fail when it was wrong.
 - **Tests** - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
-  tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
+  tests. **Take new test** has the model write a test of what you have practised: ten questions about the words,
+  characters and grammar points you have started learning, the ones you got wrong in the last two weeks first, then a
+  mix in which the items you know less well come up more often. The test opens at once; when you finish it, the model
+  grades every answer and explains it, and the result opens. The test does not change your SRS levels. If you leave the
+  test unfinished, **Continue** in its row takes you back to it; if the grading failed, **Grade with AI** in its row
+  tries again. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
   for the others the points, or *Not finished* / *Not judged*) and how many answers were right (and partly right). The
   impressions of a grade test are shown under its row. **Show Result** opens the result of a judged test: every
   question as you answered it, your answer, the correct one and the model's explanation or feedback. On an attempt that

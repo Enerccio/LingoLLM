@@ -47,4 +47,9 @@ public interface ReviewRecordService extends LanguageBoundService<ReviewRecord, 
 
     /** @return the right and wrong answers of the days {@code from} to {@code to} (both included), as the server counts days */
     ReviewCounts count(Language language, LocalDate from, LocalDate to) throws Exception;
+
+    /**
+     * @return at most {@code limit} wrong answers of the last {@code days} days (today included), newest first
+     */
+    List<ReviewRecord> findWrong(Language language, int days, int limit) throws Exception;
 }

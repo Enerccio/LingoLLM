@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849513568130">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849514779143">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849513568130" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849514779143" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849514779143" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -342,7 +342,12 @@ sentence and the explanation are shown and <strong>Next</strong> (Enter) grades 
 </li>
 <li>
 <p><strong>Tests</strong> - every test you took in the profile, newest first: grade tests, the exercises of your lessons and other
-tests. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
+tests. <strong>Take new test</strong> has the model write a test of what you have practised: ten questions about the words,
+characters and grammar points you have started learning, the ones you got wrong in the last two weeks first, then a
+mix in which the items you know less well come up more often. The test opens at once; when you finish it, the model
+grades every answer and explains it, and the result opens. The test does not change your SRS levels. If you leave the
+test unfinished, <strong>Continue</strong> in its row takes you back to it; if the grading failed, <strong>Grade with AI</strong> in its row
+tries again. Each row shows the date, the type, the name, the result (for a grade test the level it showed and the points,
 for the others the points, or <em>Not finished</em> / <em>Not judged</em>) and how many answers were right (and partly right). The
 impressions of a grade test are shown under its row. <strong>Show Result</strong> opens the result of a judged test: every
 question as you answered it, your answer, the correct one and the model&#x27;s explanation or feedback. On an attempt that

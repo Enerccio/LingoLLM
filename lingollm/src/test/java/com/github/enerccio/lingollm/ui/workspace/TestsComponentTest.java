@@ -234,4 +234,27 @@ class TestsComponentTest extends LingoLLMTestBase {
         assertThat(dialog.itemTexts().get(1)).contains("Your answer: c").contains("Correct answer: b");
         tab.show(gradeRow);
     }
+
+    @org.junit.jupiter.api.Test
+    void aTestOfTheTabCanBeContinuedOrGradedFromItsRow() throws Exception {
+        German german = new German(Languages.GERMAN, null);
+        german.setLanguage(language);
+        TestsComponent tab = new TestsComponent(german);
+        tab.create();
+
+        // nothing practised yet: no test is written
+        tab.newTest();
+        assertThat(llm.getCompletionRequests()).isEmpty();
+
+        Test quiz = test("Test of today", TestType.REGULAR, CEFR.A1, CEFR.A1);
+        attempt(quiz, false, "1");
+        Test answered = test("Test of yesterday", TestType.REGULAR, CEFR.A1);
+        attempt(answered, true, "1");
+        attempt(test("Lesson exercises", TestType.LESSON, CEFR.A1), false, "1");
+        tab.refresh();
+        List<Row> rows = tab.shownRows();
+        assertThat(rows).extracting(row -> row.attempt().test().getName())
+                .containsExactly("Lesson exercises", "Test of yesterday", "Test of today");
+        assertThat(rows).extracting(tab::actionText).containsExactly("Show Result", "Grade with AI", "Continue");
+    }
 }
