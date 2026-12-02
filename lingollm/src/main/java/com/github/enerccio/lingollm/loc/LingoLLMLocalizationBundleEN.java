@@ -195,6 +195,23 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_DELETE_PROFILE, "Delete profile");
         setValue(LL_L.LABEL_KANA_INPUT, "Kana input");
         setValue(LL_L.LABEL_CORRECTION, "Correction");
+        setValue(LL_L.LABEL_RESOURCE_FILES, "Resource files");
+        setValue(LL_L.LABEL_JOBS, "Jobs");
+        setValue(LL_L.LABEL_UPDATE, "Update");
+        setValue(LL_L.LABEL_API_KEYS, "API keys");
+        setValue(LL_L.LABEL_PROMPTS, "Prompts");
+        setValue(LL_L.LABEL_PROMPT_FREE_CHAT, "Free chat prompt");
+        setValue(LL_L.LABEL_PROMPT_CREATE_TEST, "Test writing prompt");
+        setValue(LL_L.LABEL_PROMPT_ANNOTATE_TEXTS, "Annotation prompt (readings of the texts)");
+        setValue(LL_L.LABEL_PROMPT_CREATE_LESSON, "Lesson writing prompt");
+        setValue(LL_L.LABEL_PROMPT_JUDGE_ANSWERS, "Answer judging prompt");
+        setValue(LL_L.LABEL_PROMPT_LESSON_CHAT, "Lesson chat prompt (tutor)");
+        setValue(LL_L.LABEL_PROMPT_EVALUATE_GRADE_TEST, "Grade test evaluation prompt");
+        setValue(LL_L.LABEL_PROMPT_REVIEW_ANSWERS, "Grade with AI prompt");
+        setValue(LL_L.LABEL_PROMPT_WRITE_GRAMMAR, "Grammar writing prompt");
+        setValue(LL_L.LABEL_SORT_BY, "Sort by");
+        setValue(LL_L.LABEL_OWN_PROGRESS, "own progress");
+        setValue(LL_L.LABEL_ADD_AS_COPIES, "Copies with their own progress (they start as new, the originals keep theirs)");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -268,6 +285,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_SRS_GROUP_APPRENTICE, "Apprentice");
         setValue(LL_L.ENUM_SRS_GROUP_GURU, "Guru");
         setValue(LL_L.ENUM_NOTE_CATEGORY_OTHER, "Other");
+        setValue(LL_L.ENUM_KANJI_ORDER_JOYO, "Jōyō list");
+        setValue(LL_L.ENUM_KANJI_ORDER_FREQUENCY, "Frequency");
+        setValue(LL_L.ENUM_KANJI_ORDER_GRADE, "School grade");
+        setValue(LL_L.ENUM_KANJI_ORDER_JLPT, "JLPT level");
+        setValue(LL_L.ENUM_KANJI_ORDER_STROKES, "Stroke count");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -395,5 +417,15 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_STUDY_TRY_AGAIN, "Not quite. Try once more.");
         setValue(LL_L.MSG_CONFIRM_DELETE_PROFILE, "The profile %s will be deleted with its lessons, tests, words, grammar, decks, notes and statistics (to the trash). Continue?");
         setValue(LL_L.MSG_KANA_INPUT_HINT, "Typed answers turn romaji into kana as you type (ka → か, KA → カ, kka → っか, nn → ん). Turn it off when you type with a Japanese keyboard (IME).");
+        setValue(LL_L.MSG_PROMPTS_HINT, "Your own prompts for all your profiles of the language. An empty field uses the built-in prompt, shown greyed out; the info icon of a field fills it in to start from. The model must still answer in the form the built-in prompt asks for.");
+        setValue(LL_L.MSG_PROMPT_VARS_FREE_CHAT, "Variables: language, level, levelDescription, impressions, topic, knownWords, practiseItems.");
+        setValue(LL_L.MSG_PROMPT_VARS_CREATE_TEST, "Variables: language, levels, languageStringRules, questionCount, questions, kinds, problems, instructions.");
+        setValue(LL_L.MSG_PROMPT_VARS_ANNOTATE_TEXTS, "Variables: language, textCount, texts (number, text), wholeWords, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_CREATE_LESSON, "Variables: language, level, levelDescription, newGrammar, newWords, reviews, mistakes, knownWords, suggest, suggestGrammar, suggestWords, knownGrammar, avoidedWords, notes, target, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_JUDGE_ANSWERS, "Variables: language, level, levelDescription, answerCount, answers (number, question, level, answerKey, answer), problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_LESSON_CHAT, "Variables: language, level, levelDescription, lessonTitle, lessonItems, mistakes.");
+        setValue(LL_L.MSG_PROMPT_VARS_EVALUATE_GRADE_TEST, "Variables: language, questionCount, questions (number, level, kind, instructions, context, choices, correct, answer, verdict, otherOrders), problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_REVIEW_ANSWERS, "Variables: language, level, levelDescription, questionCount, questions (as for the grade test), problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_WRITE_GRAMMAR, "Variables: language, level, levelDescription, name, reading, meaning, grammarLevel, withExplanation, count, existing, problems.");
     }
 }

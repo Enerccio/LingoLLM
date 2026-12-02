@@ -50,6 +50,14 @@ public interface DeckCardService extends LanguageBoundService<DeckCard, DeckCard
             throws Exception;
 
     /**
+     * As {@link #addItems(Deck, Collection, Collection)}; with {@code ownProgress} the cards are copies
+     * ({@link DeckCard#isOwnProgress()}): they start as new, have their own level and schedule and don't start the
+     * reviews of their items.
+     */
+    int addItems(Deck deck, Collection<? extends SrsEntity> items, Collection<SrsDirection> directions,
+                 boolean ownProgress) throws Exception;
+
+    /**
      * Deletes the cards of the deck (used when the deck is deleted).
      */
     int deleteForDeck(Deck deck, boolean hard) throws Exception;

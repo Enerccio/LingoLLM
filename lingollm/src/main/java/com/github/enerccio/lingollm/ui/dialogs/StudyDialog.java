@@ -383,11 +383,11 @@ public class StudyDialog extends Dialog {
         if (answer.graded() && onFinished == null) {
             try {
                 SrsLevel before = answer.before().level();
-                SrsEntity saved = studyService.grade(language, current, grade);
-                session.replace(current.item(), saved);
+                SrsReview saved = studyService.grade(language, current, grade);
+                session.replace(current, saved);
                 changed = true;
                 lastText.setText(name(current) + ": " + String.format(loc.getValue(LL_L.MSG_SRS_CHANGE),
-                        loc.getValue(before.getLabel()), loc.getValue(saved.getSrsLevel(current.direction()).getLabel())));
+                        loc.getValue(before.getLabel()), loc.getValue(saved.level().getLabel())));
             } catch (Exception e) {
                 UIUtils.internalServerError(loc, e);
             }
@@ -411,8 +411,8 @@ public class StudyDialog extends Dialog {
         StudySession.Undone undone = session.undo();
         if (undone.graded() && onFinished == null) {
             try {
-                SrsEntity saved = studyService.undo(language, undone.card(), undone.before());
-                session.replace(undone.card().item(), saved);
+                SrsReview saved = studyService.undo(language, undone.card(), undone.before());
+                session.replace(undone.card(), saved);
             } catch (Exception e) {
                 UIUtils.internalServerError(loc, e);
             }

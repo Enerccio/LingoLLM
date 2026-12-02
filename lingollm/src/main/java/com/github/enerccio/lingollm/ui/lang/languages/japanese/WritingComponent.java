@@ -41,6 +41,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -95,6 +96,8 @@ public class WritingComponent implements LanguageUIComponent {
     private PasswordField apiKeyField;
     private Button syncButton;
     private boolean internalEvent;
+    private KanjiOrder kanjiOrder = KanjiOrder.JOYO;
+    private Select<KanjiOrder> orderSelect;
 
     public WritingComponent(LanguageUIBase owner) {
         this.owner = owner;
@@ -139,6 +142,7 @@ public class WritingComponent implements LanguageUIComponent {
                         || def.onReadings().stream().anyMatch(reading -> matches(reading, filter))
                         || def.kunReadings().stream().anyMatch(reading -> matches(reading, filter))
                         || def.meanings().stream().anyMatch(meaning -> matches(meaning, filter)))
+                .sorted(kanjiOrder.comparator())
                 .map(KanjiGlyph::of)
                 .toList();
     }
@@ -364,7 +368,21 @@ public class WritingComponent implements LanguageUIComponent {
                     dialog.open();
                 }
             });
-            HorizontalLayout toolbar = new HorizontalLayout(filterField, massChangeButton, randomTestButton);
+            HorizontalLayout toolbar = new HorizontalLayout(filterField);
+            if (script == GlyphScript.KANJI) {
+                orderSelect = new Select<>();
+                orderSelect.setAriaLabel(loc.getValue(LL_L.LABEL_SORT_BY));
+                orderSelect.setPrefixComponent(Solid.ARROW_DOWN_WIDE_SHORT.create());
+                orderSelect.setItems(KanjiOrder.values());
+                orderSelect.setItemLabelGenerator(order -> loc.getValue(order.getLabel()));
+                orderSelect.setValue(kanjiOrder);
+                orderSelect.addValueChangeListener(event -> {
+                    kanjiOrder = event.getValue() == null ? KanjiOrder.JOYO : event.getValue();
+                    refresh();
+                });
+                toolbar.add(orderSelect);
+            }
+            toolbar.add(massChangeButton, randomTestButton);
             toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
             toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
             layout.add(toolbar, createMassBar());
@@ -516,6 +534,11 @@ public class WritingComponent implements LanguageUIComponent {
         AddToDeckDialog dialog = glyphs.deckDialog();
         dialog.create();
         dialog.addTo(deck, null, directions);
+    }
+
+    /** Only for the tests: chooses the order of the kanji as the learner does. */
+    void setKanjiOrder(KanjiOrder order) {
+        orderSelect.setValue(order);
     }
 
     /** Only for the tests: the random test of a script. */

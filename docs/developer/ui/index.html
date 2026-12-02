@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849479850925">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849483346409">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849479850925" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849483346409" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849479850925" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849483346409" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -492,7 +492,10 @@ character, the condensed readings (a kana: the romanization; a kanji: the first 
 first meanings, and the SRS level as a badge coloured by its group of stages (<code translate="no" v-pre>srs-apprentice</code>, <code translate="no" v-pre>srs-guru</code>...); the
 tooltip has all of it. A click or Enter opens <code translate="no" v-pre>GlyphDialog</code> (reading, SRS level, for a kanji also on, kun, meanings and
 words; <strong>Reset to default</strong> for a stored glyph). An unstored glyph has no id, so <code translate="no" v-pre>Glyph.equals</code> compares the script and
-the character instead (<code translate="no" v-pre>BaseEntity</code> compares ids, which would make all the defaults equal).</p>
+the character instead (<code translate="no" v-pre>BaseEntity</code> compares ids, which would make all the defaults equal). The kanji toolbar has a
+<code translate="no" v-pre>Select&lt;KanjiOrder&gt;</code> (<strong>Sort by</strong>): <code translate="no" v-pre>KanjiOrder</code> (<code translate="no" v-pre>JOYO</code>, <code translate="no" v-pre>FREQUENCY</code>, <code translate="no" v-pre>GRADE</code>, <code translate="no" v-pre>JLPT</code>, <code translate="no" v-pre>STROKES</code>) gives the comparator
+of the <code translate="no" v-pre>KanjiDef</code>s (ties by frequency, then the Jōyō index; built on <code translate="no" v-pre>Joyo.BY_*</code>), and the list is sorted before it is
+paged. The order lives in the component, not in the profile.</p>
 <p><strong>Mass change</strong> (next to the filter) turns on the selection mode of the list: every card shows a check box in its corner
 (<code translate="no" v-pre>GlyphCard.setSelectionMode</code>; a click on the card ticks it instead of opening the editor, the selected cards are
 framed) and a bar shows how many are selected, <strong>Select all</strong> / <strong>Select none</strong> (the cards shown so far) and an SRS level
@@ -680,8 +683,16 @@ it converts with the same rules as <code translate="no" v-pre>RomajiKana.toKana(
 <code translate="no" v-pre>change</code> and Enter with <code translate="no" v-pre>false</code>, keeps the caret counted from the end and fires <code translate="no" v-pre>input</code> again. <code translate="no" v-pre>KanaInput.isOn(profile)</code>:
 a Japanese profile whose <code translate="no" v-pre>kanaInput</code> is not <code translate="no" v-pre>false</code>. Used by <code translate="no" v-pre>StudyDialog</code> and <code translate="no" v-pre>WritingQuestionHandler</code>. The rules live
 twice (Java and the script); <code translate="no" v-pre>RomajiKanaTest</code> holds the cases.</p>
-<p><code translate="no" v-pre>UserPart</code> has the default of repeating failed cards (<code translate="no" v-pre>UserSetting.studyRepeatFailed</code>, a check box saved with the
-other settings). <code translate="no" v-pre>Language.studyRepeatFailed</code> has no screen yet.</p>
+<p><code translate="no" v-pre>UserPart</code> has the tabs General, Prompts, API keys and Extensions. General has the default of repeating failed cards
+(<code translate="no" v-pre>UserSetting.studyRepeatFailed</code>, a check box saved with the other settings). Prompts has a <code translate="no" v-pre>Select&lt;Languages&gt;</code> and a
+<code translate="no" v-pre>TextAreaPopoverComponent</code> per <code translate="no" v-pre>LanguagePrompt</code> (<code translate="no" v-pre>ui.lang</code>: the prompts of <code translate="no" v-pre>LanguageDefaults</code> with their labels and
+the variables they get, shown as the helper text): the built-in prompt is the placeholder and the popover
+(<code translate="no" v-pre>TemplateHints</code>), the texts of every language are kept while the language changes (<code translate="no" v-pre>editedPrompts</code>) and saved into
+<code translate="no" v-pre>UserSetting.languagePrompts</code> (JSON by <code translate="no" v-pre>Languages</code> name, blank texts left out). API keys is the platform&#x27;s
+<code translate="no" v-pre>ApiKeysView</code>; <code translate="no" v-pre>WebappApplicationInitializer</code> maps the platform&#x27;s <code translate="no" v-pre>ApiServlet</code> to <code translate="no" v-pre>/api/*</code>.</p>
+<p><code translate="no" v-pre>AdminPart</code> has Users, Database Backups, Cleanup, then the platform&#x27;s panels Resource Files
+(<code translate="no" v-pre>ResourceGarbagePanel</code>), Jobs (<code translate="no" v-pre>JobsPanel</code>, with the live page <code translate="no" v-pre>/jobs</code>, <code translate="no" v-pre>LingoLLMJobsView</code> over the platform&#x27;s
+<code translate="no" v-pre>JobsView</code>), GPUs (<code translate="no" v-pre>GpuPanel</code>) and Update (<code translate="no" v-pre>UpdatePanel</code>), then Extensions.</p>
 <h3 id="chats">Chats</h3>
 <p><code translate="no" v-pre>ChatDialog(chat, ai, title, partner)</code> shows a <code translate="no" v-pre>FreeChat</code>: the messages in a <code translate="no" v-pre>Scroller</code> (<code translate="no" v-pre>chat-messages</code>; each a
 <code translate="no" v-pre>chat-message</code> bubble, <code translate="no" v-pre>chat-message-learner</code> at the right as plain text, <code translate="no" v-pre>chat-message-tutor</code> at the left as
@@ -734,14 +745,16 @@ key in their place and the stored ones without a default (WaniKani&#x27;s extra 
 <code translate="no" v-pre>findAllForUser</code> per kind, no paging: a few thousand rows), and <code translate="no" v-pre>resolve(owner, cards)</code> the items of the cards of a deck
 in their order (a card whose item is unknown shows what the card says; <code translate="no" v-pre>grammar</code> gives the grammar points). A <code translate="no" v-pre>DeckItem</code>
 is a <code translate="no" v-pre>Word</code>, a <code translate="no" v-pre>Glyph</code> or a <code translate="no" v-pre>Grammar</code> with its card; <code translate="no" v-pre>direction()</code> is the way of the card, <code translate="no" v-pre>level()</code> the SRS level of
-that way, <code translate="no" v-pre>newCard(direction)</code> makes a card. <code translate="no" v-pre>DeckPickerDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) is the picker: a filter (text,
+that way (of a copy, <code translate="no" v-pre>isCopy()</code>, the card&#x27;s own; the Decks grid adds <em>own progress</em> to its type), <code translate="no" v-pre>newCard(direction)</code> makes a card. <code translate="no" v-pre>DeckPickerDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) is the picker: a filter (text,
 reading, meanings) and, for words and glyphs, a <code translate="no" v-pre>DirectionGroup</code> (<code translate="no" v-pre>ui.components</code>: forward, reverse or both, with a
 hint that WaniKani tracks only forward) over a multi-select <code translate="no" v-pre>Grid</code> on a <code translate="no" v-pre>ListDataProvider</code>, whose rows load lazily;
 <strong>Add selected</strong> passes the picked items in list order and the directions to <code translate="no" v-pre>DeckCardService.addItems</code>. The open
 deck offers only what it does not have both ways.</p>
 <p><code translate="no" v-pre>AddToDeckDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) adds what the tabs Words, Grammar and Writing selected: a <code translate="no" v-pre>ComboBox&lt;Deck&gt;</code> of
 the decks of the profile that takes a custom value as the name of a new deck, and the <code translate="no" v-pre>DirectionGroup</code> when an item is
-reversible (<code translate="no" v-pre>setInitialDirections</code> before <code translate="no" v-pre>create()</code>, <code translate="no" v-pre>getDirections()</code>); <code translate="no" v-pre>addTo(deck, newName, directions)</code> makes the deck when needed and calls <code translate="no" v-pre>DeckCardService.addItems</code>. The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
+reversible (<code translate="no" v-pre>setInitialDirections</code> before <code translate="no" v-pre>create()</code>, <code translate="no" v-pre>getDirections()</code>), and the check box <strong>Copies with their own
+progress</strong>; <code translate="no" v-pre>addTo(deck, newName, directions, copies)</code> makes the deck when needed and calls <code translate="no" v-pre>DeckCardService.addItems</code>
+(<code translate="no" v-pre>addTo(deck, newName, directions)</code> adds linked cards). The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
 the SRS level is the <code translate="no" v-pre>SrsBadge</code> component (<code translate="no" v-pre>ui.components</code>, also used by <code translate="no" v-pre>GlyphCard</code>).</p>
 <h3 id="platform-widgets-and-dialogs">Platform widgets and dialogs</h3>
 <p>The lists, grids and dialogs that are not about learning come from the platform: <code translate="no" v-pre>BackendTableProviderBase</code> (lazy

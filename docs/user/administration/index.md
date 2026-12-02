@@ -9,13 +9,17 @@ Administrators are also normal users with their own language profiles - they don
 ## The Admin page
 
 Administrators have an **Admin** button at the bottom of the workspace. It is only in the normal layout: the
-[phone layout](../phone.md) (a window narrower than 768 pixels) has no Admin page, so open LingoLLM in a wider window (and reload the page) for administration. It opens the admin page with four tabs:
+[phone layout](../phone.md) (a window narrower than 768 pixels) has no Admin page, so open LingoLLM in a wider window (and reload the page) for administration. It opens the admin page with these tabs:
 
 | Tab | |
 |---|---|
 | **Users** | Creating, editing and deleting accounts. See [Users](users.md). |
 | **Database Backups** | Backups of the whole database, on demand or on a schedule, and restoring them. See [Database backups](database-backups.md). |
 | **Cleanup** | Permanently removing deleted data. See [Cleanup](cleanup.md). |
+| **Resource Files** | Files on the disk that no resource uses any more: download and delete them. See [Resource files](resource-files.md). |
+| **Jobs** | The log of every request to a model (who, when, how it ended; never the text) and the page `/jobs` with what runs now. See [Jobs](jobs.md). |
+| **GPUs** | Models that share one graphics card take turns on it. See [GPUs](gpus.md). |
+| **Update** | The running version, and on a server with the update watcher, updating it. See [Updates](updates.md). |
 | **Extensions** | Installing and removing extensions. See [Managing extensions](extensions.md). |
 
 ## The data folder

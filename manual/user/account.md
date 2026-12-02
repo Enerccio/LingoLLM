@@ -87,6 +87,29 @@ unlock them.
 | **Default Model** | The [inference provider](inference-providers.md) that is used when nothing else is chosen. |
 | **Study: show a failed card again in the same session until it passes** | What the decks of the **Study** tab do with a card you fail when the deck doesn't say (on by default). See [Language profiles](language-profiles.md). |
 
+### Prompts
+
+Your own prompts for a language, used by **all your profiles of that language**. Choose the language at the top; there
+is one field per prompt: the free chat, the lesson chat (tutor), writing lessons and tests, annotating texts, judging
+and grading answers, evaluating a grade test, and writing grammar. Under each field is the list of the variables the
+prompt can use.
+
+An empty field uses the built-in prompt, shown greyed out in it. The info icon of a field shows the built-in prompt and
+can put it in the field, as a starting point. A prompt you write must still ask the model to answer in the form the
+built-in prompt asks for (a lesson as JSON, for example), or the answers can't be read.
+
+Which prompt is used: a prompt the profile itself carries (an extension can set one) wins, then yours from here,
+then the built-in one. Typing in another language's fields keeps what you typed in the first one; **Save** saves the
+prompts of all languages. Emptying a field and saving goes back to the built-in prompt.
+
+### API keys
+
+Keys for programs that use LingoLLM over its HTTP API (`/api/v1`; see the developer manual). A key acts as you. The tab
+is there for administrators and for users who have the permission for the API (**Admin → Users → Permissions**).
+**Create key** asks for a name, the access the key gets and, optionally, when it expires, and shows the key **once**:
+copy it then, because LingoLLM keeps only a hash of it. The bin deletes a key, and a program using it is refused from
+then on.
+
 ### Extension Settings
 
 Settings of the installed [extensions](extensions/index.md), one section per extension. They are saved with the same

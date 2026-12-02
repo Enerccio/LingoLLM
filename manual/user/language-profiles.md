@@ -217,12 +217,22 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   cross on a card removes it from the deck. A deck never has the same card twice. The tabs **Words**, **Grammar** and
   **Writing** add to a deck too: **Add to deck** asks for the deck (or the name of a new one, typed into the box) and
   the direction.
+
+  Tick **Copies with their own progress** in **Add to deck** to add the items as *copies*: a copy has its own SRS
+  level and schedule. It starts as new, studying it never changes the word or character, and the item's level never
+  changes the copy. Use it, for example, to practise burned characters you failed in a random test without touching
+  what WaniKani or your lessons track. In the deck the type of a copy says *own progress*. A deck has an item either
+  as a copy or linked, not both. **All due cards** includes the copies beside their items.
 - **Writing** (Japanese profiles) - the characters of the language, in three tabs: **Hiragana** and **Katakana** (the 71
   kana each, with their romanization) and **Kanji** (the 2136 Jōyō kanji with their on and kun readings and meanings).
   Every character is a card with its readings (for a kanji also its first meanings) and your **SRS level**, from
   *Not learned* through *Apprentice*, *Guru*, *Master* and *Enlightened* to *Burned* (the stages of WaniKani, each group
   in its own colour); hover a card to see all of it. The cards fill the width of the window. The kanji come 120 at a time,
   **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
+  **Sort by** (kanji only) orders the kanji by the *Jōyō list* (the default), *Frequency* (most frequent in newspapers
+  first), *School grade* (grade 1 first, secondary school last), *JLPT level* (N5 first) or *Stroke count*. Kanji
+  with the same value come in order of frequency, and kanji without the value (no grade, no JLPT level, no frequency
+  rank) come last.
   To give many characters the same level at once, click **Mass change**: every card gets a check box (a click on a card
   ticks it), **Select all** / **Select none** select the cards shown so far, and **Set SRS level** gives the selected
   ones the level you chose, and **Add to deck** puts them on a deck (see **Decks**). Click **Mass change** again to leave

@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -50,6 +51,7 @@ public class AddToDeckDialog extends Dialog {
 
     private ComboBox<Deck> deckCombo;
     private DirectionGroup directions;
+    private Checkbox copiesCheckbox;
     /** The name of a new deck typed into the combo box, {@code null} when an existing one is chosen. */
     private String newDeckName;
     private List<SrsDirection> initialDirections = DirectionGroup.FORWARD;
@@ -96,7 +98,9 @@ public class AddToDeckDialog extends Dialog {
         directions.setValue(initialDirections);
         directions.setVisible(items.stream().anyMatch(SrsEntity::isReversible));
 
-        VerticalLayout layout = new VerticalLayout(deckCombo, directions);
+        copiesCheckbox = new Checkbox(loc.getValue(LL_L.LABEL_ADD_AS_COPIES));
+
+        VerticalLayout layout = new VerticalLayout(deckCombo, directions, copiesCheckbox);
         layout.setPadding(false);
         add(layout);
 
@@ -113,7 +117,7 @@ public class AddToDeckDialog extends Dialog {
             deckCombo.setErrorMessage(loc.getValue(LL_L.MSG_CHOOSE_DECK));
             return;
         }
-        addTo(deck, newDeckName, directions.getValue());
+        addTo(deck, newDeckName, directions.getValue(), copiesCheckbox.getValue());
     }
 
     /**
@@ -122,6 +126,16 @@ public class AddToDeckDialog extends Dialog {
      * @return how many cards were added
      */
     public int addTo(Deck deck, String newName, List<SrsDirection> ways) {
+        return addTo(deck, newName, ways, false);
+    }
+
+    /**
+     * Adds the items to the deck as {@link #addTo(Deck, String, List)} does; with {@code copies} as copies with their
+     * own progress ({@link DeckCardService#addItems(Deck, java.util.Collection, java.util.Collection, boolean)}).
+     *
+     * @return how many cards were added
+     */
+    public int addTo(Deck deck, String newName, List<SrsDirection> ways, boolean copies) {
         try {
             Deck target = deck;
             if (target == null) {
@@ -131,7 +145,7 @@ public class AddToDeckDialog extends Dialog {
                 target = deckService.save(target);
             }
             int added = deckCardService.addItems(target, items,
-                    ways == null || ways.isEmpty() ? DirectionGroup.FORWARD : ways);
+                    ways == null || ways.isEmpty() ? DirectionGroup.FORWARD : ways, copies);
             Notification.success(String.format(loc.getValue(LL_L.MSG_CARDS_ADDED), added, target.getName()));
             close();
             onAdded.run();

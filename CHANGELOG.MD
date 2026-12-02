@@ -13,6 +13,22 @@ database starts at `V1`.
 
 ### Added
 
+- **Copies with their own progress** on a deck (the check box in **Add to deck**): the card has its own SRS level and
+  schedule, starts as new and never changes its word or glyph (to practise burned items you failed, for example).
+  `DeckCard.ownProgress`, `ownLevel`, `ownNextReview`, `ownLastReviewed` (extended attributes, no migration);
+  `DeckCardService.addItems(deck, items, directions, ownProgress)`. Plugins: `SrsReview` has an optional `copy` with
+  `level()`, `due()`, `lastReviewed()`; `StudyService.grade` and `undo` return the `SrsReview` (they returned the
+  saved `SrsEntity`); `StudySession.replace(card, saved)`.
+- **Sort by** for the kanji of the Writing tab: Jōyō list, frequency, school grade, JLPT level or stroke count
+  (`KanjiOrder`).
+- **Prompts** in the Settings: your own prompts per language (free chat, lesson chat, lessons, tests, annotations,
+  judging and grading answers, grade test, grammar) for all your profiles of that language, with the built-in prompt as
+  the placeholder. A profile's own prompt still wins (`UserSetting.languagePrompts`, `LanguagePrompt`; the prompt
+  getters of `LanguageService` resolve profile → user → built-in).
+- **API keys** in the Settings and the HTTP API at `/api/v1` (the platform's `ApiServlet`), for administrators and
+  users with the API permission.
+- Admin tabs from the platform: **Resource Files** (unused files on the disk), **Jobs** (the log of model requests,
+  and the live page `/jobs`), **GPUs** (GPU locks for models sharing a card) and **Update**.
 - Images in the chats: for a model set as multimodal, the picture button next to **Send** adds images (PNG, JPEG,
   GIF, WebP, up to 10 MB) to the learner's next message; they are stored as resources, shown in the message and sent to
   the model where its image position setting puts them; a model that takes no images gets a note that an image is

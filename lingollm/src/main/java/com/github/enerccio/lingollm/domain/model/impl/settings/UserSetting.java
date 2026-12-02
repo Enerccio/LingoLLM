@@ -1,6 +1,13 @@
 package com.github.enerccio.lingollm.domain.model.impl.settings;
 
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
+import com.github.enerccio.lingollm.ui.lang.LanguagePrompt;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSetting;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
@@ -38,12 +45,66 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Boolean studyRepeatFailed;
 
+    private static final Gson GSON = new Gson();
+
+    /**
+     * The user's own prompts of every language they set some for, a JSON object from the name of the {@link Languages}
+     * to its {@link LanguageDefaults} (only the texts that are set); a string, extended attributes are plain values.
+     * They come between the prompts of a profile and the built-in ones ({@code LanguageService}).
+     */
+    @ExtendedAttribute
+    @Transient
+    private String languagePrompts;
+
     public Boolean getStudyRepeatFailed() {
         return studyRepeatFailed;
     }
 
     public void setStudyRepeatFailed(Boolean studyRepeatFailed) {
         this.studyRepeatFailed = studyRepeatFailed;
+    }
+
+    /**
+     * @return the user's own prompts of the language, a new object every time; a prompt that is not set is null
+     */
+    public LanguageDefaults getLanguagePrompts(Languages language) {
+        JsonObject all = allLanguagePrompts();
+        JsonElement own = language == null ? null : all.get(language.name());
+        LanguageDefaults prompts = own == null || !own.isJsonObject() ? null : GSON.fromJson(own, LanguageDefaults.class);
+        return prompts == null ? new LanguageDefaults() : prompts;
+    }
+
+    /**
+     * Keeps the user's own prompts of the language: a blank text is not kept (the built-in one is used), and a language
+     * left with none is removed.
+     */
+    public void setLanguagePrompts(Languages language, LanguageDefaults prompts) {
+        JsonObject all = allLanguagePrompts();
+        JsonObject own = new JsonObject();
+        if (prompts != null) {
+            for (LanguagePrompt prompt : LanguagePrompt.values()) {
+                String text = prompt.get(prompts);
+                if (text != null && !text.isBlank()) {
+                    LanguageDefaults one = new LanguageDefaults();
+                    prompt.set(one, text);
+                    GSON.toJsonTree(one).getAsJsonObject().entrySet().forEach(entry -> own.add(entry.getKey(), entry.getValue()));
+                }
+            }
+        }
+        if (own.isEmpty()) {
+            all.remove(language.name());
+        } else {
+            all.add(language.name(), own);
+        }
+        languagePrompts = all.isEmpty() ? null : GSON.toJson(all);
+    }
+
+    private JsonObject allLanguagePrompts() {
+        if (languagePrompts == null || languagePrompts.isBlank()) {
+            return new JsonObject();
+        }
+        JsonElement parsed = JsonParser.parseString(languagePrompts);
+        return parsed.isJsonObject() ? parsed.getAsJsonObject() : new JsonObject();
     }
 
     public Long getLastLanguage() {

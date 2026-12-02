@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849479850925">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849483346409">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -13,7 +13,7 @@
     <!-- Primary Meta Tags -->
     <title>Architecture</title>
     <meta name="title" content="Architecture">
-    <meta name="description" content="LingoLLM is one Java web application running in one JVM. There is no separate frontend project, no REST API and no external database: the browser shows Vaadin components that live on the server, the components call Spring services, and the services store everything in a single SQLite file.">
+    <meta name="description" content="LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external database (the platform's HTTP API at /api/v1">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://enerccio.github.io/LingoLLM/developer/architecture/">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://enerccio.github.io/LingoLLM/developer/architecture/">
     <meta property="og:title" content="Architecture">
-    <meta property="og:description" content="LingoLLM is one Java web application running in one JVM. There is no separate frontend project, no REST API and no external database: the browser shows Vaadin components that live on the server, the components call Spring services, and the services store everything in a single SQLite file.">
+    <meta property="og:description" content="LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external database (the platform's HTTP API at /api/v1">
     <meta property="og:site_name" content="LingoLLM">
     <meta property="og:locale" content="en_US">
 
@@ -31,18 +31,18 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://enerccio.github.io/LingoLLM/developer/architecture/">
     <meta name="twitter:title" content="Architecture">
-    <meta name="twitter:description" content="LingoLLM is one Java web application running in one JVM. There is no separate frontend project, no REST API and no external database: the browser shows Vaadin components that live on the server, the components call Spring services, and the services store everything in a single SQLite file.">
+    <meta name="twitter:description" content="LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external database (the platform's HTTP API at /api/v1">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://enerccio.github.io/LingoLLM/developer/architecture.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849479850925" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849483346409" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -166,8 +166,8 @@
 
                 <!-- Page content  -->
 <h1 id="architecture">Architecture</h1>
-<p>LingoLLM is one Java web application running in one JVM. There is no separate frontend project, no REST API and no
-external database: the browser shows Vaadin components that live on the server, the components call Spring services,
+<p>LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external
+database (the platform&#x27;s HTTP API at <code translate="no" v-pre>/api/v1</code> is for other programs; the UI never uses it): the browser shows Vaadin components that live on the server, the components call Spring services,
 and the services store everything in a single SQLite file. Calls to a model API run on background threads and push
 their results to the browser. Extensions are OSGi bundles loaded into the same JVM.</p>
 <p>LingoLLM is an application of <strong><a href="https://enerccio.github.io/llm-vaadin-commons/">LLM Vaadin Commons</a></strong> (the git
@@ -345,7 +345,7 @@ platform&#x27;s listeners, configures the session cookie (<code translate="no" v
     WS --&gt; AP[&quot;AIPart&lt;br/&gt;Inference Providers&quot;]
     WS --&gt; RP[&quot;ResourcesPart&lt;br/&gt;Resources&quot;]
     WS --&gt; TP[&quot;TrashPart&lt;br/&gt;Trash&quot;]
-    WS --&gt; AdP[&quot;AdminPart&lt;br/&gt;Users, Backups, Cleanup, Extensions&quot;]
+    WS --&gt; AdP[&quot;AdminPart&lt;br/&gt;Users, Backups, Cleanup, Resource Files,&lt;br/&gt;Jobs, GPUs, Update, Extensions&quot;]
     LP --&gt; LUI[&quot;LanguageUI&lt;br/&gt;(Japanese, German...)&quot;]
     LP --&gt; LCD[&quot;LanguageCreationDialog&quot;]</pre></div>
 <ul>

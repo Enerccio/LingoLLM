@@ -52,7 +52,7 @@ public interface StudyService {
 
     /**
      * The cards of the batch <i>All due cards</i>: the due items of the profile ({@link #findDue}) and the cards of
-     * all its decks, each item and way once.
+     * all its decks, each item and way once (and every copy with its own progress).
      */
     List<SrsReview> allCards(Language language, List<SrsReview> deckCards, Date now) throws Exception;
 
@@ -75,19 +75,20 @@ public interface StudyService {
     boolean isRepeatFailedByDefault(Language language) throws Exception;
 
     /**
-     * Grades the item the given way ({@link SrsService#grade}); a default is stored in the profile.
+     * Grades the item the given way ({@link SrsService#grade}); a default is stored in the profile. A copy
+     * ({@link SrsReview#isCopy()}) is graded on its card, the item is left as it is.
      *
-     * @return the saved item
+     * @return the card with the saved item or the saved copy
      */
-    SrsEntity grade(Language language, SrsReview card, StudyGrade grade) throws Exception;
+    SrsReview grade(Language language, SrsReview card, StudyGrade grade) throws Exception;
 
     /**
      * Takes a grade back: the level and the schedule of the card's way are put back to {@code before}
-     * ({@link SrsService#restore}).
+     * ({@link SrsService#restore}), of a copy on its card.
      *
-     * @return the saved item
+     * @return the card with the saved item or the saved copy
      */
-    SrsEntity undo(Language language, SrsReview card, SrsState before) throws Exception;
+    SrsReview undo(Language language, SrsReview card, SrsState before) throws Exception;
 
     /** The time of the SRS (the clock of the statistics). */
     Date now();

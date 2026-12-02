@@ -3,9 +3,11 @@ package com.github.enerccio.lingollm.domain.model.impl;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,7 +16,9 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
+import java.util.Date;
 import java.util.Objects;
 
 /**
@@ -56,6 +60,29 @@ public class DeckCard extends LanguageBoundEntity {
     private String reading;
 
     private Integer ordinal;
+
+    /**
+     * A copy: the card has its own SRS level and schedule (below) instead of those of its word or glyph, so studying
+     * it never changes the item and the item's level never changes the card. It starts as new.
+     */
+    @ExtendedAttribute
+    @Transient
+    private boolean ownProgress;
+
+    /** The level of a copy ({@link #isOwnProgress()}). */
+    @ExtendedAttribute
+    @Transient
+    private SrsLevel ownLevel;
+
+    /** When a copy is due, as epoch milliseconds, {@code null} when it is not scheduled. */
+    @ExtendedAttribute
+    @Transient
+    private Long ownNextReview;
+
+    /** When a copy was last studied, as epoch milliseconds, {@code null} when never. */
+    @ExtendedAttribute
+    @Transient
+    private Long ownLastReviewed;
 
     /** A card of the word, {@link SrsDirection#FORWARD} (not saved). */
     public static DeckCard of(Word word) {
@@ -179,6 +206,39 @@ public class DeckCard extends LanguageBoundEntity {
 
     public void setOrdinal(int ordinal) {
         this.ordinal = ordinal;
+    }
+
+    public boolean isOwnProgress() {
+        return ownProgress;
+    }
+
+    public void setOwnProgress(boolean ownProgress) {
+        this.ownProgress = ownProgress;
+    }
+
+    /** The level of a copy ({@code NONE} until it is studied). */
+    public SrsLevel getOwnLevel() {
+        return ownLevel == null ? SrsLevel.NONE : ownLevel;
+    }
+
+    public void setOwnLevel(SrsLevel ownLevel) {
+        this.ownLevel = ownLevel;
+    }
+
+    public Date getOwnNextReview() {
+        return ownNextReview == null ? null : new Date(ownNextReview);
+    }
+
+    public void setOwnNextReview(Date ownNextReview) {
+        this.ownNextReview = ownNextReview == null ? null : ownNextReview.getTime();
+    }
+
+    public Date getOwnLastReviewed() {
+        return ownLastReviewed == null ? null : new Date(ownLastReviewed);
+    }
+
+    public void setOwnLastReviewed(Date ownLastReviewed) {
+        this.ownLastReviewed = ownLastReviewed == null ? null : ownLastReviewed.getTime();
     }
 
     @Override

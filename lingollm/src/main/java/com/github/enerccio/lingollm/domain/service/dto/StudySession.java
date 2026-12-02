@@ -127,7 +127,7 @@ public class StudySession {
             throw new IllegalStateException("The session is over");
         }
         boolean first = !repeated.contains(slot);
-        SrsState before = SrsState.of(slot.card.item(), slot.card.direction());
+        SrsState before = SrsState.of(slot.card);
         history.push(new Step(slot, new ArrayList<>(queue), copy(repeated), new ArrayList<>(failedSlots), studied,
                 failed, first, grade, before));
         queue.pollFirst();
@@ -164,8 +164,26 @@ public class StudySession {
     }
 
     /**
+     * The card was graded or its grade taken back ({@link com.github.enerccio.lingollm.domain.service.StudyService}):
+     * a copy is swapped on its own card, an item on every card of it ({@link #replace(SrsEntity, SrsEntity)}).
+     */
+    public void replace(SrsReview card, SrsReview saved) {
+        if (card.isCopy()) {
+            // a copy is only on its own card
+            for (Slot slot : slots) {
+                if (slot.card.isCopy() && slot.card.copy().getUuid().equals(card.copy().getUuid())) {
+                    slot.card = new SrsReview(slot.card.item(), slot.card.direction(), saved.copy());
+                }
+            }
+            return;
+        }
+        replace(card.item(), saved.item());
+    }
+
+    /**
      * The item was saved as {@code saved}: every card of the session on the same item (both ways of a word, also in
-     * the answers that can be taken back) gets it, so a default stored by the first grade is not stored twice.
+     * the answers that can be taken back) gets it, so a default stored by the first grade is not stored twice. A copy
+     * keeps its own progress.
      */
     public void replace(SrsEntity item, SrsEntity saved) {
         if (item == saved) {
@@ -173,7 +191,7 @@ public class StudySession {
         }
         for (Slot slot : slots) {
             if (slot.card.item() == item) {
-                slot.card = new SrsReview(saved, slot.card.direction());
+                slot.card = new SrsReview(saved, slot.card.direction(), slot.card.copy());
             }
         }
     }

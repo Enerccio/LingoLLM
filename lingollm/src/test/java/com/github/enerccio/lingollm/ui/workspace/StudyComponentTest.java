@@ -298,4 +298,57 @@ class StudyComponentTest extends LingoLLMTestBase {
         assertThat(wordService.findByNames(language, List.of("青"))).hasSize(1)
                 .first().satisfies(word -> assertThat(word.getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_1));
     }
+
+    @Test
+    void aCopyHasItsOwnProgressAndLeavesItsItemAlone() throws Exception {
+        Word burned = stored("燃", SrsLevel.BURNED, null);
+        Word due = stored("海", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
+        Deck deck = new Deck();
+        deck.setName("Copies");
+        deck.setLanguage(language);
+        deck = deckService.save(deck);
+        assertThat(deckCardService.addItems(deck, List.of(burned, due), List.of(SrsDirection.FORWARD), true))
+                .isEqualTo(2);
+        assertThat(deckCardService.findByDeck(deck)).allMatch(card -> card.isOwnProgress()
+                && card.getOwnLevel() == SrsLevel.NONE && card.getOwnNextReview() == null);
+
+        StudyComponent study = new StudyComponent(japanese);
+        study.create();
+        Batch batch = deckBatch(study);
+        // both copies are new: the burned item is studied again, the due one is not due on the deck
+        assertThat(batch.counts().fresh()).isEqualTo(2);
+        assertThat(batch.counts().due()).isZero();
+        // all due cards: the due item itself and the two copies
+        assertThat(study.shown().getFirst().counts().total()).isEqualTo(3);
+
+        StudyDialog dialog = study.studyDialog(batch);
+        dialog.create();
+        assertThat(dialog.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
+                .containsExactly("燃", "海");
+        dialog.showAnswer();
+        dialog.answer(StudyGrade.EASY);
+        dialog.showAnswer();
+        dialog.answer(StudyGrade.FAIL);
+
+        List<com.github.enerccio.lingollm.domain.model.impl.DeckCard> cards = deckCardService.findByDeck(deck);
+        assertThat(cards.get(0).getOwnLevel()).isEqualTo(SrsLevel.APPRENTICE_2);
+        assertThat(cards.get(0).getOwnNextReview()).isNotNull();
+        assertThat(cards.get(1).getOwnLevel()).isEqualTo(SrsLevel.APPRENTICE_1);
+        // the items keep their own levels and schedules
+        Word burnedAgain = wordService.find(burned.getId());
+        assertThat(burnedAgain.getSrsLevel()).isEqualTo(SrsLevel.BURNED);
+        assertThat(burnedAgain.getNextReview()).isNull();
+        Word dueAgain = wordService.find(due.getId());
+        assertThat(dueAgain.getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_2);
+        assertThat(dueAgain.getNextReview()).hasSameTimeAs(Date.from(NOON.minus(Duration.ofHours(1))));
+
+        // the failed copy comes again; an undo puts the copy back
+        dialog.showAnswer();
+        dialog.answer(StudyGrade.NORMAL);
+        dialog.undo();
+        dialog.undo();
+        assertThat(deckCardService.findByDeck(deck).get(1).getOwnLevel()).isEqualTo(SrsLevel.NONE);
+        assertThat(deckCardService.findByDeck(deck).get(1).getOwnNextReview()).isNull();
+        assertThat(wordService.find(due.getId()).getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_2);
+    }
 }

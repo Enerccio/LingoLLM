@@ -79,9 +79,14 @@ public class DeckItems {
             return word != null ? word.getMeanings() : glyph.getMeanings();
         }
 
-        /** The SRS level the way of the card (forward for an item not on a deck). */
+        /** The SRS level the way of the card (forward for an item not on a deck), of a copy its own. */
         public SrsLevel level() {
-            return item().getSrsLevel(direction());
+            return card != null && card.isOwnProgress() ? card.getOwnLevel() : item().getSrsLevel(direction());
+        }
+
+        /** Whether the card is a copy with its own progress ({@link DeckCard#isOwnProgress()}). */
+        public boolean isCopy() {
+            return card != null && card.isOwnProgress();
         }
 
         /** The key of the forward card of the item ({@link DeckCard#getKey()}). */

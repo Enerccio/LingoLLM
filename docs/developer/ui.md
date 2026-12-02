@@ -252,7 +252,10 @@ character, the condensed readings (a kana: the romanization; a kanji: the first 
 first meanings, and the SRS level as a badge coloured by its group of stages (`srs-apprentice`, `srs-guru`...); the
 tooltip has all of it. A click or Enter opens `GlyphDialog` (reading, SRS level, for a kanji also on, kun, meanings and
 words; **Reset to default** for a stored glyph). An unstored glyph has no id, so `Glyph.equals` compares the script and
-the character instead (`BaseEntity` compares ids, which would make all the defaults equal).
+the character instead (`BaseEntity` compares ids, which would make all the defaults equal). The kanji toolbar has a
+`Select<KanjiOrder>` (**Sort by**): `KanjiOrder` (`JOYO`, `FREQUENCY`, `GRADE`, `JLPT`, `STROKES`) gives the comparator
+of the `KanjiDef`s (ties by frequency, then the Jōyō index; built on `Joyo.BY_*`), and the list is sorted before it is
+paged. The order lives in the component, not in the profile.
 
 **Mass change** (next to the filter) turns on the selection mode of the list: every card shows a check box in its corner
 (`GlyphCard.setSelectionMode`; a click on the card ticks it instead of opening the editor, the selected cards are
@@ -457,8 +460,17 @@ it converts with the same rules as `RomajiKana.toKana(text, true)` (a romaji at 
 a Japanese profile whose `kanaInput` is not `false`. Used by `StudyDialog` and `WritingQuestionHandler`. The rules live
 twice (Java and the script); `RomajiKanaTest` holds the cases.
 
-`UserPart` has the default of repeating failed cards (`UserSetting.studyRepeatFailed`, a check box saved with the
-other settings). `Language.studyRepeatFailed` has no screen yet.
+`UserPart` has the tabs General, Prompts, API keys and Extensions. General has the default of repeating failed cards
+(`UserSetting.studyRepeatFailed`, a check box saved with the other settings). Prompts has a `Select<Languages>` and a
+`TextAreaPopoverComponent` per `LanguagePrompt` (`ui.lang`: the prompts of `LanguageDefaults` with their labels and
+the variables they get, shown as the helper text): the built-in prompt is the placeholder and the popover
+(`TemplateHints`), the texts of every language are kept while the language changes (`editedPrompts`) and saved into
+`UserSetting.languagePrompts` (JSON by `Languages` name, blank texts left out). API keys is the platform's
+`ApiKeysView`; `WebappApplicationInitializer` maps the platform's `ApiServlet` to `/api/*`.
+
+`AdminPart` has Users, Database Backups, Cleanup, then the platform's panels Resource Files
+(`ResourceGarbagePanel`), Jobs (`JobsPanel`, with the live page `/jobs`, `LingoLLMJobsView` over the platform's
+`JobsView`), GPUs (`GpuPanel`) and Update (`UpdatePanel`), then Extensions.
 
 ### Chats
 
@@ -522,7 +534,7 @@ key in their place and the stored ones without a default (WaniKani's extra words
 `findAllForUser` per kind, no paging: a few thousand rows), and `resolve(owner, cards)` the items of the cards of a deck
 in their order (a card whose item is unknown shows what the card says; `grammar` gives the grammar points). A `DeckItem`
 is a `Word`, a `Glyph` or a `Grammar` with its card; `direction()` is the way of the card, `level()` the SRS level of
-that way, `newCard(direction)` makes a card. `DeckPickerDialog` (package `ui.dialogs`) is the picker: a filter (text,
+that way (of a copy, `isCopy()`, the card's own; the Decks grid adds *own progress* to its type), `newCard(direction)` makes a card. `DeckPickerDialog` (package `ui.dialogs`) is the picker: a filter (text,
 reading, meanings) and, for words and glyphs, a `DirectionGroup` (`ui.components`: forward, reverse or both, with a
 hint that WaniKani tracks only forward) over a multi-select `Grid` on a `ListDataProvider`, whose rows load lazily;
 **Add selected** passes the picked items in list order and the directions to `DeckCardService.addItems`. The open
@@ -530,7 +542,9 @@ deck offers only what it does not have both ways.
 
 `AddToDeckDialog` (package `ui.dialogs`) adds what the tabs Words, Grammar and Writing selected: a `ComboBox<Deck>` of
 the decks of the profile that takes a custom value as the name of a new deck, and the `DirectionGroup` when an item is
-reversible (`setInitialDirections` before `create()`, `getDirections()`); `addTo(deck, newName, directions)` makes the deck when needed and calls `DeckCardService.addItems`. The text of a card uses `deck-card-text`,
+reversible (`setInitialDirections` before `create()`, `getDirections()`), and the check box **Copies with their own
+progress**; `addTo(deck, newName, directions, copies)` makes the deck when needed and calls `DeckCardService.addItems`
+(`addTo(deck, newName, directions)` adds linked cards). The text of a card uses `deck-card-text`,
 the SRS level is the `SrsBadge` component (`ui.components`, also used by `GlyphCard`).
 
 ### Platform widgets and dialogs

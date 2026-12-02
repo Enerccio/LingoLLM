@@ -23,6 +23,10 @@ import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.llm.commons.ui.workspace.parts.admin.CleanupPanel;
 import com.github.enerccio.llm.commons.ui.workspace.parts.admin.DatabaseBackupPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.GpuPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.JobsPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.ResourceGarbagePanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.UpdatePanel;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -77,6 +81,10 @@ public class AdminPart implements WorkspaceComponent {
     private Grid<User> usersGrid;
     private final DatabaseBackupPanel databaseBackupPanel = new DatabaseBackupPanel();
     private final CleanupPanel cleanupPanel = new CleanupPanel();
+    private final ResourceGarbagePanel resourceGarbagePanel = new ResourceGarbagePanel();
+    private final JobsPanel jobsPanel = new JobsPanel();
+    private final GpuPanel gpuPanel = new GpuPanel();
+    private final UpdatePanel updatePanel = new UpdatePanel();
 
     public AdminPart(Workspace workspace) {
         this.workspace = workspace;
@@ -89,6 +97,10 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "usersContent", type = Component.class),
                     @APILocals(name = "databaseTab", type = Tab.class),
                     @APILocals(name = "cleanupTab", type = Tab.class),
+                    @APILocals(name = "resourceFilesTab", type = Tab.class),
+                    @APILocals(name = "jobsTab", type = Tab.class),
+                    @APILocals(name = "gpusTab", type = Tab.class),
+                    @APILocals(name = "updateTab", type = Tab.class),
                     @APILocals(name = "extensionsTab", type = Tab.class),
                     @APILocals(name = "extensionsContent", type = Component.class),
                     @APILocals(name = "container", type = Div.class)})
@@ -106,6 +118,18 @@ public class AdminPart implements WorkspaceComponent {
 
         Tab cleanupTab = new Tab(loc.getValue(LL_L.LABEL_CLEANUP));
         tabSheet.add(cleanupTab, cleanupPanel.create());
+
+        Tab resourceFilesTab = new Tab(loc.getValue(LL_L.LABEL_RESOURCE_FILES));
+        tabSheet.add(resourceFilesTab, resourceGarbagePanel.create());
+
+        Tab jobsTab = new Tab(loc.getValue(LL_L.LABEL_JOBS));
+        tabSheet.add(jobsTab, jobsPanel.create());
+
+        Tab gpusTab = new Tab(loc.getValue(L.LABEL_GPUS));
+        tabSheet.add(gpusTab, gpuPanel.create());
+
+        Tab updateTab = new Tab(loc.getValue(LL_L.LABEL_UPDATE));
+        tabSheet.add(updateTab, updatePanel.create());
 
         Tab extensionsTab = new Tab(loc.getValue(LL_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();
@@ -491,6 +515,9 @@ public class AdminPart implements WorkspaceComponent {
         refreshUsersGrid();
         databaseBackupPanel.refresh();
         cleanupPanel.refresh();
+        resourceGarbagePanel.refresh();
+        gpuPanel.refresh();
+        updatePanel.refresh();
     }
 
     @PublicAPI(from = "1.0.0",

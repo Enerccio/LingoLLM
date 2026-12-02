@@ -212,12 +212,13 @@ public class DecksComponent implements LanguageUIComponent {
 
     /** The kind of an item on the screen: the script of a glyph, "Word", "Grammar point". */
     private String kind(DeckItem item) {
-        return switch (item.type()) {
+        String kind = switch (item.type()) {
             case GLYPH -> item.script() != null ? loc.getValue(item.script().getLabel())
                     : loc.getValue(LL_L.ENUM_DOMAIN_GLYPH);
             case WORD -> loc.getValue(LL_L.ENUM_DOMAIN_WORD);
             case GRAMMAR -> loc.getValue(LL_L.ENUM_DOMAIN_GRAMMAR);
         };
+        return item.isCopy() ? kind + " · " + loc.getValue(LL_L.LABEL_OWN_PROGRESS) : kind;
     }
 
     private void askNewDeck() {

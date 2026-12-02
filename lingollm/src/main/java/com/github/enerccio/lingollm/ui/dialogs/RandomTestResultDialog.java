@@ -124,7 +124,7 @@ public class RandomTestResultDialog extends Dialog {
             Map<SrsEntity, SrsEntity> saved = new IdentityHashMap<>();
             for (SrsReview card : failed) {
                 SrsEntity item = saved.getOrDefault(card.item(), card.item());
-                SrsEntity result = studyService.grade(language, new SrsReview(item, card.direction()), StudyGrade.FAIL);
+                SrsEntity result = studyService.grade(language, new SrsReview(item, card.direction()), StudyGrade.FAIL).item();
                 saved.put(card.item(), result);
             }
             lowered = true;

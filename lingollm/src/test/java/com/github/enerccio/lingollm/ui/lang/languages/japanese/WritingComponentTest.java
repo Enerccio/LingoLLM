@@ -90,6 +90,35 @@ class WritingComponentTest extends LingoLLMTestBase {
     }
 
     @Test
+    void theKanjiAreSortedInTheChosenOrder() throws Exception {
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WritingComponent writing = new WritingComponent(japanese);
+        writing.create();
+        Div grid = writing.cardGrids().get(2);
+        List<KanjiDef> all = Joyo.getInstance().all();
+        assertThat(cards(grid).getFirst().getGlyph().getName()).isEqualTo(all.getFirst().kanji());
+
+        writing.setKanjiOrder(KanjiOrder.STROKES);
+        List<Integer> strokes = cards(grid).stream()
+                .map(card -> Joyo.getInstance().find(card.getGlyph().getName()).orElseThrow().strokes()).toList();
+        assertThat(strokes).hasSize(WritingComponent.PAGE_SIZE).isSorted();
+        assertThat(strokes.getFirst()).isEqualTo(1);
+
+        writing.setKanjiOrder(KanjiOrder.FREQUENCY);
+        KanjiDef mostFrequent = all.stream().filter(def -> def.frequency() > 0)
+                .min(java.util.Comparator.comparingInt(KanjiDef::frequency)).orElseThrow();
+        assertThat(cards(grid).getFirst().getGlyph().getName()).isEqualTo(mostFrequent.kanji());
+
+        writing.setKanjiOrder(KanjiOrder.JLPT);
+        assertThat(Joyo.getInstance().find(cards(grid).getFirst().getGlyph().getName()).orElseThrow().jlpt())
+                .isEqualTo(JlptLevel.N5);
+        writing.setKanjiOrder(KanjiOrder.GRADE);
+        assertThat(Joyo.getInstance().find(cards(grid).getFirst().getGlyph().getName()).orElseThrow().grade())
+                .isEqualTo(SchoolGrade.GRADE_1);
+    }
+
+    @Test
     void massChangeGivesTheSelectedCardsALevel() throws Exception {
         Glyph stored = KanjiGlyph.of(Joyo.getInstance().all().get(2));
         stored.setLanguage(language);

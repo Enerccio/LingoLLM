@@ -1,6 +1,17 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
+import com.github.enerccio.lingollm.ui.lang.LanguagePrompt;
+import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
+import com.github.enerccio.llm.commons.ui.components.ApiKeysView;
+import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.llm.commons.ui.widgets.TemplateHints;
+import com.github.enerccio.llm.commons.ui.widgets.TextAreaPopoverComponent;
+import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import org.apache.commons.lang3.StringUtils;
 
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -30,7 +41,9 @@ import com.vaadin.flow.component.tabs.TabSheet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The settings of the user: the general ones and a panel for every extension that has settings (extensions fill the
@@ -60,6 +73,12 @@ public class UserPart implements WorkspaceComponent {
 
     private ComboBox<AI> defaultModelCombo;
     private Checkbox studyRepeatFailedCheckbox;
+
+    // the user's own prompts of every language: the language shown, the fields, and what was typed per language
+    private Select<Languages> promptLanguageSelect;
+    private final Map<LanguagePrompt, TextAreaPopoverComponent> promptFields = new EnumMap<>(LanguagePrompt.class);
+    private final Map<Languages, LanguageDefaults> editedPrompts = new EnumMap<>(Languages.class);
+    private Languages shownPromptLanguage;
 
     // extensions add their settings here
     private Accordion extensionSettings;
@@ -104,6 +123,11 @@ public class UserPart implements WorkspaceComponent {
         defaultsFormLayout.add(defaultModelCombo, studyRepeatFailedCheckbox);
 
         tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), defaultsFormLayout);
+
+        tabSheet.add(loc.getValue(LL_L.LABEL_PROMPTS), createPromptsTab());
+
+        // the keys are stored at once, not by the Save of the settings
+        tabSheet.add(loc.getValue(LL_L.LABEL_API_KEYS), new ApiKeysView());
 
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();
@@ -180,6 +204,119 @@ public class UserPart implements WorkspaceComponent {
         return button;
     }
 
+    /**
+     * The user's own prompts: a language, then a field for every prompt of it. An empty field uses the built-in prompt,
+     * which is its placeholder and which the hints of the field fill in. The texts of every language are kept while
+     * another one is shown and saved with the settings.
+     */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "hint", type = Span.class),
+                    @APILocals(name = "form", type = FormLayout.class),
+                    @APILocals(name = "prompt", type = LanguagePrompt.class),
+                    @APILocals(name = "field", type = TextAreaPopoverComponent.class)})
+    private Component createPromptsTab() {
+        Span hint = new Span(loc.getValue(LL_L.MSG_PROMPTS_HINT));
+        hint.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+
+        promptLanguageSelect = new Select<>();
+        promptLanguageSelect.setLabel(loc.getValue(L.LABEL_LANGUAGE));
+        promptLanguageSelect.setItems(Languages.values());
+        promptLanguageSelect.setRenderer(new ComponentRenderer<>(language -> LanguageItem.create(loc, language)));
+        promptLanguageSelect.setItemLabelGenerator(language -> loc.getValue(language.getLabel()));
+        // choosing the language changes no setting
+        ComponentUtil.setData(promptLanguageSelect, CHANGE_TRACKED_KEY, Boolean.TRUE);
+        promptLanguageSelect.addValueChangeListener(event -> showPrompts(event.getValue()));
+
+        FormLayout form = new FormLayout();
+        form.setWidthFull();
+        form.addClassName(CssStyles.FORM_PADDING_BOTTOM);
+        form.add(hint, 2);
+        form.add(promptLanguageSelect, 2);
+        for (LanguagePrompt prompt : LanguagePrompt.values()) {
+            TextAreaPopoverComponent field = new TextAreaPopoverComponent(loc.getValue(prompt.getLabel()));
+            field.setWidthFull();
+            field.setHelperText(loc.getValue(prompt.getVariables()));
+            ResizableTextArea.install(loc, field, "160px");
+            promptFields.put(prompt, field);
+            form.add(field, 2);
+        }
+        return form;
+    }
+
+    /** Keeps what the fields say for the language shown, then shows the prompts of the language. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "language", type = Languages.class)},
+            locals = {@APILocals(name = "edited", type = LanguageDefaults.class),
+                    @APILocals(name = "entry", type = Map.Entry.class),
+                    @APILocals(name = "prompt", type = LanguagePrompt.class),
+                    @APILocals(name = "field", type = TextAreaPopoverComponent.class),
+                    @APILocals(name = "builtIn", type = String.class)})
+    private void showPrompts(Languages language) {
+        keepShownPrompts();
+        shownPromptLanguage = language;
+        boolean wasLoading = loading;
+        loading = true;
+        try {
+            LanguageDefaults edited = language == null ? null : editedPrompts.get(language);
+            for (Map.Entry<LanguagePrompt, TextAreaPopoverComponent> entry : promptFields.entrySet()) {
+                LanguagePrompt prompt = entry.getKey();
+                TextAreaPopoverComponent field = entry.getValue();
+                String builtIn = language == null ? null : prompt.get(language.defaults);
+                field.setPlaceholder(StringUtils.defaultString(builtIn));
+                field.setPopoverContent(TemplateHints.create(loc, field, field.getPopover(), null, builtIn));
+                field.setValue(StringUtils.defaultString(prompt.get(edited)));
+                field.setEnabled(language != null);
+            }
+        } finally {
+            loading = wasLoading;
+        }
+    }
+
+    /** What the fields say becomes the edited prompts of the language shown. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "edited", type = LanguageDefaults.class)})
+    private void keepShownPrompts() {
+        if (shownPromptLanguage == null) {
+            return;
+        }
+        LanguageDefaults edited = new LanguageDefaults();
+        promptFields.forEach((prompt, field) -> prompt.set(edited, StringUtils.trimToNull(field.getValue())));
+        editedPrompts.put(shownPromptLanguage, edited);
+    }
+
+    /** Only for the tests: types the prompt of the language into its field. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "language", type = Languages.class),
+                    @APIParameter(name = "prompt", type = LanguagePrompt.class),
+                    @APIParameter(name = "text", type = String.class)})
+    void setPromptForTest(Languages language, LanguagePrompt prompt, String text) {
+        promptLanguageSelect.setValue(language);
+        promptFields.get(prompt).setValue(text);
+    }
+
+    /** Only for the tests: what the field of the prompt says and its placeholder. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = String[].class),
+            parameters = {@APIParameter(name = "language", type = Languages.class),
+                    @APIParameter(name = "prompt", type = LanguagePrompt.class)},
+            locals = {@APILocals(name = "field", type = TextAreaPopoverComponent.class)})
+    String[] promptFieldForTest(Languages language, LanguagePrompt prompt) {
+        promptLanguageSelect.setValue(language);
+        TextAreaPopoverComponent field = promptFields.get(prompt);
+        return new String[]{field.getValue(), field.getPlaceholder()};
+    }
+
+    /** Only for the tests: clicks Save. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class))
+    void saveForTest() {
+        save();
+    }
+
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void createFields() {
@@ -193,6 +330,7 @@ public class UserPart implements WorkspaceComponent {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "allModels", type = List.class),
+                    @APILocals(name = "language", type = Languages.class),
                     @APILocals(name = "defaultModelId", type = Long.class),
                     @APILocals(name = "selectedModel", type = AI.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -207,6 +345,17 @@ public class UserPart implements WorkspaceComponent {
 
             studyRepeatFailedCheckbox.setValue(userSetting.getStudyRepeatFailed() == null
                     || userSetting.getStudyRepeatFailed());
+
+            editedPrompts.clear();
+            for (Languages language : Languages.values()) {
+                editedPrompts.put(language, userSetting.getLanguagePrompts(language));
+            }
+            shownPromptLanguage = null;
+            if (promptLanguageSelect.getValue() == null) {
+                promptLanguageSelect.setValue(Languages.values()[0]);
+            } else {
+                showPrompts(promptLanguageSelect.getValue());
+            }
 
             Long defaultModelId = userSetting.getDefaultModel();
             if (defaultModelId != null) {
@@ -301,6 +450,8 @@ public class UserPart implements WorkspaceComponent {
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
             userSetting.setStudyRepeatFailed(studyRepeatFailedCheckbox.getValue());
+            keepShownPrompts();
+            editedPrompts.forEach(userSetting::setLanguagePrompts);
 
             settingService.save(userSetting);
             setChanged(false);

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849479850925">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849483346409">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849479850925" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849483346409" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -171,12 +171,16 @@ it can make other users administrators too.</p>
 <p>Administrators are also normal users with their own language profiles - they don&#x27;t see other users&#x27; profiles or settings.</p>
 <h2 id="the-admin-page">The Admin page</h2>
 <p>Administrators have an <strong>Admin</strong> button at the bottom of the workspace. It is only in the normal layout: the
-<a href="../phone/">phone layout</a> (a window narrower than 768 pixels) has no Admin page, so open LingoLLM in a wider window (and reload the page) for administration. It opens the admin page with four tabs:</p>
+<a href="../phone/">phone layout</a> (a window narrower than 768 pixels) has no Admin page, so open LingoLLM in a wider window (and reload the page) for administration. It opens the admin page with these tabs:</p>
 <retype-table copy-text="| Tab | |
 |---|---|
 | **Users** | Creating, editing and deleting accounts. See [Users](users.md). |
 | **Database Backups** | Backups of the whole database, on demand or on a schedule, and restoring them. See [Database backups](database-backups.md). |
 | **Cleanup** | Permanently removing deleted data. See [Cleanup](cleanup.md). |
+| **Resource Files** | Files on the disk that no resource uses any more: download and delete them. See [Resource files](resource-files.md). |
+| **Jobs** | The log of every request to a model (who, when, how it ended; never the text) and the page `/jobs` with what runs now. See [Jobs](jobs.md). |
+| **GPUs** | Models that share one graphics card take turns on it. See [GPUs](gpus.md). |
+| **Update** | The running version, and on a server with the update watcher, updating it. See [Updates](updates.md). |
 | **Extensions** | Installing and removing extensions. See [Managing extensions](extensions.md). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -198,6 +202,22 @@ it can make other users administrators too.</p>
 <tr>
 <td><strong>Cleanup</strong></td>
 <td>Permanently removing deleted data. See <a href="cleanup/">Cleanup</a>.</td>
+</tr>
+<tr>
+<td><strong>Resource Files</strong></td>
+<td>Files on the disk that no resource uses any more: download and delete them. See <a href="resource-files/">Resource files</a>.</td>
+</tr>
+<tr>
+<td><strong>Jobs</strong></td>
+<td>The log of every request to a model (who, when, how it ended; never the text) and the page <code translate="no" v-pre>/jobs</code> with what runs now. See <a href="jobs/">Jobs</a>.</td>
+</tr>
+<tr>
+<td><strong>GPUs</strong></td>
+<td>Models that share one graphics card take turns on it. See <a href="gpus/">GPUs</a>.</td>
+</tr>
+<tr>
+<td><strong>Update</strong></td>
+<td>The running version, and on a server with the update watcher, updating it. See <a href="updates/">Updates</a>.</td>
 </tr>
 <tr>
 <td><strong>Extensions</strong></td>

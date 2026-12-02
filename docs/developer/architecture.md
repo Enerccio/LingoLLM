@@ -1,7 +1,7 @@
 # Architecture
 
-LingoLLM is one Java web application running in one JVM. There is no separate frontend project, no REST API and no
-external database: the browser shows Vaadin components that live on the server, the components call Spring services,
+LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external
+database (the platform's HTTP API at `/api/v1` is for other programs; the UI never uses it): the browser shows Vaadin components that live on the server, the components call Spring services,
 and the services store everything in a single SQLite file. Calls to a model API run on background threads and push
 their results to the browser. Extensions are OSGi bundles loaded into the same JVM.
 
@@ -97,7 +97,7 @@ flowchart TB
     WS --> AP["AIPart<br/>Inference Providers"]
     WS --> RP["ResourcesPart<br/>Resources"]
     WS --> TP["TrashPart<br/>Trash"]
-    WS --> AdP["AdminPart<br/>Users, Backups, Cleanup, Extensions"]
+    WS --> AdP["AdminPart<br/>Users, Backups, Cleanup, Resource Files,<br/>Jobs, GPUs, Update, Extensions"]
     LP --> LUI["LanguageUI<br/>(Japanese, German...)"]
     LP --> LCD["LanguageCreationDialog"]
 ```

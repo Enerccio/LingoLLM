@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.service.DeckCardService;
+import java.time.Duration;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
@@ -55,13 +57,16 @@ public class StudyServiceImpl implements StudyService {
     @Autowired
     private StatisticsService statisticsService;
 
+    @Autowired
+    private DeckCardService deckCardService;
+
     @Override
     public List<SrsReview> studyCards(List<SrsReview> cards, Date now) {
         List<SrsReview> due = new ArrayList<>();
         List<SrsReview> unscheduled = new ArrayList<>();
         List<SrsReview> fresh = new ArrayList<>();
         for (SrsReview card : cards) {
-            SrsLevel level = card.item().getSrsLevel(card.direction());
+            SrsLevel level = card.level();
             Date next = card.due();
             if (level.isBurned()) {
                 continue;
@@ -100,7 +105,7 @@ public class StudyServiceImpl implements StudyService {
     }
 
     private static boolean isNew(SrsReview card) {
-        return card.due() == null && card.item().getSrsLevel(card.direction()) == SrsLevel.NONE;
+        return card.due() == null && card.level() == SrsLevel.NONE;
     }
 
     @Override
@@ -135,6 +140,10 @@ public class StudyServiceImpl implements StudyService {
 
     /** The key of the card of the item that way, as a deck card has it. */
     static String keyOf(SrsReview card) {
+        if (card.isCopy()) {
+            // a copy is a card of its own, beside its item
+            return "C\u0000" + card.copy().getUuid();
+        }
         return switch (card.item()) {
             case Word word -> DeckCard.of(word, card.direction()).getKey();
             case Glyph glyph -> DeckCard.of(glyph, card.direction()).getKey();
@@ -155,7 +164,7 @@ public class StudyServiceImpl implements StudyService {
     public StudyCounts count(List<SrsReview> cards, Date now) {
         List<SrsReview> study = studyCards(cards, now);
         int fresh = (int) study.stream().filter(card -> card.due() == null
-                && card.item().getSrsLevel(card.direction()) == SrsLevel.NONE).count();
+                && card.level() == SrsLevel.NONE).count();
         return new StudyCounts(study.size() - fresh, fresh);
     }
 
@@ -182,26 +191,54 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @CommonTx
-    public SrsEntity grade(Language language, SrsReview card, StudyGrade grade) throws Exception {
+    public SrsReview grade(Language language, SrsReview card, StudyGrade grade) throws Exception {
         SrsDirection direction = card.direction();
-        return switch (card.item()) {
+        if (card.isCopy()) {
+            DeckCard copy = copy(card);
+            Date now = now();
+            SrsLevel level = grade.apply(copy.getOwnLevel());
+            Duration interval = level.getInterval();
+            copy.setOwnLevel(level);
+            copy.setOwnLastReviewed(now);
+            copy.setOwnNextReview(interval == null ? null : Date.from(now.toInstant().plus(interval)));
+            return new SrsReview(card.item(), direction, deckCardService.save(copy));
+        }
+        SrsEntity saved = switch (card.item()) {
             case Word word -> wordService.grade(language, word, grade, direction);
             case Glyph glyph -> glyphService.grade(language, glyph, grade, direction);
             case Grammar grammar -> grammarService.grade(language, grammar, grade, SrsDirection.FORWARD);
             default -> throw new IllegalArgumentException("Not a card to study: " + card.item());
         };
+        return new SrsReview(saved, direction);
     }
 
     @Override
     @CommonTx
-    public SrsEntity undo(Language language, SrsReview card, SrsState before) throws Exception {
+    public SrsReview undo(Language language, SrsReview card, SrsState before) throws Exception {
         SrsDirection direction = card.direction();
-        return switch (card.item()) {
+        if (card.isCopy()) {
+            DeckCard copy = copy(card);
+            copy.setOwnLevel(before.level());
+            copy.setOwnNextReview(before.nextReview());
+            copy.setOwnLastReviewed(before.lastReviewed());
+            return new SrsReview(card.item(), direction, deckCardService.save(copy));
+        }
+        SrsEntity saved = switch (card.item()) {
             case Word word -> wordService.restore(language, word, direction, before);
             case Glyph glyph -> glyphService.restore(language, glyph, direction, before);
             case Grammar grammar -> grammarService.restore(language, grammar, SrsDirection.FORWARD, before);
             default -> throw new IllegalArgumentException("Not a card to study: " + card.item());
         };
+        return new SrsReview(saved, direction);
+    }
+
+    /** The card of a copy loaded again (its owner checked). */
+    private DeckCard copy(SrsReview card) throws Exception {
+        DeckCard copy = deckCardService.findForUser(card.copy().getUuid());
+        if (copy == null || copy.isDeleted() || !copy.isOwnProgress()) {
+            throw new IllegalArgumentException("The card no longer exists");
+        }
+        return copy;
     }
 
     @Override

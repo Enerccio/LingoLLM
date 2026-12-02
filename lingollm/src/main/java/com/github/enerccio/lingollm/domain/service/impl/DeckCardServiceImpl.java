@@ -89,6 +89,13 @@ public class DeckCardServiceImpl extends LanguageBoundServiceImpl<DeckCard, Deck
     @CommonTx
     public int addItems(Deck deck, Collection<? extends SrsEntity> items, Collection<SrsDirection> directions)
             throws Exception {
+        return addItems(deck, items, directions, false);
+    }
+
+    @Override
+    @CommonTx
+    public int addItems(Deck deck, Collection<? extends SrsEntity> items, Collection<SrsDirection> directions,
+                        boolean ownProgress) throws Exception {
         if (directions == null || directions.isEmpty()) {
             throw new IllegalArgumentException("A direction is required");
         }
@@ -102,8 +109,9 @@ public class DeckCardServiceImpl extends LanguageBoundServiceImpl<DeckCard, Deck
                 default -> throw new IllegalArgumentException("Not an item of a deck: " + item.getClass().getName());
             }
         }
+        cards.forEach(card -> card.setOwnProgress(ownProgress));
         int added = addToDeck(deck, cards);
-        if (ways.contains(SrsDirection.REVERSE)) {
+        if (!ownProgress && ways.contains(SrsDirection.REVERSE)) {
             Language language = deckService.find(deck.getId()).getLanguage();
             for (SrsEntity item : items) {
                 switch (item) {

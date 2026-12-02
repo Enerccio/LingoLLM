@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849479850925">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849483346409">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849479850925" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849483346409" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849479850925" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -291,6 +291,23 @@ unlock them.</p>
 </table>
 </div>
 </retype-table>
+<h3 id="prompts">Prompts</h3>
+<p>Your own prompts for a language, used by <strong>all your profiles of that language</strong>. Choose the language at the top; there
+is one field per prompt: the free chat, the lesson chat (tutor), writing lessons and tests, annotating texts, judging
+and grading answers, evaluating a grade test, and writing grammar. Under each field is the list of the variables the
+prompt can use.</p>
+<p>An empty field uses the built-in prompt, shown greyed out in it. The info icon of a field shows the built-in prompt and
+can put it in the field, as a starting point. A prompt you write must still ask the model to answer in the form the
+built-in prompt asks for (a lesson as JSON, for example), or the answers can&#x27;t be read.</p>
+<p>Which prompt is used: a prompt the profile itself carries (an extension can set one) wins, then yours from here,
+then the built-in one. Typing in another language&#x27;s fields keeps what you typed in the first one; <strong>Save</strong> saves the
+prompts of all languages. Emptying a field and saving goes back to the built-in prompt.</p>
+<h3 id="api-keys">API keys</h3>
+<p>Keys for programs that use LingoLLM over its HTTP API (<code translate="no" v-pre>/api/v1</code>; see the developer manual). A key acts as you. The tab
+is there for administrators and for users who have the permission for the API (<strong>Admin → Users → Permissions</strong>).
+<strong>Create key</strong> asks for a name, the access the key gets and, optionally, when it expires, and shows the key <strong>once</strong>:
+copy it then, because LingoLLM keeps only a hash of it. The bin deletes a key, and a program using it is refused from
+then on.</p>
 <h3 id="extension-settings">Extension Settings</h3>
 <p>Settings of the installed <a href="../extensions/">extensions</a>, one section per extension. They are saved with the same
 <strong>Save</strong> button. The tab is empty when no extension with settings is installed.</p>

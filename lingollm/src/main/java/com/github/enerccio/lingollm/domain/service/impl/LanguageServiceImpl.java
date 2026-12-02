@@ -22,13 +22,23 @@ import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
+import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
 import java.util.function.Function;
 
 public class LanguageServiceImpl extends ExtendableServiceImpl<Language, LanguageRepository> implements LanguageService {
+
+    private static final Logger log = LoggerFactory.getLogger(LanguageServiceImpl.class);
+
+    @Autowired
+    private SettingService settingService;
 
     @Autowired
     private FreeChatService chatService;
@@ -121,13 +131,29 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
         return resolve(language, LanguageDefaults::getFreeChatPrompt);
     }
 
-    /** What the profile set, the default of its language when it did not. */
-    private static String resolve(Language language, Function<LanguageDefaults, String> text) {
+    /**
+     * What the profile set, else what its owner set for its language in the settings ({@link UserSetting}), else the
+     * built-in prompt of its language.
+     */
+    private String resolve(Language language, Function<LanguageDefaults, String> text) {
         String own = language.getDefaults() == null ? null : text.apply(language.getDefaults());
         if (StringUtils.isNotBlank(own)) {
             return own;
         }
-        return language.getLanguage() == null ? null : text.apply(language.getLanguage().defaults);
+        if (language.getLanguage() == null) {
+            return null;
+        }
+        try {
+            User owner = language.getOwner() != null ? language.getOwner() : currentUser;
+            UserSetting setting = owner == null ? null : settingService.find(UserSetting.class, owner);
+            String users = setting == null ? null : text.apply(setting.getLanguagePrompts(language.getLanguage()));
+            if (StringUtils.isNotBlank(users)) {
+                return users;
+            }
+        } catch (Exception e) {
+            log.warn("The prompts of the user could not be read, the built-in one is used", e);
+        }
+        return text.apply(language.getLanguage().defaults);
     }
 
     /**

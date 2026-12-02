@@ -225,7 +225,7 @@ by the (empty) fields. The repository then reads the fields back from the JSON a
 | `note` | extended attribute | Free text shown below the name. |
 | `userGrade` | extended attribute | The level the user says they have, `CEFR` (`A1`...`C2`, in `domain.collections`; `getDescription()` is a short text for the model). Null until set. |
 | `userGradeFineDetails` | extended attribute | Free text on top of the grade (what the user can and cannot do). |
-| `defaults` | injected extended attribute (`defaults_*`) | `LanguageDefaults` with the texts (prompt templates) the user changed. A text that is null or blank means the default of the language (`Languages.defaults`) is used; `LanguageService` (e.g. `getGaugeTestPrompt`) resolves it. |
+| `defaults` | injected extended attribute (`defaults_*`) | `LanguageDefaults` with the texts (prompt templates) of the profile. A text that is null or blank means the user's prompt for the language (`UserSetting.languagePrompts`, edited in Settings → Prompts), else the default of the language (`Languages.defaults`); `LanguageService` (e.g. `getGaugeTestPrompt`) resolves it. |
 | `languageSpecificData` | injected `JsonObject` | Whatever the language's own UI keeps (progress, settings), stored as `languageSpecificData_*`. |
 
 ### `LanguageBoundEntity`, `FreeChat`, `FreeChatMessage`
@@ -448,7 +448,11 @@ a glyph, `name` (the pattern) for a grammar point, and the `direction` of a word
 `FORWARD`). Not a foreign key: words and glyphs are usually defaults of the language with no row, and a card keeps
 pointing at its word or glyph when the learner changes or resets it. `DeckCard.of(word, direction)` / `of(glyph,
 direction)` / `of(grammar)` make a card, `getKey()` is what it links to and which way (a forward card has the key cards
-had before directions; unsaved cards compare by it), `getItemKey()` the key of its item whichever way.
+had before directions; unsaved cards compare by it), `getItemKey()` the key of its item whichever way. A card with
+`ownProgress` (extended attribute) is a *copy*: its SRS level and schedule are its own extended attributes
+(`ownLevel`, `ownNextReview` and `ownLastReviewed`, the times as epoch milliseconds), it starts as new, and studying it
+never touches the item (`StudyService.grade` / `undo`). It has the same key as a linked card of the item, so a deck has
+an item one way or the other.
 `DeckCardService.addToDeck(deck, cards)` appends cards in one transaction and leaves out the ones the deck has (by key,
 also twice among the new ones); `addItems(deck, items, directions)` makes the cards of words, glyphs (one per direction)
 and grammar points (one) and starts the reverse reviews of the items with a reverse card (`SrsService.startReviews`); `findByDeck` lists them in order,

@@ -265,7 +265,7 @@ public class StudyComponent implements LanguageUIComponent {
         for (DeckItems.DeckItem item : deckItems.resolve(owner, deckCardService.findByDeck(deck))) {
             // a card whose item the language no longer knows has nothing to study
             if (item.item().getId() != null || isKnownDefault(item)) {
-                cards.add(new SrsReview(item.item(), item.direction()));
+                cards.add(SrsReview.of(item.item(), item.card()));
             }
         }
         return cards;
