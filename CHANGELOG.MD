@@ -27,6 +27,13 @@ database starts at `V1`.
   getters of `LanguageService` resolve profile → user → built-in).
 - **API keys** in the Settings and the HTTP API at `/api/v1` (the platform's `ApiServlet`), for administrators and
   users with the API permission.
+- **Signing in devices to the HTTP API** (the platform's login of clients). Besides API keys, a program can sign in with
+  the **device login (OAuth)**: it shows a code, you approve it under **Settings → API keys → Connect a device** (or by
+  its link, `/?device=<code>`), or pair it by a QR code (**Pair a device**). The new **Admin → API access** turns API
+  keys and the device login on or off, can open the API to every user and sets how long the device tokens live; the
+  device login is off until the administrator turns it on. `OAuthServlet` on `/oauth/*` and
+  `/.well-known/oauth-authorization-server`; `lingollm.api.public-url` names the address devices are sent to behind a
+  proxy.
 - Admin tabs from the platform: **Resource Files** (unused files on the disk), **Jobs** (the log of model requests,
   and the live page `/jobs`), **GPUs** (GPU locks for models sharing a card) and **Update**.
 - Images in the chats: for a model set as multimodal, the picture button next to **Send** adds images (PNG, JPEG,
@@ -397,6 +404,12 @@ database starts at `V1`.
   gets the platform's columns `gpus.arbiter_url`, `gpus.arbiter_token`, `gpu_locks.card_models` and
   `gpu_locks.card_containers` (its test migration `V5`); llm-vaadin-commons-extensions updated with it (the Chinese
   texts of the arbiter).
+- llm-vaadin-commons updated to its login of clients (no schema change: the kind of an `ApiKey` is an extended
+  attribute) and llm-vaadin-commons-extensions with it (the Chinese texts). The platform has a new module
+  `llm-vaadin-commons/protocol`, built before it by the root build (`-pl lingollm -am` does it). Plugin API: `ApiScope`
+  is an interface with the same constants (`READ`, `WRITE`, `UPDATE`, `EXTENSIONS`; `ApiScopes` registers more),
+  `AdminPart.create` has the local `apiAccessTab`; `DialogShortcuts.submitWith(button, busy, fields...)` makes the
+  keys do nothing while `busy` says the button's work runs.
 - The soft delete of a profile, a chat or a test deletes what belongs to it row by row instead of with one bulk
   update, so every row gets the restore point of the delete (`JpaLanguageBoundRepository.softDeleteWhere`): restoring a
   profile leaves a chat that was deleted on its own before in the trash. Without it, such a chat's messages blocked the

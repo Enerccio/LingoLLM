@@ -11,7 +11,7 @@ LingoLLM is an application of the platform **llm-vaadin-commons** (git submodule
 ## Environment
 - Always check what kind of shell you have available before issuing commands. 
 - The default `java` on a machine may be old (8): point `JAVA_HOME` at a JDK 25+ (`export JAVA_HOME=/usr/lib/jvm/java-26-openjdk`). Until the repository has its first commit, `git-commit-id-plugin` fails the build: add `-Dmaven.gitcommitid.skip=true` (the WAR then can't be packaged, it needs `git.properties`). `-o` works for offline builds once the dependencies are in `~/.m2`.
-- The submodules must be checked out (`git submodule update --init`). Building in `lingollm/` alone needs the platform in `~/.m2` (`mvn install -DskipTests -pl llm-vaadin-commons` in the root); a build in the root builds it from the submodule.
+- The submodules must be checked out (`git submodule update --init`). Building in `lingollm/` alone needs the platform in `~/.m2` (`mvn install -DskipTests -pl llm-vaadin-commons -am` in the root: also its module `protocol`); a build in the root builds it from the submodule.
 
 ## Commands
 

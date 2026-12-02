@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.components.ApiAccessView;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.ExtensionLogDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
@@ -101,6 +102,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "jobsTab", type = Tab.class),
                     @APILocals(name = "gpusTab", type = Tab.class),
                     @APILocals(name = "updateTab", type = Tab.class),
+                    @APILocals(name = "apiAccessTab", type = Tab.class),
                     @APILocals(name = "extensionsTab", type = Tab.class),
                     @APILocals(name = "extensionsContent", type = Component.class),
                     @APILocals(name = "container", type = Div.class)})
@@ -130,6 +132,10 @@ public class AdminPart implements WorkspaceComponent {
 
         Tab updateTab = new Tab(loc.getValue(LL_L.LABEL_UPDATE));
         tabSheet.add(updateTab, updatePanel.create());
+
+        // the login of clients of the HTTP API: keys, the OAuth device login, who may use it
+        Tab apiAccessTab = new Tab(loc.getValue(L.ENUM_PERMISSION_API));
+        tabSheet.add(apiAccessTab, new ApiAccessView());
 
         Tab extensionsTab = new Tab(loc.getValue(LL_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();

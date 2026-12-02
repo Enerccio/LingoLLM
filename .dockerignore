@@ -3,4 +3,5 @@ lingollm/target/
 /data/
 /lingollm/node_modules/
 llm-vaadin-commons/target/
+llm-vaadin-commons/protocol/target/
 llm-vaadin-commons-extensions/**/target/

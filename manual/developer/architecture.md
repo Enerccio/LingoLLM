@@ -14,7 +14,7 @@ covers:
 # Architecture
 
 LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external
-database (the platform's HTTP API at `/api/v1` is for other programs; the UI never uses it): the browser shows Vaadin components that live on the server, the components call Spring services,
+database (the platform's HTTP API at `/api/v1`, with its OAuth device login at `/oauth`, is for other programs; the UI never uses it): the browser shows Vaadin components that live on the server, the components call Spring services,
 and the services store everything in a single SQLite file. Calls to a model API run on background threads and push
 their results to the browser. Extensions are OSGi bundles loaded into the same JVM.
 

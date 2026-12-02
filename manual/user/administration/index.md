@@ -26,6 +26,7 @@ Administrators have an **Admin** button at the bottom of the workspace. It is on
 | **Jobs** | The log of every request to a model (who, when, how it ended; never the text) and the page `/jobs` with what runs now. See [Jobs](jobs.md). |
 | **GPUs** | Models that share one graphics card take turns on it. See [GPUs](gpus.md). |
 | **Update** | The running version, and on a server with the update watcher, updating it. See [Updates](updates.md). |
+| **API access** | How programs may sign in to the [HTTP API](../account.md#api-keys): **API keys**, the **Device login (OAuth)** (off by default), whether **Every user may use the API** (off: only administrators and users with the API permission) and how long the tokens of devices live. Turning a way off stops its keys or devices at once; turning it on again brings them back. |
 | **Extensions** | Installing and removing extensions. See [Managing extensions](extensions.md). |
 
 ## The data folder

@@ -43,7 +43,7 @@ git clone --recurse-submodules https://github.com/Enerccio/LingoLLM.git   # or: 
 mvn package                                   # root: platform, application (with tests), extensions
 mvn package -DskipTests                       # the same without tests
 mvn package -DskipTests -pl lingollm -am      # only the application and the platform it needs
-mvn install -DskipTests -pl llm-vaadin-commons   # installs the platform into ~/.m2, so lingollm/ builds on its own
+mvn install -DskipTests -pl llm-vaadin-commons -am   # installs the platform (and its protocol module) into ~/.m2, so lingollm/ builds on its own
 cd lingollm && mvn package                    # the application alone (needs the platform in ~/.m2)
 ```
 

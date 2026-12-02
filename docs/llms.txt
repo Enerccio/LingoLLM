@@ -44,7 +44,7 @@
 ## Developer guide
 
 - [Building from source](https://enerccio.github.io/LingoLLM/developer/building.md): This page shows how to build LingoLLM, run it on your machine while you work on it, and build a plugin and this manual. Packaging for release (the Docker image, the desktop app, CI) is covered in Packaging & releases.
-- [Architecture](https://enerccio.github.io/LingoLLM/developer/architecture.md): LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external database (the platform's HTTP API at /api/v1
+- [Architecture](https://enerccio.github.io/LingoLLM/developer/architecture.md): LingoLLM is one Java web application running in one JVM. There is no separate frontend project and no external database (the platform's HTTP API at
 - [Project structure](https://enerccio.github.io/LingoLLM/developer/project-structure.md): A tour of the repository: what each folder and package contains and where to look when you want to change something. Architecture explains how the parts work together; this page is the map.
 - [Domain model](https://enerccio.github.io/LingoLLM/developer/domain-model.md): The entities LingoLLM stores, how they relate, and the rules every entity follows: identity, ownership, soft delete, extended attributes and cleanup.
 - [Database & migrations](https://enerccio.github.io/LingoLLM/developer/database.md): LingoLLM keeps all its data in one SQLite file. The schema is created and upgraded by Flyway migrations, and Hibernate maps the entities onto it but never changes it.

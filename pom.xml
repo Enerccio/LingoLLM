@@ -15,6 +15,8 @@
   <modules>
     <!-- the submodule llm-vaadin-commons: the platform (users, models and limits, prompts, extensions, the generic UI);
          no parent POM, its own version -->
+    <!-- the platform's protocol (the wire format of the login of clients): the platform depends on it -->
+    <module>llm-vaadin-commons/protocol</module>
     <module>llm-vaadin-commons</module>
     <module>lingollm</module>
     <!-- the submodule llm-vaadin-commons-extensions: the extensions that need only the platform (model providers, the

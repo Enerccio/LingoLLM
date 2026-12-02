@@ -102,7 +102,25 @@ Keys for programs that use LingoLLM over its HTTP API (`/api/v1`; see the develo
 is there for administrators and for users who have the permission for the API (**Admin → Users → Permissions**).
 **Create key** asks for a name, the access the key gets and, optionally, when it expires, and shows the key **once**:
 copy it then, because LingoLLM keeps only a hash of it. The bin deletes a key, and a program using it is refused from
-then on.
+then on. The administrator can turn API keys off or open the API to every user (**Admin → API access**); the tab then
+says so.
+
+#### Devices
+
+When the administrator offers the **device login** (**Admin → API access**), a program or a device can sign in without
+a key:
+
+1. It shows a code like `WDJB-MJHT` and a link to this LingoLLM.
+2. Open the link (sign in first if asked), or press **Connect a device** in this tab and type the code.
+3. Check the name of the device, then press **Approve** (or **Deny**).
+
+**Pair a device** shows a QR code instead: a device with a camera scans it and is approved by itself, with no code to
+type. Keep the window open until it says the device is connected. If the address in it is `localhost`, change it to
+the one the device reaches. The code works once, and only while the window is open.
+
+A device reads and writes, never updates the installation or manages the extensions. It is listed with your keys and
+is revoked the same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator
+turns the device login off, or it is not used for as long as the administrator set.
 
 ### Extension Settings
 

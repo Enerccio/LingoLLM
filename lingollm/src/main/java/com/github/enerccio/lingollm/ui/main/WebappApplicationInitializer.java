@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.bound.SessionCookie;
 import com.github.enerccio.llm.commons.bound.SessionTrackingListener;
 import com.github.enerccio.llm.commons.ui.main.ApiServlet;
 import com.github.enerccio.llm.commons.ui.main.HealthServlet;
+import com.github.enerccio.llm.commons.ui.main.OAuthServlet;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import org.jspecify.annotations.NonNull;
@@ -22,6 +23,8 @@ public class WebappApplicationInitializer implements WebApplicationInitializer {
         initRootApplicationContext(servletContext);
         servletContext.addServlet("HealthServlet", new HealthServlet()).addMapping(HealthServlet.PATH);
         servletContext.addServlet("ApiServlet", new ApiServlet()).addMapping(ApiServlet.PATH);
+        // the login of clients: the OAuth device login and its metadata (404 / 503 while the administrator does not offer it)
+        servletContext.addServlet("OAuthServlet", new OAuthServlet()).addMapping(OAuthServlet.PATHS);
     }
 
     @SuppressWarnings("UnusedReturnValue")

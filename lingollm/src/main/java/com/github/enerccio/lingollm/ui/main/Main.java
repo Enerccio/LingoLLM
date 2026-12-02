@@ -20,6 +20,7 @@ import com.github.enerccio.lingollm.ui.workspace.DesktopWorkspace;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.phone.PhoneWorkspace;
 import com.github.enerccio.llm.commons.ui.components.BuildInfoFooter;
+import com.github.enerccio.llm.commons.ui.dialogs.DeviceApprovalDialog;
 import com.github.enerccio.llm.commons.ui.widgets.ThemeSwitch;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -171,6 +172,10 @@ public class Main extends LoginCheckRoute {
             add(new BuildInfoFooter());
             workspace.refresh();
             workspace.restoreAutosaved();
+            // a device of the OAuth device login sent the user here (/?device=<code>): ask to approve it; a reload must not ask again
+            if (DeviceApprovalDialog.openIfAsked(UI.getCurrent().getActiveViewLocation(), null)) {
+                UI.getCurrent().getPage().getHistory().replaceState(null, "");
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

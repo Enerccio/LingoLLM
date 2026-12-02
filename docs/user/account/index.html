@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849483346409">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849507900066">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849483346409" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849507900066" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849507900066" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849483346409" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849507900066" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -307,7 +307,22 @@ prompts of all languages. Emptying a field and saving goes back to the built-in 
 is there for administrators and for users who have the permission for the API (<strong>Admin → Users → Permissions</strong>).
 <strong>Create key</strong> asks for a name, the access the key gets and, optionally, when it expires, and shows the key <strong>once</strong>:
 copy it then, because LingoLLM keeps only a hash of it. The bin deletes a key, and a program using it is refused from
-then on.</p>
+then on. The administrator can turn API keys off or open the API to every user (<strong>Admin → API access</strong>); the tab then
+says so.</p>
+<h4 id="devices">Devices</h4>
+<p>When the administrator offers the <strong>device login</strong> (<strong>Admin → API access</strong>), a program or a device can sign in without
+a key:</p>
+<ol>
+<li>It shows a code like <code translate="no" v-pre>WDJB-MJHT</code> and a link to this LingoLLM.</li>
+<li>Open the link (sign in first if asked), or press <strong>Connect a device</strong> in this tab and type the code.</li>
+<li>Check the name of the device, then press <strong>Approve</strong> (or <strong>Deny</strong>).</li>
+</ol>
+<p><strong>Pair a device</strong> shows a QR code instead: a device with a camera scans it and is approved by itself, with no code to
+type. Keep the window open until it says the device is connected. If the address in it is <code translate="no" v-pre>localhost</code>, change it to
+the one the device reaches. The code works once, and only while the window is open.</p>
+<p>A device reads and writes, never updates the installation or manages the extensions. It is listed with your keys and
+is revoked the same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator
+turns the device login off, or it is not used for as long as the administrator set.</p>
 <h3 id="extension-settings">Extension Settings</h3>
 <p>Settings of the installed <a href="../extensions/">extensions</a>, one section per extension. They are saved with the same
 <strong>Save</strong> button. The tab is empty when no extension with settings is installed.</p>
