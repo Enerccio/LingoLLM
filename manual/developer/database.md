@@ -110,7 +110,7 @@ changing `V1` to get a database of the new schema with your test data:
 
 | Version | File | Change |
 |---|---|---|
-| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics` and `lessons`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
+| V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics`, `lessons`, `review_records` and `stories`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
 
 The platform ships no migrations of its own to the application: its schema is copied into LingoLLM's `V1`. When the
 platform adds a migration, copy its SQL into `V1__initial.sql` (before 1.0.0) or into a new `V<n>` file of LingoLLM.
@@ -269,6 +269,9 @@ Index what the queries filter on, in the order of the `WHERE` clause, with the e
 | `words (userId, language_id, is_deleted, name)` | The stored words of a profile, by name (`WordService.withStored`, `findByNames`). |
 | `daily_statistics (userId, language_id, is_deleted, day)` | The days of a profile (`StatisticsService`). |
 | `lessons (userId, language_id, is_deleted, day)` | The lessons of a profile, today's (`LessonService`). |
+| `review_records (userId, language_id, is_deleted, itemType, itemId)` | The history of an item, the answers per item (`ReviewRecordService.findForItem`, `countByItem`). |
+| `review_records (userId, language_id, is_deleted, reviewed)` | The answers of a period (`ReviewRecordService.count`). |
+| `stories (userId, language_id, is_deleted)` | The stories of a profile (`StoryService`). |
 | `grammar_points (userId, language_id, is_deleted, name)` | The grammar points of a profile, by pattern (`GrammarService.findByName`). |
 | `glyphs`, `words`, `grammar_points (userId, language_id, is_deleted, nextReview)` | The items due for a review (`SrsService.findDue`). |
 | `glyphs`, `words (userId, language_id, is_deleted, reverseNextReview)` | The items due for a review reading → writing (`findDue` with `REVERSE`). |

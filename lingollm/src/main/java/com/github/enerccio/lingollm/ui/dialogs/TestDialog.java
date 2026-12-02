@@ -34,6 +34,10 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import org.apache.commons.lang3.StringUtils;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
+import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.page.ExtendedClientDetails;
 import org.slf4j.Logger;
@@ -123,6 +127,8 @@ public class TestDialog extends Dialog {
     private ProgressBar progress;
     private Div groupArea;
     private Div questionArea;
+    private String passageTitle;
+    private String passage;
     private Button previousButton;
     private Button nextButton;
     private Button aiButton;
@@ -167,6 +173,18 @@ public class TestDialog extends Dialog {
         this.onGradeWithAi = onGradeWithAi;
     }
 
+    /**
+     * Shows a text above the questions, in a panel the learner can fold (the story the questions of a story are
+     * about). Call before {@link #create()}.
+     *
+     * @param title    the summary of the panel
+     * @param markdown the text, Markdown; readings in brackets are shown as furigana
+     */
+    public void setPassage(String title, String markdown) {
+        this.passageTitle = title;
+        this.passage = markdown;
+    }
+
     public void create() throws Exception {
         sizeForScreen();
         setModality(ModalityMode.STRICT);
@@ -197,6 +215,13 @@ public class TestDialog extends Dialog {
         questionArea.addClassName(CssStyles.FULL_WIDTH);
 
         VerticalLayout content = new VerticalLayout(position, progress, groupArea, questionArea);
+        if (StringUtils.isNotBlank(passage)) {
+            Details passagePanel = new Details(StringUtils.defaultString(passageTitle),
+                    new Markdown(Furigana.bracketsToRuby(passage)));
+            passagePanel.setOpened(true);
+            passagePanel.addClassName(CssStyles.FULL_WIDTH);
+            content.addComponentAsFirst(passagePanel);
+        }
         content.setPadding(false);
         content.setSpacing(true);
         add(content);

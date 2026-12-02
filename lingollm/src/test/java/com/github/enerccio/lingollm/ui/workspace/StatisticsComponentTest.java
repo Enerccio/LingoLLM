@@ -50,7 +50,7 @@ class StatisticsComponentTest extends LingoLLMTestBase {
         StatisticsComponent tab = new StatisticsComponent(japanese);
         tab.create();
         assertThat(tab.shownDays()).isEmpty();
-        assertThat(tab.tileValues()).containsExactly("0", "0", "0", "0", "0");
+        assertThat(tab.tileValues()).containsExactly("0", "0", "0", "0", "0", "0", "-");
 
         statisticsService.recordLogin(language);
         statisticsService.recordLogin(language);
@@ -64,7 +64,7 @@ class StatisticsComponentTest extends LingoLLMTestBase {
         DailyStatistic today = tab.shownDays().getFirst();
         assertThat(today.getLogins()).isEqualTo(2);
         assertThat(today.getGlyphSrsChanges(GlyphScript.KANJI)).isEqualTo(1);
-        // days active, login streak, logins, lessons, SRS changes
-        assertThat(tab.tileValues()).containsExactly("1", "1", "2", "0", "1");
+        // days active, login streak, logins, lessons, SRS changes, reviews, right answers
+        assertThat(tab.tileValues()).containsExactly("1", "1", "2", "0", "1", "0", "-");
     }
 }

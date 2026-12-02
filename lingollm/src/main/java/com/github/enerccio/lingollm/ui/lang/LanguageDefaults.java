@@ -329,6 +329,31 @@ public class LanguageDefaults {
             {{/if}}
             """;
 
+    /**
+     * The model writes a short story for the learner (the tab Fiction). Variables: {@code language}, {@code level} and
+     * {@code levelDescription} (the CEFR level of the story), {@code plot} (what the learner asked for), {@code words}
+     * (about how long it should be) and {@code problems}. The answer is {@code {"title", "story", "translation"}}.
+     */
+    private static final String WRITE_STORY_PROMPT = """
+            You are an author of graded readers in {{language}}. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) asks for a short story about this plot:
+
+            {{plot}}
+
+            Write "story": the story in {{language}}, about {{words}} words long, in paragraphs (Markdown, no headings).
+            Use the grammar and the words a {{level}} learner knows, with a few new words the context makes clear; keep
+            the sentences as simple as the level needs, and the story still worth reading: characters, a little tension,
+            an ending. Write "title": the title of the story in {{language}}, and "translation": the whole story in
+            English, paragraph by paragraph, for the learner to check their understanding.
+            {{#if problems}}
+
+            Your last answer was rejected:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            """;
+
     private static final String REVIEW_ANSWERS_PROMPT = """
             You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
             ({{levelDescription}}) did the exercises below and asks you to go over every answer. The choice and word order
@@ -473,6 +498,7 @@ public class LanguageDefaults {
     private String evaluateGradeTestPrompt;
     private String reviewAnswersPrompt;
     private String writeGrammarPrompt;
+    private String writeStoryPrompt;
 
     static {
         {
@@ -497,6 +523,12 @@ public class LanguageDefaults {
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji.
                     """;
+            JAPANESE.writeStoryPrompt = WRITE_STORY_PROMPT + """
+
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji; count about two characters
+                    for a word. After every word with kanji above the learner's level, put its reading in hiragana in
+                    brackets: 猫（ねこ）. Do not use brackets for anything else in the story.
+                    """;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -518,6 +550,7 @@ public class LanguageDefaults {
             GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             GERMAN.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
             GERMAN.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT;
+            GERMAN.writeStoryPrompt = WRITE_STORY_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
         }
         {
@@ -541,6 +574,10 @@ public class LanguageDefaults {
             CZECH.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
             CZECH.reviewAnswersPrompt = REVIEW_ANSWERS_PROMPT;
             CZECH.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT;
+            CZECH.writeStoryPrompt = WRITE_STORY_PROMPT + """
+
+                    Always write Czech with all of its diacritics.
+                    """;
             CZECH.lessonChatPrompt = LESSON_CHAT_PROMPT + """
                     Always write Czech with all of its diacritics.
                     """;
@@ -625,5 +662,14 @@ public class LanguageDefaults {
 
     public void setWriteGrammarPrompt(String writeGrammarPrompt) {
         this.writeGrammarPrompt = writeGrammarPrompt;
+    }
+
+    /** Template of the prompt that makes the model write a short story (the tab Fiction). */
+    public String getWriteStoryPrompt() {
+        return writeStoryPrompt;
+    }
+
+    public void setWriteStoryPrompt(String writeStoryPrompt) {
+        this.writeStoryPrompt = writeStoryPrompt;
     }
 }

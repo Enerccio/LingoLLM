@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849510188571">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849513568130">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849510188571" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849513568130" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849510188571" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849513568130" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -183,6 +183,8 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
 | `UserNote` | `user_notes` | A note of the learner (Notes tab) |
 | `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
+| `ReviewRecord` | `review_records` | One graded answer of the review history |
+| `Story` | `stories` | A story of the Fiction tab (its questions are a `Test` of the type `STORY`) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -243,6 +245,16 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>DailyStatistic</code></td>
 <td><code translate="no" v-pre>daily_statistics</code></td>
 <td>A day of the Statistics tab</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>ReviewRecord</code></td>
+<td><code translate="no" v-pre>review_records</code></td>
+<td>One graded answer of the review history</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Story</code></td>
+<td><code translate="no" v-pre>stories</code></td>
+<td>A story of the Fiction tab (its questions are a <code translate="no" v-pre>Test</code> of the type <code translate="no" v-pre>STORY</code>)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code>, <code translate="no" v-pre>TestQuestionGroup</code>, <code translate="no" v-pre>TestQuestion</code>, <code translate="no" v-pre>TestResult</code>, <code translate="no" v-pre>TestQuestionResult</code></td>
@@ -916,6 +928,15 @@ first event (<code translate="no" v-pre>recordLogin</code>, <code translate="no"
 every day of the period with zeros for the days without a row (rows of one day are added up), <code translate="no" v-pre>loginStreak</code> the days
 with logins in a row up to today, or up to yesterday while today has none. The day comes from the service&#x27;s <code translate="no" v-pre>Clock</code>
 (the server&#x27;s zone; tests set a fixed one).</p>
+<p>A <code translate="no" v-pre>ReviewRecord</code> (table <code translate="no" v-pre>review_records</code>) is one graded answer: <code translate="no" v-pre>itemType</code> (<code translate="no" v-pre>DeckCardType</code>) and <code translate="no" v-pre>itemId</code> (a loose link
+to the word, glyph or grammar point; null for a deck copy of a default item), <code translate="no" v-pre>copyId</code> (the <code translate="no" v-pre>DeckCard</code> of a copy with
+its own progress), <code translate="no" v-pre>direction</code>, <code translate="no" v-pre>grade</code> (<code translate="no" v-pre>StudyGrade</code>), <code translate="no" v-pre>correct</code> (not <code translate="no" v-pre>FAIL</code>), <code translate="no" v-pre>levelBefore</code>, <code translate="no" v-pre>levelAfter</code>,
+<code translate="no" v-pre>reviewed</code> (the statistics clock) and <code translate="no" v-pre>source</code> (<code translate="no" v-pre>ReviewSource</code>: <code translate="no" v-pre>STUDY</code>, <code translate="no" v-pre>LESSON</code>, <code translate="no" v-pre>RANDOM_TEST</code>). All real columns:
+the history is counted in SQL (<code translate="no" v-pre>ReviewRecordService.countByItem</code>, <code translate="no" v-pre>count</code>), which extended attributes would not allow.
+The items keep only their current level; the history is what a filter by accuracy or a scheduler needs later.</p>
+<p>A <code translate="no" v-pre>Story</code> (table <code translate="no" v-pre>stories</code>) is a story of the Fiction tab: <code translate="no" v-pre>title</code> and <code translate="no" v-pre>level</code> (<code translate="no" v-pre>CEFR</code>) as columns, <code translate="no" v-pre>test</code> (the
+questions, <code translate="no" v-pre>@CleanupReference(OWNS)</code>, null until written), and <code translate="no" v-pre>plot</code>, <code translate="no" v-pre>text</code> (Markdown; Japanese with readings in
+brackets) and <code translate="no" v-pre>translation</code> as extended attributes.</p>
 <h3 id="lesson"><code translate="no" v-pre>Lesson</code></h3>
 <p>A <code translate="no" v-pre>Lesson</code> (table <code translate="no" v-pre>lessons</code>) is a lesson the model wrote: <code translate="no" v-pre>day</code> (<code translate="no" v-pre>LocalDate</code>, <code translate="no" v-pre>LocalDateConverter</code>), <code translate="no" v-pre>kind</code>
 (<code translate="no" v-pre>LessonKind</code>: <code translate="no" v-pre>DAILY</code>, one per day, <code translate="no" v-pre>EXTRA</code>, <code translate="no" v-pre>PRACTICE</code> (new exercises of an earlier lesson) or <code translate="no" v-pre>MISTAKES</code>; only

@@ -27,7 +27,9 @@ public enum LanguagePrompt {
     EVALUATE_GRADE_TEST(LL_L.LABEL_PROMPT_EVALUATE_GRADE_TEST, LL_L.MSG_PROMPT_VARS_EVALUATE_GRADE_TEST,
             LanguageDefaults::getEvaluateGradeTestPrompt, LanguageDefaults::setEvaluateGradeTestPrompt),
     WRITE_GRAMMAR(LL_L.LABEL_PROMPT_WRITE_GRAMMAR, LL_L.MSG_PROMPT_VARS_WRITE_GRAMMAR,
-            LanguageDefaults::getWriteGrammarPrompt, LanguageDefaults::setWriteGrammarPrompt);
+            LanguageDefaults::getWriteGrammarPrompt, LanguageDefaults::setWriteGrammarPrompt),
+    WRITE_STORY(LL_L.LABEL_PROMPT_WRITE_STORY, LL_L.MSG_PROMPT_VARS_WRITE_STORY,
+            LanguageDefaults::getWriteStoryPrompt, LanguageDefaults::setWriteStoryPrompt);
 
     private final LL_L label;
     private final LL_L variables;

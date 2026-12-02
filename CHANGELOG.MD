@@ -13,6 +13,19 @@ database starts at `V1`.
 
 ### Added
 
+- **Fiction** tab: describe a plot and choose a level, and the model writes a short story in the language (with an
+  English translation; furigana in Japanese), then five questions about it (four with choices, one written). The
+  story is shown above the questions while you answer; the answers are judged and the result opens as in Tests. A
+  story whose questions failed is kept and can get them written again. `Story` (table `stories` in `V1`),
+  `StoryService`, `StoryWritingService`, `TestType.STORY`, the per-language prompt **Story writing prompt**
+  (`LanguageDefaults.writeStoryPrompt`, `LanguageService.getWriteStoryPrompt`). Plugins: `TestDialog.setPassage(title,
+  markdown)` shows a text above the questions.
+- **Review history**: every graded answer (Study tab, lesson exercises, deck copies, the random test of the Writing
+  tab) is stored with the grade, right or wrong, the level before and after, the time and where it was given; an
+  answer taken back in the Study tab is removed. The Statistics tab shows the **Reviews** and the share of **Right
+  answers** of the period. `ReviewRecord` (table `review_records` in `V1`), `ReviewRecordService` (`countByItem`,
+  `count`, `findForItem`), `ReviewSource`. Plugins: `SrsService.grade(..., source)` and `StudyService.grade(...,
+  source)` record where the answer was given (the old signatures record `STUDY`, `review` records `LESSON`).
 - **Synchronize with Bunpro** in the Grammar tab of a Japanese profile: the grammar points and vocabulary you study on
   Bunpro come over with their SRS levels (Bunpro's streak mapped by stage, master is burned). Grammar points are
   matched by their Bunpro id or pattern, else added with Bunpro's pattern, reading, meaning and JLPT level; vocabulary

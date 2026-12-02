@@ -891,3 +891,67 @@ create table lessons_SEQ
 INSERT INTO lessons_SEQ (next_val) VALUES (1);
 
 create index ix_lessons_language on lessons (userId, language_id, is_deleted, day);
+
+-- The history of the reviews: one row per graded answer (Study tab, lessons, the random test). Real columns, because
+-- the history is counted and filtered in SQL (how often an item was answered right). item_id is a loose link to the
+-- word, glyph or grammar point (null for a deck copy of a default item), copyId to the deck card of a copy.
+create table review_records
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    itemType        varchar(16),
+    itemId          bigint,
+    copyId          bigint,
+    direction       varchar(16),
+    grade           varchar(16),
+    correct         boolean     not null,
+    levelBefore     varchar(16),
+    levelAfter      varchar(16),
+    reviewed        timestamp,
+    source          varchar(16),
+    userId          bigint
+);
+
+create table review_records_SEQ
+(
+    next_val bigint
+);
+INSERT INTO review_records_SEQ (next_val) VALUES (1);
+
+create index ix_review_records_item on review_records (userId, language_id, is_deleted, itemType, itemId);
+create index ix_review_records_reviewed on review_records (userId, language_id, is_deleted, reviewed);
+
+-- The stories of the Fiction tab; their questions are a test (test_id) that belongs to the story.
+create table stories
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    language_id     bigint,
+    title           varchar(255),
+    level           varchar(16),
+    test_id         bigint,
+    userId          bigint
+);
+
+create table stories_SEQ
+(
+    next_val bigint
+);
+INSERT INTO stories_SEQ (next_val) VALUES (1);
+
+create index ix_stories_language on stories (userId, language_id, is_deleted);

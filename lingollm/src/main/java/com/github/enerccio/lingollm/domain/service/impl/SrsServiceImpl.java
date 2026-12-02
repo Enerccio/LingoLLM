@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
@@ -7,6 +8,7 @@ import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.SrsRepository;
 import com.github.enerccio.lingollm.domain.service.dto.SrsState;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
 import com.github.enerccio.lingollm.domain.service.SrsService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
@@ -21,13 +23,17 @@ import java.util.List;
 /**
  * Base of the services of what the learner practises with SRS levels (glyphs, words, grammar points): a save whose
  * level changed is counted in the statistics of the day ({@link StatisticsService#recordSrsChange}), whichever way it
- * was saved (the dialog, a mass change, a synchronization, a review). The reviews use the clock of the statistics.
+ * was saved (the dialog, a mass change, a synchronization, a review). The reviews use the clock of the statistics,
+ * and every graded answer is recorded in the review history ({@link ReviewRecordService}).
  */
 public abstract class SrsServiceImpl<T extends SrsEntity, R extends SrsRepository<T>>
         extends LanguageBoundServiceImpl<T, R> implements SrsService<T, R> {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
 
     @Override
     @CommonTx
@@ -66,20 +72,30 @@ public abstract class SrsServiceImpl<T extends SrsEntity, R extends SrsRepositor
     @Override
     @CommonTx
     public T review(Language language, T item, boolean correct, SrsDirection direction) throws Exception {
-        return grade(language, item, correct ? StudyGrade.NORMAL : StudyGrade.FAIL, direction);
+        return grade(language, item, correct ? StudyGrade.NORMAL : StudyGrade.FAIL, direction, ReviewSource.LESSON);
     }
 
     @Override
     @CommonTx
     public T grade(Language language, T item, StudyGrade grade, SrsDirection direction) throws Exception {
+        return grade(language, item, grade, direction, ReviewSource.STUDY);
+    }
+
+    @Override
+    @CommonTx
+    public T grade(Language language, T item, StudyGrade grade, SrsDirection direction, ReviewSource source)
+            throws Exception {
         T target = target(language, item);
         Instant now = now();
-        SrsLevel level = grade.apply(target.getSrsLevel(direction));
+        SrsLevel before = target.getSrsLevel(direction);
+        SrsLevel level = grade.apply(before);
         Duration interval = level.getInterval();
         target.setSrsLevel(direction, level);
         target.setLastReviewed(direction, Date.from(now));
         target.setNextReview(direction, interval == null ? null : Date.from(now.plus(interval)));
-        return save(target);
+        T saved = save(target);
+        reviewRecordService.record(language, saved, null, direction, grade, before, level, source);
+        return saved;
     }
 
     @Override

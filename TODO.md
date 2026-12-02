@@ -18,7 +18,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [x] Writing tab: sort the kanji by frequency, school grade or JLPT level (the Jōyō data has them).
 - [ ] Keep the view settings of every tab (filters, sorting, shown columns, selected sub-tab...) in the `Language`
       profile (`languageSpecificData` or an extended attribute), so a tab opens again as it was left.
-- [ ] More filters for glyphs and words: by SRS level, and by how often the reviews are right. WaniKani has it per
+- [ ] More filters for glyphs and words: by SRS level, and by how often the reviews are right (the review history,
+      `ReviewRecordService.countByItem`, has the counts). WaniKani has it per
       subject (API v2 `/review_statistics`: `meaning_correct`/`_incorrect`, `reading_correct`/`_incorrect`,
       `percentage_correct`, current and max streaks; filters `percentages_less_than`/`_greater_than`), so the sync could
       take it over; our own SRS reviews would count right and wrong answers the same way.
@@ -39,8 +40,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       Shift or in a katakana field), like WaniKani and Bunpro do; a toggle to turn it off for learners with a Japanese
       IME. In the browser (e.g. the WanaKana library, as a frontend module or a script of the platform's
       `JavascriptLibrary`), with the same tables on the server for checking (`Kana` has the romaji of every kana).
-- [ ] Fiction section: the learner proposes a plot, the model writes a short story at the profile's level, a second pass
-      writes questions about it (a test). On its own, and maybe also as a part of lessons.
+- [x] Fiction section: the learner proposes a plot, the model writes a short story at the chosen level, a second pass
+      writes questions about it (a test). Maybe later also as a part of lessons.
 
 ## Platform
 

@@ -41,7 +41,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -372,7 +372,7 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 ### The Today tab
 
 `LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
-`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
+`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
 `StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: `updateTabs()` then disables every tab but the grade one and selects it. Tabs reach each other
 through `component(Class)` (the tab of the type, `null` when the language has none) and `show(Class)` (also selects it
@@ -520,11 +520,28 @@ asks for the name with `TextInputDialog` and calls `FreeChatService.rename` (emp
 (`ModelChooser`), makes the chat with `createFreeChat(language, topic, getDefaultWords())` and opens it; a click on a
 row chooses the model and opens it. The model is named **Partner**.
 
+### The Fiction tab
+
+`LanguageUIBase.createComponents()` adds `FictionComponent` for every language, after the Free chat tab: a plot
+(`TextArea`, required), a level (`Select<CEFR>`, the profile's grade by default) and **Write a story**, over a `Grid` of
+`StoryService.findNewestFirst` (title, level, created), or a hint when there are none. The button chooses the model
+(`ModelChooser`) and starts `StoryWritingService.write` with a `TestGenerationDialog` (Stop cancels): it says the story
+is written, then shows the progress of the questions (`onStoryWritten`, `onProgress`); `onStory` opens the story. A
+failure says whether the story or only its questions failed (the story is saved then). A click on a row opens
+`StoryDialog` (package `ui.dialogs`): the plot, the text (`Markdown` of `Furigana.bracketsToRuby`), the translation in a
+`Details`, the score of the newest judged attempt, and **Delete**, **Close**, **Result** (the newest judged attempt in
+`TestResultDialog`) and **Answer the questions** / **Write the questions**. Answering opens the `TestDialog` with
+`setPassage(title, markdown)`, a folding panel with the story above the questions; a finished attempt is judged by
+`TestJudgingService.judge` (a model chosen first when written answers need one) and opens in `TestResultDialog`. An
+attempt answered but not judged is judged on the next click. **Write the questions** closes the dialog and runs
+`StoryWritingService.writeQuestions` from the tab.
+
 ### The Statistics tab
 
 `LanguageUIBase.createComponents()` adds `StatisticsComponent` for every language, after the Decks tab: a period
 (`ComboBox` of 7, 30, 90, 365 days, default 30), tiles (`stat-tiles` / `stat-tile` / `stat-value` / `stat-label`) with
-the days active, `StatisticsService.loginStreak`, the logins, lessons and SRS changes of the period, and a `Grid` of the
+the days active, `StatisticsService.loginStreak`, the logins, lessons and SRS changes of the period, the reviews and
+the share of right answers (`ReviewRecordService.count` over the days of the period, `-` without reviews), and a `Grid` of the
 active days of `StatisticsService.lastDays`, newest first. The SRS columns (words, one per `getGlyphScripts()` of the
 language, grammar) are joined under a header row and made once in `create()`.
 

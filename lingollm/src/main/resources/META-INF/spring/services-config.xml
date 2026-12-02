@@ -299,6 +299,24 @@
         <property name="repository" ref="dailyStatisticRepository" />
     </bean>
 
+    <bean id="reviewRecordRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaReviewRecordRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="reviewRecordService" class="com.github.enerccio.lingollm.domain.service.impl.ReviewRecordServiceImpl">
+        <property name="repository" ref="reviewRecordRepository" />
+    </bean>
+
+    <bean id="storyRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaStoryRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="storyService" class="com.github.enerccio.lingollm.domain.service.impl.StoryServiceImpl">
+        <property name="repository" ref="storyRepository" />
+    </bean>
+
+    <bean id="storyWritingService" class="com.github.enerccio.lingollm.domain.service.impl.StoryWritingServiceImpl" />
+
     <bean id="lessonItemService" class="com.github.enerccio.lingollm.domain.service.impl.LessonItemServiceImpl" />
 
     <bean id="studyService" class="com.github.enerccio.lingollm.domain.service.impl.StudyServiceImpl" />

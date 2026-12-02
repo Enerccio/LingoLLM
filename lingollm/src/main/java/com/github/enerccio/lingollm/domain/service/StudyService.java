@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
@@ -83,8 +84,15 @@ public interface StudyService {
     SrsReview grade(Language language, SrsReview card, StudyGrade grade) throws Exception;
 
     /**
+     * {@link #grade(Language, SrsReview, StudyGrade)} recorded in the review history as given at {@code source} (the
+     * other records {@link ReviewSource#STUDY}).
+     */
+    SrsReview grade(Language language, SrsReview card, StudyGrade grade, ReviewSource source) throws Exception;
+
+    /**
      * Takes a grade back: the level and the schedule of the card's way are put back to {@code before}
-     * ({@link SrsService#restore}), of a copy on its card.
+     * ({@link SrsService#restore}), of a copy on its card, and the newest record of the review history of the card is
+     * deleted.
      *
      * @return the card with the saved item or the saved copy
      */

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849510188571">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849513568130">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849510188571" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849513568130" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849510188571" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849513568130" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `LoginStatistics`, `ModelChooser`. |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>FictionComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -588,7 +588,7 @@ checked against the defaults and the stored words (<code translate="no" v-pre>ER
 <strong>Delete</strong> (soft, asks first) for a word of the learner&#x27;s own.</p>
 <h3 id="the-today-tab">The Today tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds the tabs in the order <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>,
-<code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>,
+<code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>FictionComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>,
 <code translate="no" v-pre>StatisticsComponent</code>; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: <code translate="no" v-pre>updateTabs()</code> then disables every tab but the grade one and selects it. Tabs reach each other
 through <code translate="no" v-pre>component(Class)</code> (the tab of the type, <code translate="no" v-pre>null</code> when the language has none) and <code translate="no" v-pre>show(Class)</code> (also selects it
@@ -729,10 +729,25 @@ asks for the name with <code translate="no" v-pre>TextInputDialog</code> and cal
 <strong>New chat</strong> asks for the topic with the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code> (empty allowed), then the model
 (<code translate="no" v-pre>ModelChooser</code>), makes the chat with <code translate="no" v-pre>createFreeChat(language, topic, getDefaultWords())</code> and opens it; a click on a
 row chooses the model and opens it. The model is named <strong>Partner</strong>.</p>
+<h3 id="the-fiction-tab">The Fiction tab</h3>
+<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>FictionComponent</code> for every language, after the Free chat tab: a plot
+(<code translate="no" v-pre>TextArea</code>, required), a level (<code translate="no" v-pre>Select&lt;CEFR&gt;</code>, the profile&#x27;s grade by default) and <strong>Write a story</strong>, over a <code translate="no" v-pre>Grid</code> of
+<code translate="no" v-pre>StoryService.findNewestFirst</code> (title, level, created), or a hint when there are none. The button chooses the model
+(<code translate="no" v-pre>ModelChooser</code>) and starts <code translate="no" v-pre>StoryWritingService.write</code> with a <code translate="no" v-pre>TestGenerationDialog</code> (Stop cancels): it says the story
+is written, then shows the progress of the questions (<code translate="no" v-pre>onStoryWritten</code>, <code translate="no" v-pre>onProgress</code>); <code translate="no" v-pre>onStory</code> opens the story. A
+failure says whether the story or only its questions failed (the story is saved then). A click on a row opens
+<code translate="no" v-pre>StoryDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>): the plot, the text (<code translate="no" v-pre>Markdown</code> of <code translate="no" v-pre>Furigana.bracketsToRuby</code>), the translation in a
+<code translate="no" v-pre>Details</code>, the score of the newest judged attempt, and <strong>Delete</strong>, <strong>Close</strong>, <strong>Result</strong> (the newest judged attempt in
+<code translate="no" v-pre>TestResultDialog</code>) and <strong>Answer the questions</strong> / <strong>Write the questions</strong>. Answering opens the <code translate="no" v-pre>TestDialog</code> with
+<code translate="no" v-pre>setPassage(title, markdown)</code>, a folding panel with the story above the questions; a finished attempt is judged by
+<code translate="no" v-pre>TestJudgingService.judge</code> (a model chosen first when written answers need one) and opens in <code translate="no" v-pre>TestResultDialog</code>. An
+attempt answered but not judged is judged on the next click. <strong>Write the questions</strong> closes the dialog and runs
+<code translate="no" v-pre>StoryWritingService.writeQuestions</code> from the tab.</p>
 <h3 id="the-statistics-tab">The Statistics tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>StatisticsComponent</code> for every language, after the Decks tab: a period
 (<code translate="no" v-pre>ComboBox</code> of 7, 30, 90, 365 days, default 30), tiles (<code translate="no" v-pre>stat-tiles</code> / <code translate="no" v-pre>stat-tile</code> / <code translate="no" v-pre>stat-value</code> / <code translate="no" v-pre>stat-label</code>) with
-the days active, <code translate="no" v-pre>StatisticsService.loginStreak</code>, the logins, lessons and SRS changes of the period, and a <code translate="no" v-pre>Grid</code> of the
+the days active, <code translate="no" v-pre>StatisticsService.loginStreak</code>, the logins, lessons and SRS changes of the period, the reviews and
+the share of right answers (<code translate="no" v-pre>ReviewRecordService.count</code> over the days of the period, <code translate="no" v-pre>-</code> without reviews), and a <code translate="no" v-pre>Grid</code> of the
 active days of <code translate="no" v-pre>StatisticsService.lastDays</code>, newest first. The SRS columns (words, one per <code translate="no" v-pre>getGlyphScripts()</code> of the
 language, grammar) are joined under a header row and made once in <code translate="no" v-pre>create()</code>.</p>
 <p>Logins are counted by <code translate="no" v-pre>LanguagePart.selectLanguage</code> through <code translate="no" v-pre>LoginStatistics.record</code>: once per Vaadin session, profile

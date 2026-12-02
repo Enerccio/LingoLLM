@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.ui.dialogs;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
@@ -124,7 +125,8 @@ public class RandomTestResultDialog extends Dialog {
             Map<SrsEntity, SrsEntity> saved = new IdentityHashMap<>();
             for (SrsReview card : failed) {
                 SrsEntity item = saved.getOrDefault(card.item(), card.item());
-                SrsEntity result = studyService.grade(language, new SrsReview(item, card.direction()), StudyGrade.FAIL).item();
+                SrsEntity result = studyService.grade(language, new SrsReview(item, card.direction()), StudyGrade.FAIL,
+                        ReviewSource.RANDOM_TEST).item();
                 saved.put(card.item(), result);
             }
             lowered = true;

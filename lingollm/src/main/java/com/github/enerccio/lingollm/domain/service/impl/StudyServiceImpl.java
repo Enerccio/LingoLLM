@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
@@ -20,6 +21,7 @@ import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
 import com.github.enerccio.lingollm.domain.service.WordService;
@@ -56,6 +58,9 @@ public class StudyServiceImpl implements StudyService {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
 
     @Autowired
     private DeckCardService deckCardService;
@@ -192,21 +197,30 @@ public class StudyServiceImpl implements StudyService {
     @Override
     @CommonTx
     public SrsReview grade(Language language, SrsReview card, StudyGrade grade) throws Exception {
+        return grade(language, card, grade, ReviewSource.STUDY);
+    }
+
+    @Override
+    @CommonTx
+    public SrsReview grade(Language language, SrsReview card, StudyGrade grade, ReviewSource source) throws Exception {
         SrsDirection direction = card.direction();
         if (card.isCopy()) {
             DeckCard copy = copy(card);
             Date now = now();
-            SrsLevel level = grade.apply(copy.getOwnLevel());
+            SrsLevel before = copy.getOwnLevel();
+            SrsLevel level = grade.apply(before);
             Duration interval = level.getInterval();
             copy.setOwnLevel(level);
             copy.setOwnLastReviewed(now);
             copy.setOwnNextReview(interval == null ? null : Date.from(now.toInstant().plus(interval)));
-            return new SrsReview(card.item(), direction, deckCardService.save(copy));
+            DeckCard saved = deckCardService.save(copy);
+            reviewRecordService.record(language, card.item(), saved, direction, grade, before, level, source);
+            return new SrsReview(card.item(), direction, saved);
         }
         SrsEntity saved = switch (card.item()) {
-            case Word word -> wordService.grade(language, word, grade, direction);
-            case Glyph glyph -> glyphService.grade(language, glyph, grade, direction);
-            case Grammar grammar -> grammarService.grade(language, grammar, grade, SrsDirection.FORWARD);
+            case Word word -> wordService.grade(language, word, grade, direction, source);
+            case Glyph glyph -> glyphService.grade(language, glyph, grade, direction, source);
+            case Grammar grammar -> grammarService.grade(language, grammar, grade, SrsDirection.FORWARD, source);
             default -> throw new IllegalArgumentException("Not a card to study: " + card.item());
         };
         return new SrsReview(saved, direction);
@@ -221,7 +235,9 @@ public class StudyServiceImpl implements StudyService {
             copy.setOwnLevel(before.level());
             copy.setOwnNextReview(before.nextReview());
             copy.setOwnLastReviewed(before.lastReviewed());
-            return new SrsReview(card.item(), direction, deckCardService.save(copy));
+            DeckCard saved = deckCardService.save(copy);
+            reviewRecordService.removeLast(language, card.item(), saved, direction);
+            return new SrsReview(card.item(), direction, saved);
         }
         SrsEntity saved = switch (card.item()) {
             case Word word -> wordService.restore(language, word, direction, before);
@@ -229,6 +245,8 @@ public class StudyServiceImpl implements StudyService {
             case Grammar grammar -> grammarService.restore(language, grammar, SrsDirection.FORWARD, before);
             default -> throw new IllegalArgumentException("Not a card to study: " + card.item());
         };
+        reviewRecordService.removeLast(language, saved, null,
+                saved instanceof Grammar ? SrsDirection.FORWARD : direction);
         return new SrsReview(saved, direction);
     }
 

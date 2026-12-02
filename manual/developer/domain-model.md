@@ -28,6 +28,8 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `Grammar` | `grammar_points` | Grammar point (Grammar tab) |
 | `UserNote` | `user_notes` | A note of the learner (Notes tab) |
 | `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
+| `ReviewRecord` | `review_records` | One graded answer of the review history |
+| `Story` | `stories` | A story of the Fiction tab (its questions are a `Test` of the type `STORY`) |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -388,6 +390,17 @@ first event (`recordLogin`, `recordLesson` for the lessons to come, `recordSrsCh
 every day of the period with zeros for the days without a row (rows of one day are added up), `loginStreak` the days
 with logins in a row up to today, or up to yesterday while today has none. The day comes from the service's `Clock`
 (the server's zone; tests set a fixed one).
+
+A `ReviewRecord` (table `review_records`) is one graded answer: `itemType` (`DeckCardType`) and `itemId` (a loose link
+to the word, glyph or grammar point; null for a deck copy of a default item), `copyId` (the `DeckCard` of a copy with
+its own progress), `direction`, `grade` (`StudyGrade`), `correct` (not `FAIL`), `levelBefore`, `levelAfter`,
+`reviewed` (the statistics clock) and `source` (`ReviewSource`: `STUDY`, `LESSON`, `RANDOM_TEST`). All real columns:
+the history is counted in SQL (`ReviewRecordService.countByItem`, `count`), which extended attributes would not allow.
+The items keep only their current level; the history is what a filter by accuracy or a scheduler needs later.
+
+A `Story` (table `stories`) is a story of the Fiction tab: `title` and `level` (`CEFR`) as columns, `test` (the
+questions, `@CleanupReference(OWNS)`, null until written), and `plot`, `text` (Markdown; Japanese with readings in
+brackets) and `translation` as extended attributes.
 
 ### `Lesson`
 

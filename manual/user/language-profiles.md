@@ -46,7 +46,7 @@ The selector is part of the *Learning* tab, so you cannot switch while another t
 ## What is in a profile
 
 Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
+**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Fiction**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
 (and **Writing** for Japanese).
 
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
@@ -174,6 +174,16 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   their topic or the name you gave them: click one to go on with it, the pen renames it (an empty name shows the topic
   again), the bin moves it to the trash. The chats about lessons (**Talk about it**) are not in this list, they stay with
   their lessons.
+- **Fiction** - short stories the model writes for you to read. Describe a **Plot** (characters, a place, what
+  happens), choose the **Level** (your level by default) and click **Write a story**; then choose the model. It writes
+  the story in the language, about as long as a graded reader of that level (120 words at A1 up to 700 at C2), with an
+  English translation, and then five questions about it: four with choices and one you answer in writing. In a Japanese
+  profile the readings of harder kanji are shown as furigana. The stories are listed newest first; click one to read
+  it. The plot is shown above it and the **Translation** is folded under it. **Answer the questions** shows the story
+  above the questions while you answer. When you finish, the written answer is judged by a model you choose, and the
+  result opens as in **Tests**; **Result** shows it again later, and the window shows the score. If the questions could
+  not be written, the story is kept and **Write the questions** tries again. **Delete** moves the story and its
+  questions to the trash. You can change the prompt under **Settings → Prompts** (*Story writing prompt*).
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
@@ -202,7 +212,9 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
   page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
   **Mass change** or by a WaniKani synchronization; the days split them into words, each script (for Japanese
-  hiragana, katakana and kanji) and grammar.
+  hiragana, katakana and kanji) and grammar. **Reviews** counts the answers you gave in the period (cards of the
+  **Study** tab, the exercises of lessons, the failed characters of a random test) and **Right answers** how many of
+  them were right. Every answer is kept in the review history; one you take back in the **Study** tab is removed.
 - **Words** - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
   of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
   **SRS level** and when it is next reviewed, then the same for *reading → writing*. Click a column header to sort by it. The filter finds a word by its

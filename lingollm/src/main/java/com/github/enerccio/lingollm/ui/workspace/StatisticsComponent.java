@@ -3,7 +3,9 @@ package com.github.enerccio.lingollm.ui.workspace;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.model.impl.DailyStatistic;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.service.dto.ReviewCounts;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -40,6 +42,9 @@ public class StatisticsComponent implements LanguageUIComponent {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
 
     private final LanguageUIBase owner;
 
@@ -101,7 +106,11 @@ public class StatisticsComponent implements LanguageUIComponent {
     }
 
     private Component tile(LL_L label, int value) {
-        Span number = new Span(String.valueOf(value));
+        return tile(label, String.valueOf(value));
+    }
+
+    private Component tile(LL_L label, String value) {
+        Span number = new Span(value);
         number.addClassName(LingoLLMCssStyles.STAT_VALUE);
         Span text = new Span(loc.getValue(label));
         text.addClassName(LingoLLMCssStyles.STAT_LABEL);
@@ -137,6 +146,10 @@ public class StatisticsComponent implements LanguageUIComponent {
                     tile(LL_L.LABEL_LOGINS, sum(DailyStatistic::getLogins)),
                     tile(LL_L.LABEL_LESSONS, sum(DailyStatistic::getLessons)),
                     tile(LL_L.LABEL_SRS_CHANGES, sum(DailyStatistic::getSrsChanges)));
+            ReviewCounts reviews = days.isEmpty() ? ReviewCounts.NONE
+                    : reviewRecordService.count(language, days.getFirst().getDay(), days.getLast().getDay());
+            tiles.add(tile(LL_L.LABEL_REVIEWS, String.valueOf(reviews.total())),
+                    tile(LL_L.LABEL_RIGHT_ANSWERS, reviews.percentRight() < 0 ? "-" : reviews.percentRight() + " %"));
 
             grid.setItems(active);
             grid.setVisible(!active.isEmpty());

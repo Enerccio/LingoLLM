@@ -215,6 +215,16 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_BUNPRO_API_KEY, "Bunpro API key");
         setValue(LL_L.LABEL_SYNC_BUNPRO, "Synchronize with Bunpro");
         setValue(LL_L.LABEL_BUNPRO_SYNCING, "Synchronizing with Bunpro");
+        setValue(LL_L.LABEL_FICTION, "Fiction");
+        setValue(LL_L.LABEL_PLOT, "Plot");
+        setValue(LL_L.LABEL_WRITE_STORY, "Write a story");
+        setValue(LL_L.LABEL_WRITING_STORY, "Writing a story");
+        setValue(LL_L.LABEL_ANSWER_QUESTIONS, "Answer the questions");
+        setValue(LL_L.LABEL_WRITE_QUESTIONS, "Write the questions");
+        setValue(LL_L.LABEL_TRANSLATION, "Translation");
+        setValue(LL_L.LABEL_STORY, "Story");
+        setValue(LL_L.LABEL_PROMPT_WRITE_STORY, "Story writing prompt");
+        setValue(LL_L.LABEL_REVIEWS, "Reviews");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -296,6 +306,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_BUNPRO_STEP_GRAMMAR_READING, "Reading your grammar reviews: %s read");
         setValue(LL_L.ENUM_BUNPRO_STEP_GRAMMAR_SAVING, "Storing %s changed grammar points");
         setValue(LL_L.ENUM_BUNPRO_STEP_VOCABULARY_READING, "Reading your vocabulary reviews: %s read");
+        setValue(LL_L.ENUM_TEST_TYPE_STORY, "Story questions");
+        setValue(LL_L.ENUM_DOMAIN_REVIEW_RECORD, "Review");
+        setValue(LL_L.ENUM_DOMAIN_STORY, "Story");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -437,5 +450,15 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_GRAMMAR, "Variables: language, level, levelDescription, name, reading, meaning, grammarLevel, withExplanation, count, existing, problems.");
         setValue(LL_L.MSG_BUNPRO_SYNCED, "Synchronized with Bunpro: %s grammar reviews, %s grammar points changed; %s vocabulary reviews, %s words changed.");
         setValue(LL_L.MSG_BUNPRO_NO_KEY, "Enter your Bunpro API key first.");
+        setValue(LL_L.MSG_NO_STORIES, "No stories yet. Describe a plot and the model writes a short story at your level, with questions about it.");
+        setValue(LL_L.MSG_PLOT_HINT, "What the story is about: characters, a place, what happens. The model writes the rest.");
+        setValue(LL_L.MSG_STORY_FAILED, "The story could not be written: %s");
+        setValue(LL_L.MSG_QUESTIONS_FAILED, "The questions could not be written: %s. The story is saved: open it to write them again.");
+        setValue(LL_L.MSG_WRITING_STORY, "The model writes the story...");
+        setValue(LL_L.MSG_WRITING_QUESTIONS, "The model writes the questions...");
+        setValue(LL_L.MSG_STORY_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model writes the stories.");
+        setValue(LL_L.MSG_CONFIRM_DELETE_STORY, "The story %s and its questions will be deleted (to the trash). Continue?");
+        setValue(LL_L.MSG_NO_QUESTIONS, "The questions of this story are not written yet.");
+        setValue(LL_L.MSG_PROMPT_VARS_WRITE_STORY, "Variables: language, level, levelDescription, plot, words, problems.");
     }
 }

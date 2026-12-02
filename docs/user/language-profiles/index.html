@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849510188571">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849513568130">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849510188571" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849513568130" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849510188571" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849513568130" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -233,7 +233,7 @@ notes, statistics) to the trash; another profile opens, or <strong>New language<
 </div>
 <h2 id="what-is-in-a-profile">What is in a profile</h2>
 <p>Below the selector the <strong>Learning</strong> tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Notes</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
+<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Fiction</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Notes</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
 (and <strong>Writing</strong> for Japanese).</p>
 <ul>
 <li>
@@ -373,6 +373,18 @@ again), the bin moves it to the trash. The chats about lessons (<strong>Talk abo
 their lessons.</p>
 </li>
 <li>
+<p><strong>Fiction</strong> - short stories the model writes for you to read. Describe a <strong>Plot</strong> (characters, a place, what
+happens), choose the <strong>Level</strong> (your level by default) and click <strong>Write a story</strong>; then choose the model. It writes
+the story in the language, about as long as a graded reader of that level (120 words at A1 up to 700 at C2), with an
+English translation, and then five questions about it: four with choices and one you answer in writing. In a Japanese
+profile the readings of harder kanji are shown as furigana. The stories are listed newest first; click one to read
+it. The plot is shown above it and the <strong>Translation</strong> is folded under it. <strong>Answer the questions</strong> shows the story
+above the questions while you answer. When you finish, the written answer is judged by a model you choose, and the
+result opens as in <strong>Tests</strong>; <strong>Result</strong> shows it again later, and the window shows the score. If the questions could
+not be written, the story is kept and <strong>Write the questions</strong> tries again. <strong>Delete</strong> moves the story and its
+questions to the trash. You can change the prompt under <strong>Settings → Prompts</strong> (<em>Story writing prompt</em>).</p>
+</li>
+<li>
 <p><strong>Grammar</strong> - the grammar points you study, easiest level first. <strong>New grammar point</strong> asks for the pattern (for
 example <em>〜ている</em> or <em>Konjunktiv II</em>), its reading if the writing doesn&#x27;t show it, the meaning, the CEFR level, your
 SRS level, an explanation and examples (one per line). A profile can&#x27;t have the same pattern twice. Click a grammar
@@ -411,7 +423,9 @@ the logins, the lessons you finished and the <strong>SRS changes</strong>, then 
 newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
 page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
 <strong>Mass change</strong> or by a WaniKani synchronization; the days split them into words, each script (for Japanese
-hiragana, katakana and kanji) and grammar.</p>
+hiragana, katakana and kanji) and grammar. <strong>Reviews</strong> counts the answers you gave in the period (cards of the
+<strong>Study</strong> tab, the exercises of lessons, the failed characters of a random test) and <strong>Right answers</strong> how many of
+them were right. Every answer is kept in the review history; one you take back in the <strong>Study</strong> tab is removed.</p>
 </li>
 <li>
 <p><strong>Words</strong> - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words

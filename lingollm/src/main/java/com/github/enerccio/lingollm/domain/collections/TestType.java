@@ -11,7 +11,9 @@ public enum TestType {
     /** Any other test. */
     REGULAR,
     /** The exercises of a lesson ({@code Lesson.getTest()}). */
-    LESSON;
+    LESSON,
+    /** The questions about a story of the Fiction tab ({@code Story.getTest()}). */
+    STORY;
 
     /** The key of the name of the type on the screen. */
     public LL_L getLabel() {
@@ -19,6 +21,7 @@ public enum TestType {
             case GRADE -> LL_L.ENUM_TEST_TYPE_GRADE;
             case REGULAR -> LL_L.ENUM_TEST_TYPE_REGULAR;
             case LESSON -> LL_L.ENUM_TEST_TYPE_LESSON;
+            case STORY -> LL_L.ENUM_TEST_TYPE_STORY;
         };
     }
 }

@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service;
 
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
@@ -48,6 +49,13 @@ public interface SrsService<T extends SrsEntity, R extends SrsRepository<T>> ext
      * ({@link StudyGrade#apply}): a right answer is {@link StudyGrade#NORMAL}, a wrong one {@link StudyGrade#FAIL}.
      */
     T grade(Language language, T item, StudyGrade grade, SrsDirection direction) throws Exception;
+
+    /**
+     * As {@link #grade(Language, SrsEntity, StudyGrade, SrsDirection)}, recorded in the review history
+     * ({@code ReviewRecordService}) as given at {@code source}; the others record {@link ReviewSource#STUDY}, the
+     * {@code review} methods {@link ReviewSource#LESSON}.
+     */
+    T grade(Language language, T item, StudyGrade grade, SrsDirection direction, ReviewSource source) throws Exception;
 
     /**
      * Puts the level and the schedule of the direction back as they were ({@link SrsState}, taken before a grade), when

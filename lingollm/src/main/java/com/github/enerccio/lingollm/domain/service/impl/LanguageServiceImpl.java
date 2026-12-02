@@ -11,7 +11,9 @@ import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.UserNoteService;
 import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.service.StoryService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
@@ -63,6 +65,12 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
+
+    @Autowired
+    private StoryService storyService;
 
     @Autowired
     private FreeChatMessageService messageService;
@@ -127,6 +135,11 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
     }
 
     @Override
+    public String getWriteStoryPrompt(Language language) {
+        return resolve(language, LanguageDefaults::getWriteStoryPrompt);
+    }
+
+    @Override
     public String getFreeChatPrompt(Language language) {
         return resolve(language, LanguageDefaults::getFreeChatPrompt);
     }
@@ -164,6 +177,7 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
     @CommonTx
     public Language delete(Language language, boolean hard) throws Exception {
         if (!hard && language != null && language.getId() != null) {
+            storyService.softDeleteForLanguage(language);
             lessonService.softDeleteForLanguage(language);
             messageService.softDeleteForLanguage(language);
             chatService.softDeleteForLanguage(language);
@@ -178,6 +192,7 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
             deckService.softDeleteForLanguage(language);
             grammarService.softDeleteForLanguage(language);
             statisticsService.softDeleteForLanguage(language);
+            reviewRecordService.softDeleteForLanguage(language);
             noteService.softDeleteForLanguage(language);
         }
         return super.delete(language, hard);
