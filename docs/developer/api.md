@@ -51,4 +51,31 @@ before any is set. The read-only fields are accepted unchanged, so a client can 
 platform's route description has no schema for a JSON body (`ApiDocs.Body` is `NONE`, `COMMAND` or `JAR`), so the
 fields are listed in the descriptions of the calls.
 
+## Usage
+
+What the learner did, day by day, for a dashboard or a phone widget. `days` (query) is 1 to 366, 7 when not given;
+the days are those of `StatisticsService.getClock()` (the server's zone), today last.
+
+| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/usage?days=7` | READ | All the profiles: `from`, `to`, `totals`, `profiles` (`uuid`, `template`, `name`, `loginStreak`, `totals`) and `days`, every day with the sums of all profiles, its `day` and under `profiles` the profiles used that day (each with its `uuid` and its counts). |
+| `GET /api/v1/languages/{language}/usage?days=7` | READ | One profile: `profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak`, `totals` and `days`. |
+
+The counts of a day or a period:
+
+| Field | From | |
+|---|---|---|
+| `logins`, `lessons` | `DailyStatistic` | Sessions that opened the profile; finished lessons. |
+| `srsChanges` | `DailyStatistic` | `total`, `words`, `grammar` and `glyphs` by script (`KANJI`...): items whose SRS level changed. |
+| `reviews` | `ReviewRecord` | `right`, `wrong`, `total` of the graded answers (Study tab, lessons, random tests). |
+| `reviewsBySource`, `reviewsByType` | `ReviewRecord` | The same by `ReviewSource` (`STUDY`, `LESSON`, `RANDOM_TEST`) and by `DeckCardType` (`WORD`, `GLYPH`, `GRAMMAR`); the ones without answers are left out. |
+| `learned` | `ReviewRecord` | `started` (answers that took an item from `NONE`: learned for the first time), `levelUps`, `levelDowns`, `burned`. |
+| `tests` | `TestResult.creation` | Tests started (any kind). |
+| `stories` | `Story.creation` | Stories written. |
+| `chatMessages` | `FreeChatMessage` | Messages the learner wrote (role `USER`), free chats and the chats of lessons. |
+
+`LearningUsageService.lastDays(profile, days)` builds the `DailyUsage` of every day (zeros for a day without anything);
+`JpaLearningUsageRepository` reads only the columns it needs (the messages whole: the role is an extended attribute).
+The review history starts when the records began, so older days count only the daily statistics.
+
 Tests: `LanguageApiTest` calls `ApiDispatcher.handle` with keys made by `ApiKeyService.create` (no HTTP).

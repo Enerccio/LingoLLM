@@ -109,8 +109,8 @@ is there for administrators and for users who have the permission for the API (*
 **Create key** asks for a name, the access the key gets and, optionally, when it expires, and shows the key **once**:
 copy it then, because LingoLLM keeps only a hash of it. The bin deletes a key, and a program using it is refused from
 then on. The administrator can turn API keys off or open the API to every user (**Admin → API access**); the tab then
-says so. A program can list, read, make, change and delete your language profiles; a key with only the access to read
-can't change them.
+says so. A program can list, read, make, change and delete your language profiles and read what you did each day (reviews,
+lessons, tests, stories, chats); a key with only the access to read can't change anything.
 
 #### Devices
 

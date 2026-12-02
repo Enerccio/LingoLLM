@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849544303013">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849544964780">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849544303013" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849544964780" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849544303013" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849544964780" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849544303013" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849544303013" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849544964780" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849544964780" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -317,6 +317,105 @@ settings and <strong>New language</strong> do in the UI.</p>
 before any is set. The read-only fields are accepted unchanged, so a client can send back the object it read. The
 platform&#x27;s route description has no schema for a JSON body (<code translate="no" v-pre>ApiDocs.Body</code> is <code translate="no" v-pre>NONE</code>, <code translate="no" v-pre>COMMAND</code> or <code translate="no" v-pre>JAR</code>), so the
 fields are listed in the descriptions of the calls.</p>
+<h2 id="usage">Usage</h2>
+<p>What the learner did, day by day, for a dashboard or a phone widget. <code translate="no" v-pre>days</code> (query) is 1 to 366, 7 when not given;
+the days are those of <code translate="no" v-pre>StatisticsService.getClock()</code> (the server&#x27;s zone), today last.</p>
+<retype-table copy-text="| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/usage?days=7` | READ | All the profiles: `from`, `to`, `totals`, `profiles` (`uuid`, `template`, `name`, `loginStreak`, `totals`) and `days`, every day with the sums of all profiles, its `day` and under `profiles` the profiles used that day (each with its `uuid` and its counts). |
+| `GET /api/v1/languages/{language}/usage?days=7` | READ | One profile: `profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak`, `totals` and `days`. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Call</th>
+<th>Scope</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/usage?days=7</code></td>
+<td>READ</td>
+<td>All the profiles: <code translate="no" v-pre>from</code>, <code translate="no" v-pre>to</code>, <code translate="no" v-pre>totals</code>, <code translate="no" v-pre>profiles</code> (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>template</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>loginStreak</code>, <code translate="no" v-pre>totals</code>) and <code translate="no" v-pre>days</code>, every day with the sums of all profiles, its <code translate="no" v-pre>day</code> and under <code translate="no" v-pre>profiles</code> the profiles used that day (each with its <code translate="no" v-pre>uuid</code> and its counts).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/usage?days=7</code></td>
+<td>READ</td>
+<td>One profile: <code translate="no" v-pre>profile</code> (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>template</code>, <code translate="no" v-pre>name</code>), <code translate="no" v-pre>from</code>, <code translate="no" v-pre>to</code>, <code translate="no" v-pre>loginStreak</code>, <code translate="no" v-pre>totals</code> and <code translate="no" v-pre>days</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The counts of a day or a period:</p>
+<retype-table copy-text="| Field | From | |
+|---|---|---|
+| `logins`, `lessons` | `DailyStatistic` | Sessions that opened the profile; finished lessons. |
+| `srsChanges` | `DailyStatistic` | `total`, `words`, `grammar` and `glyphs` by script (`KANJI`...): items whose SRS level changed. |
+| `reviews` | `ReviewRecord` | `right`, `wrong`, `total` of the graded answers (Study tab, lessons, random tests). |
+| `reviewsBySource`, `reviewsByType` | `ReviewRecord` | The same by `ReviewSource` (`STUDY`, `LESSON`, `RANDOM_TEST`) and by `DeckCardType` (`WORD`, `GLYPH`, `GRAMMAR`); the ones without answers are left out. |
+| `learned` | `ReviewRecord` | `started` (answers that took an item from `NONE`: learned for the first time), `levelUps`, `levelDowns`, `burned`. |
+| `tests` | `TestResult.creation` | Tests started (any kind). |
+| `stories` | `Story.creation` | Stories written. |
+| `chatMessages` | `FreeChatMessage` | Messages the learner wrote (role `USER`), free chats and the chats of lessons. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Field</th>
+<th>From</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>logins</code>, <code translate="no" v-pre>lessons</code></td>
+<td><code translate="no" v-pre>DailyStatistic</code></td>
+<td>Sessions that opened the profile; finished lessons.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>srsChanges</code></td>
+<td><code translate="no" v-pre>DailyStatistic</code></td>
+<td><code translate="no" v-pre>total</code>, <code translate="no" v-pre>words</code>, <code translate="no" v-pre>grammar</code> and <code translate="no" v-pre>glyphs</code> by script (<code translate="no" v-pre>KANJI</code>...): items whose SRS level changed.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>reviews</code></td>
+<td><code translate="no" v-pre>ReviewRecord</code></td>
+<td><code translate="no" v-pre>right</code>, <code translate="no" v-pre>wrong</code>, <code translate="no" v-pre>total</code> of the graded answers (Study tab, lessons, random tests).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>reviewsBySource</code>, <code translate="no" v-pre>reviewsByType</code></td>
+<td><code translate="no" v-pre>ReviewRecord</code></td>
+<td>The same by <code translate="no" v-pre>ReviewSource</code> (<code translate="no" v-pre>STUDY</code>, <code translate="no" v-pre>LESSON</code>, <code translate="no" v-pre>RANDOM_TEST</code>) and by <code translate="no" v-pre>DeckCardType</code> (<code translate="no" v-pre>WORD</code>, <code translate="no" v-pre>GLYPH</code>, <code translate="no" v-pre>GRAMMAR</code>); the ones without answers are left out.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>learned</code></td>
+<td><code translate="no" v-pre>ReviewRecord</code></td>
+<td><code translate="no" v-pre>started</code> (answers that took an item from <code translate="no" v-pre>NONE</code>: learned for the first time), <code translate="no" v-pre>levelUps</code>, <code translate="no" v-pre>levelDowns</code>, <code translate="no" v-pre>burned</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>tests</code></td>
+<td><code translate="no" v-pre>TestResult.creation</code></td>
+<td>Tests started (any kind).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>stories</code></td>
+<td><code translate="no" v-pre>Story.creation</code></td>
+<td>Stories written.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>chatMessages</code></td>
+<td><code translate="no" v-pre>FreeChatMessage</code></td>
+<td>Messages the learner wrote (role <code translate="no" v-pre>USER</code>), free chats and the chats of lessons.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p><code translate="no" v-pre>LearningUsageService.lastDays(profile, days)</code> builds the <code translate="no" v-pre>DailyUsage</code> of every day (zeros for a day without anything);
+<code translate="no" v-pre>JpaLearningUsageRepository</code> reads only the columns it needs (the messages whole: the role is an extended attribute).
+The review history starts when the records began, so older days count only the daily statistics.</p>
 <p>Tests: <code translate="no" v-pre>LanguageApiTest</code> calls <code translate="no" v-pre>ApiDispatcher.handle</code> with keys made by <code translate="no" v-pre>ApiKeyService.create</code> (no HTTP).</p>
 
                 

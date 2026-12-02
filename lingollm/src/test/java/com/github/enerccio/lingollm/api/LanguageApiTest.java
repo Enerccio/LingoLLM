@@ -4,7 +4,26 @@ import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
+import com.github.enerccio.lingollm.domain.collections.SrsDirection;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.collections.StudyGrade;
+import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
+import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
+import com.github.enerccio.lingollm.domain.model.impl.Story;
+import com.github.enerccio.lingollm.domain.model.impl.Test;
+import com.github.enerccio.lingollm.domain.model.impl.TestResult;
+import com.github.enerccio.lingollm.domain.model.impl.Word;
+import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
+import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
+import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.service.StoryService;
+import com.github.enerccio.lingollm.domain.service.TestResultService;
+import com.github.enerccio.lingollm.domain.service.TestService;
+import com.github.enerccio.lingollm.domain.service.WordService;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.api.ApiRequest;
@@ -17,7 +36,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.nio.charset.StandardCharsets;
@@ -41,8 +59,41 @@ class LanguageApiTest extends LingoLLMTestBase {
     @Autowired
     private SettingService settingService;
 
+    @Autowired
+    private StatisticsService statisticsService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
+
+    @Autowired
+    private WordService wordService;
+
+    @Autowired
+    private TestService testService;
+
+    @Autowired
+    private TestResultService testResultService;
+
+    @Autowired
+    private StoryService storyService;
+
+    @Autowired
+    private FreeChatService freeChatService;
+
+    @Autowired
+    private FreeChatMessageService messageService;
+
     private ApiResponse call(String token, String method, String path, String body) {
-        return dispatcher.handle(new ApiRequest(method, ApiDispatcher.PREFIX + path, Map.of(), "Bearer " + token,
+        Map<String, String> query = new java.util.HashMap<>();
+        int question = path.indexOf('?');
+        if (question >= 0) {
+            for (String pair : path.substring(question + 1).split("&")) {
+                String[] parts = pair.split("=", 2);
+                query.put(parts[0], parts.length > 1 ? parts[1] : "");
+            }
+            path = path.substring(0, question);
+        }
+        return dispatcher.handle(new ApiRequest(method, ApiDispatcher.PREFIX + path, query, "Bearer " + token,
                 body == null ? null : body.getBytes(StandardCharsets.UTF_8)));
     }
 
@@ -50,7 +101,7 @@ class LanguageApiTest extends LingoLLMTestBase {
         return JsonParser.parseString(response.bodyText());
     }
 
-    @Test
+    @org.junit.jupiter.api.Test
     void profilesAreListedMadeChangedAndDeleted() throws Exception {
         loginAdmin();
         AI model = createAI();
@@ -141,7 +192,109 @@ class LanguageApiTest extends LingoLLMTestBase {
         assertThat(json(call(reader, "GET", "/languages", null)).getAsJsonArray()).hasSize(1);
     }
 
-    @Test
+    @org.junit.jupiter.api.Test
+    void theUsageCountsWhatWasDoneDayByDay() throws Exception {
+        loginAdmin();
+        Language japanese = new Language();
+        japanese.setLanguage(Languages.JAPANESE);
+        japanese.setNameOverride("日本語");
+        japanese = languageService.save(japanese);
+        Language german = new Language();
+        german.setLanguage(Languages.GERMAN);
+        german.setNameOverride("Deutsch");
+        german = languageService.save(german);
+        Language idle = new Language();
+        idle.setLanguage(Languages.CZECH);
+        idle.setNameOverride("Čeština");
+        idle = languageService.save(idle);
+
+        statisticsService.recordLogin(japanese);
+        statisticsService.recordLesson(japanese);
+        Word word = new Word();
+        word.setLanguage(japanese);
+        word.setName("猫");
+        word.setReading("ねこ");
+        word.setMeanings(List.of("cat"));
+        word.setSrsLevel(SrsLevel.APPRENTICE_1);
+        word = wordService.save(word);
+        reviewRecordService.record(japanese, word, null, SrsDirection.FORWARD, StudyGrade.NORMAL, SrsLevel.NONE,
+                SrsLevel.APPRENTICE_1, ReviewSource.LESSON);
+        reviewRecordService.record(japanese, word, null, SrsDirection.FORWARD, StudyGrade.FAIL,
+                SrsLevel.APPRENTICE_2, SrsLevel.APPRENTICE_1, ReviewSource.STUDY);
+        reviewRecordService.record(japanese, word, null, SrsDirection.FORWARD, StudyGrade.EASY, SrsLevel.ENLIGHTENED,
+                SrsLevel.BURNED, ReviewSource.STUDY);
+        Test test = new Test();
+        test.setLanguage(german);
+        test = testService.save(test);
+        TestResult result = new TestResult();
+        result.setLanguage(german);
+        result.setTest(test);
+        testResultService.save(result);
+        Story story = new Story();
+        story.setLanguage(german);
+        story.setTitle("Die Katze");
+        storyService.save(story);
+        FreeChat chat = freeChatService.createFreeChat(german, "Katzen", List.of());
+        message(chat, LLMRole.USER, "Hallo");
+        message(chat, LLMRole.ASSISTANT, "Hallo!");
+        message(chat, LLMRole.USER, "Wie geht's?");
+        String reader = apiKeyService.create("read", List.of(ApiScope.READ), null).token();
+        String today = statisticsService.today().toString();
+
+        JsonObject one = json(call(reader, "GET", "/languages/" + japanese.getUuid() + "/usage?days=3", null))
+                .getAsJsonObject();
+        assertThat(one.getAsJsonObject("profile").get("name").getAsString()).isEqualTo("日本語");
+        assertThat(one.get("to").getAsString()).isEqualTo(today);
+        assertThat(one.get("loginStreak").getAsInt()).isEqualTo(1);
+        JsonArray days = one.getAsJsonArray("days");
+        assertThat(days).hasSize(3);
+        assertThat(days.get(0).getAsJsonObject().getAsJsonObject("reviews").get("total").getAsInt()).isZero();
+        JsonObject day = days.get(2).getAsJsonObject();
+        assertThat(day.get("day").getAsString()).isEqualTo(today);
+        assertThat(day.get("logins").getAsInt()).isEqualTo(1);
+        assertThat(day.get("lessons").getAsInt()).isEqualTo(1);
+        assertThat(day.getAsJsonObject("reviews").get("right").getAsInt()).isEqualTo(2);
+        assertThat(day.getAsJsonObject("reviews").get("wrong").getAsInt()).isEqualTo(1);
+        assertThat(day.getAsJsonObject("reviewsBySource").getAsJsonObject("STUDY").get("total").getAsInt())
+                .isEqualTo(2);
+        assertThat(day.getAsJsonObject("reviewsByType").getAsJsonObject("WORD").get("total").getAsInt()).isEqualTo(3);
+        JsonObject learned = day.getAsJsonObject("learned");
+        assertThat(learned.get("started").getAsInt()).isEqualTo(1);
+        assertThat(learned.get("levelUps").getAsInt()).isEqualTo(2);
+        assertThat(learned.get("levelDowns").getAsInt()).isEqualTo(1);
+        assertThat(learned.get("burned").getAsInt()).isEqualTo(1);
+        assertThat(day.getAsJsonObject("srsChanges").get("words").getAsInt()).isEqualTo(1);
+        assertThat(one.getAsJsonObject("totals").getAsJsonObject("reviews").get("total").getAsInt()).isEqualTo(3);
+
+        JsonObject all = json(call(reader, "GET", "/usage", null)).getAsJsonObject();
+        assertThat(all.getAsJsonArray("days")).hasSize(7);
+        assertThat(all.getAsJsonArray("profiles")).hasSize(3);
+        JsonObject sum = all.getAsJsonArray("days").get(6).getAsJsonObject();
+        assertThat(sum.getAsJsonObject("reviews").get("total").getAsInt()).isEqualTo(3);
+        assertThat(sum.get("tests").getAsInt()).isEqualTo(1);
+        assertThat(sum.get("stories").getAsInt()).isEqualTo(1);
+        assertThat(sum.get("chatMessages").getAsInt()).as("only the learner's").isEqualTo(2);
+        JsonArray used = sum.getAsJsonArray("profiles");
+        assertThat(used).as("the idle profile is left out of the day").hasSize(2);
+        assertThat(used).extracting(profile -> profile.getAsJsonObject().get("uuid").getAsString())
+                .containsExactlyInAnyOrder(japanese.getUuid(), german.getUuid());
+        assertThat(all.getAsJsonObject("totals").get("chatMessages").getAsInt()).isEqualTo(2);
+
+        assertThat(call(reader, "GET", "/usage?days=0", null).status()).isEqualTo(400);
+        assertThat(call(reader, "GET", "/usage?days=many", null).status()).isEqualTo(400);
+        assertThat(call(reader, "GET", "/languages/nope/usage", null).status()).isEqualTo(404);
+    }
+
+    private void message(FreeChat chat, LLMRole role, String text) throws Exception {
+        FreeChatMessage message = new FreeChatMessage();
+        message.setLanguage(chat.getLanguage());
+        message.setParentChat(chat);
+        message.setRole(role);
+        message.setContents(text);
+        messageService.save(message);
+    }
+
+    @org.junit.jupiter.api.Test
     void anotherUsersProfileIsNotFound() throws Exception {
         loginAdmin();
         Language mine = new Language();
@@ -158,7 +311,7 @@ class LanguageApiTest extends LingoLLMTestBase {
         assertThat(languageService.find(mine.getId()).isDeleted()).isFalse();
     }
 
-    @Test
+    @org.junit.jupiter.api.Test
     void theDescriptionListsTheCalls() throws Exception {
         loginAdmin();
         String reader = apiKeyService.create("read", List.of(ApiScope.READ), null).token();

@@ -307,6 +307,14 @@
         <property name="repository" ref="reviewRecordRepository" />
     </bean>
 
+    <bean id="learningUsageRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaLearningUsageRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="learningUsageService" class="com.github.enerccio.lingollm.domain.service.impl.LearningUsageServiceImpl">
+        <property name="repository" ref="learningUsageRepository" />
+    </bean>
+
     <bean id="storyRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaStoryRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -361,4 +369,6 @@
     <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="CREATE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="UPDATE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="DELETE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="USAGE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="PROFILE_USAGE" /></bean>
 </beans>

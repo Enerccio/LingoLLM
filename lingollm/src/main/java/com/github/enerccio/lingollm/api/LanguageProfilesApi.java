@@ -5,6 +5,10 @@ import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.service.LearningUsageService;
+import com.github.enerccio.lingollm.domain.service.dto.DailyUsage;
+import com.github.enerccio.lingollm.domain.service.dto.ReviewCounts;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.AIService;
@@ -21,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -58,6 +63,15 @@ public class LanguageProfilesApi {
 
     @Autowired
     private Localization loc;
+
+    @Autowired
+    private LearningUsageService learningUsageService;
+
+    @Autowired
+    private StatisticsService statisticsService;
+
+    /** The days a usage call reads without {@code days}. */
+    static final int DEFAULT_USAGE_DAYS = 7;
 
     /** The templates a profile can be made from: {@code id} (the constant) and {@code name}. */
     public JsonArray templates() {
@@ -125,6 +139,149 @@ public class LanguageProfilesApi {
         answer.addProperty("uuid", profile.getUuid());
         answer.addProperty("deleted", true);
         return answer;
+    }
+
+    /**
+     * What the learner did in one profile, day by day: {@code profile}, {@code from}, {@code to}, {@code loginStreak},
+     * {@code totals} and {@code days} (oldest first, every day of the period).
+     */
+    public JsonObject usage(String uuid, String days) throws Exception {
+        Language profile = find(uuid);
+        List<DailyUsage> usage = learningUsageService.lastDays(profile, days(days));
+        JsonObject json = new JsonObject();
+        json.add("profile", reference(profile));
+        period(json, usage);
+        json.addProperty("loginStreak", statisticsService.loginStreak(profile));
+        json.add("totals", usageJson(total(usage)));
+        JsonArray array = new JsonArray();
+        for (DailyUsage day : usage) {
+            JsonObject entry = usageJson(day);
+            entry.addProperty("day", day.getDay().toString());
+            array.add(entry);
+        }
+        json.add("days", array);
+        return json;
+    }
+
+    /**
+     * What the learner did in all their profiles, day by day: {@code from}, {@code to}, {@code totals}, {@code profiles}
+     * (each with its {@code loginStreak} and {@code totals}) and {@code days} (oldest first, every day of the period,
+     * with the sums and under {@code profiles} the profiles that were used that day).
+     */
+    public JsonObject usage(String days) throws Exception {
+        int count = days(days);
+        List<Language> profiles = languageService.findAllForUser();
+        Map<Language, List<DailyUsage>> byProfile = new LinkedHashMap<>();
+        for (Language profile : profiles) {
+            byProfile.put(profile, learningUsageService.lastDays(profile, count));
+        }
+        List<DailyUsage> sums = learningUsageService.lastDays(null, count);
+        JsonObject json = new JsonObject();
+        period(json, sums);
+        JsonArray profileArray = new JsonArray();
+        for (Map.Entry<Language, List<DailyUsage>> entry : byProfile.entrySet()) {
+            JsonObject profile = reference(entry.getKey());
+            profile.addProperty("loginStreak", statisticsService.loginStreak(entry.getKey()));
+            profile.add("totals", usageJson(total(entry.getValue())));
+            profileArray.add(profile);
+        }
+        JsonArray dayArray = new JsonArray();
+        for (int i = 0; i < sums.size(); i++) {
+            DailyUsage sum = sums.get(i);
+            JsonArray used = new JsonArray();
+            for (Map.Entry<Language, List<DailyUsage>> entry : byProfile.entrySet()) {
+                DailyUsage day = entry.getValue().get(i);
+                sum.add(day);
+                if (!day.isEmpty()) {
+                    JsonObject profileDay = usageJson(day);
+                    profileDay.addProperty("uuid", entry.getKey().getUuid());
+                    used.add(profileDay);
+                }
+            }
+            JsonObject entry = usageJson(sum);
+            entry.addProperty("day", sum.getDay().toString());
+            entry.add("profiles", used);
+            dayArray.add(entry);
+        }
+        json.add("totals", usageJson(total(sums)));
+        json.add("profiles", profileArray);
+        json.add("days", dayArray);
+        return json;
+    }
+
+    private static int days(String value) {
+        if (StringUtils.isBlank(value)) {
+            return DEFAULT_USAGE_DAYS;
+        }
+        try {
+            int days = Integer.parseInt(value.trim());
+            if (days >= 1 && days <= LearningUsageService.MAX_DAYS) {
+                return days;
+            }
+        } catch (NumberFormatException e) {
+            // the message below
+        }
+        throw new IllegalArgumentException("days must be a number from 1 to " + LearningUsageService.MAX_DAYS);
+    }
+
+    private static void period(JsonObject json, List<DailyUsage> days) {
+        json.addProperty("from", days.getFirst().getDay().toString());
+        json.addProperty("to", days.getLast().getDay().toString());
+    }
+
+    private static DailyUsage total(List<DailyUsage> days) {
+        DailyUsage total = new DailyUsage(null);
+        days.forEach(total::add);
+        return total;
+    }
+
+    private static JsonObject reference(Language profile) {
+        JsonObject json = new JsonObject();
+        json.addProperty("uuid", profile.getUuid());
+        json.addProperty("template", profile.getLanguage() == null ? null : profile.getLanguage().name());
+        json.addProperty("name", profile.getNameOverride());
+        return json;
+    }
+
+    /** The counts of a day (or of a period) as the API gives them. */
+    static JsonObject usageJson(DailyUsage usage) {
+        JsonObject json = new JsonObject();
+        json.addProperty("logins", usage.getLogins());
+        json.addProperty("lessons", usage.getLessons());
+        json.add("reviews", counts(usage.getReviews()));
+        JsonObject bySource = new JsonObject();
+        usage.getReviewsBySource().forEach((source, counts) -> bySource.add(source.name(), counts(counts)));
+        json.add("reviewsBySource", bySource);
+        JsonObject byType = new JsonObject();
+        usage.getReviewsByType().forEach((type, counts) -> byType.add(type.name(), counts(counts)));
+        json.add("reviewsByType", byType);
+        JsonObject learned = new JsonObject();
+        learned.addProperty("started", usage.getStarted());
+        learned.addProperty("levelUps", usage.getLevelUps());
+        learned.addProperty("levelDowns", usage.getLevelDowns());
+        learned.addProperty("burned", usage.getBurned());
+        json.add("learned", learned);
+        JsonObject srs = new JsonObject();
+        srs.addProperty("total", usage.getSrsChanges());
+        srs.addProperty("words", usage.getWordSrsChanges());
+        srs.addProperty("grammar", usage.getGrammarSrsChanges());
+        JsonObject glyphs = new JsonObject();
+        usage.getGlyphSrsChanges().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> glyphs.addProperty(entry.getKey().name(), entry.getValue()));
+        srs.add("glyphs", glyphs);
+        json.add("srsChanges", srs);
+        json.addProperty("tests", usage.getTests());
+        json.addProperty("stories", usage.getStories());
+        json.addProperty("chatMessages", usage.getChatMessages());
+        return json;
+    }
+
+    private static JsonObject counts(ReviewCounts counts) {
+        JsonObject json = new JsonObject();
+        json.addProperty("right", counts.right());
+        json.addProperty("wrong", counts.wrong());
+        json.addProperty("total", counts.total());
+        return json;
     }
 
     private Language find(String uuid) throws Exception {

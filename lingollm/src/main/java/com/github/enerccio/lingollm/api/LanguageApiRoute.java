@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.api.ApiDocs;
 import com.github.enerccio.llm.commons.api.ApiResponse;
 import com.github.enerccio.llm.commons.api.ApiRoute;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.lingollm.domain.service.LearningUsageService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Map;
@@ -27,6 +28,17 @@ public class LanguageApiRoute implements ApiRoute {
     private static final String PROFILE = "A profile has `uuid`, `template`, `name`, `note`, `level`, `levelDetails`,"
             + " `model`, `studyRepeatFailed`, `studyNewCards`, `kanaInput` (null for other than Japanese), `lastUsed` (the"
             + " profile the UI opens at login) and `created` / `modified` (ISO instants).";
+
+    private static final String COUNTS = "The counts of a day or a period: `logins`, `lessons` (finished),"
+            + " `reviews` (`right`, `wrong`, `total` of the graded answers), `reviewsBySource` (`STUDY`, `LESSON`,"
+            + " `RANDOM_TEST`) and `reviewsByType` (`WORD`, `GLYPH`, `GRAMMAR`) with the same counts, `learned`"
+            + " (`started`: items answered for the first time, `levelUps`, `levelDowns`, `burned`), `srsChanges`"
+            + " (`total`, `words`, `grammar`, `glyphs` by script), `tests` (started), `stories` (written) and"
+            + " `chatMessages` (written by the learner). Days are the server's.";
+
+    private static final Map<String, String> DAYS_QUERY = Map.of("days",
+            "How many days up to today, 1 to " + LearningUsageService.MAX_DAYS + " (default "
+                    + LanguageProfilesApi.DEFAULT_USAGE_DAYS + ")");
 
     /** What the call does. */
     public enum Operation {
@@ -52,7 +64,17 @@ public class LanguageApiRoute implements ApiRoute {
                 "Delete a language profile",
                 "With everything that belongs to it (lessons, tests, words, grammar, decks, notes, statistics), to the"
                         + " trash. Answers `{\"uuid\": ..., \"deleted\": true}`.", true, ApiDocs.Body.NONE,
-                ApiDocs.Answer.OBJECT));
+                ApiDocs.Answer.OBJECT)),
+        USAGE(new ApiDocs.Route("GET", "/usage", ApiScope.READ, TAG, "What the learner did, day by day",
+                "Over all the profiles: `from`, `to`, `totals`, `profiles` (each `uuid`, `template`, `name`,"
+                        + " `loginStreak` and its `totals`) and `days` (oldest first, every day of the period: the"
+                        + " sums, `day` and under `profiles` the profiles used that day, each with its `uuid`). " + COUNTS,
+                false, ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT, DAYS_QUERY)),
+        PROFILE_USAGE(new ApiDocs.Route("GET", "/languages/{" + PARAMETER + "}/usage", ApiScope.READ, TAG,
+                "What the learner did in one profile, day by day",
+                "`profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak`, `totals` and `days` (oldest first,"
+                        + " every day of the period, each with its `day`). " + COUNTS, false, ApiDocs.Body.NONE,
+                ApiDocs.Answer.OBJECT, DAYS_QUERY));
 
         final ApiDocs.Route route;
 
@@ -91,6 +113,8 @@ public class LanguageApiRoute implements ApiRoute {
             case CREATE -> ApiResponse.json(201, api.create(call.request().body()));
             case UPDATE -> ApiResponse.json(200, api.update(uuid, call.request().body()));
             case DELETE -> ApiResponse.json(200, api.delete(uuid));
+            case USAGE -> ApiResponse.json(200, api.usage(call.request().query("days")));
+            case PROFILE_USAGE -> ApiResponse.json(200, api.usage(uuid, call.request().query("days")));
         };
     }
 }
