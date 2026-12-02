@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.domain.model.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
@@ -77,6 +78,15 @@ public class Language extends ExtendableEntity {
     @ExtendedAttribute
     @Transient
     private String model;
+
+    /**
+     * The uuids of the models of the tasks that have their own ({@link ModelTask#getKey()} to the uuid of an
+     * {@code AI}), which win over {@link #model}. Injected, so its keys are stored as {@code taskModels_*} attributes of
+     * the extended content.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "taskModels")
+    @Transient
+    private JsonObject taskModels = new JsonObject();
 
     /**
      * How the tabs of the profile were left (filters, sorting, the selected tab...), a JSON object per view, see
@@ -177,6 +187,16 @@ public class Language extends ExtendableEntity {
 
     public void setModel(String model) {
         this.model = model;
+    }
+
+    /** The uuid of the model of the task, null when the task has none of its own. */
+    public String getTaskModel(ModelTask task) {
+        return TaskModels.get(taskModels, task);
+    }
+
+    /** Sets the model of the task, null to use {@link #getModel()}. */
+    public void setTaskModel(ModelTask task, String uuid) {
+        taskModels = TaskModels.set(taskModels, task, uuid);
     }
 
     public JsonObject getViewSettings() {

@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.ui.components.ViewSettings;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
@@ -273,8 +274,8 @@ public class TestsComponent implements LanguageUIComponent {
                 Notification.warning(loc.getValue(LL_L.MSG_NOTHING_PRACTISED));
                 return;
             }
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GENERATING_TEST), LL_L.MSG_GRADE_TEST_NO_MODEL,
-                    this::write);
+            new ModelChooser().choose(ModelTask.TESTS, loc.getValue(LL_L.LABEL_GENERATING_TEST),
+                    LL_L.MSG_GRADE_TEST_NO_MODEL, this::write);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -360,18 +361,17 @@ public class TestsComponent implements LanguageUIComponent {
         }
     }
 
-    /** Has every answer of the finished attempt graded by the model (chosen first when none is given). */
+    /**
+     * Has every answer of the finished attempt graded by the model of grading ({@link ModelTask#GRADING}); when the
+     * settings name none, by the given one (that wrote the test), else it is chosen then.
+     */
     void grade(Test test, TestResult result, AI ai) {
         if (working != null) {
             return;
         }
         try {
-            if (ai == null) {
-                new ModelChooser().choose(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), LL_L.MSG_JUDGING_NO_MODEL,
-                        chosen -> startGrading(test, result, chosen));
-            } else {
-                startGrading(test, result, ai);
-            }
+            new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_GRADE_WITH_AI),
+                    LL_L.MSG_JUDGING_NO_MODEL, ai, chosen -> startGrading(test, result, chosen));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

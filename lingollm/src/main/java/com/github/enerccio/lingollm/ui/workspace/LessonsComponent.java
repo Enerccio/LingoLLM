@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -242,8 +243,8 @@ public class LessonsComponent implements LanguageUIComponent {
             return;
         }
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GENERATING_LESSON), LL_L.MSG_LESSON_NO_MODEL,
-                    ai -> generate(writer, nothingToLearn, ai));
+            new ModelChooser().choose(ModelTask.LESSONS, loc.getValue(LL_L.LABEL_GENERATING_LESSON),
+                    LL_L.MSG_LESSON_NO_MODEL, ai -> generate(writer, nothingToLearn, ai));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

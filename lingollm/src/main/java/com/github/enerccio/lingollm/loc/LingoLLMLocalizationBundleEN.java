@@ -492,6 +492,15 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_SENTENCES_WRITTEN, "Sentences written for %s grammar points.");
         setValue(LL_L.MSG_SENTENCES_FAILED, "The model could not write the sentences of: %s");
         setValue(LL_L.MSG_WRITING_TEST, "The model writes questions about what you have practised...");
-        setValue(LL_L.MSG_PROFILE_MODEL_HINT, "Writes the lessons, tests, chats, stories and grammar of this profile. Empty uses your default model, or asks when you have none.");
+        setValue(LL_L.MSG_PROFILE_MODEL_HINT, "Writes the lessons, tests, chats, stories and grammar of this profile, unless a task below has its own model. Empty uses your models of the settings, or asks when you have none.");
+        setValue(LL_L.LABEL_MODELS_BY_TASK, "Models by task");
+        setValue(LL_L.ENUM_MODEL_TASK_CHAT, "Chats");
+        setValue(LL_L.ENUM_MODEL_TASK_LESSONS, "Lessons");
+        setValue(LL_L.ENUM_MODEL_TASK_TESTS, "Tests");
+        setValue(LL_L.ENUM_MODEL_TASK_GRADING, "Grading answers");
+        setValue(LL_L.ENUM_MODEL_TASK_STORIES, "Stories");
+        setValue(LL_L.ENUM_MODEL_TASK_GRAMMAR, "Grammar");
+        setValue(LL_L.MSG_PROFILE_TASK_MODELS_HINT, "A model for one kind of task of this profile, e.g. a strong model for tests and a cheap one for grading. Empty uses the model of the profile above.");
+        setValue(LL_L.MSG_USER_TASK_MODELS_HINT, "A model for one kind of task, e.g. a strong model for tests and a cheap one for grading. Empty uses the default model. The settings of a profile come first.");
     }
 }

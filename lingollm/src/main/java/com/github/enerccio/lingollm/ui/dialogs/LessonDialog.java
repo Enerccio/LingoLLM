@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
@@ -293,7 +294,8 @@ public class LessonDialog extends Dialog {
     /** Opens the chat with the tutor about the lesson, after choosing its model. */
     private void openChat() {
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_LESSON_CHAT), LL_L.MSG_LESSON_NO_MODEL, this::openChat);
+            new ModelChooser().choose(ModelTask.CHAT, loc.getValue(LL_L.LABEL_LESSON_CHAT),
+                    LL_L.MSG_LESSON_NO_MODEL, this::openChat);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -338,8 +340,8 @@ public class LessonDialog extends Dialog {
         }
         try {
             if (judgingService.needsModel(result)) {
-                new ModelChooser().choose(loc.getValue(LL_L.LABEL_JUDGING_ANSWERS), LL_L.MSG_LESSON_NO_MODEL,
-                        ai -> startJudging(result, ai));
+                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_JUDGING_ANSWERS),
+                        LL_L.MSG_LESSON_NO_MODEL, ai -> startJudging(result, ai));
             } else {
                 startJudging(result, null);
             }
@@ -354,8 +356,8 @@ public class LessonDialog extends Dialog {
             return;
         }
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), LL_L.MSG_JUDGING_NO_MODEL,
-                    ai -> startJudging(result, ai, true));
+            new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_GRADE_WITH_AI),
+                    LL_L.MSG_JUDGING_NO_MODEL, ai -> startJudging(result, ai, true));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

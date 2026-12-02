@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.api;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -25,6 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +40,9 @@ import java.util.Set;
  *     <li>{@code uuid}, {@code template} (the {@link Languages} constant, fixed once made), {@code created},
  *     {@code modified} (ISO instants) and {@code lastUsed} (the profile the UI opens at login): read only;</li>
  *     <li>{@code name} (required), {@code note}, {@code level} (a {@link CEFR} constant), {@code levelDetails},
- *     {@code model} (the uuid of an AI of the user, null for the default model), {@code studyRepeatFailed} (null for
+ *     {@code model} (the uuid of an AI of the user, null for the default model), {@code models} (an object from a
+ *     {@link ModelTask#getKey() task} to the uuid of an AI of the user for that task, null for the model of the
+ *     profile; a change sets only the tasks it names), {@code studyRepeatFailed} (null for
  *     the user's setting), {@code studyNewCards} (null for the default, 0 for none), {@code kanaInput} (Japanese only;
  *     null is on).</li>
  * </ul>
@@ -46,8 +51,8 @@ import java.util.Set;
 public class LanguageProfilesApi {
 
     /** The fields a client may write. */
-    static final Set<String> WRITABLE = Set.of("name", "note", "level", "levelDetails", "model", "studyRepeatFailed",
-            "studyNewCards", "kanaInput");
+    static final Set<String> WRITABLE = Set.of("name", "note", "level", "levelDetails", "model", "models",
+            "studyRepeatFailed", "studyNewCards", "kanaInput");
 
     /** The fields a client may only read (sent back unchanged they are accepted). */
     static final Set<String> READ_ONLY = Set.of("uuid", "template", "created", "modified", "lastUsed");
@@ -336,6 +341,7 @@ public class LanguageProfilesApi {
         }
         CEFR level = json.has("level") ? level(json.get("level")) : profile.getUserGrade();
         String model = json.has("model") ? model(json.get("model")) : profile.getModel();
+        Map<ModelTask, String> taskModels = taskModels(json.get("models"), json.has("models"));
         Integer newCards = json.has("studyNewCards") ? integer(json.get("studyNewCards"), "studyNewCards")
                 : profile.getStudyNewCards();
         if (newCards != null && newCards < 0) {
@@ -355,6 +361,7 @@ public class LanguageProfilesApi {
             profile.setUserGradeFineDetails(StringUtils.trimToNull(string(json.get("levelDetails"), "levelDetails")));
         }
         profile.setModel(model);
+        taskModels.forEach(profile::setTaskModel);
         if (json.has("studyRepeatFailed")) {
             profile.setStudyRepeatFailed(bool(json.get("studyRepeatFailed"), "studyRepeatFailed"));
         }
@@ -375,8 +382,40 @@ public class LanguageProfilesApi {
         }
     }
 
+    /**
+     * The models of the tasks the value names (all of them, unset, for a null value), checked; nothing when the field
+     * is not sent.
+     */
+    private Map<ModelTask, String> taskModels(JsonElement value, boolean sent) throws Exception {
+        Map<ModelTask, String> models = new EnumMap<>(ModelTask.class);
+        if (!sent) {
+            return models;
+        }
+        if (value == null || value.isJsonNull()) {
+            for (ModelTask task : ModelTask.values()) {
+                models.put(task, null);
+            }
+            return models;
+        }
+        if (!value.isJsonObject()) {
+            throw new IllegalArgumentException("models must be an object or null");
+        }
+        for (Map.Entry<String, JsonElement> entry : value.getAsJsonObject().entrySet()) {
+            ModelTask task = ModelTask.ofKey(entry.getKey());
+            if (task == null) {
+                throw new IllegalArgumentException("No such task: " + entry.getKey());
+            }
+            models.put(task, model(entry.getValue(), "models." + entry.getKey()));
+        }
+        return models;
+    }
+
     private String model(JsonElement value) throws Exception {
-        String uuid = string(value, "model");
+        return model(value, "model");
+    }
+
+    private String model(JsonElement value, String field) throws Exception {
+        String uuid = string(value, field);
         if (uuid == null) {
             return null;
         }
@@ -431,6 +470,11 @@ public class LanguageProfilesApi {
         json.addProperty("level", profile.getUserGrade() == null ? null : profile.getUserGrade().name());
         json.addProperty("levelDetails", profile.getUserGradeFineDetails());
         json.addProperty("model", profile.getModel());
+        JsonObject models = new JsonObject();
+        for (ModelTask task : ModelTask.values()) {
+            models.addProperty(task.getKey(), profile.getTaskModel(task));
+        }
+        json.add("models", models);
         json.addProperty("studyRepeatFailed", profile.getStudyRepeatFailed());
         json.addProperty("studyNewCards", profile.getStudyNewCards());
         if (profile.getLanguage() == Languages.JAPANESE) {
@@ -455,6 +499,9 @@ public class LanguageProfilesApi {
             "level", "A1, A2, B1, B2, C1 or C2",
             "levelDetails", "what the learner can and cannot do",
             "model", "the uuid of a model of the user, null for the default model",
+            "models", "an object from a task (" + String.join(", ", Arrays.stream(ModelTask.values())
+                    .map(ModelTask::getKey).toList()) + ") to the uuid of a model of the user for it, null for the"
+                    + " model of the profile; only the tasks sent change, null clears all",
             "studyRepeatFailed", "whether failed cards come again in a session, null for the user's setting",
             "studyNewCards", "new cards per study session, null for the default, 0 for none",
             "kanaInput", "Japanese only: typed romaji turns into kana");

@@ -220,7 +220,8 @@ by the (empty) fields. The repository then reads the fields back from the JSON a
 | `userGradeFineDetails` | extended attribute | Free text on top of the grade (what the user can and cannot do). |
 | `defaults` | injected extended attribute (`defaults_*`) | `LanguageDefaults` with the texts (prompt templates) of the profile. A text that is null or blank means the user's prompt for the language (`UserSetting.languagePrompts`, edited in Settings → Prompts), else the default of the language (`Languages.defaults`); `LanguageService` (e.g. `getGaugeTestPrompt`) resolves it. |
 | `languageSpecificData` | injected `JsonObject` | Whatever the language's own UI keeps (progress, settings), stored as `languageSpecificData_*`. |
-| `model` | extended attribute | The uuid of the AI that writes everything for the profile (`ModelChooser` takes it before `UserSetting.defaultModel`), null for the default. |
+| `model` | extended attribute | The uuid of the AI that writes everything for the profile (`ModelChooser` takes it after the model of the task, before the user's), null for the user's models. |
+| `taskModels` | injected `JsonObject` | The uuid of the AI of each `ModelTask` that has its own (`getTaskModel` / `setTaskModel`, through `TaskModels`), stored as `taskModels_<task key>`. |
 | `viewSettings` | injected `JsonObject` | How the tabs were left, one JSON object per view key (`ViewSettings`, `LanguageService.saveViewSettings`), stored as `viewSettings_*`. |
 
 ### `LanguageBoundEntity`, `FreeChat`, `FreeChatMessage`
@@ -490,7 +491,8 @@ machinery are the platform's: see [Entities and services](https://enerccio.githu
 and [Models and inference](https://enerccio.github.io/llm-vaadin-commons/models/). What LingoLLM adds to them:
 
 - **`UserSetting`** extends the platform's `BaseUserSetting` (default model, theme, language of the interface) with
-  `lastLanguage` (the id of the last language profile, `@CleanupReference(WEAK)`), so the next login opens it. It is
+  `lastLanguage` (the id of the last language profile, `@CleanupReference(WEAK)`), so the next login opens it, and
+  `taskModels` (the uuid of the AI of each `ModelTask`, as in `Language`). It is
   the setting class of the platform's `SettingService` (`userSettingClass` in `services-config.xml`), so
   `settingService.getOrCreate(UserSetting.class)` returns it.
 - **Permissions.** Whether a user who is not an administrator may create AIs is the per-user permission

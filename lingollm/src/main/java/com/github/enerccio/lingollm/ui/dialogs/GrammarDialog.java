@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.model.GrammarSentence;
 import com.github.enerccio.lingollm.domain.service.GrammarWritingService;
@@ -340,8 +341,8 @@ public class GrammarDialog extends Dialog {
             return;
         }
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_WRITING_GRAMMAR), LL_L.MSG_LESSON_NO_MODEL,
-                    ai -> startWriting(ai, explanation));
+            new ModelChooser().choose(ModelTask.GRAMMAR, loc.getValue(LL_L.LABEL_WRITING_GRAMMAR),
+                    LL_L.MSG_LESSON_NO_MODEL, ai -> startWriting(ai, explanation));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

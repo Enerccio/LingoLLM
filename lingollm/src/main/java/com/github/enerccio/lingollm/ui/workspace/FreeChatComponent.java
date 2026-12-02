@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
@@ -127,7 +128,8 @@ public class FreeChatComponent implements LanguageUIComponent {
 
     private void chooseModel(Consumer<AI> onChosen) {
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_FREE_CHAT), LL_L.MSG_CHAT_NO_MODEL, onChosen);
+            new ModelChooser().choose(ModelTask.CHAT, loc.getValue(LL_L.LABEL_FREE_CHAT),
+                    LL_L.MSG_CHAT_NO_MODEL, onChosen);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

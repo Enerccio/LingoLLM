@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -198,8 +199,8 @@ public class FictionComponent implements LanguageUIComponent {
             return;
         }
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_WRITING_STORY), LL_L.MSG_STORY_NO_MODEL,
-                    ai -> start(writer, story, ai));
+            new ModelChooser().choose(ModelTask.STORIES, loc.getValue(LL_L.LABEL_WRITING_STORY),
+                    LL_L.MSG_STORY_NO_MODEL, ai -> start(writer, story, ai));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

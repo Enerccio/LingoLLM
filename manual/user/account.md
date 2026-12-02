@@ -85,6 +85,7 @@ unlock them.
 | Field | |
 |---|---|
 | **Default Model** | The [inference provider](inference-providers.md) that is used when nothing else is chosen. |
+| **Models by task** | A model for one kind of task (chats, lessons, tests, grading answers, stories, grammar) in all your profiles; empty uses the default model. The model settings of a profile come first, see [Which model does a task](language-profiles.md#which-model-does-a-task). |
 | **Study: show a failed card again in the same session until it passes** | What the decks of the **Study** tab do with a card you fail when the deck doesn't say (on by default). See [Language profiles](language-profiles.md). |
 
 ### Prompts

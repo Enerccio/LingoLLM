@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.ui.components.SrsFilters;
@@ -297,8 +298,8 @@ public class GrammarComponent implements LanguageUIComponent {
                 Notification.success(loc.getValue(LL_L.MSG_NO_MISSING_SENTENCES));
                 return;
             }
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_WRITING_GRAMMAR), LL_L.MSG_LESSON_NO_MODEL,
-                    ai -> startWriting(ai, missing));
+            new ModelChooser().choose(ModelTask.GRAMMAR, loc.getValue(LL_L.LABEL_WRITING_GRAMMAR),
+                    LL_L.MSG_LESSON_NO_MODEL, ai -> startWriting(ai, missing));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

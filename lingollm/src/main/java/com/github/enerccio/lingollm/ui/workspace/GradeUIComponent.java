@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
 
@@ -264,8 +265,8 @@ public class GradeUIComponent implements LanguageUIComponent {
             return;
         }
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_TAKE_GRADE_TEST), LL_L.MSG_GRADE_TEST_NO_MODEL,
-                    this::generate);
+            new ModelChooser().choose(ModelTask.TESTS, loc.getValue(LL_L.LABEL_TAKE_GRADE_TEST),
+                    LL_L.MSG_GRADE_TEST_NO_MODEL, this::generate);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -456,8 +457,8 @@ public class GradeUIComponent implements LanguageUIComponent {
         }
         try {
             if (judgingService.needsModel(result)) {
-                new ModelChooser().choose(loc.getValue(LL_L.LABEL_JUDGING_ANSWERS), LL_L.MSG_JUDGING_NO_MODEL,
-                        ai -> startJudging(result, ai));
+                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_JUDGING_ANSWERS),
+                        LL_L.MSG_JUDGING_NO_MODEL, ai -> startJudging(result, ai));
             } else {
                 startJudging(result, null);
             }

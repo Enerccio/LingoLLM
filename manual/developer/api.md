@@ -53,6 +53,7 @@ A profile:
 | `note`, `levelDetails` | yes | Free text (`Language.note`, `userGradeFineDetails`). |
 | `level` | yes | A `CEFR` constant (`A1`...`C2`), `Language.userGrade`. |
 | `model` | yes | The uuid of an AI the user can use (`AIService.findAllForUser`), `null` for the default model; another uuid is a 400. |
+| `models` | yes | An object from a task (`ModelTask.getKey()`: `chat`, `lessons`, `tests`, `grading`, `stories`, `grammar`) to the uuid of an AI for it, `null` for the model of the profile (`Language.getTaskModel`). Read: every task. A `PATCH` sets only the tasks it names; `"models": null` clears all; an unknown task or uuid is a 400. |
 | `studyRepeatFailed` | yes | `null` follows the user's setting. |
 | `studyNewCards` | yes | `null` for the default, 0 for none; not negative. |
 | `kanaInput` | yes | Japanese only (`true` is stored as `null`, on); `null` for the other languages, where a value is a 400. |

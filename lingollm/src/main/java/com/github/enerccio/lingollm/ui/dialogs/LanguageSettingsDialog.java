@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -19,6 +20,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Span;
@@ -30,12 +32,14 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The settings of a language profile: its name and note, the model that writes everything for it (instead of the
- * user's default model, see {@code ModelChooser}), and how the Study tab works for it (whether failed cards come
+ * The settings of a language profile: its name and note, the model that writes everything for it and the models of
+ * single tasks (instead of the user's models, see {@code ModelChooser}), and how the Study tab works for it (whether failed cards come
  * again in a session by default, how many new cards a session takes) and for a Japanese profile kana input. The template of a profile can't change. The
  * profile can also be deleted here, with everything that belongs to it (to the trash).
  */
@@ -81,6 +85,8 @@ public class LanguageSettingsDialog extends Dialog {
     TextField nameField;
     TextArea noteField;
     ComboBox<AI> modelCombo;
+    Details taskModels;
+    final Map<ModelTask, ComboBox<AI>> taskCombos = new EnumMap<>(ModelTask.class);
     Select<Repeat> repeatSelect;
     IntegerField newCardsField;
     Checkbox kanaBox;
@@ -123,9 +129,44 @@ public class LanguageSettingsDialog extends Dialog {
         models.stream().filter(model -> model.getId().equals(defaultId)).findFirst().ifPresent(model ->
                 modelCombo.setPlaceholder(String.format(loc.getValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT), model.getName())));
         modelCombo.setHelperText(loc.getValue(LL_L.MSG_PROFILE_MODEL_HINT));
-        models.stream().filter(model -> model.getUuid().equals(shown.getModel())).findFirst()
-                .ifPresent(modelCombo::setValue);
+        modelCombo.setValue(find(models, shown.getModel()));
         form.add(modelCombo, 2);
+
+        // a model of each task, empty for the model of the profile (or of the user's settings)
+        UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
+        AI defaultModel = models.stream().filter(model -> model.getId().equals(defaultId)).findFirst().orElse(null);
+        FormLayout taskForm = new FormLayout();
+        taskForm.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1), new FormLayout.ResponsiveStep("400px", 2));
+        Span taskHint = new Span(loc.getValue(LL_L.MSG_PROFILE_TASK_MODELS_HINT));
+        taskHint.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+        taskForm.add(taskHint, 2);
+        boolean anyTaskModel = false;
+        for (ModelTask task : ModelTask.values()) {
+            ComboBox<AI> combo = new ComboBox<>(loc.getValue(task.getLabel()));
+            combo.setItemLabelGenerator(AI::getName);
+            combo.setClearButtonVisible(true);
+            combo.setItems(models);
+            combo.setValue(find(models, shown.getTaskModel(task)));
+            anyTaskModel |= combo.getValue() != null;
+            taskCombos.put(task, combo);
+            taskForm.add(combo);
+        }
+        Runnable placeholders = () -> taskCombos.forEach((task, combo) -> {
+            AI fallback = modelCombo.getValue();
+            if (fallback == null) {
+                fallback = find(models, userSetting.getTaskModel(task));
+            }
+            if (fallback == null) {
+                fallback = defaultModel;
+            }
+            combo.setPlaceholder(fallback == null ? null
+                    : String.format(loc.getValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT), fallback.getName()));
+        });
+        placeholders.run();
+        modelCombo.addValueChangeListener(event -> placeholders.run());
+        taskModels = new Details(loc.getValue(LL_L.LABEL_MODELS_BY_TASK), taskForm);
+        taskModels.setOpened(anyTaskModel);
+        form.add(taskModels, 2);
 
         Span study = new Span(loc.getValue(LL_L.LABEL_STUDY));
         study.addClassName(CssStyles.TEXT_SEMIBOLD);
@@ -184,6 +225,8 @@ public class LanguageSettingsDialog extends Dialog {
             target.setNameOverride(name);
             target.setNote(StringUtils.trimToNull(noteField.getValue()));
             target.setModel(modelCombo.getValue() == null ? null : modelCombo.getValue().getUuid());
+            taskCombos.forEach((task, combo) ->
+                    target.setTaskModel(task, combo.getValue() == null ? null : combo.getValue().getUuid()));
             target.setStudyRepeatFailed(repeatSelect.getValue() == null ? null : repeatSelect.getValue().value);
             Integer newCards = newCardsField.getValue();
             target.setStudyNewCards(newCards == null ? null : Math.max(0, newCards));
@@ -197,6 +240,12 @@ public class LanguageSettingsDialog extends Dialog {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** The model of the uuid among the models, null for none. */
+    private static AI find(List<AI> models, String uuid) {
+        return uuid == null ? null : models.stream().filter(model -> uuid.equals(model.getUuid())).findFirst()
+                .orElse(null);
     }
 
     /** Deletes the profile with everything in it (to the trash). */

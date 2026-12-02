@@ -26,7 +26,7 @@ public class LanguageApiRoute implements ApiRoute {
             .collect(Collectors.joining("; "));
 
     private static final String PROFILE = "A profile has `uuid`, `template`, `name`, `note`, `level`, `levelDetails`,"
-            + " `model`, `studyRepeatFailed`, `studyNewCards`, `kanaInput` (null for other than Japanese), `lastUsed` (the"
+            + " `model`, `models` (the model of each task, null for the model of the profile), `studyRepeatFailed`, `studyNewCards`, `kanaInput` (null for other than Japanese), `lastUsed` (the"
             + " profile the UI opens at login) and `created` / `modified` (ISO instants).";
 
     private static final String COUNTS = "The counts of a day or a period: `logins`, `lessons` (finished),"

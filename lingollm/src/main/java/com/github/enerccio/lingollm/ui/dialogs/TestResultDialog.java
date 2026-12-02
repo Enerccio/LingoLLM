@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.factories.TestQuestionFactory;
@@ -214,8 +215,8 @@ public class TestResultDialog extends Dialog {
             return;
         }
         try {
-            new ModelChooser().choose(loc.getValue(LL_L.LABEL_GRADE_WITH_AI), LL_L.MSG_JUDGING_NO_MODEL,
-                    this::startGrading);
+            new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_GRADE_WITH_AI),
+                    LL_L.MSG_JUDGING_NO_MODEL, this::startGrading);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

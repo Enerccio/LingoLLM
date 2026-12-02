@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Story;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
@@ -181,8 +182,8 @@ public class StoryDialog extends Dialog {
         }
         try {
             if (judgingService.needsModel(result)) {
-                new ModelChooser().choose(loc.getValue(LL_L.LABEL_JUDGING_ANSWERS), LL_L.MSG_JUDGING_NO_MODEL,
-                        ai -> startJudging(test, result, ai));
+                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_JUDGING_ANSWERS),
+                        LL_L.MSG_JUDGING_NO_MODEL, ai -> startJudging(test, result, ai));
             } else {
                 startJudging(test, result, null);
             }

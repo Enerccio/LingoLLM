@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.api;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
@@ -160,6 +161,26 @@ class LanguageApiTest extends LingoLLMTestBase {
         stored = languageService.findForUser(uuid);
         assertThat(stored.getStudyNewCards()).isNull();
         assertThat(stored.getKanaInput()).as("on is stored as null").isNull();
+
+        // the models of the tasks: only the tasks sent change, null clears all
+        assertThat(after.getAsJsonObject("models").get("tests").isJsonNull()).isTrue();
+        JsonObject withModels = json(call(writer, "PATCH", "/languages/" + uuid,
+                "{\"models\":{\"tests\":\"" + model.getUuid() + "\",\"grading\":\"" + model.getUuid() + "\"}}"))
+                .getAsJsonObject();
+        assertThat(withModels.getAsJsonObject("models").get("tests").getAsString()).isEqualTo(model.getUuid());
+        assertThat(withModels.getAsJsonObject("models").get("chat").isJsonNull()).isTrue();
+        call(writer, "PATCH", "/languages/" + uuid, "{\"models\":{\"grading\":null}}");
+        stored = languageService.findForUser(uuid);
+        assertThat(stored.getTaskModel(ModelTask.TESTS)).isEqualTo(model.getUuid());
+        assertThat(stored.getTaskModel(ModelTask.GRADING)).isNull();
+        assertThat(call(writer, "PATCH", "/languages/" + uuid, "{\"models\":{\"dancing\":null}}").status())
+                .isEqualTo(400);
+        assertThat(call(writer, "PATCH", "/languages/" + uuid, "{\"models\":{\"chat\":\"nope\"}}").status())
+                .isEqualTo(400);
+        assertThat(call(writer, "PATCH", "/languages/" + uuid, "{\"models\":[]}").status()).isEqualTo(400);
+        call(writer, "PATCH", "/languages/" + uuid, "{\"models\":null}");
+        assertThat(languageService.findForUser(uuid).getTaskModel(ModelTask.TESTS)).isNull();
+        after = json(call(reader, "GET", "/languages/" + uuid, null)).getAsJsonObject();
 
         // the whole object sent back is accepted
         after.addProperty("levelDetails", "reads slowly");

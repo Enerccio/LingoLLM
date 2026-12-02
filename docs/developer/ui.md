@@ -178,9 +178,11 @@ them through `getGlyphScripts()`, `getDefaultGlyphs(script)` and `getDefaultWord
 
 ### The grade test and the test dialog
 
-`GradeUIComponent.takeGradeTest()` picks the AI with `ModelChooser` (the `Language.model` of the session's profile,
-else `UserSetting.defaultModel`, each only if the user can use it, else the only AI, or a
-`ListSelectDialog`), then `generate`: it opens the modal `TestGenerationDialog` (it blocks the rest of the UI; a progress
+`GradeUIComponent.takeGradeTest()` picks the AI with `ModelChooser` for `ModelTask.TESTS` (the first of the
+session's profile's `getTaskModel(task)` and `model`, `UserSetting.getTaskModel(task)` and `defaultModel` the user can
+use, else a fallback model the caller gives, else the only AI, or a `ListSelectDialog`; every caller names its
+`ModelTask`: `CHAT` for free and lesson chats, `LESSONS`, `TESTS`, `GRADING` for every judging and grading, `STORIES`,
+`GRAMMAR`), then `generate`: it opens the modal `TestGenerationDialog` (it blocks the rest of the UI; a progress
 bar, "written / left" and **Stop Generation**) and calls `LanguageDefinitionService.createGaugeTest` (one request
 for the whole test; `TestCallback.onProgress(done, total)` counts questions, 0 at the start and all when they are accepted, and moves the bar; the definition comes
 from `LanguageUIBase.getDefinition()`). The callbacks run on a thread of the inference, so they go through `ui.access`
@@ -306,7 +308,8 @@ from the start.
 **Take new test** (above the table) writes a test of what the learner has practised: `newTest` warns
 (`MSG_NOTHING_PRACTISED`) when `PracticeTestService.pick` is empty, else `ModelChooser`, a `TestGenerationDialog`
 titled **Writing the test** and `PracticeTestService.create`; the saved test is opened at once (`take`: a
-`TestDialog` over a new `TestResultService.start` attempt), and finishing it runs `grade` with the same model:
+`TestDialog` over a new `TestResultService.start` attempt), and finishing it runs `grade` with the model of
+`ModelTask.GRADING` (`ModelChooser` with the model that wrote the test as the fallback):
 `TestJudgingService.judgeWithModel` (every answer graded and explained, the summary written), then the
 `TestResultDialog`. The callbacks run through `ui.access` when the thread doesn't hold the session. The button of a
 row at a `TestType.REGULAR` test is **Continue** while the attempt is unfinished (`take` with that attempt, the model
@@ -440,8 +443,7 @@ of `TODAY_SECTION`s (`LingoLLMCssStyles.TODAY*`):
 is finished **Extra lesson** (with either button, the optional `TextField` **Focus** is passed to `createLesson` as
 `focus`), and when `LessonService.findMistakes` has some, their number and **Practise my mistakes**
 (`createMistakesLesson`); below, a `Grid` of `LessonService.findNewestFirst` (day, kind, title, finished), a click
-opens the lesson. Writing picks the model with `ModelChooser` (the default model, the only one or a `ListSelectDialog`;
-the grade test uses it too), then calls `LessonGenerationService.createLesson` with `getDefaultWords()` of the language
+opens the lesson. Writing picks the model with `ModelChooser` (`ModelTask.LESSONS`), then calls `LessonGenerationService.createLesson` with `getDefaultWords()` of the language
 and shows a `TestGenerationDialog` titled **Writing the lesson** (`setStatus` while the explanation is written, then the
 progress of the exercises); the callbacks go through `ui.access` and a generation number as for the grade test, and a
 lesson that arrives after **Stop Generation** is deleted. `NothingToLearnException` (only a practice or a lesson of mistakes; a daily lesson always has what the model chooses) becomes a warning. The three ways of

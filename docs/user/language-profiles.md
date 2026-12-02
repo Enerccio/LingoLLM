@@ -25,8 +25,10 @@ is selected belongs to it.
 The **+** button next to the selector opens **New language**, where the existing profiles are listed above the form.
 
 The gear next to it opens **Profile settings** of the selected profile: its name and note; the **Model** that writes
-everything for this profile (lessons, tests, chats, stories, grammar), when it should not be your default model (empty
-uses the default model of your **Settings**, or asks when you have none; a model you can no longer use is passed over);
+everything for this profile (lessons, tests, chats, stories, grammar), when it should not be the models of your
+**Settings**; under **Models by task** a model for one kind of task of the profile (chats, lessons, tests, grading
+answers, stories, grammar), e.g. a strong model for tests and a cheap one for grading, or a provider with prompt
+caching for chats and one without it for the rest (see [Which model does a task](#which-model-does-a-task));
 for the **Study** tab whether
 failed cards come back in a session (*Default* follows your **Settings**) and **New cards per session**; and for a
 Japanese profile **Kana input** (on by default): the fields where you type Japanese answers (grammar reviews, written
@@ -43,6 +45,27 @@ Switching profiles or logging in again opens them as they were.
 !!!
 The selector is part of the *Learning* tab, so you cannot switch while another tab is open; the other tabs
 (*Settings*, *Inference Providers*...) are the same for all profiles.
+!!!
+
+## Which model does a task
+
+Every task (a chat, writing a lesson or a test, grading answers, writing a story or grammar) takes the first of these
+that is set and that you can still use:
+
+1. the model of the task in **Profile settings** → **Models by task**;
+2. the **Model** of the profile;
+3. the model of the task in **Settings** → **Models by task**;
+4. the **Default Model** of your **Settings**.
+
+When none is set you choose one in a list, unless you have only one model. Grading the answers of a test you have just
+written takes the model that wrote it when no setting names one for grading. A model you can no longer use (deleted, or
+no longer shared with you) is passed over.
+
+!!!tip Which model for what
+Chats send the whole conversation with every message, so a provider that caches the start of the prompt (as the
+Anthropic extension does for 5 minutes) makes them much cheaper. Tests, lessons, stories and grading are one request
+each, which a cache only makes dearer: give them a provider with the cache off. A strong model is worth it for writing
+tests and lessons; grading and grammar sentences often do well with a cheaper one.
 !!!
 
 ## What is in a profile

@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.ui.workspace.parts;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import com.github.enerccio.lingollm.ui.lang.LanguagePrompt;
@@ -72,6 +73,8 @@ public class UserPart implements WorkspaceComponent {
     protected Button discardButton;
 
     private ComboBox<AI> defaultModelCombo;
+    // the model of each task, empty for the default model
+    private final Map<ModelTask, ComboBox<AI>> taskModelCombos = new EnumMap<>(ModelTask.class);
     private Checkbox studyRepeatFailedCheckbox;
 
     // the user's own prompts of every language: the language shown, the fields, and what was typed per language
@@ -121,6 +124,7 @@ public class UserPart implements WorkspaceComponent {
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
         defaultsFormLayout.add(defaultModelCombo, studyRepeatFailedCheckbox);
+        defaultsFormLayout.add(createTaskModels(), 2);
 
         tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), defaultsFormLayout);
 
@@ -310,6 +314,14 @@ public class UserPart implements WorkspaceComponent {
         return new String[]{field.getValue(), field.getPlaceholder()};
     }
 
+    /** Only for the tests: the field of the model of the task. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = ComboBox.class),
+            parameters = {@APIParameter(name = "task", type = ModelTask.class)})
+    ComboBox<AI> taskModelFieldForTest(ModelTask task) {
+        return taskModelCombos.get(task);
+    }
+
     /** Only for the tests: clicks Save. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
@@ -318,18 +330,61 @@ public class UserPart implements WorkspaceComponent {
     }
 
     @PublicAPI(from = "1.0.0",
-            returns = @APIReturn(type = void.class))
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "task", type = ModelTask.class),
+                    @APILocals(name = "combo", type = ComboBox.class)})
     private void createFields() {
         defaultModelCombo = new ComboBox<>(loc.getValue(LL_L.LABEL_DEFAULT_MODEL));
         defaultModelCombo.setWidthFull();
         defaultModelCombo.setItemLabelGenerator(AI::getName);
         defaultModelCombo.setClearButtonVisible(true);
         studyRepeatFailedCheckbox = new Checkbox(loc.getValue(LL_L.LABEL_STUDY_REPEAT_FAILED_DEFAULT));
+        for (ModelTask task : ModelTask.values()) {
+            ComboBox<AI> combo = new ComboBox<>(loc.getValue(task.getLabel()));
+            combo.setWidthFull();
+            combo.setItemLabelGenerator(AI::getName);
+            combo.setClearButtonVisible(true);
+            taskModelCombos.put(task, combo);
+        }
+        defaultModelCombo.addValueChangeListener(event -> showTaskModelDefaults());
+    }
+
+    /** The models of the tasks: a title, a hint and a field for every task. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "title", type = Span.class),
+                    @APILocals(name = "hint", type = Span.class),
+                    @APILocals(name = "form", type = FormLayout.class)})
+    private Component createTaskModels() {
+        Span title = new Span(loc.getValue(LL_L.LABEL_MODELS_BY_TASK));
+        title.addClassName(CssStyles.TEXT_SEMIBOLD);
+        Span hint = new Span(loc.getValue(LL_L.MSG_USER_TASK_MODELS_HINT));
+        hint.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+        FormLayout form = new FormLayout();
+        form.setWidthFull();
+        form.add(title, 2);
+        form.add(hint, 2);
+        taskModelCombos.values().forEach(form::add);
+        return form;
+    }
+
+    /** The placeholder of every task field: the default model it uses when empty. */
+    @PublicAPI(from = "1.0.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "fallback", type = AI.class),
+                    @APILocals(name = "placeholder", type = String.class)})
+    private void showTaskModelDefaults() {
+        AI fallback = defaultModelCombo.getValue();
+        String placeholder = fallback == null ? null
+                : String.format(loc.getValue(LL_L.ENUM_REPEAT_FAILED_DEFAULT), fallback.getName());
+        taskModelCombos.values().forEach(combo -> combo.setPlaceholder(placeholder));
     }
 
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "allModels", type = List.class),
+                    @APILocals(name = "taskModel", type = Map.Entry.class),
+                    @APILocals(name = "uuid", type = String.class),
                     @APILocals(name = "language", type = Languages.class),
                     @APILocals(name = "defaultModelId", type = Long.class),
                     @APILocals(name = "selectedModel", type = AI.class),
@@ -342,6 +397,12 @@ public class UserPart implements WorkspaceComponent {
 
             List<AI> allModels = aiService.findAllForUser();
             defaultModelCombo.setItems(allModels);
+            for (Map.Entry<ModelTask, ComboBox<AI>> taskModel : taskModelCombos.entrySet()) {
+                String uuid = userSetting.getTaskModel(taskModel.getKey());
+                taskModel.getValue().setItems(allModels);
+                taskModel.getValue().setValue(uuid == null ? null : allModels.stream()
+                        .filter(model -> uuid.equals(model.getUuid())).findFirst().orElse(null));
+            }
 
             studyRepeatFailedCheckbox.setValue(userSetting.getStudyRepeatFailed() == null
                     || userSetting.getStudyRepeatFailed());
@@ -449,6 +510,8 @@ public class UserPart implements WorkspaceComponent {
         try {
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
+            taskModelCombos.forEach((task, combo) ->
+                    userSetting.setTaskModel(task, combo.getValue() == null ? null : combo.getValue().getUuid()));
             userSetting.setStudyRepeatFailed(studyRepeatFailedCheckbox.getValue());
             keepShownPrompts();
             editedPrompts.forEach(userSetting::setLanguagePrompts);

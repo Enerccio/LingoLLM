@@ -1,7 +1,9 @@
 package com.github.enerccio.lingollm.domain.model.impl.settings;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.TaskModels;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import com.github.enerccio.lingollm.ui.lang.LanguagePrompt;
 import com.google.gson.Gson;
@@ -44,6 +46,15 @@ public class UserSetting extends BaseUserSetting {
     @ExtendedAttribute
     @Transient
     private Boolean studyRepeatFailed;
+
+    /**
+     * The uuids of the models of the tasks that have their own ({@link ModelTask#getKey()} to the uuid of an
+     * {@code AI}), which win over the default model but not over the models of a profile ({@code ModelChooser}).
+     * Injected, so its keys are stored as {@code taskModels_*} attributes of the extended content.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "taskModels")
+    @Transient
+    private JsonObject taskModels = new JsonObject();
 
     private static final Gson GSON = new Gson();
 
@@ -105,6 +116,16 @@ public class UserSetting extends BaseUserSetting {
         }
         JsonElement parsed = JsonParser.parseString(languagePrompts);
         return parsed.isJsonObject() ? parsed.getAsJsonObject() : new JsonObject();
+    }
+
+    /** The uuid of the model of the task, null when the task uses the default model. */
+    public String getTaskModel(ModelTask task) {
+        return TaskModels.get(taskModels, task);
+    }
+
+    /** Sets the model of the task, null for the default model. */
+    public void setTaskModel(ModelTask task, String uuid) {
+        taskModels = TaskModels.set(taskModels, task, uuid);
     }
 
     public Long getLastLanguage() {

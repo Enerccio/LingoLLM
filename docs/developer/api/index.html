@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849548252226">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849550945904">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849548252226" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849550945904" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849550945904" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849548252226" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849550945904" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849550945904" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -245,6 +245,7 @@ settings and <strong>New language</strong> do in the UI.</p>
 | `note`, `levelDetails` | yes | Free text (`Language.note`, `userGradeFineDetails`). |
 | `level` | yes | A `CEFR` constant (`A1`...`C2`), `Language.userGrade`. |
 | `model` | yes | The uuid of an AI the user can use (`AIService.findAllForUser`), `null` for the default model; another uuid is a 400. |
+| `models` | yes | An object from a task (`ModelTask.getKey()`: `chat`, `lessons`, `tests`, `grading`, `stories`, `grammar`) to the uuid of an AI for it, `null` for the model of the profile (`Language.getTaskModel`). Read: every task. A `PATCH` sets only the tasks it names; `&quot;models&quot;: null` clears all; an unknown task or uuid is a 400. |
 | `studyRepeatFailed` | yes | `null` follows the user's setting. |
 | `studyNewCards` | yes | `null` for the default, 0 for none; not negative. |
 | `kanaInput` | yes | Japanese only (`true` is stored as `null`, on); `null` for the other languages, where a value is a 400. |
@@ -288,6 +289,11 @@ settings and <strong>New language</strong> do in the UI.</p>
 <td><code translate="no" v-pre>model</code></td>
 <td>yes</td>
 <td>The uuid of an AI the user can use (<code translate="no" v-pre>AIService.findAllForUser</code>), <code translate="no" v-pre>null</code> for the default model; another uuid is a 400.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>models</code></td>
+<td>yes</td>
+<td>An object from a task (<code translate="no" v-pre>ModelTask.getKey()</code>: <code translate="no" v-pre>chat</code>, <code translate="no" v-pre>lessons</code>, <code translate="no" v-pre>tests</code>, <code translate="no" v-pre>grading</code>, <code translate="no" v-pre>stories</code>, <code translate="no" v-pre>grammar</code>) to the uuid of an AI for it, <code translate="no" v-pre>null</code> for the model of the profile (<code translate="no" v-pre>Language.getTaskModel</code>). Read: every task. A <code translate="no" v-pre>PATCH</code> sets only the tasks it names; <code translate="no" v-pre>&quot;models&quot;: null</code> clears all; an unknown task or uuid is a 400.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>studyRepeatFailed</code></td>

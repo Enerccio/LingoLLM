@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -14,14 +15,16 @@ import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Chooses the model that writes something (a test, a lesson): the model of the language profile of the session
- * ({@link Language#getModel()}) when it is set and the user can use it, else the default model of the user when they
- * can use it, the only one when there is one, else the user picks one in a list. Without any model the user is told to
- * add one.
+ * Chooses the model for a {@link ModelTask} (writing a test, grading answers, a chat...), the first that is set and the
+ * user can use: the model of the task in the language profile of the session ({@link Language#getTaskModel}), the
+ * model of the profile ({@link Language#getModel()}), the model of the task in the user's settings
+ * ({@link UserSetting#getTaskModel}), the user's default model. Else the only model when there is one, else the user
+ * picks one in a list. Without any model the user is told to add one.
  */
 @Configurable
 public class ModelChooser {
@@ -43,19 +46,32 @@ public class ModelChooser {
     private Language currentLanguage;
 
     /**
+     * @param task      what the model is for
      * @param title     the title of the list to pick from
      * @param noModel   the warning when the user has no model
      * @param onChosen  gets the model (at once, or when the user picks it)
      */
-    public void choose(String title, LocalizationKey noModel, Consumer<AI> onChosen) throws Exception {
+    public void choose(ModelTask task, String title, LocalizationKey noModel, Consumer<AI> onChosen) throws Exception {
+        choose(task, title, noModel, null, onChosen);
+    }
+
+    /**
+     * As {@link #choose(ModelTask, String, LocalizationKey, Consumer)}, with the model to take when the settings name
+     * none for the task (e.g. the model that wrote the test grades it), instead of asking.
+     *
+     * @param fallback the model to take when no setting names one, null to go on as without it
+     */
+    public void choose(ModelTask task, String title, LocalizationKey noModel, AI fallback, Consumer<AI> onChosen)
+            throws Exception {
         List<AI> models = aiService.findAllForUser();
         if (models.isEmpty()) {
             Notification.warning(loc.getValue(noModel));
             return;
         }
-        AI preferred = findProfileModel(models);
-        if (preferred == null) {
-            preferred = findDefaultModel(models);
+        AI preferred = findPreferred(task, models);
+        if (preferred == null && fallback != null) {
+            preferred = models.stream().filter(model -> model.getId().equals(fallback.getId())).findFirst()
+                    .orElse(null);
         }
         if (preferred != null) {
             onChosen.accept(preferred);
@@ -71,23 +87,28 @@ public class ModelChooser {
     }
 
     /**
-     * The model of the profile of the session, null when it has none or it is not among the models the user can use.
+     * The model the settings name for the task (of the profile of the session, then of the user), null when none of
+     * them is set or among the models the user can use.
      */
-    private AI findProfileModel(List<AI> models) throws Exception {
-        if (currentLanguage == null || currentLanguage.getId() == null) {
-            return null;
+    private AI findPreferred(ModelTask task, List<AI> models) throws Exception {
+        List<String> candidates = new ArrayList<>();
+        if (currentLanguage != null && currentLanguage.getId() != null) {
+            Language profile = languageService.find(currentLanguage.getId());
+            if (profile != null) {
+                candidates.add(profile.getTaskModel(task));
+                candidates.add(profile.getModel());
+            }
         }
-        Language profile = languageService.find(currentLanguage.getId());
-        String uuid = profile == null ? null : profile.getModel();
-        return uuid == null ? null
-                : models.stream().filter(model -> uuid.equals(model.getUuid())).findFirst().orElse(null);
-    }
-
-    /**
-     * The default model of the user, null when they have none or it is not among the models they can use.
-     */
-    private AI findDefaultModel(List<AI> models) throws Exception {
-        Long id = settingService.getOrCreate(UserSetting.class).getDefaultModel();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        candidates.add(setting.getTaskModel(task));
+        for (String uuid : candidates) {
+            AI model = uuid == null ? null
+                    : models.stream().filter(ai -> uuid.equals(ai.getUuid())).findFirst().orElse(null);
+            if (model != null) {
+                return model;
+            }
+        }
+        Long id = setting.getDefaultModel();
         return id == null ? null : models.stream().filter(model -> id.equals(model.getId())).findFirst().orElse(null);
     }
 }
