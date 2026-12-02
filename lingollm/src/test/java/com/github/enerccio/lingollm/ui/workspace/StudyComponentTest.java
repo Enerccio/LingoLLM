@@ -13,6 +13,7 @@ import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
+import com.github.enerccio.lingollm.domain.service.impl.StudyServiceImpl;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.lingollm.domain.service.impl.StatisticsServiceImpl;
@@ -88,8 +89,19 @@ class StudyComponentTest extends LingoLLMTestBase {
 
     @AfterEach
     void restore() {
+        ((StudyServiceImpl) studyService).setRandom(new Random());
         ((StatisticsServiceImpl) statisticsService).setClock(originalClock);
         UI.setCurrent(null);
+    }
+
+    /** The cards of a level (and the new ones) of a session in the order they come, not shuffled. */
+    private void inOrder() {
+        ((StudyServiceImpl) studyService).setRandom(new Random() {
+            @Override
+            public int nextInt(int bound) {
+                return bound - 1;
+            }
+        });
     }
 
     private Word defaultWord(String name) {
@@ -175,7 +187,10 @@ class StudyComponentTest extends LingoLLMTestBase {
         dialog.create();
         assertThat(dialog.getSession().isRepeatFailed()).isTrue();
         List<SrsReview> queue = dialog.getSession().queue();
-        assertThat(queue).extracting(card -> ((Word) card.item()).getName()).containsExactly("会う", "知", "会う", "青");
+        // the due ones first (lowest level first), then the new ones in random order
+        assertThat(queue.subList(0, 2)).extracting(card -> ((Word) card.item()).getName()).containsExactly("会う", "知");
+        assertThat(queue.subList(2, 4)).extracting(card -> ((Word) card.item()).getName())
+                .containsExactlyInAnyOrder("会う", "青");
         assertThat(queue).extracting(SrsReview::direction).containsExactly(SrsDirection.REVERSE,
                 SrsDirection.FORWARD, SrsDirection.FORWARD, SrsDirection.FORWARD);
 
@@ -187,7 +202,8 @@ class StudyComponentTest extends LingoLLMTestBase {
         dialog.answer(StudyGrade.FAIL);
         assertThat(dialog.getSession().remaining()).as("the failed card comes again").isEqualTo(4);
         // 知 hard, 会う normal, 青 easy; the failed 会う comes again among them and passes (normal)
-        List<StudyGrade> grades = new java.util.ArrayList<>(List.of(StudyGrade.HARD, StudyGrade.NORMAL, StudyGrade.EASY));
+        java.util.Map<String, StudyGrade> grades = new java.util.HashMap<>(java.util.Map.of(
+                "知", StudyGrade.HARD, "会う", StudyGrade.NORMAL, "青", StudyGrade.EASY));
         int repeats = 0;
         while (!dialog.getSession().isFinished()) {
             dialog.showAnswer();
@@ -195,7 +211,7 @@ class StudyComponentTest extends LingoLLMTestBase {
                 repeats++;
                 dialog.answer(StudyGrade.NORMAL);
             } else {
-                dialog.answer(grades.removeFirst());
+                dialog.answer(grades.remove(((Word) dialog.getSession().current().item()).getName()));
             }
         }
         assertThat(repeats).isEqualTo(1);
@@ -253,6 +269,8 @@ class StudyComponentTest extends LingoLLMTestBase {
 
     @Test
     void undoPutsTheLevelBack() throws Exception {
+        // so 青 is the last
+        inOrder();
         Deck deck = deck();
         StudyComponent study = new StudyComponent(japanese);
         study.create();
@@ -301,6 +319,7 @@ class StudyComponentTest extends LingoLLMTestBase {
 
     @Test
     void aCopyHasItsOwnProgressAndLeavesItsItemAlone() throws Exception {
+        inOrder();
         Word burned = stored("燃", SrsLevel.BURNED, null);
         Word due = stored("海", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
         Deck deck = new Deck();

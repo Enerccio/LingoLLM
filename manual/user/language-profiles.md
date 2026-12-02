@@ -43,7 +43,10 @@ answers in tests and lessons) turn romaji into kana as you type, as WaniKani and
 type it, with the *-*, *.* or *,* right after it, so names and abbreviations can be written in Latin letters: *Tokyo*,
 *TV womiru* → TV をみる, *deVTES* → でVTES. Turn it off when you type with a Japanese keyboard (IME): here, or with
 the **あ** button at the end of an answer field (it shows **A** while kana input is off), which changes this setting
-too. **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+too. **On'yomi in hiragana** (off by default) shows the on readings of kanji in hiragana instead of katakana: on
+the kanji cards of **Writing**, in the editor of a kanji (what you type there in hiragana is kept in katakana) and in
+the **Study** sessions. It changes only how they are shown, so you can turn it off again at any time; the filter of
+**Writing** finds an on reading typed either way. **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or **New language** when it was the last.
 
 Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the **Level** tab
@@ -174,7 +177,9 @@ can't be moved.
   item and way once). Then every deck with its number of cards,
   how many are **Due** (their review time has come, or they have a level that was never scheduled, for example from
   WaniKani) and how many are **New** (not learned that way yet). Burned cards and cards due later are left out.
-  **Study** opens a session over those cards, the due ones first: a card shows its question (the writing; for a
+  **Study** opens a session over those cards, the due ones first, from the lowest SRS level up and shuffled within a
+  level (so cards you learned together don't always come in the same order), then the new ones: the first ones of the
+  deck, shuffled. A card shows its question (the writing; for a
   *reading → writing* card the reading and meaning; for a grammar point its pattern), **Show answer** (or the space
   key) shows the rest, and you say how well you knew it: **Fail**, **Hard**, **Normal** or **Easy** (or the keys 1-4).
   Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy

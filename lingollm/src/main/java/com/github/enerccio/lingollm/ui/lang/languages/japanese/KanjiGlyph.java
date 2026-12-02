@@ -51,6 +51,37 @@ public final class KanjiGlyph {
         return list(glyph, ON);
     }
 
+    /** The on readings as the profile shows them: in hiragana when {@code hiragana}, else as stored (katakana). */
+    public static List<String> getOn(Glyph glyph, boolean hiragana) {
+        List<String> on = getOn(glyph);
+        return hiragana ? on.stream().map(Kana::toHiragana).toList() : on;
+    }
+
+    /**
+     * The reading of a kanji as the profile shows it: an on reading in hiragana when {@code hiragana} (the kun readings
+     * are hiragana already), else as stored; other glyphs as stored (katakana stays katakana).
+     */
+    public static String shownReading(Glyph glyph, boolean hiragana) {
+        return hiragana && glyph.getScript() == GlyphScript.KANJI ? Kana.toHiragana(glyph.getReading())
+                : glyph.getReading();
+    }
+
+    /**
+     * The reading typed into the editor of a kanji as it is stored: one that is an on reading written in hiragana goes
+     * back to the katakana of that reading, any other stays as typed.
+     */
+    public static String storedReading(String typed, Collection<String> on) {
+        if (typed == null) {
+            return null;
+        }
+        for (String reading : on) {
+            if (!reading.equals(typed) && Kana.toHiragana(reading).equals(typed)) {
+                return reading;
+            }
+        }
+        return typed;
+    }
+
     public static void setOn(Glyph glyph, Collection<String> readings) {
         put(glyph, ON, readings);
     }

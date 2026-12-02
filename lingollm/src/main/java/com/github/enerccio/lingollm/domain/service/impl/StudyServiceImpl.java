@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.domain.service.impl;
 import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Random;
 import java.util.LinkedHashMap;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
@@ -32,6 +33,7 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -65,6 +67,8 @@ public class StudyServiceImpl implements StudyService {
     @Autowired
     private DeckCardService deckCardService;
 
+    private Random random = new Random();
+
     @Override
     public List<SrsReview> studyCards(List<SrsReview> cards, Date now) {
         List<SrsReview> due = new ArrayList<>();
@@ -86,26 +90,42 @@ public class StudyServiceImpl implements StudyService {
                 unscheduled.add(card);
             }
         }
-        due.sort(Comparator.comparing(SrsReview::due));
-        List<SrsReview> all = new ArrayList<>(due);
-        all.addAll(unscheduled);
+        List<SrsReview> all = new ArrayList<>(byLevel(due));
+        all.addAll(byLevel(unscheduled));
         all.addAll(fresh);
         return all;
+    }
+
+    /** The cards from the lowest level up, those of the same level in random order (not in the order they came). */
+    private List<SrsReview> byLevel(List<SrsReview> cards) {
+        List<SrsReview> shuffled = new ArrayList<>(cards);
+        Collections.shuffle(shuffled, random);
+        // stable: the shuffle stays within each level
+        shuffled.sort(Comparator.comparing(SrsReview::level));
+        return shuffled;
+    }
+
+    /** Only for the tests: the random order of the cards of the same level. */
+    public void setRandom(Random random) {
+        this.random = random;
     }
 
     @Override
     public List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards) {
         List<SrsReview> session = new ArrayList<>();
-        int fresh = 0;
+        List<SrsReview> fresh = new ArrayList<>();
         for (SrsReview card : studyCards(cards, now)) {
             if (isNew(card)) {
-                if (fresh >= newCards) {
-                    continue;
+                // the first ones are taken (a deck's order says what is learned next), then they are shuffled
+                if (fresh.size() < newCards) {
+                    fresh.add(card);
                 }
-                fresh++;
+            } else {
+                session.add(card);
             }
-            session.add(card);
         }
+        Collections.shuffle(fresh, random);
+        session.addAll(fresh);
         return session;
     }
 

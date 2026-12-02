@@ -69,4 +69,30 @@ public final class Kana {
         glyph.setReading(def.romaji());
         return glyph;
     }
+
+    /** The text with its katakana turned into hiragana (ー and other characters stay), null for null. */
+    public static String toHiragana(String text) {
+        if (text == null) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            out.append(c >= 'ァ' && c <= 'ヶ' ? (char) (c - 0x60) : c);
+        }
+        return out.toString();
+    }
+
+    /** The text with its hiragana turned into katakana (other characters stay), null for null. */
+    public static String toKatakana(String text) {
+        if (text == null) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            out.append(c >= 'ぁ' && c <= 'ゖ' ? (char) (c + 0x60) : c);
+        }
+        return out.toString();
+    }
 }

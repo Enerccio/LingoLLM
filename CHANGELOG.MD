@@ -13,6 +13,10 @@ database starts at `V1`.
 
 ### Added
 
+- **On'yomi in hiragana** (Japanese profiles, Profile settings, off by default): the on readings of kanji are shown in
+  hiragana on the kanji cards, in the kanji editor (typed in hiragana, kept in katakana) and in study sessions; the
+  Writing filter finds an on reading typed in hiragana either way. HTTP API: `onyomiHiragana` of a profile.
+  `Kana.toHiragana` / `toKatakana`; `GlyphCard` takes the setting (a new constructor argument).
 - **HTTP API for the language profiles** (`/api/v1`, on the platform's API with its keys and device login):
   `GET /language-templates`, `GET /languages`, `GET /languages/{uuid}`, `POST /languages`, `PATCH /languages/{uuid}`
   (only the fields sent, `null` clears one), `DELETE /languages/{uuid}` (to the trash), with the name, note, level,
@@ -402,6 +406,9 @@ database starts at `V1`.
 
 ### Changed
 
+- **Study order:** the due cards of a session go from the lowest SRS level up, shuffled within a level, instead of by
+  due time (cards learned together came in the order they were added); the new cards are the first ones of the deck,
+  shuffled.
 - **The tabs of a language profile are a dock** (the platform's `TabDock`): on a computer a tab can be dragged into a
   sheet of its own beside or under the others; no tab can be closed or minimized. The profile keeps the arrangement and
   the tab each sheet shows (view settings `workspace.dock` and `workspace.tabs`; `workspace.tab` of older profiles is

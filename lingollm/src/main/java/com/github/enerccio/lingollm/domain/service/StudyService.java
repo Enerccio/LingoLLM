@@ -32,16 +32,16 @@ public interface StudyService {
     }
 
     /**
-     * The cards that can be studied at {@code now}, in the order of a session: those scheduled and due (the longest
-     * overdue first), then those with a level but never scheduled (set by hand or by WaniKani; the lessons never review
-     * them), then the new ones (not learned that way and not scheduled), in the order given. Burned cards and cards
-     * due later are left out.
+     * The cards that can be studied at {@code now}, in the order of a session: those scheduled and due, then those with
+     * a level but never scheduled (set by hand or by WaniKani; the lessons never review them), each from the lowest SRS
+     * level up and in random order within a level, then the new ones (not learned that way and not scheduled), in the
+     * order given. Burned cards and cards due later are left out.
      */
     List<SrsReview> studyCards(List<SrsReview> cards, Date now);
 
     /**
      * The cards of a session: {@code cards} as {@link #studyCards} orders them with at most {@code newCards} new ones
-     * (the first ones).
+     * (the first ones, shuffled).
      */
     List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards);
 

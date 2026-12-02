@@ -8,6 +8,7 @@ import com.github.enerccio.lingollm.domain.service.GlyphService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Kana;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -76,6 +77,11 @@ public class GlyphDialog extends Dialog {
         return glyph.getScript() == GlyphScript.KANJI;
     }
 
+    /** Whether the on readings are shown (and typed) in hiragana: the setting of the profile, for a kanji. */
+    private boolean isOnHiragana() {
+        return isKanji() && language != null && language.isOnyomiInHiragana();
+    }
+
     public void create() {
         setHeaderTitle(loc.getValue(L.LABEL_EDIT));
         setWidth("560px");
@@ -91,12 +97,12 @@ public class GlyphDialog extends Dialog {
 
         readingField = new TextField();
         readingField.setWidthFull();
-        readingField.setValue(StringUtils.defaultString(glyph.getReading()));
+        readingField.setValue(StringUtils.defaultString(KanjiGlyph.shownReading(glyph, isOnHiragana())));
         form.addFormItem(readingField, loc.getValue(LL_L.LABEL_READING));
 
         if (isKanji()) {
             String hint = loc.getValue(LL_L.MSG_GLYPH_LIST_SEPARATOR_HINT);
-            onField = listField(KanjiGlyph.getOn(glyph), hint);
+            onField = listField(KanjiGlyph.getOn(glyph, isOnHiragana()), hint);
             form.addFormItem(onField, loc.getValue(LL_L.LABEL_ON_READINGS));
             kunField = listField(KanjiGlyph.getKun(glyph), hint);
             form.addFormItem(kunField, loc.getValue(LL_L.LABEL_KUN_READINGS));
@@ -170,13 +176,20 @@ public class GlyphDialog extends Dialog {
             if (target.getLanguage() == null && language != null) {
                 target.setLanguage(languageService.find(language.getId()));
             }
-            target.setReading(StringUtils.trimToNull(readingField.getValue()));
+            String reading = StringUtils.trimToNull(readingField.getValue());
             if (isKanji()) {
-                KanjiGlyph.setOn(target, split(onField.getValue()));
+                List<String> on = split(onField.getValue());
+                if (isOnHiragana()) {
+                    // shown in hiragana, kept in katakana
+                    on = on.stream().map(Kana::toKatakana).toList();
+                    reading = KanjiGlyph.storedReading(reading, on);
+                }
+                KanjiGlyph.setOn(target, on);
                 KanjiGlyph.setKun(target, split(kunField.getValue()));
                 KanjiGlyph.setMeanings(target, split(meaningsField.getValue()));
                 KanjiGlyph.setWords(target, split(wordsField.getValue()));
             }
+            target.setReading(reading);
             target.setSrsLevel(srsCombo.getValue());
             target.setReverseSrsLevel(reverseSrsCombo.getValue());
             glyphService.save(target);

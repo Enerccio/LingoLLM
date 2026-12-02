@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849559522488">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849560272078">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849559522488" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849560272078" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849559522488" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849559522488" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -219,7 +219,10 @@ answers in tests and lessons) turn romaji into kana as you type, as WaniKani and
 type it, with the <em>-</em>, <em>.</em> or <em>,</em> right after it, so names and abbreviations can be written in Latin letters: <em>Tokyo</em>,
 <em>TV womiru</em> → TV をみる, <em>deVTES</em> → でVTES. Turn it off when you type with a Japanese keyboard (IME): here, or with
 the <strong>あ</strong> button at the end of an answer field (it shows <strong>A</strong> while kana input is off), which changes this setting
-too. <strong>Delete profile</strong> deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+too. <strong>On&#x27;yomi in hiragana</strong> (off by default) shows the on readings of kanji in hiragana instead of katakana: on
+the kanji cards of <strong>Writing</strong>, in the editor of a kanji (what you type there in hiragana is kept in katakana) and in
+the <strong>Study</strong> sessions. It changes only how they are shown, so you can turn it off again at any time; the filter of
+<strong>Writing</strong> finds an on reading typed either way. <strong>Delete profile</strong> deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or <strong>New language</strong> when it was the last.</p>
 <p>Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the <strong>Level</strong> tab
 leads anyway), the filters and the sorting of <strong>Words</strong>, the filter and SRS filters of <strong>Grammar</strong>, the sub-tab, filters
@@ -373,7 +376,9 @@ everything of the profile due now in one session: what the lessons scheduled and
 item and way once). Then every deck with its number of cards,
 how many are <strong>Due</strong> (their review time has come, or they have a level that was never scheduled, for example from
 WaniKani) and how many are <strong>New</strong> (not learned that way yet). Burned cards and cards due later are left out.
-<strong>Study</strong> opens a session over those cards, the due ones first: a card shows its question (the writing; for a
+<strong>Study</strong> opens a session over those cards, the due ones first, from the lowest SRS level up and shuffled within a
+level (so cards you learned together don&#x27;t always come in the same order), then the new ones: the first ones of the
+deck, shuffled. A card shows its question (the writing; for a
 <em>reading → writing</em> card the reading and meaning; for a grammar point its pattern), <strong>Show answer</strong> (or the space
 key) shows the rest, and you say how well you knew it: <strong>Fail</strong>, <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong> (or the keys 1-4).
 Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy

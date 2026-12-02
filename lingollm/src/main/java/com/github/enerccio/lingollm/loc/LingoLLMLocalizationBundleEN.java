@@ -236,6 +236,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_NEAR_MISSES, "Other grammar");
         setValue(LL_L.LABEL_ADD_SENTENCE, "Add sentence");
         setValue(LL_L.LABEL_WRITE_MISSING_SENTENCES, "Write missing sentences");
+        setValue(LL_L.LABEL_ONYOMI_HIRAGANA, "On'yomi in hiragana");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -503,5 +504,6 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_MODEL_TASK_GRAMMAR, "Grammar");
         setValue(LL_L.MSG_PROFILE_TASK_MODELS_HINT, "A model for one kind of task of this profile, e.g. a strong model for tests and a cheap one for grading. Empty uses the model of the profile above.");
         setValue(LL_L.MSG_USER_TASK_MODELS_HINT, "A model for one kind of task, e.g. a strong model for tests and a cheap one for grading. Empty uses the default model. The settings of a profile come first.");
+        setValue(LL_L.MSG_ONYOMI_HIRAGANA_HINT, "Shows the on'yomi of kanji in hiragana instead of katakana: on the kanji cards, in their editor and in the study. They are kept in katakana, so the setting can be turned off again any time.");
     }
 }

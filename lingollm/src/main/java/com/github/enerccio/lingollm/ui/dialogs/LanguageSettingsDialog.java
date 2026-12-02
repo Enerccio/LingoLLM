@@ -40,7 +40,7 @@ import java.util.function.Consumer;
 /**
  * The settings of a language profile: its name and note, the model that writes everything for it and the models of
  * single tasks (instead of the user's models, see {@code ModelChooser}), and how the Study tab works for it (whether failed cards come
- * again in a session by default, how many new cards a session takes) and for a Japanese profile kana input. The template of a profile can't change. The
+ * again in a session by default, how many new cards a session takes) and for a Japanese profile kana input and on'yomi in hiragana. The template of a profile can't change. The
  * profile can also be deleted here, with everything that belongs to it (to the trash).
  */
 @Configurable
@@ -90,6 +90,7 @@ public class LanguageSettingsDialog extends Dialog {
     Select<Repeat> repeatSelect;
     IntegerField newCardsField;
     Checkbox kanaBox;
+    Checkbox onyomiBox;
 
     /**
      * @param onSaved   gets the saved profile
@@ -198,6 +199,13 @@ public class LanguageSettingsDialog extends Dialog {
         kanaHint.setVisible(kanaBox.isVisible());
         form.add(kanaBox, 2);
         form.add(kanaHint, 2);
+        onyomiBox = new Checkbox(loc.getValue(LL_L.LABEL_ONYOMI_HIRAGANA), shown.isOnyomiInHiragana());
+        onyomiBox.setVisible(kanaBox.isVisible());
+        Span onyomiHint = new Span(loc.getValue(LL_L.MSG_ONYOMI_HIRAGANA_HINT));
+        onyomiHint.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+        onyomiHint.setVisible(onyomiBox.isVisible());
+        form.add(onyomiBox, 2);
+        form.add(onyomiHint, 2);
         add(form);
 
         Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
@@ -233,6 +241,8 @@ public class LanguageSettingsDialog extends Dialog {
             if (kanaBox.isVisible()) {
                 // on is the default
                 target.setKanaInput(kanaBox.getValue() ? null : Boolean.FALSE);
+                // off is the default
+                target.setOnyomiHiragana(onyomiBox.getValue() ? Boolean.TRUE : null);
             }
             Language saved = languageService.save(target);
             close();

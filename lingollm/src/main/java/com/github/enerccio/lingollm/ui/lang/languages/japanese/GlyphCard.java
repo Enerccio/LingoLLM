@@ -31,15 +31,19 @@ public class GlyphCard extends Div {
     private final Glyph glyph;
     private final Checkbox selectBox = new Checkbox();
     private boolean selectionMode;
+    private final boolean onHiragana;
 
     /**
      * @param concealMeanings whether the meanings are covered until clicked (a burned kanji of a profile that hides
      *                        them)
+     * @param onHiragana      whether the on readings are shown in hiragana (the setting of the profile)
      * @param onOpen          opens the editor of the glyph
      * @param onSelection     called when the card is selected or unselected
      */
-    public GlyphCard(Localization loc, Glyph glyph, boolean concealMeanings, Runnable onOpen, Runnable onSelection) {
+    public GlyphCard(Localization loc, Glyph glyph, boolean concealMeanings, boolean onHiragana, Runnable onOpen,
+                     Runnable onSelection) {
         this.glyph = glyph;
+        this.onHiragana = onHiragana;
         addClassName(LingoLLMCssStyles.GLYPH_CARD);
         getElement().setAttribute("tabindex", "0");
         getElement().setAttribute("role", "button");
@@ -57,7 +61,7 @@ public class GlyphCard extends Div {
         List<String> tooltip = new ArrayList<>();
         tooltip.add(glyph.getName());
         if (glyph.getScript() == GlyphScript.KANJI) {
-            List<String> on = KanjiGlyph.getOn(glyph);
+            List<String> on = KanjiGlyph.getOn(glyph, onHiragana);
             List<String> kun = KanjiGlyph.getKun(glyph);
             List<String> meanings = KanjiGlyph.getMeanings(glyph);
             addIfAny(tooltip, loc.getValue(LL_L.LABEL_ON_READINGS), on);
@@ -127,7 +131,7 @@ public class GlyphCard extends Div {
             return StringUtils.defaultString(glyph.getReading());
         }
         return String.join("・", Stream.concat(
-                KanjiGlyph.getOn(glyph).stream().limit(SHOWN),
+                KanjiGlyph.getOn(glyph, onHiragana).stream().limit(SHOWN),
                 KanjiGlyph.getKun(glyph).stream().limit(SHOWN)).toList());
     }
 

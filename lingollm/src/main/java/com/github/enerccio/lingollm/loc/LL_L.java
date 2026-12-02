@@ -228,6 +228,7 @@ public enum LL_L implements LocalizationKey {
     LABEL_WRITE_MISSING_SENTENCES,
     LABEL_MODELS_BY_TASK,
     LABEL_CLONE_MODEL,
+    LABEL_ONYOMI_HIRAGANA,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -493,6 +494,7 @@ public enum LL_L implements LocalizationKey {
     MSG_PROFILE_MODEL_HINT,
     MSG_PROFILE_TASK_MODELS_HINT,
     MSG_USER_TASK_MODELS_HINT,
+    MSG_ONYOMI_HIRAGANA_HINT,
 
     ;
 }

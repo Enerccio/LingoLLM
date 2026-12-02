@@ -64,6 +64,14 @@ public class Language extends ExtendableEntity {
     private Boolean kanaInput;
 
     /**
+     * Whether the on'yomi of kanji are shown in hiragana instead of katakana (Japanese only; {@code null} is no). Only how
+     * they are shown: the glyphs keep them in katakana.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean onyomiHiragana;
+
+    /**
      * Data only the {@link Languages language} knows (its own exercises, progress...). Injected, so its keys are
      * stored as {@code languageSpecificData_*} attributes of the extended content.
      */
@@ -115,6 +123,19 @@ public class Language extends ExtendableEntity {
 
     public void setKanaInput(Boolean kanaInput) {
         this.kanaInput = kanaInput;
+    }
+
+    public Boolean getOnyomiHiragana() {
+        return onyomiHiragana;
+    }
+
+    public void setOnyomiHiragana(Boolean onyomiHiragana) {
+        this.onyomiHiragana = onyomiHiragana;
+    }
+
+    /** Whether the on'yomi are shown in hiragana ({@link #getOnyomiHiragana()}). */
+    public boolean isOnyomiInHiragana() {
+        return Boolean.TRUE.equals(onyomiHiragana);
     }
 
     public Integer getStudyNewCards() {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849559522488">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849560272078">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849559522488" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849560272078" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849559522488" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849559522488" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849559522488" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849560272078" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -234,7 +234,7 @@ settings and <strong>New language</strong> do in the UI; the notes the same way,
   &quot;uuid&quot;: &quot;6b1f...&quot;, &quot;template&quot;: &quot;JAPANESE&quot;, &quot;name&quot;: &quot;日本語&quot;, &quot;note&quot;: null,
   &quot;level&quot;: &quot;B1&quot;, &quot;levelDetails&quot;: null, &quot;model&quot;: &quot;a03c...&quot;,
   &quot;models&quot;: {&quot;chat&quot;: null, &quot;lessons&quot;: null, &quot;tests&quot;: &quot;a03c...&quot;, &quot;grading&quot;: null, &quot;stories&quot;: null, &quot;grammar&quot;: null},
-  &quot;studyRepeatFailed&quot;: null, &quot;studyNewCards&quot;: 7, &quot;kanaInput&quot;: true,
+  &quot;studyRepeatFailed&quot;: null, &quot;studyNewCards&quot;: 7, &quot;kanaInput&quot;: true, &quot;onyomiHiragana&quot;: false,
   &quot;lastUsed&quot;: false, &quot;created&quot;: &quot;2026-12-02T16:28:36Z&quot;, &quot;modified&quot;: &quot;2026-12-02T16:28:36Z&quot;
 }</code></pre>
 </doc-codeblock></div>
@@ -250,6 +250,7 @@ settings and <strong>New language</strong> do in the UI; the notes the same way,
 | `studyRepeatFailed` | yes | `null` follows the user's setting. |
 | `studyNewCards` | yes | `null` for the default, 0 for none; not negative. |
 | `kanaInput` | yes | Japanese only (`true` is stored as `null`, on); `null` for the other languages, where a value is a 400. |
+| `onyomiHiragana` | yes | Japanese only: the on'yomi shown in hiragana (`Language.onyomiHiragana`; `false` is stored as `null`, off); `null` for the other languages, where a value is a 400. |
 | `lastUsed` | no | Whether it is the profile the UI opens at login (`UserSetting.lastLanguage`). |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
@@ -310,6 +311,11 @@ settings and <strong>New language</strong> do in the UI; the notes the same way,
 <td><code translate="no" v-pre>kanaInput</code></td>
 <td>yes</td>
 <td>Japanese only (<code translate="no" v-pre>true</code> is stored as <code translate="no" v-pre>null</code>, on); <code translate="no" v-pre>null</code> for the other languages, where a value is a 400.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>onyomiHiragana</code></td>
+<td>yes</td>
+<td>Japanese only: the on&#x27;yomi shown in hiragana (<code translate="no" v-pre>Language.onyomiHiragana</code>; <code translate="no" v-pre>false</code> is stored as <code translate="no" v-pre>null</code>, off); <code translate="no" v-pre>null</code> for the other languages, where a value is a 400.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>lastUsed</code></td>

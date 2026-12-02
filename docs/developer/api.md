@@ -29,7 +29,7 @@ A profile:
   "uuid": "6b1f...", "template": "JAPANESE", "name": "日本語", "note": null,
   "level": "B1", "levelDetails": null, "model": "a03c...",
   "models": {"chat": null, "lessons": null, "tests": "a03c...", "grading": null, "stories": null, "grammar": null},
-  "studyRepeatFailed": null, "studyNewCards": 7, "kanaInput": true,
+  "studyRepeatFailed": null, "studyNewCards": 7, "kanaInput": true, "onyomiHiragana": false,
   "lastUsed": false, "created": "2026-12-02T16:28:36Z", "modified": "2026-12-02T16:28:36Z"
 }
 ```
@@ -46,6 +46,7 @@ A profile:
 | `studyRepeatFailed` | yes | `null` follows the user's setting. |
 | `studyNewCards` | yes | `null` for the default, 0 for none; not negative. |
 | `kanaInput` | yes | Japanese only (`true` is stored as `null`, on); `null` for the other languages, where a value is a 400. |
+| `onyomiHiragana` | yes | Japanese only: the on'yomi shown in hiragana (`Language.onyomiHiragana`; `false` is stored as `null`, off); `null` for the other languages, where a value is a 400. |
 | `lastUsed` | no | Whether it is the profile the UI opens at login (`UserSetting.lastLanguage`). |
 
 A body that is not a JSON object, an unknown field or a wrong value is a 400 and changes nothing: every field is checked

@@ -450,7 +450,10 @@ A `Deck` (`name` column, `description` and `repeatFailed` extended attributes) i
 together in a profile and studies in the Study tab (`repeatFailed`: whether a failed card comes again in a session;
 `null` takes the profile's `Language.studyRepeatFailed`, then `UserSetting.studyRepeatFailed`; the profile also has the
 extended attributes `studyNewCards`, how many new cards a session takes, and `kanaInput`, whether Japanese answers have
-kana input, both edited in `LanguageSettingsDialog`; `kanaInput` also by the `KanaInputToggle` of an answer field). A
+kana input, and `onyomiHiragana`, whether the on'yomi of kanji are shown in hiragana (`isOnyomiInHiragana()`; only
+shown so: `KanjiGlyph.getOn(glyph, hiragana)` / `shownReading` for `GlyphCard`, `GlyphDialog` and `StudyDialog`, the
+glyphs keep katakana, `KanjiGlyph.storedReading` turns a reading typed in hiragana back), all edited in
+`LanguageSettingsDialog`; `kanaInput` also by the `KanaInputToggle` of an answer field). A
 `DeckCard` is one card: `parentDeck` (`@CleanupReference(OWNED_BY)`), `ordinal`, and a **loose link** to what it stands
 for, `type` (`DeckCardType`: `WORD`, `GLYPH` or `GRAMMAR`) with `name` and `reading` for a word, `script` and `name` for
 a glyph, `name` (the pattern) for a grammar point, and the `direction` of a word or glyph (`SrsDirection`, `null` read as

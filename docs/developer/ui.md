@@ -158,7 +158,7 @@ that the template of the selected profile creates, `Languages.create(workspace)`
   `AIService.findAllForUser()`, stored as the uuid of the AI, empty for `null`; the placeholder names the user's default
   model), `Language.studyRepeatFailed` (a `Select`:
   default / yes / no), `studyNewCards` (an `IntegerField`, empty for the default) and for a Japanese profile
-  `kanaInput` (a check box; on is stored as `null`). Saved, `selectLanguage(saved, false)` updates the selector and the
+  `kanaInput` (a check box; on is stored as `null`) and `onyomiHiragana` (a check box; off is stored as `null`). Saved, `selectLanguage(saved, false)` updates the selector and the
   tabs. **Delete profile** (confirmed) calls `LanguageService.delete(profile, false)`, which soft-deletes everything of
   the profile; `profileDeleted` clears `UserSetting.lastLanguage` when it was that profile and refreshes, so another
   profile opens or `LanguageCreationDialog` asks for a new one.

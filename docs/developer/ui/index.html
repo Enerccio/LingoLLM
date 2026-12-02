@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849559522488">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849560272078">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849559522488" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849560272078" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849559522488" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849559522488" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849559522488" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849560272078" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849560272078" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -406,7 +406,7 @@ has no cancel button and does not close on Esc or a click outside (the initial s
 <code translate="no" v-pre>AIService.findAllForUser()</code>, stored as the uuid of the AI, empty for <code translate="no" v-pre>null</code>; the placeholder names the user&#x27;s default
 model), <code translate="no" v-pre>Language.studyRepeatFailed</code> (a <code translate="no" v-pre>Select</code>:
 default / yes / no), <code translate="no" v-pre>studyNewCards</code> (an <code translate="no" v-pre>IntegerField</code>, empty for the default) and for a Japanese profile
-<code translate="no" v-pre>kanaInput</code> (a check box; on is stored as <code translate="no" v-pre>null</code>). Saved, <code translate="no" v-pre>selectLanguage(saved, false)</code> updates the selector and the
+<code translate="no" v-pre>kanaInput</code> (a check box; on is stored as <code translate="no" v-pre>null</code>) and <code translate="no" v-pre>onyomiHiragana</code> (a check box; off is stored as <code translate="no" v-pre>null</code>). Saved, <code translate="no" v-pre>selectLanguage(saved, false)</code> updates the selector and the
 tabs. <strong>Delete profile</strong> (confirmed) calls <code translate="no" v-pre>LanguageService.delete(profile, false)</code>, which soft-deletes everything of
 the profile; <code translate="no" v-pre>profileDeleted</code> clears <code translate="no" v-pre>UserSetting.lastLanguage</code> when it was that profile and refreshes, so another
 profile opens or <code translate="no" v-pre>LanguageCreationDialog</code> asks for a new one.</p>

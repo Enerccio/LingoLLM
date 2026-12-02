@@ -44,7 +44,7 @@ import java.util.Set;
  *     {@link ModelTask#getKey() task} to the uuid of an AI of the user for that task, null for the model of the
  *     profile; a change sets only the tasks it names), {@code studyRepeatFailed} (null for
  *     the user's setting), {@code studyNewCards} (null for the default, 0 for none), {@code kanaInput} (Japanese only;
- *     null is on).</li>
+ *     null is on), {@code onyomiHiragana} (Japanese only: the on'yomi shown in hiragana; null is off).</li>
  * </ul>
  * A change sends only the fields it changes; {@code null} clears a field. An unknown field or a wrong value is a 400.
  */
@@ -52,7 +52,7 @@ public class LanguageProfilesApi {
 
     /** The fields a client may write. */
     static final Set<String> WRITABLE = Set.of("name", "note", "level", "levelDetails", "model", "models",
-            "studyRepeatFailed", "studyNewCards", "kanaInput");
+            "studyRepeatFailed", "studyNewCards", "kanaInput", "onyomiHiragana");
 
     /** The fields a client may only read (sent back unchanged they are accepted). */
     static final Set<String> READ_ONLY = Set.of("uuid", "template", "created", "modified", "lastUsed");
@@ -351,6 +351,11 @@ public class LanguageProfilesApi {
         if (kanaInput != null && json.has("kanaInput") && profile.getLanguage() != Languages.JAPANESE) {
             throw new IllegalArgumentException("kanaInput is only for Japanese profiles");
         }
+        Boolean onyomiHiragana = json.has("onyomiHiragana") ? bool(json.get("onyomiHiragana"), "onyomiHiragana")
+                : profile.getOnyomiHiragana();
+        if (onyomiHiragana != null && json.has("onyomiHiragana") && profile.getLanguage() != Languages.JAPANESE) {
+            throw new IllegalArgumentException("onyomiHiragana is only for Japanese profiles");
+        }
 
         profile.setNameOverride(name);
         if (json.has("note")) {
@@ -368,6 +373,8 @@ public class LanguageProfilesApi {
         profile.setStudyNewCards(newCards);
         // on is stored as null, as the profile settings do
         profile.setKanaInput(Boolean.TRUE.equals(kanaInput) ? null : kanaInput);
+        // off is stored as null
+        profile.setOnyomiHiragana(Boolean.TRUE.equals(onyomiHiragana) ? Boolean.TRUE : null);
     }
 
     private static CEFR level(JsonElement value) {
@@ -479,8 +486,10 @@ public class LanguageProfilesApi {
         json.addProperty("studyNewCards", profile.getStudyNewCards());
         if (profile.getLanguage() == Languages.JAPANESE) {
             json.addProperty("kanaInput", !Boolean.FALSE.equals(profile.getKanaInput()));
+            json.addProperty("onyomiHiragana", profile.isOnyomiInHiragana());
         } else {
             json.add("kanaInput", JsonNull.INSTANCE);
+            json.add("onyomiHiragana", JsonNull.INSTANCE);
         }
         json.addProperty("lastUsed", profile.getId() != null && profile.getId().equals(lastUsed));
         json.addProperty("created", instant(profile.getCreation()));
@@ -493,16 +502,17 @@ public class LanguageProfilesApi {
     }
 
     /** Only the descriptions of the fields, for the routes. */
-    static final Map<String, String> FIELDS = Map.of(
-            "name", "the name of the profile (required)",
-            "note", "free text",
-            "level", "A1, A2, B1, B2, C1 or C2",
-            "levelDetails", "what the learner can and cannot do",
-            "model", "the uuid of a model of the user, null for the default model",
-            "models", "an object from a task (" + String.join(", ", Arrays.stream(ModelTask.values())
+    static final Map<String, String> FIELDS = Map.ofEntries(
+            Map.entry("name", "the name of the profile (required)"),
+            Map.entry("note", "free text"),
+            Map.entry("level", "A1, A2, B1, B2, C1 or C2"),
+            Map.entry("levelDetails", "what the learner can and cannot do"),
+            Map.entry("model", "the uuid of a model of the user, null for the default model"),
+            Map.entry("models", "an object from a task (" + String.join(", ", Arrays.stream(ModelTask.values())
                     .map(ModelTask::getKey).toList()) + ") to the uuid of a model of the user for it, null for the"
-                    + " model of the profile; only the tasks sent change, null clears all",
-            "studyRepeatFailed", "whether failed cards come again in a session, null for the user's setting",
-            "studyNewCards", "new cards per study session, null for the default, 0 for none",
-            "kanaInput", "Japanese only: typed romaji turns into kana");
+                    + " model of the profile; only the tasks sent change, null clears all"),
+            Map.entry("studyRepeatFailed", "whether failed cards come again in a session, null for the user's setting"),
+            Map.entry("studyNewCards", "new cards per study session, null for the default, 0 for none"),
+            Map.entry("kanaInput", "Japanese only: typed romaji turns into kana"),
+            Map.entry("onyomiHiragana", "Japanese only: the on'yomi of kanji are shown in hiragana"));
 }

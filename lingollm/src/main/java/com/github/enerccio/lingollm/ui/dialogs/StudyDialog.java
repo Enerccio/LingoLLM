@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.ui.dialogs;
 
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanaInput;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.RomajiKana;
 import java.util.Random;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -76,6 +77,8 @@ public class StudyDialog extends Dialog {
 
 
     private final Language language;
+    // whether the on readings of kanji are shown in hiragana (the setting of the profile)
+    private boolean onHiragana;
     private final String title;
     private final StudySession session;
     private final Runnable onClose;
@@ -175,8 +178,10 @@ public class StudyDialog extends Dialog {
         }
 
         try {
-            KanaInput.apply(typedField, language == null || language.getId() == null ? null
-                    : languageService.find(language.getId()));
+            Language profile = language == null || language.getId() == null ? null
+                    : languageService.find(language.getId());
+            KanaInput.apply(typedField, profile);
+            onHiragana = profile != null && profile.isOnyomiInHiragana();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -259,7 +264,7 @@ public class StudyDialog extends Dialog {
             showSentence(grammar);
             return;
         }
-        for (String line : front(current)) {
+        for (String line : front(current, onHiragana)) {
             Span text = new Span(line);
             text.addClassName(card.getComponentCount() == 1 ? LingoLLMCssStyles.STUDY_FRONT : LingoLLMCssStyles.DECK_CARD_TEXT);
             card.add(text);
@@ -286,7 +291,7 @@ public class StudyDialog extends Dialog {
         answerShown = true;
         Div back = new Div();
         back.addClassName(LingoLLMCssStyles.STUDY_BACK);
-        List<String> lines = back(current);
+        List<String> lines = back(current, onHiragana);
         for (int i = 0; i < lines.size(); i++) {
             Span text = new Span(lines.get(i));
             if (i == 0) {
@@ -398,7 +403,7 @@ public class StudyDialog extends Dialog {
             back.add(reading);
         }
         Grammar grammar = (Grammar) session.current().item();
-        Span name = new Span(grammar.getName() + (reading(grammar) == null ? "" : " (" + reading(grammar) + ")"));
+        Span name = new Span(grammar.getName() + (reading(grammar, false) == null ? "" : " (" + reading(grammar, false) + ")"));
         name.addClassName(CssStyles.TEXT_SEMIBOLD);
         back.add(name);
         if (StringUtils.isNotBlank(grammar.getExplanation())) {
@@ -542,10 +547,11 @@ public class StudyDialog extends Dialog {
         };
     }
 
-    private static String reading(SrsEntity item) {
+    /** The reading of the item; the on reading of a kanji in hiragana when {@code onHiragana}. */
+    private static String reading(SrsEntity item, boolean onHiragana) {
         String reading = switch (item) {
             case Word word -> word.getReading();
-            case Glyph glyph -> glyph.getReading();
+            case Glyph glyph -> KanjiGlyph.shownReading(glyph, onHiragana);
             case Grammar grammar -> grammar.getReading();
             default -> null;
         };
@@ -562,11 +568,14 @@ public class StudyDialog extends Dialog {
         });
     }
 
-    /** The question: the writing, or for the reverse way the reading and meanings; the first line is big. */
-    static List<String> front(SrsReview card) {
+    /**
+     * The question: the writing, or for the reverse way the reading and meanings; the first line is big. The on reading
+     * of a kanji in hiragana when {@code onHiragana}.
+     */
+    static List<String> front(SrsReview card, boolean onHiragana) {
         List<String> lines = new ArrayList<>();
         if (card.direction() == SrsDirection.REVERSE && card.item().isReversible()) {
-            String reading = reading(card.item());
+            String reading = reading(card.item(), onHiragana);
             String meanings = meanings(card.item());
             if (reading != null) {
                 lines.add(reading);
@@ -581,16 +590,16 @@ public class StudyDialog extends Dialog {
     }
 
     /** The answer: the writing for the reverse way, else the reading and the meanings; then the examples of grammar. */
-    static List<String> back(SrsReview card) {
+    static List<String> back(SrsReview card, boolean onHiragana) {
         List<String> lines = new ArrayList<>();
         if (card.direction() == SrsDirection.REVERSE && card.item().isReversible()) {
             lines.add(name(card));
-            String reading = reading(card.item());
-            if (reading != null && front(card).isEmpty()) {
+            String reading = reading(card.item(), onHiragana);
+            if (reading != null && front(card, onHiragana).isEmpty()) {
                 lines.add(reading);
             }
         } else {
-            String reading = reading(card.item());
+            String reading = reading(card.item(), onHiragana);
             String meanings = meanings(card.item());
             if (reading != null) {
                 lines.add(reading);

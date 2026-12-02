@@ -154,7 +154,7 @@ public final class Furigana {
         while (start > limit && isWordChar(text.charAt(start - 1))) {
             start--;
         }
-        String normalized = toHiragana(reading);
+        String normalized = Kana.toHiragana(reading);
         // the longest word first: from the first kanji that starts a run of kanji
         for (int s = start; s < bracket; s++) {
             if (!isKanji(text.charAt(s)) || s > start && isKanji(text.charAt(s - 1))) {
@@ -181,7 +181,7 @@ public final class Furigana {
             }
             String run = word.substring(i, j);
             runs.add(run);
-            regex.append(kanji ? "(.+?)" : "(" + Pattern.quote(toHiragana(run)) + ")");
+            regex.append(kanji ? "(.+?)" : "(" + Pattern.quote(Kana.toHiragana(run)) + ")");
             i = j;
         }
         Matcher matcher = Pattern.compile(regex.toString()).matcher(normalized);
@@ -220,15 +220,6 @@ public final class Furigana {
 
     private static boolean isWordChar(char c) {
         return isKanji(c) || c >= 'ぁ' && c <= 'ゖ' || c >= 'ァ' && c <= 'ヺ' || c == 'ー';
-    }
-
-    private static String toHiragana(String text) {
-        StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            out.append(c >= 'ァ' && c <= 'ヶ' ? (char) (c - 0x60) : c);
-        }
-        return out.toString();
     }
 
     /**

@@ -155,7 +155,9 @@ public class WritingComponent implements LanguageUIComponent {
     private List<Glyph> kanji(String filter) {
         return Joyo.getInstance().all().stream()
                 .filter(def -> filter.isEmpty() || matches(def.kanji(), filter)
-                        || def.onReadings().stream().anyMatch(reading -> matches(reading, filter))
+                        // an on reading is found typed in katakana or in hiragana
+                        || def.onReadings().stream().anyMatch(reading -> matches(reading, filter)
+                        || matches(Kana.toHiragana(reading), filter))
                         || def.kunReadings().stream().anyMatch(reading -> matches(reading, filter))
                         || def.meanings().stream().anyMatch(meaning -> matches(meaning, filter)))
                 .sorted(kanjiOrder.comparator())
@@ -537,9 +539,10 @@ public class WritingComponent implements LanguageUIComponent {
             try {
                 List<Glyph> page = glyphService.withStored(owner.getLanguage(), script, filtered.subList(shown, to));
                 boolean hide = isHideBurned();
+                boolean onHiragana = owner.getLanguage() != null && owner.getLanguage().isOnyomiInHiragana();
                 for (Glyph glyph : page) {
-                    GlyphCard card = new GlyphCard(loc, glyph, hide && glyph.getSrsLevel().isBurned(), () -> edit(glyph),
-                            this::updateSelectedCount);
+                    GlyphCard card = new GlyphCard(loc, glyph, hide && glyph.getSrsLevel().isBurned(), onHiragana,
+                            () -> edit(glyph), this::updateSelectedCount);
                     card.setSelectionMode(selectionMode);
                     shownCards.add(card);
                     cards.add(card);

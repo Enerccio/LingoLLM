@@ -136,6 +136,7 @@ class LanguageApiTest extends LingoLLMTestBase {
         assertThat(czech.get("level").getAsString()).isEqualTo("A2");
         assertThat(czech.get("lastUsed").getAsBoolean()).isTrue();
         assertThat(czech.get("kanaInput").isJsonNull()).isTrue();
+        assertThat(czech.get("onyomiHiragana").isJsonNull()).isTrue();
         assertThat(czech.get("created").getAsString()).endsWith("Z");
 
         // a key that only reads changes nothing
@@ -150,6 +151,7 @@ class LanguageApiTest extends LingoLLMTestBase {
         String uuid = japanese.get("uuid").getAsString();
         assertThat(japanese.get("name").getAsString()).isEqualTo("日本語");
         assertThat(japanese.get("kanaInput").getAsBoolean()).isFalse();
+        assertThat(japanese.get("onyomiHiragana").getAsBoolean()).as("off by default").isFalse();
         assertThat(japanese.get("lastUsed").getAsBoolean()).isFalse();
         Language stored = languageService.findForUser(uuid);
         assertThat(stored.getUserGrade()).isEqualTo(CEFR.B1);
@@ -157,7 +159,8 @@ class LanguageApiTest extends LingoLLMTestBase {
         assertThat(stored.getModel()).isEqualTo(model.getUuid());
 
         ApiResponse changed = call(writer, "PATCH", "/languages/" + uuid,
-                "{\"note\":\"N3 in July\",\"model\":null,\"studyNewCards\":null,\"kanaInput\":true}");
+                "{\"note\":\"N3 in July\",\"model\":null,\"studyNewCards\":null,\"kanaInput\":true,"
+                        + "\"onyomiHiragana\":true}");
         assertThat(changed.status()).isEqualTo(200);
         JsonObject after = json(changed).getAsJsonObject();
         assertThat(after.get("note").getAsString()).isEqualTo("N3 in July");
@@ -167,6 +170,8 @@ class LanguageApiTest extends LingoLLMTestBase {
         stored = languageService.findForUser(uuid);
         assertThat(stored.getStudyNewCards()).isNull();
         assertThat(stored.getKanaInput()).as("on is stored as null").isNull();
+        assertThat(after.get("onyomiHiragana").getAsBoolean()).isTrue();
+        assertThat(stored.isOnyomiInHiragana()).isTrue();
 
         // the models of the tasks: only the tasks sent change, null clears all
         assertThat(after.getAsJsonObject("models").get("tests").isJsonNull()).isTrue();
@@ -205,6 +210,8 @@ class LanguageApiTest extends LingoLLMTestBase {
         assertThat(call(writer, "PATCH", "/languages/" + uuid, "{\"studyNewCards\":-1}").status()).isEqualTo(400);
         assertThat(call(writer, "PATCH", "/languages/" + uuid, "[1]").status()).isEqualTo(400);
         assertThat(call(writer, "PATCH", "/languages/" + existing.getUuid(), "{\"kanaInput\":false}").status())
+                .isEqualTo(400);
+        assertThat(call(writer, "PATCH", "/languages/" + existing.getUuid(), "{\"onyomiHiragana\":true}").status())
                 .isEqualTo(400);
         assertThat(call(writer, "POST", "/languages", "{\"template\":\"KLINGON\",\"name\":\"x\"}").status())
                 .isEqualTo(400);
