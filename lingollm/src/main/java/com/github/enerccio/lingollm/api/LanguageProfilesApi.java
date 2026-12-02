@@ -301,7 +301,7 @@ public class LanguageProfilesApi {
         return settingService.getOrCreate(UserSetting.class).getLastLanguage();
     }
 
-    private static JsonObject parse(byte[] body) {
+    static JsonObject parse(byte[] body) {
         if (body == null || body.length == 0) {
             throw new IllegalArgumentException("A JSON object is needed as the body");
         }
@@ -426,7 +426,7 @@ public class LanguageProfilesApi {
         return uuid;
     }
 
-    private static String string(JsonElement value, String field) {
+    static String string(JsonElement value, String field) {
         if (value == null || value.isJsonNull()) {
             return null;
         }
@@ -436,7 +436,7 @@ public class LanguageProfilesApi {
         return value.getAsString();
     }
 
-    private static Boolean bool(JsonElement value, String field) {
+    static Boolean bool(JsonElement value, String field) {
         if (value == null || value.isJsonNull()) {
             return null;
         }
@@ -488,7 +488,7 @@ public class LanguageProfilesApi {
         return json;
     }
 
-    private static String instant(Date date) {
+    static String instant(Date date) {
         return date == null ? null : date.toInstant().toString();
     }
 

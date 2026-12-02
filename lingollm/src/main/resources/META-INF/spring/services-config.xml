@@ -371,4 +371,10 @@
     <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="DELETE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="USAGE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LanguageApiRoute"><constructor-arg value="PROFILE_USAGE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.NotesApi" />
+    <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="LIST" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="GET" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="CREATE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="UPDATE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="DELETE" /></bean>
 </beans>

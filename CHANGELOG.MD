@@ -16,7 +16,9 @@ database starts at `V1`.
 - **HTTP API for the language profiles** (`/api/v1`, on the platform's API with its keys and device login):
   `GET /language-templates`, `GET /languages`, `GET /languages/{uuid}`, `POST /languages`, `PATCH /languages/{uuid}`
   (only the fields sent, `null` clears one), `DELETE /languages/{uuid}` (to the trash), with the name, note, level,
-  model, study settings and kana input of a profile. `GET /usage` and `GET /languages/{uuid}/usage` (`days`, 7 by
+  model, study settings and kana input of a profile. The notes of a profile: `GET`/`POST
+  /languages/{uuid}/notes` (`?category=`), `GET`/`PATCH`/`DELETE /languages/{uuid}/notes/{note}` with the title,
+  category, text and whether the lesson planner gets the note (`NotesApi`). `GET /usage` and `GET /languages/{uuid}/usage` (`days`, 7 by
   default): what the learner did day by day (logins, finished lessons, reviews right and wrong by source and kind,
   items started, levelled up or down and burned, SRS changes, tests started, stories, chat messages) with the totals
   and login streaks (`LearningUsageService`).

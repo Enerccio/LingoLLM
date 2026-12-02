@@ -9,7 +9,7 @@ directly.
 
 A route is an `ApiRoute` bean in `services-config.xml`. The language profiles are one class, `LanguageApiRoute`, made
 once per `Operation` (`<constructor-arg value="LIST" />`...), over `LanguageProfilesApi`, which does what the profile
-settings and **New language** do in the UI.
+settings and **New language** do in the UI; the notes the same way, `NotesApiRoute` over `NotesApi` (the Notes tab).
 
 ## Language profiles
 
@@ -28,6 +28,7 @@ A profile:
 {
   "uuid": "6b1f...", "template": "JAPANESE", "name": "日本語", "note": null,
   "level": "B1", "levelDetails": null, "model": "a03c...",
+  "models": {"chat": null, "lessons": null, "tests": "a03c...", "grading": null, "stories": null, "grammar": null},
   "studyRepeatFailed": null, "studyNewCards": 7, "kanaInput": true,
   "lastUsed": false, "created": "2026-12-02T16:28:36Z", "modified": "2026-12-02T16:28:36Z"
 }
@@ -51,6 +52,38 @@ A body that is not a JSON object, an unknown field or a wrong value is a 400 and
 before any is set. The read-only fields are accepted unchanged, so a client can send back the object it read. The
 platform's route description has no schema for a JSON body (`ApiDocs.Body` is `NONE`, `COMMAND` or `JAR`), so the
 fields are listed in the descriptions of the calls.
+
+## Notes
+
+The notes of the Notes tab (`UserNote`), always under their profile: a note of another profile (or user) is a 404 as
+an unknown one.
+
+| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/notes` | READ | The notes of the profile, the newest change first (`UserNoteService.findNewestFirst`); `?category=GRAMMAR` (or `WORDS`, `OTHER`) keeps one category. |
+| `GET /api/v1/languages/{language}/notes/{note}` | READ | One note by its uuid. |
+| `POST /api/v1/languages/{language}/notes` | WRITE | Writes a note in the profile: `title` is required. 201 with the note. |
+| `PATCH /api/v1/languages/{language}/notes/{note}` | WRITE | Changes the fields the body names; `null` clears `text`. The note. |
+| `DELETE /api/v1/languages/{language}/notes/{note}` | WRITE | To the trash; `{"uuid": ..., "deleted": true}`. |
+
+A note:
+
+```json
+{
+  "uuid": "91d2...", "title": "Dativ", "category": "GRAMMAR", "text": "mit, nach, aus...",
+  "forLessonPlanner": true, "created": "2026-12-02T16:28:36Z", "modified": "2026-12-02T16:28:36Z"
+}
+```
+
+| Field | Writable | |
+|---|---|---|
+| `uuid`, `created`, `modified` | no | Accepted unchanged in a body. |
+| `title` | yes | Required, not blank (trimmed), at most 255 characters. |
+| `category` | yes | A `NoteCategory` constant; `OTHER` when not given or `null`. |
+| `text` | yes | Markdown, as the note dialog writes it; blank is `null`. |
+| `forLessonPlanner` | yes | Whether the model gets the note when it writes a daily or extra lesson (`UserNoteService.findForLessonPlanner`); `false` by default. |
+
+The checks are those of the profiles: every field first, so a wrong one changes nothing.
 
 ## Usage
 
@@ -79,4 +112,4 @@ The counts of a day or a period:
 `JpaLearningUsageRepository` reads only the columns it needs (the messages whole: the role is an extended attribute).
 The review history starts when the records began, so older days count only the daily statistics.
 
-Tests: `LanguageApiTest` calls `ApiDispatcher.handle` with keys made by `ApiKeyService.create` (no HTTP).
+Tests: `LanguageApiTest` (profiles, usage, notes) calls `ApiDispatcher.handle` with keys made by `ApiKeyService.create` (no HTTP).

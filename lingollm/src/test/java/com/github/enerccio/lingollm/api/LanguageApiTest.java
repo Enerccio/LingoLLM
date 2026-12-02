@@ -2,8 +2,10 @@ package com.github.enerccio.lingollm.api;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.NoteCategory;
 import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.UserNote;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
@@ -18,6 +20,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.FreeChatMessageService;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.UserNoteService;
 import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.StoryService;
@@ -83,6 +86,9 @@ class LanguageApiTest extends LingoLLMTestBase {
 
     @Autowired
     private FreeChatMessageService messageService;
+
+    @Autowired
+    private UserNoteService noteService;
 
     private ApiResponse call(String token, String method, String path, String body) {
         Map<String, String> query = new java.util.HashMap<>();
@@ -306,6 +312,88 @@ class LanguageApiTest extends LingoLLMTestBase {
         assertThat(call(reader, "GET", "/languages/nope/usage", null).status()).isEqualTo(404);
     }
 
+    @org.junit.jupiter.api.Test
+    void notesAreListedWrittenChangedAndDeleted() throws Exception {
+        loginAdmin();
+        Language german = profile(Languages.GERMAN, "Deutsch");
+        Language czech = profile(Languages.CZECH, "Čeština");
+        String reader = apiKeyService.create("read", List.of(ApiScope.READ), null).token();
+        String writer = apiKeyService.create("write", List.of(ApiScope.WRITE), null).token();
+        String notes = "/languages/" + german.getUuid() + "/notes";
+
+        assertThat(json(call(reader, "GET", notes, null)).getAsJsonArray()).isEmpty();
+        assertThat(call(reader, "POST", notes, "{\"title\":\"x\"}").status()).isEqualTo(403);
+
+        ApiResponse created = call(writer, "POST", notes,
+                "{\"title\":\" Dativ \",\"category\":\"GRAMMAR\",\"text\":\"mit, nach, aus\","
+                        + "\"forLessonPlanner\":true}");
+        assertThat(created.status()).isEqualTo(201);
+        JsonObject dativ = json(created).getAsJsonObject();
+        String uuid = dativ.get("uuid").getAsString();
+        assertThat(dativ.get("title").getAsString()).isEqualTo("Dativ");
+        assertThat(dativ.get("forLessonPlanner").getAsBoolean()).isTrue();
+        UserNote stored = noteService.findForUser(uuid);
+        assertThat(stored.getLanguage().getId()).isEqualTo(german.getId());
+        assertThat(stored.getCategory()).isEqualTo(NoteCategory.GRAMMAR);
+        assertThat(noteService.findForLessonPlanner(german)).extracting(UserNote::getUuid).containsExactly(uuid);
+
+        JsonObject other = json(call(writer, "POST", notes, "{\"title\":\"Essen\"}")).getAsJsonObject();
+        assertThat(other.get("category").getAsString()).isEqualTo("OTHER");
+        assertThat(other.get("text").isJsonNull()).isTrue();
+        assertThat(json(call(reader, "GET", notes, null)).getAsJsonArray()).hasSize(2);
+        JsonArray grammar = json(call(reader, "GET", notes + "?category=GRAMMAR", null)).getAsJsonArray();
+        assertThat(grammar).hasSize(1);
+        assertThat(grammar.get(0).getAsJsonObject().get("uuid").getAsString()).isEqualTo(uuid);
+        assertThat(call(reader, "GET", notes + "?category=FOOD", null).status()).isEqualTo(400);
+
+        JsonObject changed = json(call(writer, "PATCH", notes + "/" + uuid,
+                "{\"text\":null,\"forLessonPlanner\":false,\"category\":\"WORDS\"}")).getAsJsonObject();
+        assertThat(changed.get("title").getAsString()).as("fields not sent stay").isEqualTo("Dativ");
+        assertThat(changed.get("text").isJsonNull()).isTrue();
+        assertThat(changed.get("category").getAsString()).isEqualTo("WORDS");
+        assertThat(noteService.findForLessonPlanner(german)).isEmpty();
+        // the whole object sent back is accepted
+        changed.addProperty("text", "again");
+        assertThat(call(writer, "PATCH", notes + "/" + uuid, changed.toString()).status()).isEqualTo(200);
+        assertThat(json(call(reader, "GET", notes + "/" + uuid, null)).getAsJsonObject().get("text").getAsString())
+                .isEqualTo("again");
+
+        // wrong bodies change nothing
+        assertThat(call(writer, "POST", notes, "{\"text\":\"no title\"}").status()).isEqualTo(400);
+        assertThat(call(writer, "PATCH", notes + "/" + uuid, "{\"title\":\" \"}").status()).isEqualTo(400);
+        assertThat(call(writer, "PATCH", notes + "/" + uuid, "{\"title\":\"" + "x".repeat(256) + "\"}").status())
+                .isEqualTo(400);
+        assertThat(call(writer, "PATCH", notes + "/" + uuid, "{\"colour\":\"red\"}").status()).isEqualTo(400);
+        assertThat(call(writer, "PATCH", notes + "/" + uuid, "{\"category\":\"FOOD\"}").status()).isEqualTo(400);
+        assertThat(call(writer, "PATCH", notes + "/" + uuid, "{\"uuid\":\"other\"}").status()).isEqualTo(400);
+        assertThat(noteService.findForUser(uuid).getTitle()).isEqualTo("Dativ");
+
+        // a note is found only under its own profile
+        assertThat(call(reader, "GET", "/languages/" + czech.getUuid() + "/notes/" + uuid, null).status())
+                .isEqualTo(404);
+        assertThat(call(reader, "GET", "/languages/nope/notes", null).status()).isEqualTo(404);
+
+        ApiResponse deleted = call(writer, "DELETE", notes + "/" + uuid, null);
+        assertThat(deleted.status()).isEqualTo(200);
+        assertThat(noteService.find(stored.getId()).isDeleted()).isTrue();
+        assertThat(call(reader, "GET", notes + "/" + uuid, null).status()).isEqualTo(404);
+        assertThat(json(call(reader, "GET", notes, null)).getAsJsonArray()).hasSize(1);
+
+        // another user sees none of it
+        loginAdmin();
+        String stranger = apiKeyService.create("other", List.of(ApiScope.WRITE), null).token();
+        assertThat(call(stranger, "GET", notes, null).status()).isEqualTo(404);
+        assertThat(call(stranger, "PATCH", notes + "/" + other.get("uuid").getAsString(), "{\"title\":\"x\"}")
+                .status()).isEqualTo(404);
+    }
+
+    private Language profile(Languages template, String name) throws Exception {
+        Language profile = new Language();
+        profile.setLanguage(template);
+        profile.setNameOverride(name);
+        return languageService.save(profile);
+    }
+
     private void message(FreeChat chat, LLMRole role, String text) throws Exception {
         FreeChatMessage message = new FreeChatMessage();
         message.setLanguage(chat.getLanguage());
@@ -337,6 +425,7 @@ class LanguageApiTest extends LingoLLMTestBase {
         loginAdmin();
         String reader = apiKeyService.create("read", List.of(ApiScope.READ), null).token();
         String spec = call(reader, "GET", "/openapi.json", null).bodyText();
-        assertThat(spec).contains("/languages/{language}", "/language-templates", "Language profiles");
+        assertThat(spec).contains("/languages/{language}", "/language-templates", "Language profiles",
+                "/languages/{language}/notes/{note}");
     }
 }

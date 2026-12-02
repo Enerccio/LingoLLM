@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849551873431">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849552329640">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849551873431" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849552329640" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849551873431" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849552329640" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849551873431" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849551873431" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849552329640" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849552329640" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -174,7 +174,7 @@ in with the device login. Keys, scopes, the device login, errors and the OpenAPI
 directly.</p>
 <p>A route is an <code translate="no" v-pre>ApiRoute</code> bean in <code translate="no" v-pre>services-config.xml</code>. The language profiles are one class, <code translate="no" v-pre>LanguageApiRoute</code>, made
 once per <code translate="no" v-pre>Operation</code> (<code translate="no" v-pre>&lt;constructor-arg value=&quot;LIST&quot; /&gt;</code>...), over <code translate="no" v-pre>LanguageProfilesApi</code>, which does what the profile
-settings and <strong>New language</strong> do in the UI.</p>
+settings and <strong>New language</strong> do in the UI; the notes the same way, <code translate="no" v-pre>NotesApiRoute</code> over <code translate="no" v-pre>NotesApi</code> (the Notes tab).</p>
 <h2 id="language-profiles">Language profiles</h2>
 <retype-table copy-text="| Call | Scope | |
 |---|---|---|
@@ -233,6 +233,7 @@ settings and <strong>New language</strong> do in the UI.</p>
 <pre translate="no" class="language-json"><code v-pre class="language-json">{
   &quot;uuid&quot;: &quot;6b1f...&quot;, &quot;template&quot;: &quot;JAPANESE&quot;, &quot;name&quot;: &quot;日本語&quot;, &quot;note&quot;: null,
   &quot;level&quot;: &quot;B1&quot;, &quot;levelDetails&quot;: null, &quot;model&quot;: &quot;a03c...&quot;,
+  &quot;models&quot;: {&quot;chat&quot;: null, &quot;lessons&quot;: null, &quot;tests&quot;: &quot;a03c...&quot;, &quot;grading&quot;: null, &quot;stories&quot;: null, &quot;grammar&quot;: null},
   &quot;studyRepeatFailed&quot;: null, &quot;studyNewCards&quot;: 7, &quot;kanaInput&quot;: true,
   &quot;lastUsed&quot;: false, &quot;created&quot;: &quot;2026-12-02T16:28:36Z&quot;, &quot;modified&quot;: &quot;2026-12-02T16:28:36Z&quot;
 }</code></pre>
@@ -323,6 +324,109 @@ settings and <strong>New language</strong> do in the UI.</p>
 before any is set. The read-only fields are accepted unchanged, so a client can send back the object it read. The
 platform&#x27;s route description has no schema for a JSON body (<code translate="no" v-pre>ApiDocs.Body</code> is <code translate="no" v-pre>NONE</code>, <code translate="no" v-pre>COMMAND</code> or <code translate="no" v-pre>JAR</code>), so the
 fields are listed in the descriptions of the calls.</p>
+<h2 id="notes">Notes</h2>
+<p>The notes of the Notes tab (<code translate="no" v-pre>UserNote</code>), always under their profile: a note of another profile (or user) is a 404 as
+an unknown one.</p>
+<retype-table copy-text="| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/notes` | READ | The notes of the profile, the newest change first (`UserNoteService.findNewestFirst`); `?category=GRAMMAR` (or `WORDS`, `OTHER`) keeps one category. |
+| `GET /api/v1/languages/{language}/notes/{note}` | READ | One note by its uuid. |
+| `POST /api/v1/languages/{language}/notes` | WRITE | Writes a note in the profile: `title` is required. 201 with the note. |
+| `PATCH /api/v1/languages/{language}/notes/{note}` | WRITE | Changes the fields the body names; `null` clears `text`. The note. |
+| `DELETE /api/v1/languages/{language}/notes/{note}` | WRITE | To the trash; `{&quot;uuid&quot;: ..., &quot;deleted&quot;: true}`. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Call</th>
+<th>Scope</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/notes</code></td>
+<td>READ</td>
+<td>The notes of the profile, the newest change first (<code translate="no" v-pre>UserNoteService.findNewestFirst</code>); <code translate="no" v-pre>?category=GRAMMAR</code> (or <code translate="no" v-pre>WORDS</code>, <code translate="no" v-pre>OTHER</code>) keeps one category.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/notes/{note}</code></td>
+<td>READ</td>
+<td>One note by its uuid.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/v1/languages/{language}/notes</code></td>
+<td>WRITE</td>
+<td>Writes a note in the profile: <code translate="no" v-pre>title</code> is required. 201 with the note.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>PATCH /api/v1/languages/{language}/notes/{note}</code></td>
+<td>WRITE</td>
+<td>Changes the fields the body names; <code translate="no" v-pre>null</code> clears <code translate="no" v-pre>text</code>. The note.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>DELETE /api/v1/languages/{language}/notes/{note}</code></td>
+<td>WRITE</td>
+<td>To the trash; <code translate="no" v-pre>{&quot;uuid&quot;: ..., &quot;deleted&quot;: true}</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>A note:</p>
+<div id="notes-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-json"><code v-pre class="language-json">{
+  &quot;uuid&quot;: &quot;91d2...&quot;, &quot;title&quot;: &quot;Dativ&quot;, &quot;category&quot;: &quot;GRAMMAR&quot;, &quot;text&quot;: &quot;mit, nach, aus...&quot;,
+  &quot;forLessonPlanner&quot;: true, &quot;created&quot;: &quot;2026-12-02T16:28:36Z&quot;, &quot;modified&quot;: &quot;2026-12-02T16:28:36Z&quot;
+}</code></pre>
+</doc-codeblock></div>
+<retype-table copy-text="| Field | Writable | |
+|---|---|---|
+| `uuid`, `created`, `modified` | no | Accepted unchanged in a body. |
+| `title` | yes | Required, not blank (trimmed), at most 255 characters. |
+| `category` | yes | A `NoteCategory` constant; `OTHER` when not given or `null`. |
+| `text` | yes | Markdown, as the note dialog writes it; blank is `null`. |
+| `forLessonPlanner` | yes | Whether the model gets the note when it writes a daily or extra lesson (`UserNoteService.findForLessonPlanner`); `false` by default. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Field</th>
+<th>Writable</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>created</code>, <code translate="no" v-pre>modified</code></td>
+<td>no</td>
+<td>Accepted unchanged in a body.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>title</code></td>
+<td>yes</td>
+<td>Required, not blank (trimmed), at most 255 characters.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>category</code></td>
+<td>yes</td>
+<td>A <code translate="no" v-pre>NoteCategory</code> constant; <code translate="no" v-pre>OTHER</code> when not given or <code translate="no" v-pre>null</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>text</code></td>
+<td>yes</td>
+<td>Markdown, as the note dialog writes it; blank is <code translate="no" v-pre>null</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>forLessonPlanner</code></td>
+<td>yes</td>
+<td>Whether the model gets the note when it writes a daily or extra lesson (<code translate="no" v-pre>UserNoteService.findForLessonPlanner</code>); <code translate="no" v-pre>false</code> by default.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The checks are those of the profiles: every field first, so a wrong one changes nothing.</p>
 <h2 id="usage">Usage</h2>
 <p>What the learner did, day by day, for a dashboard or a phone widget. <code translate="no" v-pre>days</code> (query) is 1 to 366, 7 when not given;
 the days are those of <code translate="no" v-pre>StatisticsService.getClock()</code> (the server&#x27;s zone), today last.</p>
@@ -422,7 +526,7 @@ the days are those of <code translate="no" v-pre>StatisticsService.getClock()</c
 <p><code translate="no" v-pre>LearningUsageService.lastDays(profile, days)</code> builds the <code translate="no" v-pre>DailyUsage</code> of every day (zeros for a day without anything);
 <code translate="no" v-pre>JpaLearningUsageRepository</code> reads only the columns it needs (the messages whole: the role is an extended attribute).
 The review history starts when the records began, so older days count only the daily statistics.</p>
-<p>Tests: <code translate="no" v-pre>LanguageApiTest</code> calls <code translate="no" v-pre>ApiDispatcher.handle</code> with keys made by <code translate="no" v-pre>ApiKeyService.create</code> (no HTTP).</p>
+<p>Tests: <code translate="no" v-pre>LanguageApiTest</code> (profiles, usage, notes) calls <code translate="no" v-pre>ApiDispatcher.handle</code> with keys made by <code translate="no" v-pre>ApiKeyService.create</code> (no HTTP).</p>
 
                 
                 <!-- Required only on API pages -->
