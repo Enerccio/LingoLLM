@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849547619273">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849548252226">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.849547619273" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849548252226" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849547619273" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849548252226" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -326,14 +326,29 @@ docker compose up -d --build</code></pre>
 <a href="../../administration/database-backups/#copy-before-an-upgrade">copy of the database</a> before it changes its structure,
 but make a <a href="../../administration/database-backups/">database backup</a> of your own first as well.</p>
 <h3 id="automatic-updates">Automatic updates</h3>
-<p><code translate="no" v-pre>rebuild.sh</code> (Linux, macOS) and <code translate="no" v-pre>rebuild.bat</code> (Windows) in the repository root do the update for you; run them from
-the root, for example from a cron job or a scheduled task. They fetch the remote branch and do nothing when there is
-nothing new (<code translate="no" v-pre>--force</code> rebuilds and restarts anyway, for example after changing <code translate="no" v-pre>docker-compose.yml</code>). Otherwise they
-<code translate="no" v-pre>git pull</code>, update the submodules (<code translate="no" v-pre>git submodule update --init</code>), build the extensions that come with LingoLLM (the
-model providers Anthropic Claude, Google Gemini and xAI Grok, and the prompt history) in a container
-(<code translate="no" v-pre>docker-compose.extensions.yml</code>, the JARs land in <code translate="no" v-pre>build/extensions</code>) and the image, while the old container still
-runs. Then they stop it, put the extensions into <code translate="no" v-pre>data/extensions</code> (older versions of them are removed, extensions you
-added yourself stay) and start the new container. If any step fails, the script stops with a message.</p>
+<p><code translate="no" v-pre>rebuild.sh</code> (Linux, macOS) and <code translate="no" v-pre>rebuild.bat</code> (Windows) in the repository root do the update for you, for example from
+a cron job or a scheduled task. They fetch the remote of the branch the checkout is on and do nothing when there is
+nothing new (<code translate="no" v-pre>--force</code> rebuilds and restarts anyway, for example after changing <code translate="no" v-pre>docker-compose.yml</code>). Otherwise they:</p>
+<ol>
+<li>
+<p><code translate="no" v-pre>git pull</code> and update the submodules;</p>
+</li>
+<li>
+<p>build the extensions that come with LingoLLM (the model providers Anthropic Claude, Google Gemini and xAI Grok, and
+the prompt history) in a container (<code translate="no" v-pre>docker-compose.extensions.yml</code>, the JARs land in <code translate="no" v-pre>build/extensions</code>) and the
+image - <strong>the old container keeps running</strong> meanwhile;</p>
+</li>
+<li>
+<p>stop it, put the extensions into <code translate="no" v-pre>data/extensions</code> (their older versions are removed, extensions you added yourself
+stay) and start the new container.</p>
+</li>
+</ol>
+<p>If any step fails, the script stops with a message and the old version stays up; the next run builds again, also when
+there is nothing new to pull (<code translate="no" v-pre>.rebuild-deployed</code> keeps the commit that runs). On a server without the memory for
+LingoLLM and the build together, add <code translate="no" v-pre>--stop-first</code>: the container is then stopped before the build, as older versions
+of the scripts did. Run as root in a checkout of another user, <code translate="no" v-pre>rebuild.sh</code> runs Git as the owner of the checkout.</p>
+<p>With the <a href="../../administration/updates/#setting-up-the-watcher">update watcher</a> an administrator starts the same
+update from <strong>Admin → Update</strong>.</p>
 <h2 id="plugins">Plugins</h2>
 <p>The Docker image doesn&#x27;t contain the <a href="../../extensions/">extensions</a>. The update scripts build and install the
 ones that come with LingoLLM (see <doc-anchor-trigger to="#automatic-updates">Automatic updates</doc-anchor-trigger>); by hand:</p>

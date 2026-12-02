@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849547619273">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849548252226">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -13,7 +13,7 @@
     <!-- Primary Meta Tags -->
     <title>Updates</title>
     <meta name="title" content="Updates">
-    <meta name="description" content="The Update tab of the Admin page shows the version and the commit of the LingoLLM that is running.">
+    <meta name="description" content="On a Docker server that was built from a Git checkout, an administrator can update LingoLLM from the Update tab of the Admin page, without logging in to">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://enerccio.github.io/LingoLLM/user/administration/updates/">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://enerccio.github.io/LingoLLM/user/administration/updates/">
     <meta property="og:title" content="Updates">
-    <meta property="og:description" content="The Update tab of the Admin page shows the version and the commit of the LingoLLM that is running.">
+    <meta property="og:description" content="On a Docker server that was built from a Git checkout, an administrator can update LingoLLM from the Update tab of the Admin page, without logging in to">
     <meta property="og:site_name" content="LingoLLM">
     <meta property="og:locale" content="en_US">
 
@@ -31,18 +31,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://enerccio.github.io/LingoLLM/user/administration/updates/">
     <meta name="twitter:title" content="Updates">
-    <meta name="twitter:description" content="The Update tab of the Admin page shows the version and the commit of the LingoLLM that is running.">
+    <meta name="twitter:description" content="On a Docker server that was built from a Git checkout, an administrator can update LingoLLM from the Update tab of the Admin page, without logging in to">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://enerccio.github.io/LingoLLM/user/administration/updates.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.849547619273" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849548252226" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849548252226" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -165,13 +166,277 @@
 
                 <!-- Page content  -->
 <h1 id="updates">Updates</h1>
-<p>The <strong>Update</strong> tab of the Admin page shows the version and the commit of the LingoLLM that is running.</p>
-<p>On a server that runs a small program next to it, the <em>update watcher</em> (from the platform LingoLLM is built on), the tab
-also shows the branch the server follows, whether a newer version exists, and an <strong>Update and restart</strong> button. The
-server then pulls the branch, builds, and restarts, and <strong>Log</strong> shows the output. LingoLLM does not ship the watcher yet,
-so the tab says the watcher is not running. Update a <a href="../../getting-started/docker-server/">Docker server</a> by pulling and
-rebuilding (<code translate="no" v-pre>docker compose up --build</code>), and the <a href="../../getting-started/desktop-app/">desktop app</a> by installing the new
-version. Make a <a href="../database-backups/">database backup</a> first: the database is upgraded when the new version starts.</p>
+<p>On a <a href="../../getting-started/docker-server/">Docker server</a> that was built from a Git checkout, an administrator can
+update LingoLLM from the <strong>Update</strong> tab of the Admin page, without logging in to the server: the server pulls the
+newest version of the branch its checkout is on, builds the application and the
+<a href="../../getting-started/docker-server/#plugins">extensions that come with it</a> and restarts.</p>
+<p>It needs a small program on the server, the <strong>update watcher</strong>, which is <doc-anchor-trigger to="#setting-up-the-watcher">set up once</doc-anchor-trigger>.
+Without it the tab only shows the running version and says that the watcher does not run. That is also what the
+<a href="../../getting-started/desktop-app/">desktop app</a> and a server with the
+<a href="../../getting-started/docker-server/#prebuilt-image">prebuilt image</a> show: they are updated by installing the new
+version.</p>
+<h2 id="the-update-tab">The Update tab</h2>
+<retype-table copy-text="| | |
+|---|---|
+| **Running version** | The version and the commit of the LingoLLM that runs. |
+| **Branch** | The branch the checkout on the server is on and the remote branch it follows (for example `dev`, following `origin/dev`), the newest commit of that remote branch and when the server last looked. The server looks every 15 minutes. |
+| Status | *A new version is available* when the newest commit is not the one that runs, *LingoLLM is up to date* otherwise. While an update runs, the tab says so. |
+| **Last update** | When the last update started from here ended and whether it finished or failed. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th> </th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Running version</strong></td>
+<td>The version and the commit of the LingoLLM that runs.</td>
+</tr>
+<tr>
+<td><strong>Branch</strong></td>
+<td>The branch the checkout on the server is on and the remote branch it follows (for example <code translate="no" v-pre>dev</code>, following <code translate="no" v-pre>origin/dev</code>), the newest commit of that remote branch and when the server last looked. The server looks every 15 minutes.</td>
+</tr>
+<tr>
+<td>Status</td>
+<td><em>A new version is available</em> when the newest commit is not the one that runs, <em>LingoLLM is up to date</em> otherwise. While an update runs, the tab says so.</td>
+</tr>
+<tr>
+<td><strong>Last update</strong></td>
+<td>When the last update started from here ended and whether it finished or failed.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The server follows the branch that is checked out there, whatever it is: to move an installation to another branch,
+<code translate="no" v-pre>git switch</code> it in the checkout on the server; the tab shows the new branch after the next look.</p>
+<retype-table copy-text="| Button | |
+|---|---|
+| **Update and restart** | Asks the server to update, after a confirmation. It also builds and restarts when there is nothing new (use it after changing `docker-compose.yml`, for example). |
+| **Refresh** | Reads the status again. The tab does not refresh by itself. |
+| **Log** | The output of the last update: what Git and the build wrote. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Button</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Update and restart</strong></td>
+<td>Asks the server to update, after a confirmation. It also builds and restarts when there is nothing new (use it after changing <code translate="no" v-pre>docker-compose.yml</code>, for example).</td>
+</tr>
+<tr>
+<td><strong>Refresh</strong></td>
+<td>Reads the status again. The tab does not refresh by itself.</td>
+</tr>
+<tr>
+<td><strong>Log</strong></td>
+<td>The output of the last update: what Git and the build wrote.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The same can be done from a script, with an <a href="../../account/#api-keys">API key</a> that has the access <em>Update the installation</em>: read the status, ask
+for an update and read the log (see the <a href="../../../developer/api/">HTTP API</a> page of the developer manual).</p>
+<h2 id="what-an-update-does">What an update does</h2>
+<ol>
+<li>
+<p>The new version is built: <code translate="no" v-pre>git pull</code>, the extensions, the image. This takes several minutes and <strong>LingoLLM keeps
+running</strong> while it lasts. The tab shows <em>The update is running</em>; <strong>Log</strong> shows how far it is.</p>
+</li>
+<li>
+<p>LingoLLM is stopped, the new extensions are copied into <code translate="no" v-pre>data/extensions</code> (replacing their older versions; the
+extensions you installed yourself stay) and the new version starts. This takes a minute or two (see <a href="../../getting-started/docker-server/#health">Health</a>).
+Everybody who is working is interrupted, and whatever is being generated is stopped: the confirmation tells you
+how many <a href="../jobs/">jobs</a> run at that moment, so pick a quiet time.</p>
+</li>
+<li>
+<p>The database is upgraded when the new version starts, after a
+<a href="../database-backups/#copy-before-an-upgrade">copy of it</a> was saved. Make a <a href="../database-backups/">database backup</a>
+of your own first as well.</p>
+</li>
+</ol>
+<p>When the build fails, nothing is stopped: the version from before keeps running, <strong>Last update</strong> says <em>failed</em> and
+the log says why. The next update builds again, also when there is nothing new to pull.</p>
+<h2 id="setting-up-the-watcher">Setting up the watcher</h2>
+<p>LingoLLM runs inside a container and can reach neither the Git checkout nor Docker; giving it that access would
+make everybody who gets into the application an administrator of the server. So it only asks: it writes a file into
+its <a href="../#the-data-folder">data folder</a>, and the watcher, which runs on the server outside the container, does
+the work. The watcher is the script <code translate="no" v-pre>tools/update-watcher/watch.sh</code> of the checkout; all it ever runs is <code translate="no" v-pre>rebuild.sh</code>
+of the same checkout (see <a href="../../getting-started/docker-server/#automatic-updates">Automatic updates</a>).</p>
+<h3 id="linux-with-systemd">Linux with systemd</h3>
+<p>In the checkout on the server (the folder with <code translate="no" v-pre>docker-compose.yml</code>):</p>
+<div id="linux-with-systemd-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">sudo tools/update-watcher/install.sh</code></pre>
+</doc-codeblock></div>
+<p>It installs and starts three units:</p>
+<retype-table copy-text="| Unit | |
+|---|---|
+| `lingollm-update.service` | Runs the watcher once. |
+| `lingollm-update.path` | Starts it the moment the application asks for an update. |
+| `lingollm-update.timer` | Starts it two minutes after the boot and then every 15 minutes, to look for new commits. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Unit</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>lingollm-update.service</code></td>
+<td>Runs the watcher once.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>lingollm-update.path</code></td>
+<td>Starts it the moment the application asks for an update.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>lingollm-update.timer</code></td>
+<td>Starts it two minutes after the boot and then every 15 minutes, to look for new commits.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>Open <strong>Admin → Update</strong> and click <strong>Refresh</strong>: the tab shows the branch and the newest commit. That is all.</p>
+<retype-table copy-text="| Option | |
+|---|---|
+| `--name NAME` | The name of the units (default `lingollm-update`). Two checkouts on one computer (a test and a production installation) each need their own name. |
+| `--user USER` | Runs the watcher as this user instead of root, see [below](#who-the-watcher-runs-as). |
+| `--uninstall` | Stops and removes the units (with the same `--name`). |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Option</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>--name NAME</code></td>
+<td>The name of the units (default <code translate="no" v-pre>lingollm-update</code>). Two checkouts on one computer (a test and a production installation) each need their own name.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>--user USER</code></td>
+<td>Runs the watcher as this user instead of root, see <doc-anchor-trigger to="#who-the-watcher-runs-as">below</doc-anchor-trigger>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>--uninstall</code></td>
+<td>Stops and removes the units (with the same <code translate="no" v-pre>--name</code>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p><code translate="no" v-pre>systemctl status lingollm-update.service</code> shows the last run and <code translate="no" v-pre>journalctl -u lingollm-update.service</code> its
+output (the same text as <strong>Log</strong>, and the reason when the watcher itself could not work). The units contain the path
+of the checkout: after moving the checkout, run <code translate="no" v-pre>install.sh</code> again.</p>
+<h3 id="without-systemd-cron">Without systemd (cron)</h3>
+<p>Run the watcher every minute; it does nothing when nobody asked for an update and it looked at the remote less than
+15 minutes ago, so this costs nothing:</p>
+<div id="without-systemd-cron-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-none"><code v-pre class="language-none">* * * * * /path/to/LingoLLM/tools/update-watcher/watch.sh &gt;&gt; /var/log/lingollm-update.log 2&gt;&amp;1</code></pre>
+</doc-codeblock></div>
+<p>Put the line into the crontab of root (<code translate="no" v-pre>sudo crontab -e</code>), or of another user, see below. An update then starts
+within a minute of the click.</p>
+<h3 id="settings">Settings</h3>
+<p>The watcher reads these environment variables (with systemd: <code translate="no" v-pre>sudo systemctl edit lingollm-update.service</code> and
+<code translate="no" v-pre>Environment=NAME=value</code> lines under <code translate="no" v-pre>[Service]</code>):</p>
+<retype-table copy-text="| Variable | |
+|---|---|
+| `LINGOLLM_DATA_DIR` | The data folder on the server, when it is not `data` in the checkout (the left side of the volume in `docker-compose.yml`). |
+| `LINGOLLM_REBUILD_ARGS` | The arguments of `rebuild.sh`, `--force` by default. On a server without the memory for the application and the build together, use `--force --stop-first`: LingoLLM is then stopped before the build and is down for all of it. |
+| `LINGOLLM_CHECK_MINUTES` | How old the status may get before a run without a request looks at the remote again, 15 by default. With systemd the timer decides how often the watcher runs. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Variable</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>LINGOLLM_DATA_DIR</code></td>
+<td>The data folder on the server, when it is not <code translate="no" v-pre>data</code> in the checkout (the left side of the volume in <code translate="no" v-pre>docker-compose.yml</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>LINGOLLM_REBUILD_ARGS</code></td>
+<td>The arguments of <code translate="no" v-pre>rebuild.sh</code>, <code translate="no" v-pre>--force</code> by default. On a server without the memory for the application and the build together, use <code translate="no" v-pre>--force --stop-first</code>: LingoLLM is then stopped before the build and is down for all of it.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>LINGOLLM_CHECK_MINUTES</code></td>
+<td>How old the status may get before a run without a request looks at the remote again, 15 by default. With systemd the timer decides how often the watcher runs.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<h3 id="who-the-watcher-runs-as">Who the watcher runs as</h3>
+<p>By default the watcher runs as <strong>root</strong>: it has to use Docker and to write into the data folder, which belongs to the
+user of the container. Git itself is run as the owner of the checkout, so the files of Git stay theirs.</p>
+<p>The watcher runs what the branch contains (<code translate="no" v-pre>rebuild.sh</code>, the <code translate="no" v-pre>Dockerfile</code>), as every update by hand does: follow only
+a repository you trust, and keep the checkout writable only for its owner, because whoever can change <code translate="no" v-pre>rebuild.sh</code> or
+<code translate="no" v-pre>watch.sh</code> there runs commands as the user of the watcher.</p>
+<p>With <code translate="no" v-pre>--user USER</code> (or the crontab of that user) it runs as somebody else. That user must be allowed to use Docker
+(which on most systems is as much as root), must own the checkout, and must be able to write into <code translate="no" v-pre>data/update</code> and
+<code translate="no" v-pre>data/extensions</code>, which normally belong to the user of the container.</p>
+<h3 id="windows-and-macos">Windows and macOS</h3>
+<p>There is no ready watcher for Docker Desktop. Update with <code translate="no" v-pre>rebuild.bat</code> / <code translate="no" v-pre>rebuild.sh</code> by hand or from a scheduled
+task, see <a href="../../getting-started/docker-server/#automatic-updates">Automatic updates</a>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<retype-table copy-text="| | |
+|---|---|
+| *The update watcher does not run on the server* | The watcher wrote no status for an hour, or never. Check `systemctl status lingollm-update.timer lingollm-update.path` and `journalctl -u lingollm-update.service`. If the data folder is not `data` in the checkout, set `LINGOLLM_DATA_DIR`. |
+| *Branch ... follows no remote branch* | The checkout is on a branch without an upstream (or on a detached commit), so there is nothing to pull. On the server: `git switch &lt;branch&gt;` or `git branch --set-upstream-to=origin/&lt;branch&gt;`. |
+| *The server could not reach the Git repository* | `git fetch` failed at the last look (no network, a private repository without credentials for the owner of the checkout). The newest commit shown may be old. |
+| The update was requested and nothing happens | With cron it starts within a minute. A request that nobody took for an hour is thrown away, so that it does not start by surprise when the watcher is repaired. |
+| *Last update: ..., failed* | Read **Log**. A failed `git pull` usually means the checkout has changes of its own (edited files, local commits): resolve it on the server. A failed build leaves the old version running. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th> </th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>The update watcher does not run on the server</em></td>
+<td>The watcher wrote no status for an hour, or never. Check <code translate="no" v-pre>systemctl status lingollm-update.timer lingollm-update.path</code> and <code translate="no" v-pre>journalctl -u lingollm-update.service</code>. If the data folder is not <code translate="no" v-pre>data</code> in the checkout, set <code translate="no" v-pre>LINGOLLM_DATA_DIR</code>.</td>
+</tr>
+<tr>
+<td><em>Branch ... follows no remote branch</em></td>
+<td>The checkout is on a branch without an upstream (or on a detached commit), so there is nothing to pull. On the server: <code translate="no" v-pre>git switch &lt;branch&gt;</code> or <code translate="no" v-pre>git branch --set-upstream-to=origin/&lt;branch&gt;</code>.</td>
+</tr>
+<tr>
+<td><em>The server could not reach the Git repository</em></td>
+<td><code translate="no" v-pre>git fetch</code> failed at the last look (no network, a private repository without credentials for the owner of the checkout). The newest commit shown may be old.</td>
+</tr>
+<tr>
+<td>The update was requested and nothing happens</td>
+<td>With cron it starts within a minute. A request that nobody took for an hour is thrown away, so that it does not start by surprise when the watcher is repaired.</td>
+</tr>
+<tr>
+<td><em>Last update: ..., failed</em></td>
+<td>Read <strong>Log</strong>. A failed <code translate="no" v-pre>git pull</code> usually means the checkout has changes of its own (edited files, local commits): resolve it on the server. A failed build leaves the old version running.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The files of the watcher are in <code translate="no" v-pre>update</code> of the data folder: <code translate="no" v-pre>status.properties</code> (what the tab shows), <code translate="no" v-pre>update.log</code>
+(the last update) and, for a moment, <code translate="no" v-pre>request</code>.</p>
 
                 
                 <!-- Required only on API pages -->
@@ -238,6 +503,6 @@ version. Make a <a href="../database-backups/">database backup</a> first: the da
 
     <div id="retype-overlay-target"></div>
 
-        <script data-cfasync="false">window.__DOCS__ = { "title": "Updates", level: 3, icon: "file", hasPrism: false, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/user/administration/updates.md" }</script>
+        <script data-cfasync="false">window.__DOCS__ = { "title": "Updates", level: 3, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/user/administration/updates.md" }</script>
 </body>
 </html>

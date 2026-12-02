@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849547619273">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849548252226">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849547619273" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849548252226" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849547619273" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849548252226" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849548252226" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -345,8 +345,25 @@ server&#x27;s <code translate="no" v-pre>data/</code> folder and <code translate
 users can also build it with <code translate="no" v-pre>docker compose up -d --build</code> from a clone (see
 <a href="../../user/getting-started/docker-server/">Server (Docker)</a>). A published image is used with the same data volume and
 <code translate="no" v-pre>JAVA_TOOL_OPTIONS</code> as in <code translate="no" v-pre>docker-compose.yml</code>.</p>
+<h3 id="updating-a-server">Updating a server</h3>
+<p><code translate="no" v-pre>rebuild.sh</code> / <code translate="no" v-pre>rebuild.bat</code> update a server built from a checkout: <code translate="no" v-pre>git fetch</code>, compare <code translate="no" v-pre>HEAD</code> with its upstream and
+with <code translate="no" v-pre>.rebuild-deployed</code> (the commit the running container was built from, git-ignored; written before the pull and
+again after a successful start, so a failed build is built again by the next run), <code translate="no" v-pre>git pull</code> (a script changed by the
+pull starts again), <code translate="no" v-pre>git submodule sync</code> / <code translate="no" v-pre>update --init --recursive</code>, the extensions (<code translate="no" v-pre>docker-compose.extensions.yml</code>)
+and the image while the old container runs, then <code translate="no" v-pre>docker compose down</code>, the JARs into <code translate="no" v-pre>data/extensions</code> (the older
+versions of each, <code translate="no" v-pre>&lt;name&gt;-&lt;digit&gt;*.jar</code>, removed) and <code translate="no" v-pre>docker compose up -d</code>. <code translate="no" v-pre>--force</code> builds without news,
+<code translate="no" v-pre>--stop-first</code> stops the container first. As root in a checkout of another user <code translate="no" v-pre>rebuild.sh</code> runs Git with <code translate="no" v-pre>runuser</code> as
+the owner.</p>
+<p>The <strong>Update</strong> tab is the platform&#x27;s <code translate="no" v-pre>UpdatePanel</code> over <code translate="no" v-pre>UpdateService</code> (<code translate="no" v-pre>UpdateServiceImpl</code>): it writes
+<code translate="no" v-pre>data/update/request</code> and reads <code translate="no" v-pre>data/update/status.properties</code> and <code translate="no" v-pre>update.log</code>. The host side is
+<code translate="no" v-pre>tools/update-watcher/watch.sh</code> (taken over from Marginalia): it takes a request (dropped when older than an hour) and
+runs <code translate="no" v-pre>rebuild.sh $LINGOLLM_REBUILD_ARGS</code> (<code translate="no" v-pre>--force</code>) with the output in <code translate="no" v-pre>update.log</code>, then fetches and writes the
+status (<code translate="no" v-pre>state</code>, <code translate="no" v-pre>branch</code>, <code translate="no" v-pre>upstream</code>, <code translate="no" v-pre>local</code>, <code translate="no" v-pre>remote</code>, <code translate="no" v-pre>fetchFailed</code>, <code translate="no" v-pre>checked</code>, <code translate="no" v-pre>lastRun</code>, <code translate="no" v-pre>lastResult</code>); <code translate="no" v-pre>flock</code>
+keeps it to one run. <code translate="no" v-pre>install.sh</code> makes the systemd units <code translate="no" v-pre>lingollm-update.service</code> (oneshot), <code translate="no" v-pre>.path</code>
+(<code translate="no" v-pre>PathExists=data/update/request</code>) and <code translate="no" v-pre>.timer</code> (boot + 2 min, every 15 min). See
+<a href="../../user/administration/updates/">Updates</a>.</p>
 <p>To try a change in the image:</p>
-<div id="docker-image-code-1" class="codeblock-wrapper"><doc-codeblock>
+<div id="updating-a-server-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">docker compose build
 docker compose up        # foreground, logs in the terminal; Ctrl+C stops it</code></pre>
 </doc-codeblock></div>

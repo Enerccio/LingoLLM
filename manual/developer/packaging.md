@@ -9,6 +9,7 @@ covers:
   - docker-entrypoint.sh
   - rebuild.sh
   - rebuild.bat
+  - tools/update-watcher
   - .github
   - lingollm/src/desktop
   - lingollm/pom.xml
@@ -107,6 +108,26 @@ server's `data/` folder and `lingollm/node_modules/` out of the build context.
 users can also build it with `docker compose up -d --build` from a clone (see
 [Server (Docker)](../user/getting-started/docker-server.md)). A published image is used with the same data volume and
 `JAVA_TOOL_OPTIONS` as in `docker-compose.yml`.
+
+### Updating a server
+
+`rebuild.sh` / `rebuild.bat` update a server built from a checkout: `git fetch`, compare `HEAD` with its upstream and
+with `.rebuild-deployed` (the commit the running container was built from, git-ignored; written before the pull and
+again after a successful start, so a failed build is built again by the next run), `git pull` (a script changed by the
+pull starts again), `git submodule sync` / `update --init --recursive`, the extensions (`docker-compose.extensions.yml`)
+and the image while the old container runs, then `docker compose down`, the JARs into `data/extensions` (the older
+versions of each, `<name>-<digit>*.jar`, removed) and `docker compose up -d`. `--force` builds without news,
+`--stop-first` stops the container first. As root in a checkout of another user `rebuild.sh` runs Git with `runuser` as
+the owner.
+
+The **Update** tab is the platform's `UpdatePanel` over `UpdateService` (`UpdateServiceImpl`): it writes
+`data/update/request` and reads `data/update/status.properties` and `update.log`. The host side is
+`tools/update-watcher/watch.sh` (taken over from Marginalia): it takes a request (dropped when older than an hour) and
+runs `rebuild.sh $LINGOLLM_REBUILD_ARGS` (`--force`) with the output in `update.log`, then fetches and writes the
+status (`state`, `branch`, `upstream`, `local`, `remote`, `fetchFailed`, `checked`, `lastRun`, `lastResult`); `flock`
+keeps it to one run. `install.sh` makes the systemd units `lingollm-update.service` (oneshot), `.path`
+(`PathExists=data/update/request`) and `.timer` (boot + 2 min, every 15 min). See
+[Updates](../user/administration/updates.md).
 
 To try a change in the image:
 

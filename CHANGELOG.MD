@@ -391,6 +391,11 @@ database starts at `V1`.
 
 ### Changed
 
+- **Updating from Admin → Update**: the update watcher (`tools/update-watcher`: `watch.sh`, and `install.sh` for its
+  systemd units `lingollm-update.service` / `.path` / `.timer`) runs `rebuild.sh` when the tab asks for an update and
+  writes the branch, the newest commit and the result of the last update for the tab. `rebuild.sh` / `rebuild.bat`
+  update the branch the checkout is on (its upstream), build again after a failed build (`.rebuild-deployed`), take
+  `--stop-first` for a small server and, run as root, run Git as the owner of the checkout.
 - `rebuild.sh` / `rebuild.bat` build the extensions that come with LingoLLM (Anthropic, Google Gemini, xAI Grok, prompt
   history; the stage `extensions` of the `Dockerfile`, `docker-compose.extensions.yml`) and install them into
   `data/extensions`, replacing their older versions; the old container keeps running while the image is built.

@@ -150,14 +150,24 @@ but make a [database backup](../administration/database-backups.md) of your own 
 
 ### Automatic updates
 
-`rebuild.sh` (Linux, macOS) and `rebuild.bat` (Windows) in the repository root do the update for you; run them from
-the root, for example from a cron job or a scheduled task. They fetch the remote branch and do nothing when there is
-nothing new (`--force` rebuilds and restarts anyway, for example after changing `docker-compose.yml`). Otherwise they
-`git pull`, update the submodules (`git submodule update --init`), build the extensions that come with LingoLLM (the
-model providers Anthropic Claude, Google Gemini and xAI Grok, and the prompt history) in a container
-(`docker-compose.extensions.yml`, the JARs land in `build/extensions`) and the image, while the old container still
-runs. Then they stop it, put the extensions into `data/extensions` (older versions of them are removed, extensions you
-added yourself stay) and start the new container. If any step fails, the script stops with a message.
+`rebuild.sh` (Linux, macOS) and `rebuild.bat` (Windows) in the repository root do the update for you, for example from
+a cron job or a scheduled task. They fetch the remote of the branch the checkout is on and do nothing when there is
+nothing new (`--force` rebuilds and restarts anyway, for example after changing `docker-compose.yml`). Otherwise they:
+
+1. `git pull` and update the submodules;
+2. build the extensions that come with LingoLLM (the model providers Anthropic Claude, Google Gemini and xAI Grok, and
+   the prompt history) in a container (`docker-compose.extensions.yml`, the JARs land in `build/extensions`) and the
+   image - **the old container keeps running** meanwhile;
+3. stop it, put the extensions into `data/extensions` (their older versions are removed, extensions you added yourself
+   stay) and start the new container.
+
+If any step fails, the script stops with a message and the old version stays up; the next run builds again, also when
+there is nothing new to pull (`.rebuild-deployed` keeps the commit that runs). On a server without the memory for
+LingoLLM and the build together, add `--stop-first`: the container is then stopped before the build, as older versions
+of the scripts did. Run as root in a checkout of another user, `rebuild.sh` runs Git as the owner of the checkout.
+
+With the [update watcher](../administration/updates.md#setting-up-the-watcher) an administrator starts the same
+update from **Admin → Update**.
 
 ## Plugins
 

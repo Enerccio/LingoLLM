@@ -20,3 +20,5 @@ retype.manifest
 /dev.sql
 /lingollm/plugins/gemma4toolsfix/target/
 /build/
+# the commit the running container was built from (rebuild.sh, rebuild.bat)
+/.rebuild-deployed
