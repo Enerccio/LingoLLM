@@ -153,13 +153,23 @@ but make a [database backup](../administration/database-backups.md) of your own 
 `rebuild.sh` (Linux, macOS) and `rebuild.bat` (Windows) in the repository root do the update for you; run them from
 the root, for example from a cron job or a scheduled task. They fetch the remote branch and do nothing when there is
 nothing new (`--force` rebuilds and restarts anyway, for example after changing `docker-compose.yml`). Otherwise they
-stop the container, `git pull`, update the submodules (`git submodule update --init`) and start the container again
-with `docker compose up -d --build`. They don't build the [extensions](#plugins). If any step fails,
-the script stops with a message.
+`git pull`, update the submodules (`git submodule update --init`), build the extensions that come with LingoLLM (the
+model providers Anthropic Claude, Google Gemini and xAI Grok, and the prompt history) in a container
+(`docker-compose.extensions.yml`, the JARs land in `build/extensions`) and the image, while the old container still
+runs. Then they stop it, put the extensions into `data/extensions` (older versions of them are removed, extensions you
+added yourself stay) and start the new container. If any step fails, the script stops with a message.
 
 ## Plugins
 
-The Docker image doesn't contain the [extensions](../extensions/index.md). They are in the folder
+The Docker image doesn't contain the [extensions](../extensions/index.md). The update scripts build and install the
+ones that come with LingoLLM (see [Automatic updates](#automatic-updates)); by hand:
+
+```sh
+docker compose -f docker-compose.extensions.yml build
+docker compose -f docker-compose.extensions.yml run --rm extensions
+```
+
+then copy `build/extensions/*.jar` into `data/extensions` and restart LingoLLM. All the extensions are in the folder
 `llm-vaadin-commons-extensions` of the repository and are built with Maven. You don't need Java or Maven for that, a
 Maven container does it (from the repository root; on Windows use `%cd%` instead of `$PWD`):
 

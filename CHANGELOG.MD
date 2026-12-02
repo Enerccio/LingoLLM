@@ -391,6 +391,9 @@ database starts at `V1`.
 
 ### Changed
 
+- `rebuild.sh` / `rebuild.bat` build the extensions that come with LingoLLM (Anthropic, Google Gemini, xAI Grok, prompt
+  history; the stage `extensions` of the `Dockerfile`, `docker-compose.extensions.yml`) and install them into
+  `data/extensions`, replacing their older versions; the old container keeps running while the image is built.
 - The correction of a mistake in a free chat or the chat of a lesson is no longer the first line of the model's
   answer: the learner's message gets a mark that shows it in a popover (`TutorReply`). The prompts ask for the
   correction as a paragraph followed by an empty line.

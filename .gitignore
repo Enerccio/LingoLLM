@@ -19,3 +19,4 @@ retype.manifest
 /tmp/
 /dev.sql
 /lingollm/plugins/gemma4toolsfix/target/
+/build/

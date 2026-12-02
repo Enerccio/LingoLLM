@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849544964780">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849547619273">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../../resources/css/retype.css?v=4.6.0.849544964780" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849547619273" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849544964780" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849544964780" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849544964780" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.849547619273" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -329,14 +329,22 @@ but make a <a href="../../administration/database-backups/">database backup</a> 
 <p><code translate="no" v-pre>rebuild.sh</code> (Linux, macOS) and <code translate="no" v-pre>rebuild.bat</code> (Windows) in the repository root do the update for you; run them from
 the root, for example from a cron job or a scheduled task. They fetch the remote branch and do nothing when there is
 nothing new (<code translate="no" v-pre>--force</code> rebuilds and restarts anyway, for example after changing <code translate="no" v-pre>docker-compose.yml</code>). Otherwise they
-stop the container, <code translate="no" v-pre>git pull</code>, update the submodules (<code translate="no" v-pre>git submodule update --init</code>) and start the container again
-with <code translate="no" v-pre>docker compose up -d --build</code>. They don&#x27;t build the <doc-anchor-trigger to="#plugins">extensions</doc-anchor-trigger>. If any step fails,
-the script stops with a message.</p>
+<code translate="no" v-pre>git pull</code>, update the submodules (<code translate="no" v-pre>git submodule update --init</code>), build the extensions that come with LingoLLM (the
+model providers Anthropic Claude, Google Gemini and xAI Grok, and the prompt history) in a container
+(<code translate="no" v-pre>docker-compose.extensions.yml</code>, the JARs land in <code translate="no" v-pre>build/extensions</code>) and the image, while the old container still
+runs. Then they stop it, put the extensions into <code translate="no" v-pre>data/extensions</code> (older versions of them are removed, extensions you
+added yourself stay) and start the new container. If any step fails, the script stops with a message.</p>
 <h2 id="plugins">Plugins</h2>
-<p>The Docker image doesn&#x27;t contain the <a href="../../extensions/">extensions</a>. They are in the folder
+<p>The Docker image doesn&#x27;t contain the <a href="../../extensions/">extensions</a>. The update scripts build and install the
+ones that come with LingoLLM (see <doc-anchor-trigger to="#automatic-updates">Automatic updates</doc-anchor-trigger>); by hand:</p>
+<div id="plugins-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">docker compose -f docker-compose.extensions.yml build
+docker compose -f docker-compose.extensions.yml run --rm extensions</code></pre>
+</doc-codeblock></div>
+<p>then copy <code translate="no" v-pre>build/extensions/*.jar</code> into <code translate="no" v-pre>data/extensions</code> and restart LingoLLM. All the extensions are in the folder
 <code translate="no" v-pre>llm-vaadin-commons-extensions</code> of the repository and are built with Maven. You don&#x27;t need Java or Maven for that, a
 Maven container does it (from the repository root; on Windows use <code translate="no" v-pre>%cd%</code> instead of <code translate="no" v-pre>$PWD</code>):</p>
-<div id="plugins-code-1" class="codeblock-wrapper"><doc-codeblock>
+<div id="plugins-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">docker run --rm -v &quot;$PWD&quot;:/build -w /build maven:3.9-eclipse-temurin-25 mvn -B -DskipTests -Dvaadin.skip=true package</code></pre>
 </doc-codeblock></div>
 <p>The first build takes several minutes. The JARs are then in <code translate="no" v-pre>llm-vaadin-commons-extensions/&lt;name&gt;/target/</code>

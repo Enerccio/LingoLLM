@@ -28,9 +28,6 @@ else
     echo "New changes detected. Updating services..."
 fi
 
-# Bring down existing containers
-docker compose down
-
 # Pull the new code
 # The pull may change this script; bash would go on reading the old one, so a changed script starts again
 OLD_SCRIPT=$(git rev-parse HEAD:rebuild.sh)
@@ -42,5 +39,20 @@ fi
 # the platform and the extensions are submodules, the image is built from them
 git submodule update --init || { echo "Git submodule update failed"; exit 1; }
 
-# Rebuild and start containers in detached mode
-docker compose up -d --build
+# Build the extensions that come with LingoLLM in a container (the JARs end up in ./build/extensions)
+docker compose -f docker-compose.extensions.yml build || { echo "Extension build failed"; exit 1; }
+docker compose -f docker-compose.extensions.yml run --rm extensions || { echo "Extension build failed"; exit 1; }
+
+# Build the image of the application; the old container still runs
+docker compose build || { echo "Image build failed"; exit 1; }
+
+# Stop the old container, replace the installed extensions (they are loaded when the application starts: the older
+# versions of the built ones are removed, the extensions installed by hand stay) and start the new one
+docker compose down
+mkdir -p data/extensions
+for jar in build/extensions/*.jar; do
+    name=$(basename "$jar")
+    rm -f "data/extensions/${name%-*}"-[0-9]*.jar
+    cp -f "$jar" data/extensions/ || { echo "Copying extensions failed"; exit 1; }
+done
+docker compose up -d || { echo "Starting the container failed"; exit 1; }

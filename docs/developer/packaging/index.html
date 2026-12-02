@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849544964780">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849547619273">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849544964780" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849547619273" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849544964780" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849544964780" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849544964780" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849547619273" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849547619273" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -250,7 +250,8 @@ every WAR from <code translate="no" v-pre>mvn package</code> - the Docker image,
 <p>The build also needs the Git history: <code translate="no" v-pre>git-commit-id-plugin</code> writes the commit id and the closest tag into
 <code translate="no" v-pre>git.properties</code>, and the WAR filters them into its build info. Build from a clone, not from a source archive.</p>
 <h2 id="docker-image">Docker image</h2>
-<p>The <code translate="no" v-pre>Dockerfile</code> in the repository root has two stages:</p>
+<p>The <code translate="no" v-pre>Dockerfile</code> in the repository root has four stages; <code translate="no" v-pre>runtime</code>, the image, is the last, so it is the default
+target:</p>
 <ol>
 <li>
 <p><strong>builder</strong> (<code translate="no" v-pre>maven:3.9-eclipse-temurin-25</code>)</p>
@@ -261,10 +262,24 @@ reads the POM of every module of the root), <code translate="no" v-pre>lingollm/
 <code translate="no" v-pre>git-commit-id-plugin</code>); the submodules must be checked out in the build context;</p>
 </li>
 <li>
-<p>runs <code translate="no" v-pre>mvn clean package -DskipTests -pl lingollm -am</code>: the platform, then the application. There is no
-dependency cache layer: the platform is built from the sources, so <code translate="no" v-pre>dependency:go-offline</code> could not resolve it.</p>
+<p>runs <code translate="no" v-pre>mvn clean install -DskipTests -pl lingollm -am</code>: the platform, then the application. <code translate="no" v-pre>install</code> puts the
+platform and the parent POMs into the stage&#x27;s Maven repository for the extensions; the WAR&#x27;s copy there is
+deleted. There is no dependency cache layer: the platform is built from the sources, so <code translate="no" v-pre>dependency:go-offline</code>
+could not resolve it.</p>
 </li>
 </ul>
+</li>
+<li>
+<p><strong>extensions-build</strong> (from <code translate="no" v-pre>builder</code>) builds the extensions that come with LingoLLM, the <code translate="no" v-pre>EXTENSIONS</code> build
+argument: <code translate="no" v-pre>anthropic google-genai grok prompt-history</code> of <code translate="no" v-pre>llm-vaadin-commons-extensions</code> (the same as Joi&#x27;s),
+with <code translate="no" v-pre>mvn package -pl llm-vaadin-commons-extensions/&lt;name&gt;,...</code> against the platform the builder installed, and
+collects the JARs in <code translate="no" v-pre>/jars</code>. LingoLLM&#x27;s own extensions, once there are any, are added to it.</p>
+</li>
+<li>
+<p><strong>extensions</strong> (<code translate="no" v-pre>alpine:3</code>) holds the JARs; its command copies them into the mounted <code translate="no" v-pre>/output</code> (removing the JARs
+there first). <code translate="no" v-pre>docker-compose.extensions.yml</code> runs it with <code translate="no" v-pre>./build/extensions</code> mounted (git-ignored). The
+extensions are not in the image: they are loaded from <code translate="no" v-pre>data/extensions</code>. BuildKit skips stages 2 and 3 for the
+image.</p>
 </li>
 <li>
 <p><strong>runtime</strong> (<code translate="no" v-pre>jetty:12-jdk25-eclipse-temurin</code>)</p>

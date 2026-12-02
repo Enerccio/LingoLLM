@@ -42,15 +42,26 @@ The build also needs the Git history: `git-commit-id-plugin` writes the commit i
 
 ## Docker image
 
-The `Dockerfile` in the repository root has two stages:
+The `Dockerfile` in the repository root has four stages; `runtime`, the image, is the last, so it is the default
+target:
 
 1. **builder** (`maven:3.9-eclipse-temurin-25`)
    - copies the parent `pom.xml`, the submodules `llm-vaadin-commons` and `llm-vaadin-commons-extensions` (Maven
      reads the POM of every module of the root), `lingollm/pom.xml`, `lingollm/src` and `.git` (for
      `git-commit-id-plugin`); the submodules must be checked out in the build context;
-   - runs `mvn clean package -DskipTests -pl lingollm -am`: the platform, then the application. There is no
-     dependency cache layer: the platform is built from the sources, so `dependency:go-offline` could not resolve it.
-2. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
+   - runs `mvn clean install -DskipTests -pl lingollm -am`: the platform, then the application. `install` puts the
+     platform and the parent POMs into the stage's Maven repository for the extensions; the WAR's copy there is
+     deleted. There is no dependency cache layer: the platform is built from the sources, so `dependency:go-offline`
+     could not resolve it.
+2. **extensions-build** (from `builder`) builds the extensions that come with LingoLLM, the `EXTENSIONS` build
+   argument: `anthropic google-genai grok prompt-history` of `llm-vaadin-commons-extensions` (the same as Joi's),
+   with `mvn package -pl llm-vaadin-commons-extensions/<name>,...` against the platform the builder installed, and
+   collects the JARs in `/jars`. LingoLLM's own extensions, once there are any, are added to it.
+3. **extensions** (`alpine:3`) holds the JARs; its command copies them into the mounted `/output` (removing the JARs
+   there first). `docker-compose.extensions.yml` runs it with `./build/extensions` mounted (git-ignored). The
+   extensions are not in the image: they are loaded from `data/extensions`. BuildKit skips stages 2 and 3 for the
+   image.
+4. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
    - creates a Jetty base with the modules `server, http, ee11-deploy, ee11-websocket-jakarta, ee11-webapp,
      ee11-jsp` (the WebSocket module is required for Vaadin push);
    - deploys the WAR as `webapps/ROOT.war`, so LingoLLM is at `/`;
