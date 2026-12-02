@@ -13,6 +13,10 @@ database starts at `V1`.
 
 ### Added
 
+- **SRS filters** in the Words, Grammar and Writing tabs: show only one SRS stage (not learned, apprentice, guru,
+  master, enlightened, burned; a word or character either way) and filter by how often your reviews were right (no
+  reviews yet, under 50/75/90 %, 90 % or more), from the review history. In the Writing tab they search the whole list
+  of the script. `SrsStage`, `ReviewAccuracy`, `SrsFilters`.
 - **Grammar reviews as Bunpro has them**: the sentences for reviews now have a cue in the blank (what is missing or its
   nuance), the word to change in brackets after the sentence, the kana reading of a Japanese answer, other answers
   that are right too, answers that are another grammar point (an orange nudge, not a failure), and a translation with

@@ -18,11 +18,10 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [x] Writing tab: sort the kanji by frequency, school grade or JLPT level (the Jōyō data has them).
 - [ ] Keep the view settings of every tab (filters, sorting, shown columns, selected sub-tab...) in the `Language`
       profile (`languageSpecificData` or an extended attribute), so a tab opens again as it was left.
-- [ ] More filters for glyphs and words: by SRS level, and by how often the reviews are right (the review history,
-      `ReviewRecordService.countByItem`, has the counts). WaniKani has it per
+- [x] More filters for glyphs, words and grammar: by SRS stage, and by how often the reviews are right (the review
+      history, `ReviewRecordService.countByItem`). Maybe later: WaniKani has it per
       subject (API v2 `/review_statistics`: `meaning_correct`/`_incorrect`, `reading_correct`/`_incorrect`,
-      `percentage_correct`, current and max streaks; filters `percentages_less_than`/`_greater_than`), so the sync could
-      take it over; our own SRS reviews would count right and wrong answers the same way.
+      `percentage_correct`, current and max streaks), so the sync could take its counts over for items reviewed there.
 - [x] Copy a glyph or word into a deck as its own card with its own SRS progress, e.g. to practise burned items that
       were failed: in the deck they start as new and their progress doesn't touch the original. (Cards already have a
       direction, each with its own level on the item; this would be a level per card instead.)

@@ -1,5 +1,9 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.DeckCardType;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
+import com.github.enerccio.lingollm.ui.components.SrsFilters;
+import java.util.function.Predicate;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
@@ -43,7 +47,8 @@ import java.util.stream.Collectors;
 /**
  * The tab Words of a language profile: the words of the language (its static data, for Japanese the JLPT lists, with
  * the learner's stored ones in their place, and the words of the learner's own, e.g. from WaniKani) in a grid, easiest
- * level first, with a filter (writing, reading, meaning), a CEFR level, <i>Only words I study</i> (an SRS level above
+ * level first, with a filter (writing, reading, meaning), a CEFR level, the {@link SrsFilters} (SRS stage, share of
+ * right reviews), <i>Only words I study</i> (an SRS level above
  * <i>Not learned</i>) and <i>New word</i>; a click on a row opens the {@link WordDialog}. The grid sorts by its
  * columns. The SRS columns show both ways (writing → reading, reading → writing). The checked rows go to a deck with
  * <i>Add to deck</i>, one way or both.
@@ -66,6 +71,7 @@ public class WordsComponent implements LanguageUIComponent {
     private final TextField filterField = new TextField();
     private final ComboBox<CEFR> levelFilter = new ComboBox<>();
     private final Checkbox studiedOnly = new Checkbox();
+    private final SrsFilters srsFilters = new SrsFilters(this::applyFilter);
     private final Button newButton = new Button();
     private final Button deckButton = new Button();
     private final Span emptyText = new Span();
@@ -108,7 +114,9 @@ public class WordsComponent implements LanguageUIComponent {
         deckButton.setIcon(Solid.LAYER_GROUP.create());
         deckButton.setEnabled(false);
         deckButton.addClickListener(event -> addToDeck());
-        HorizontalLayout toolbar = new HorizontalLayout(filterField, levelFilter, studiedOnly, newButton, deckButton);
+        HorizontalLayout toolbar = new HorizontalLayout(filterField, levelFilter);
+        srsFilters.create().forEach(toolbar::add);
+        toolbar.add(studiedOnly, newButton, deckButton);
         toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
 
@@ -186,14 +194,25 @@ public class WordsComponent implements LanguageUIComponent {
     }
 
     private void applyFilter() {
+        if (provider == null) {
+            return;
+        }
         String filter = StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT);
         CEFR level = levelFilter.getValue();
         boolean studied = Boolean.TRUE.equals(studiedOnly.getValue());
+        Predicate<SrsEntity> srs;
+        try {
+            srs = srsFilters.matcher(language(), DeckCardType.WORD);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return;
+        }
         provider.setFilter(word -> (filter.isEmpty() || contains(word.getName(), filter)
                 || contains(word.getReading(), filter)
                 || word.getMeanings().stream().anyMatch(meaning -> contains(meaning, filter)))
                 && (level == null || level == word.getLevel())
-                && (!studied || word.getSrsLevel() != SrsLevel.NONE || word.getReverseSrsLevel() != SrsLevel.NONE));
+                && (!studied || word.getSrsLevel() != SrsLevel.NONE || word.getReverseSrsLevel() != SrsLevel.NONE)
+                && srs.test(word));
     }
 
     private static boolean contains(String value, String filter) {
@@ -243,6 +262,11 @@ public class WordsComponent implements LanguageUIComponent {
         filterField.setValue(text);
         levelFilter.setValue(level);
         studiedOnly.setValue(studied);
+    }
+
+    /** Only for the tests: the SRS filters. */
+    SrsFilters srsFilters() {
+        return srsFilters;
     }
 
     /** Only for the tests: checks the shown rows that match. */

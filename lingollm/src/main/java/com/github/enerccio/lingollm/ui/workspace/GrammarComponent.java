@@ -1,5 +1,9 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.domain.collections.DeckCardType;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
+import com.github.enerccio.lingollm.ui.components.SrsFilters;
+import java.util.function.Predicate;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -51,7 +55,8 @@ import java.util.Set;
 
 /**
  * The tab Grammar of a language profile: the grammar points of the learner ({@link Grammar}) in a grid, easiest level
- * first, with a filter (pattern, reading, meaning) and **New grammar point**; a click on a row opens the
+ * first, with a filter (pattern, reading, meaning), the {@link SrsFilters} (SRS stage, share of right reviews) and
+ * **New grammar point**; a click on a row opens the
  * {@link GrammarDialog}. The checked rows go to a deck with **Add to deck**. A language may add its own controls to
  * the toolbar ({@link LanguageUIBase#createGrammarTools(Runnable)}, the Bunpro import of Japanese).
  */
@@ -80,6 +85,7 @@ public class GrammarComponent implements LanguageUIComponent {
     private final Button newButton = new Button();
     private final Button deckButton = new Button();
     private final Button sentencesButton = new Button();
+    private final SrsFilters srsFilters = new SrsFilters(this::applyFilter);
     // set while the model writes the missing sentences
     private CancellationToken writing;
     private TestGenerationDialog writingDialog;
@@ -119,7 +125,9 @@ public class GrammarComponent implements LanguageUIComponent {
         sentencesButton.setText(loc.getValue(LL_L.LABEL_WRITE_MISSING_SENTENCES));
         sentencesButton.setIcon(Solid.ROBOT.create());
         sentencesButton.addClickListener(event -> writeMissingSentences());
-        HorizontalLayout toolbar = new HorizontalLayout(filterField, newButton, deckButton, sentencesButton);
+        HorizontalLayout toolbar = new HorizontalLayout(filterField);
+        srsFilters.create().forEach(toolbar::add);
+        toolbar.add(newButton, deckButton, sentencesButton);
         toolbar.addClassName(LingoLLMCssStyles.GLYPH_SETTINGS);
         toolbar.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         tools = owner.createGrammarTools(this::refresh);
@@ -187,9 +195,25 @@ public class GrammarComponent implements LanguageUIComponent {
     }
 
     private void applyFilter() {
+        if (provider == null) {
+            return;
+        }
         String filter = StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT);
-        provider.setFilter(grammar -> filter.isEmpty() || contains(grammar.getName(), filter)
-                || contains(grammar.getReading(), filter) || contains(grammar.getMeaning(), filter));
+        Predicate<SrsEntity> srs;
+        try {
+            srs = srsFilters.matcher(language(), DeckCardType.GRAMMAR);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return;
+        }
+        provider.setFilter(grammar -> (filter.isEmpty() || contains(grammar.getName(), filter)
+                || contains(grammar.getReading(), filter) || contains(grammar.getMeaning(), filter))
+                && srs.test(grammar));
+    }
+
+    /** Only for the tests: the SRS filters. */
+    SrsFilters srsFilters() {
+        return srsFilters;
     }
 
     private static boolean contains(String value, String filter) {

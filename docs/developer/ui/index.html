@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849518326043">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849521890258">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849518326043" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849521890258" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849521890258" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849518326043" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849518326043" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849521890258" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849521890258" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -486,7 +486,8 @@ of its UI when it is made (<code translate="no" v-pre>LanguageStringComponent.se
 a <code translate="no" v-pre>TabSheet</code> with <strong>Hiragana</strong>, <strong>Katakana</strong> and <strong>Kanji</strong>. Each is a filter field over a CSS grid of <code translate="no" v-pre>GlyphCard</code>s
 (<code translate="no" v-pre>glyph-cards</code>: <code translate="no" v-pre>repeat(auto-fill, minmax(...))</code>, so as many cards fit in a row as the width allows; the kanji cards are
 wider). The list is always the whole static data (<code translate="no" v-pre>Kana.of(script)</code>, <code translate="no" v-pre>Joyo.all()</code>), filtered by character, reading or
-meaning; <code translate="no" v-pre>WritingComponent.PAGE_SIZE</code> (120) cards at a time are made from it, merged with the stored glyphs
+meaning; with the <code translate="no" v-pre>SrsFilters</code> of the list set (<code translate="no" v-pre>isActive</code>) the whole filtered list is merged with the stored glyphs
+first and matched (<code translate="no" v-pre>SrsFilters.matcher(language, GLYPH)</code>); <code translate="no" v-pre>WritingComponent.PAGE_SIZE</code> (120) cards at a time are made from it, merged with the stored glyphs
 (<code translate="no" v-pre>GlyphService.withStored</code>), and <strong>Show more</strong> adds the next page (all the kana fit in the first). A card shows the
 character, the condensed readings (a kana: the romanization; a kanji: the first two on and kun readings), for a kanji the
 first meanings, and the SRS level as a badge coloured by its group of stages (<code translate="no" v-pre>srs-apprentice</code>, <code translate="no" v-pre>srs-guru</code>...); the
@@ -565,7 +566,7 @@ saves <code translate="no" v-pre>forLessonPlanner</code> at once (<code translat
 <strong>Send to the lesson planner</strong>; Save, Delete (existing notes) and Cancel.</p>
 <h3 id="the-grammar-tab">The Grammar tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>GrammarComponent</code> for every language, before the Decks tab: a filter
-(pattern, reading, meaning; on a <code translate="no" v-pre>ListDataProvider</code>) and <strong>New grammar point</strong> over a <code translate="no" v-pre>Grid&lt;Grammar&gt;</code> of all the grammar
+(pattern, reading, meaning; on a <code translate="no" v-pre>ListDataProvider</code>), the <code translate="no" v-pre>SrsFilters</code> and <strong>New grammar point</strong> over a <code translate="no" v-pre>Grid&lt;Grammar&gt;</code> of all the grammar
 points of the profile (<code translate="no" v-pre>GrammarComponent.ORDER</code>: CEFR level, unknown last, then the pattern), or a hint when there are
 none. A click on a row, or the button, opens <code translate="no" v-pre>GrammarDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>): pattern (required, unique in the
 profile through <code translate="no" v-pre>GrammarService.isDuplicate</code>; the field shows the error), reading, meaning, CEFR level, SRS level,
@@ -595,7 +596,15 @@ cancels the current request and the rest.</p>
 words the defaults lack, e.g. from WaniKani), sorted by <code translate="no" v-pre>WordsComponent.ORDER</code> (CEFR level, unknown last, then writing
 and reading) in a multi-select <code translate="no" v-pre>Grid&lt;Word&gt;</code> on a <code translate="no" v-pre>ListDataProvider</code>: word, reading, meanings, level, <code translate="no" v-pre>SrsBadge</code>, next
 review, then the reverse level and next review; the word, level, SRS and next review columns sort. Filters: text
-(writing, reading, any meaning), a CEFR <code translate="no" v-pre>ComboBox</code> and <strong>Only words I study</strong> (either SRS level not <code translate="no" v-pre>NONE</code>). <strong>Add to
+(writing, reading, any meaning), a CEFR <code translate="no" v-pre>ComboBox</code>, the <code translate="no" v-pre>SrsFilters</code> and <strong>Only words I study</strong> (either SRS level not
+<code translate="no" v-pre>NONE</code>).</p>
+<p><code translate="no" v-pre>SrsFilters</code> (package <code translate="no" v-pre>ui.components</code>, shared by the Words, Grammar and Writing tabs) is two <code translate="no" v-pre>ComboBox</code>es: the
+<code translate="no" v-pre>SrsStage</code> (<code translate="no" v-pre>NOT_LEARNED</code>, <code translate="no" v-pre>APPRENTICE</code>, <code translate="no" v-pre>GURU</code>, <code translate="no" v-pre>MASTER</code>, <code translate="no" v-pre>ENLIGHTENED</code>, <code translate="no" v-pre>BURNED</code>; a word or glyph matches when either
+way is in it, <code translate="no" v-pre>NOT_LEARNED</code> only when neither way is learned) and the <code translate="no" v-pre>ReviewAccuracy</code> (<code translate="no" v-pre>NOT_REVIEWED</code>, <code translate="no" v-pre>BELOW_50</code>,
+<code translate="no" v-pre>BELOW_75</code>, <code translate="no" v-pre>BELOW_90</code>, <code translate="no" v-pre>AT_LEAST_90</code> of <code translate="no" v-pre>ReviewCounts.percentRight()</code>). <code translate="no" v-pre>matcher(language, type)</code> reads
+<code translate="no" v-pre>ReviewRecordService.countByItem(language, type)</code> once (only when the accuracy is set; an unstored default has no
+reviews) and returns the <code translate="no" v-pre>Predicate&lt;SrsEntity&gt;</code> the tab adds to its own filter; <code translate="no" v-pre>matcher(stage, accuracy, counts)</code> is
+the same without the service, for the tests. <strong>Add to
 deck</strong> (enabled while rows are checked) opens the <code translate="no" v-pre>AddToDeckDialog</code> with them. A click, or <strong>New word</strong>, opens <code translate="no" v-pre>WordDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its <code translate="no" v-pre>getKey()</code>), required and
 checked against the defaults and the stored words (<code translate="no" v-pre>ERROR_WORD_EXISTS</code>) for a new one; meanings (comma list, as in

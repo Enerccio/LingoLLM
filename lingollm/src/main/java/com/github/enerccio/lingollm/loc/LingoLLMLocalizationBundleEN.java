@@ -320,6 +320,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_TEST_TYPE_STORY, "Story questions");
         setValue(LL_L.ENUM_DOMAIN_REVIEW_RECORD, "Review");
         setValue(LL_L.ENUM_DOMAIN_STORY, "Story");
+        setValue(LL_L.ENUM_ACCURACY_NOT_REVIEWED, "No reviews yet");
+        setValue(LL_L.ENUM_ACCURACY_BELOW_50, "Under 50 % right");
+        setValue(LL_L.ENUM_ACCURACY_BELOW_75, "Under 75 % right");
+        setValue(LL_L.ENUM_ACCURACY_BELOW_90, "Under 90 % right");
+        setValue(LL_L.ENUM_ACCURACY_AT_LEAST_90, "90 % right or more");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");

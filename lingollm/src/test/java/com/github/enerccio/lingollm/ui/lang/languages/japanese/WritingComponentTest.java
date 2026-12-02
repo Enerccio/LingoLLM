@@ -1,5 +1,7 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
+import com.github.enerccio.lingollm.domain.collections.SrsStage;
+
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
@@ -189,5 +191,27 @@ class WritingComponentTest extends LingoLLMTestBase {
                 .isEqualTo(GlyphScript.HIRAGANA));
         // adding a glyph to a deck does not store it
         assertThat(glyphService.findAllForUser(language, GlyphScript.HIRAGANA)).isEmpty();
+    }
+
+    @Test
+    void theSrsFiltersLookAtTheWholeListOfAScript() throws Exception {
+        // the stored kanji far down the list: a filter finds it before it would be paged in
+        Glyph late = KanjiGlyph.of(Joyo.getInstance().all().get(WritingComponent.PAGE_SIZE * 3));
+        late.setLanguage(language);
+        late.setSrsLevel(SrsLevel.MASTER);
+        glyphService.save(late);
+
+        Japanese japanese = new Japanese(Languages.JAPANESE, null);
+        japanese.setLanguage(language);
+        WritingComponent writing = new WritingComponent(japanese);
+        writing.create();
+        writing.srsFilters(2).set(SrsStage.MASTER, null);
+        assertThat(cards(writing.cardGrids().get(2))).extracting(card -> card.getGlyph().getName())
+                .containsExactly(late.getName());
+        writing.srsFilters(2).set(SrsStage.NOT_LEARNED, null);
+        assertThat(cards(writing.cardGrids().get(2))).hasSize(WritingComponent.PAGE_SIZE)
+                .noneMatch(card -> card.getGlyph().getName().equals(late.getName()));
+        writing.srsFilters(0).set(SrsStage.BURNED, null);
+        assertThat(cards(writing.cardGrids().get(0))).isEmpty();
     }
 }

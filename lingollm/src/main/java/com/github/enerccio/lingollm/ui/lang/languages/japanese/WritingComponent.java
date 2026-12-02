@@ -1,5 +1,9 @@
 package com.github.enerccio.lingollm.ui.lang.languages.japanese;
 
+import java.util.function.Predicate;
+import com.github.enerccio.lingollm.ui.components.SrsFilters;
+import com.github.enerccio.lingollm.domain.model.SrsEntity;
+import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
@@ -325,6 +329,7 @@ public class WritingComponent implements LanguageUIComponent {
         private final GlyphScript script;
         private final Function<String, List<Glyph>> defaults;
         private final TextField filterField = new TextField();
+        private final SrsFilters srsFilters = new SrsFilters(this::refresh);
         private final Div cards = new Div();
         private final Button moreButton = new Button();
         private final Button massChangeButton = new Button();
@@ -369,6 +374,7 @@ public class WritingComponent implements LanguageUIComponent {
                 }
             });
             HorizontalLayout toolbar = new HorizontalLayout(filterField);
+            srsFilters.create().forEach(toolbar::add);
             if (script == GlyphScript.KANJI) {
                 orderSelect = new Select<>();
                 orderSelect.setAriaLabel(loc.getValue(LL_L.LABEL_SORT_BY));
@@ -483,6 +489,16 @@ public class WritingComponent implements LanguageUIComponent {
         /** Shows the first page of the list as the filter has it; a selection is dropped. */
         void refresh() {
             filtered = defaults.apply(StringUtils.trimToEmpty(filterField.getValue()).toLowerCase(Locale.ROOT));
+            if (srsFilters.isActive()) {
+                // the SRS filters need the learner's glyphs: the whole list is matched with the stored ones
+                try {
+                    Predicate<SrsEntity> srs = srsFilters.matcher(owner.getLanguage(), DeckCardType.GLYPH);
+                    filtered = glyphService.withStored(owner.getLanguage(), script, filtered).stream()
+                            .filter(srs).toList();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            }
             shown = 0;
             cards.removeAll();
             shownCards.clear();
@@ -514,6 +530,11 @@ public class WritingComponent implements LanguageUIComponent {
             dialog.create();
             dialog.open();
         }
+    }
+
+    /** Only for the tests: the SRS filters of the list of a script (0 hiragana, 1 katakana, 2 kanji). */
+    SrsFilters srsFilters(int list) {
+        return lists.get(list).srsFilters;
     }
 
     /** Only for the tests: the cards of the scripts. */

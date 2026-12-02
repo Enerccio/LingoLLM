@@ -203,7 +203,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar
-  point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. Tick
+  point to edit or delete it (it goes to the trash); the filter finds one by its pattern, reading or meaning. The **SRS level** box shows one stage (*Not learned*, *Apprentice*, *Guru*, *Master*, *Enlightened*, *Burned*), and **Right answers** how often your reviews of it were right (*No reviews yet*, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). Tick
   grammar points and click **Add to deck** to put them on a deck. In the window of a grammar point **Write with AI** has
   the model (you choose it) write the explanation, an article about the point, a one-sentence **Clue** in the language
   (the last hint of a review), and five sentences for reviews; **More sentences** writes five more, different from those
@@ -243,7 +243,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
   **SRS level** and when it is next reviewed, then the same for *reading → writing*. Click a column header to sort by it. The filter finds a word by its
   writing, reading or a meaning; the level box shows one CEFR level; **Only words I study** hides the words you have
-  not started (either way). Tick words and click **Add to deck** to put them on a deck (see **Decks**). Click a word to
+  not started (either way). The **SRS level** box shows the words with either way in one stage (*Not learned*, *Apprentice*, *Guru*, *Master*, *Enlightened*, *Burned*), and **Right answers** how often your reviews of it were right (*No reviews yet*, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). Tick words and click **Add to deck** to put them on a deck (see **Decks**). Click a word to
   change its meanings, level and both SRS levels (LingoLLM stores only the words you changed;
   **Reset to default** brings back the original). **New word** adds a word of your own: its writing, its reading
   (empty when the writing says it), meanings, level and SRS level; a word the profile has already, written and read
@@ -277,7 +277,7 @@ Below the selector the **Learning** tab has the tabs of the profile (on a phone 
   Every character is a card with its readings (for a kanji also its first meanings) and your **SRS level**, from
   *Not learned* through *Apprentice*, *Guru*, *Master* and *Enlightened* to *Burned* (the stages of WaniKani, each group
   in its own colour); hover a card to see all of it. The cards fill the width of the window. The kanji come 120 at a time,
-  **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning.
+  **Show more** at the bottom adds the next ones, and the filter field finds a character by itself, a reading or a meaning. The **SRS level** box shows one stage (*Not learned*, *Apprentice*, *Guru*, *Master*, *Enlightened*, *Burned*), and **Right answers** how often your reviews of it were right (*No reviews yet*, under 50 %, 75 % or 90 %, or 90 % or more; counted from your review history, both ways and deck copies together). With these the whole list of the script is searched, not only the cards shown.
   **Sort by** (kanji only) orders the kanji by the *Jōyō list* (the default), *Frequency* (most frequent in newspapers
   first), *School grade* (grade 1 first, secondary school last), *JLPT level* (N5 first) or *Stroke count*. Kanji
   with the same value come in order of frequency, and kanji without the value (no grade, no JLPT level, no frequency

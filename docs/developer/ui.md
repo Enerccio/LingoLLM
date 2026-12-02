@@ -246,7 +246,8 @@ of its UI when it is made (`LanguageStringComponent.setDefaultConcealer(ui, conc
 a `TabSheet` with **Hiragana**, **Katakana** and **Kanji**. Each is a filter field over a CSS grid of `GlyphCard`s
 (`glyph-cards`: `repeat(auto-fill, minmax(...))`, so as many cards fit in a row as the width allows; the kanji cards are
 wider). The list is always the whole static data (`Kana.of(script)`, `Joyo.all()`), filtered by character, reading or
-meaning; `WritingComponent.PAGE_SIZE` (120) cards at a time are made from it, merged with the stored glyphs
+meaning; with the `SrsFilters` of the list set (`isActive`) the whole filtered list is merged with the stored glyphs
+first and matched (`SrsFilters.matcher(language, GLYPH)`); `WritingComponent.PAGE_SIZE` (120) cards at a time are made from it, merged with the stored glyphs
 (`GlyphService.withStored`), and **Show more** adds the next page (all the kana fit in the first). A card shows the
 character, the condensed readings (a kana: the romanization; a kanji: the first two on and kun readings), for a kanji the
 first meanings, and the SRS level as a badge coloured by its group of stages (`srs-apprentice`, `srs-guru`...); the
@@ -338,7 +339,7 @@ saves `forLessonPlanner` at once (`setForLessonPlanner`), the date of the change
 ### The Grammar tab
 
 `LanguageUIBase.createComponents()` adds `GrammarComponent` for every language, before the Decks tab: a filter
-(pattern, reading, meaning; on a `ListDataProvider`) and **New grammar point** over a `Grid<Grammar>` of all the grammar
+(pattern, reading, meaning; on a `ListDataProvider`), the `SrsFilters` and **New grammar point** over a `Grid<Grammar>` of all the grammar
 points of the profile (`GrammarComponent.ORDER`: CEFR level, unknown last, then the pattern), or a hint when there are
 none. A click on a row, or the button, opens `GrammarDialog` (package `ui.dialogs`): pattern (required, unique in the
 profile through `GrammarService.isDuplicate`; the field shows the error), reading, meaning, CEFR level, SRS level,
@@ -372,7 +373,16 @@ cancels the current request and the rest.
 words the defaults lack, e.g. from WaniKani), sorted by `WordsComponent.ORDER` (CEFR level, unknown last, then writing
 and reading) in a multi-select `Grid<Word>` on a `ListDataProvider`: word, reading, meanings, level, `SrsBadge`, next
 review, then the reverse level and next review; the word, level, SRS and next review columns sort. Filters: text
-(writing, reading, any meaning), a CEFR `ComboBox` and **Only words I study** (either SRS level not `NONE`). **Add to
+(writing, reading, any meaning), a CEFR `ComboBox`, the `SrsFilters` and **Only words I study** (either SRS level not
+`NONE`).
+
+`SrsFilters` (package `ui.components`, shared by the Words, Grammar and Writing tabs) is two `ComboBox`es: the
+`SrsStage` (`NOT_LEARNED`, `APPRENTICE`, `GURU`, `MASTER`, `ENLIGHTENED`, `BURNED`; a word or glyph matches when either
+way is in it, `NOT_LEARNED` only when neither way is learned) and the `ReviewAccuracy` (`NOT_REVIEWED`, `BELOW_50`,
+`BELOW_75`, `BELOW_90`, `AT_LEAST_90` of `ReviewCounts.percentRight()`). `matcher(language, type)` reads
+`ReviewRecordService.countByItem(language, type)` once (only when the accuracy is set; an unstored default has no
+reviews) and returns the `Predicate<SrsEntity>` the tab adds to its own filter; `matcher(stage, accuracy, counts)` is
+the same without the service, for the tests. **Add to
 deck** (enabled while rows are checked) opens the `AddToDeckDialog` with them. A click, or **New word**, opens `WordDialog` (package `ui.dialogs`) with
 the keys of the defaults: writing and reading are fixed for an existing word (they are its `getKey()`), required and
 checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a new one; meanings (comma list, as in
