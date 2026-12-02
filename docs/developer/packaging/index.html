@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849556817322">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849557236019">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849556817322" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849557236019" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849556817322" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849557236019" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849556817322" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849556817322" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849557236019" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849557236019" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -264,7 +264,10 @@ reads the POM of every module of the root), <code translate="no" v-pre>lingollm/
 <li>
 <p>runs <code translate="no" v-pre>mvn clean install -DskipTests -pl lingollm -am</code>: the platform, then the application. <code translate="no" v-pre>install</code> puts the
 platform and the parent POMs into the stage&#x27;s Maven repository for the extensions; the WAR&#x27;s copy there is
-deleted. There is no dependency cache layer: the platform is built from the sources, so <code translate="no" v-pre>dependency:go-offline</code>
+deleted. In the same <code translate="no" v-pre>RUN</code> the frontend tooling (<code translate="no" v-pre>lingollm/node_modules</code>, Node.js in <code translate="no" v-pre>~/.vaadin</code>, the npm cache),
+the platform&#x27;s <code translate="no" v-pre>target</code> folders and <code translate="no" v-pre>lingollm/target</code> except the WAR are deleted, so the layer does not hold them:
+the classic builder would otherwise spend minutes writing tens of thousands of files into it after Maven ends.
+There is no dependency cache layer: the platform is built from the sources, so <code translate="no" v-pre>dependency:go-offline</code>
 could not resolve it.</p>
 </li>
 </ul>

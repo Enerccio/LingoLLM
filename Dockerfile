@@ -9,7 +9,11 @@ WORKDIR /build
 # llm-vaadin-commons-extensions): Maven reads every module's POM, so all three come in; only the application and the
 # platform it needs are built. The submodules must be checked out (git submodule update --init).
 # install, not just package: the platform's JAR and the parent POMs go into the local Maven repository, where the
-# extensions stage below finds them; the WAR's copy there is deleted again
+# extensions stage below finds them. Then everything the later stages don't need is deleted in the same step, so it
+# never gets into the layer: the frontend tooling (node_modules, Node.js in ~/.vaadin, the npm cache), the platform's
+# target folders, lingollm/target except the WAR, and the WAR's copy in the local repository. Tens of thousands of
+# files that the classic builder would otherwise write into the layer after the build, a long pause before the next
+# step.
 COPY pom.xml .
 COPY llm-vaadin-commons ./llm-vaadin-commons
 COPY llm-vaadin-commons-extensions ./llm-vaadin-commons-extensions
@@ -17,6 +21,9 @@ COPY lingollm/pom.xml ./lingollm/pom.xml
 COPY lingollm/src ./lingollm/src
 COPY .git ./.git
 RUN mvn -B clean install -DskipTests -pl lingollm -am \
+    && rm -rf lingollm/node_modules "$HOME/.vaadin" "$HOME/.npm" "$HOME/.cache" \
+        llm-vaadin-commons/target llm-vaadin-commons/protocol/target \
+    && find lingollm/target -mindepth 1 -maxdepth 1 ! -name '*.war' -exec rm -rf {} + \
     && find "$HOME/.m2/repository/io/github/enerccio/lingollm" -name '*.war' -delete
 
 # The extensions that come with LingoLLM, from llm-vaadin-commons-extensions: the model providers Anthropic Claude, Google

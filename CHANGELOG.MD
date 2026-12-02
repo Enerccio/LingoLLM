@@ -488,6 +488,9 @@ database starts at `V1`.
 
 ### Fixed
 
+- The long pause of the Docker build after the application is built (`rebuild.sh`, before the extensions): the builder
+  stage deletes the frontend tooling and the build's leftovers in the step that makes them, so they are not written
+  into the image layer, as Marginalia's does.
 - A field of a profile (or of anything with extended attributes) set to empty kept its old value on the object the
   save returned, and a later save of that object brought it back; fixed in the platform
   (`ExtendableEntityListener.keepCleared`).

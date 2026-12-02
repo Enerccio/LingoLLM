@@ -69,7 +69,10 @@ target:
      `git-commit-id-plugin`); the submodules must be checked out in the build context;
    - runs `mvn clean install -DskipTests -pl lingollm -am`: the platform, then the application. `install` puts the
      platform and the parent POMs into the stage's Maven repository for the extensions; the WAR's copy there is
-     deleted. There is no dependency cache layer: the platform is built from the sources, so `dependency:go-offline`
+     deleted. In the same `RUN` the frontend tooling (`lingollm/node_modules`, Node.js in `~/.vaadin`, the npm cache),
+     the platform's `target` folders and `lingollm/target` except the WAR are deleted, so the layer does not hold them:
+     the classic builder would otherwise spend minutes writing tens of thousands of files into it after Maven ends.
+     There is no dependency cache layer: the platform is built from the sources, so `dependency:go-offline`
      could not resolve it.
 2. **extensions-build** (from `builder`) builds the extensions that come with LingoLLM, the `EXTENSIONS` build
    argument: `anthropic google-genai grok prompt-history` of `llm-vaadin-commons-extensions` (the same as Joi's),
