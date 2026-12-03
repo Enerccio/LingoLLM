@@ -1,0 +1,59 @@
+# The Xcode project of the iOS app, written by XcodeGen (`brew install xcodegen`): `cd lingollm-ios && xcodegen`. The .xcodeproj is
+# not in Git; this file is the source (a capability or a setting is added here, not in Xcode). The app is only a shell around
+# LingoApp (Packages/LingoKit), so nearly all of its code builds and is tested with `swift test`.
+name: LingoLLM
+options:
+  bundleIdPrefix: io.github.enerccio
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # the signing team comes from the build (`xcodebuild DEVELOPMENT_TEAM=...`) or Xcode's Signing tab, never from here
+    CODE_SIGN_STYLE: Automatic
+packages:
+  LingoKit:
+    path: Packages/LingoKit
+targets:
+  LingoLLM:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: LingoKit
+        product: LingoApp
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: LingoLLM
+        UILaunchScreen: {}
+        # the QR code of the server's Pair a device dialog: the camera opens lingollm://pair?server=...&offer=... in the app
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.enerccio.lingollm
+            CFBundleURLSchemes:
+              - lingollm
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # a server at home often has no certificate (http://192.168.x.x:8080)
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: LingoLLM connects to your LingoLLM server on the local network.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enerccio.lingollm
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  LingoLLM:
+    build:
+      targets:
+        LingoLLM: all
+    run:
+      config: Debug
+    archive:
+      config: Release

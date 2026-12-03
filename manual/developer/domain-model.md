@@ -231,6 +231,7 @@ by the (empty) fields. The repository then reads the fields back from the JSON a
 | `languageSpecificData` | injected `JsonObject` | Whatever the language's own UI keeps (progress, settings), stored as `languageSpecificData_*`. |
 | `model` | extended attribute | The uuid of the AI that writes everything for the profile (`ModelChooser` takes it after the model of the task, before the user's), null for the user's models. |
 | `taskModels` | injected `JsonObject` | The uuid of the AI of each `ModelTask` that has its own (`getTaskModel` / `setTaskModel`, through `TaskModels`), stored as `taskModels_<task key>`. |
+| `syncedAnswers` | extended attribute | The ids of the last 300 grades the HTTP API took (`StudyApi`), so a grade a phone sends twice is graded once. |
 | `viewSettings` | injected `JsonObject` | How the tabs were left, one JSON object per view key (`ViewSettings`, `LanguageService.saveViewSettings`), stored as `viewSettings_*`. |
 
 ### `LanguageBoundEntity`, `FreeChat`, `FreeChatMessage`

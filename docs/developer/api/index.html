@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849600966833">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849618615955">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849600966833" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849618615955" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849618615955" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849600966833" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849618615955" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849618615955" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -174,7 +174,8 @@ in with the device login. Keys, scopes, the device login, errors and the OpenAPI
 directly.</p>
 <p>A route is an <code translate="no" v-pre>ApiRoute</code> bean in <code translate="no" v-pre>services-config.xml</code>. The language profiles are one class, <code translate="no" v-pre>LanguageApiRoute</code>, made
 once per <code translate="no" v-pre>Operation</code> (<code translate="no" v-pre>&lt;constructor-arg value=&quot;LIST&quot; /&gt;</code>...), over <code translate="no" v-pre>LanguageProfilesApi</code>, which does what the profile
-settings and <strong>New language</strong> do in the UI; the notes the same way, <code translate="no" v-pre>NotesApiRoute</code> over <code translate="no" v-pre>NotesApi</code> (the Notes tab).</p>
+settings and <strong>New language</strong> do in the UI; the notes the same way, <code translate="no" v-pre>NotesApiRoute</code> over <code translate="no" v-pre>NotesApi</code> (the Notes tab); reviews <code translate="no" v-pre>StudyApiRoute</code> over <code translate="no" v-pre>StudyApi</code> (the
+Study tab) and lessons <code translate="no" v-pre>LessonsApiRoute</code> over <code translate="no" v-pre>LessonsApi</code> (the Lessons tab). The <a href="../ios-app/">iOS app</a> uses these.</p>
 <h2 id="language-profiles">Language profiles</h2>
 <retype-table copy-text="| Call | Scope | |
 |---|---|---|
@@ -433,6 +434,136 @@ an unknown one.</p>
 </div>
 </retype-table>
 <p>The checks are those of the profiles: every field first, so a wrong one changes nothing.</p>
+<h2 id="study">Study</h2>
+<p>The SRS reviews of the Study tab, made for a client that studies <strong>offline</strong>: it fetches a whole session, grades the
+cards itself and sends the grades later. <code translate="no" v-pre>StudyApi</code> builds the sessions like <code translate="no" v-pre>StudyComponent</code> does (<code translate="no" v-pre>StudyCards</code>, which
+both use, makes the cards of a deck or of <em>All due cards</em>; <code translate="no" v-pre>StudyService.sessionCards</code> the order and the new cards).</p>
+<retype-table copy-text="| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/study` | READ | The batches: `newCards` (the profile's new cards a session) and `decks`, *All due cards* first (`deck` `null`), then every deck: `deck`, `name`, `cards`, `due`, `new`. |
+| `GET /api/v1/languages/{language}/study/session?deck=` | READ | A session of a deck (without `deck`: *All due cards*): `deck`, `name`, `repeatFailed`, `kanaInput`, `kanaTable` (`RomajiKana.tableJson()`, Japanese with kana input only), `created` and `cards` in the order to study. |
+| `POST /api/v1/languages/{language}/study/answers` | WRITE | Grades: `{&quot;answers&quot;: [{&quot;id&quot;, &quot;card&quot;, &quot;grade&quot;, &quot;answered&quot;}]}`, at most 500, in their order. Each result has `id` and `status`: `graded` (with `before` and `after`), `duplicate` or `unknown`. |
+| `POST /api/v1/languages/{language}/study/undo` | WRITE | Takes a grade back: `{&quot;card&quot;, &quot;before&quot;}` puts the card's level and schedule back as `before` was. 404 for an unknown card. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Call</th>
+<th>Scope</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/study</code></td>
+<td>READ</td>
+<td>The batches: <code translate="no" v-pre>newCards</code> (the profile&#x27;s new cards a session) and <code translate="no" v-pre>decks</code>, <em>All due cards</em> first (<code translate="no" v-pre>deck</code> <code translate="no" v-pre>null</code>), then every deck: <code translate="no" v-pre>deck</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>cards</code>, <code translate="no" v-pre>due</code>, <code translate="no" v-pre>new</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/study/session?deck=</code></td>
+<td>READ</td>
+<td>A session of a deck (without <code translate="no" v-pre>deck</code>: <em>All due cards</em>): <code translate="no" v-pre>deck</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>repeatFailed</code>, <code translate="no" v-pre>kanaInput</code>, <code translate="no" v-pre>kanaTable</code> (<code translate="no" v-pre>RomajiKana.tableJson()</code>, Japanese with kana input only), <code translate="no" v-pre>created</code> and <code translate="no" v-pre>cards</code> in the order to study.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/v1/languages/{language}/study/answers</code></td>
+<td>WRITE</td>
+<td>Grades: <code translate="no" v-pre>{&quot;answers&quot;: [{&quot;id&quot;, &quot;card&quot;, &quot;grade&quot;, &quot;answered&quot;}]}</code>, at most 500, in their order. Each result has <code translate="no" v-pre>id</code> and <code translate="no" v-pre>status</code>: <code translate="no" v-pre>graded</code> (with <code translate="no" v-pre>before</code> and <code translate="no" v-pre>after</code>), <code translate="no" v-pre>duplicate</code> or <code translate="no" v-pre>unknown</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/v1/languages/{language}/study/undo</code></td>
+<td>WRITE</td>
+<td>Takes a grade back: <code translate="no" v-pre>{&quot;card&quot;, &quot;before&quot;}</code> puts the card&#x27;s level and schedule back as <code translate="no" v-pre>before</code> was. 404 for an unknown card.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>A card has <code translate="no" v-pre>id</code> (URL-safe Base64 of <code translate="no" v-pre>C</code> + the uuid of a copied card or <code translate="no" v-pre>K</code> + the deck card&#x27;s key; stable while the card
+exists), <code translate="no" v-pre>type</code> (<code translate="no" v-pre>WORD</code>, <code translate="no" v-pre>GLYPH</code>, <code translate="no" v-pre>GRAMMAR</code>), <code translate="no" v-pre>script</code>, <code translate="no" v-pre>direction</code>, <code translate="no" v-pre>copy</code>, <code translate="no" v-pre>item</code>, <code translate="no" v-pre>kind</code>, <code translate="no" v-pre>prompt</code>, <code translate="no" v-pre>front</code> and
+<code translate="no" v-pre>back</code> (the lines <code translate="no" v-pre>StudyDialog.front</code>/<code translate="no" v-pre>back</code> show), <code translate="no" v-pre>level</code> and <code translate="no" v-pre>levelLabel</code>, <code translate="no" v-pre>before</code> (<code translate="no" v-pre>level</code>, <code translate="no" v-pre>nextReview</code>,
+<code translate="no" v-pre>lastReviewed</code>: what an undo sends back), and for grammar <code translate="no" v-pre>grammar</code>: <code translate="no" v-pre>name</code>, <code translate="no" v-pre>reading</code>, <code translate="no" v-pre>meaning</code>, <code translate="no" v-pre>clue</code>,
+<code translate="no" v-pre>explanation</code> and <code translate="no" v-pre>sentences</code> for the typed review (<code translate="no" v-pre>sentence</code>, <code translate="no" v-pre>segments</code> with the <code translate="no" v-pre>blank</code> ones, <code translate="no" v-pre>answer</code>,
+<code translate="no" v-pre>translation</code> pieces, <code translate="no" v-pre>hint</code>, <code translate="no" v-pre>reading</code>, <code translate="no" v-pre>cue</code>, <code translate="no" v-pre>alternatives</code>, <code translate="no" v-pre>nearMisses</code> with <code translate="no" v-pre>answer</code> and <code translate="no" v-pre>nudge</code>). The client
+checks a typed answer itself (as <code translate="no" v-pre>GrammarSentence.matches</code>/<code translate="no" v-pre>nearMiss</code> do).</p>
+<p><strong>Grades sent twice.</strong> A client keeps an answer until the server took it, so a lost reply sends it again. The ids of
+the last 300 graded answers are kept in the profile (<code translate="no" v-pre>Language.syncedAnswers</code>, an extended attribute); an answer with
+one of them is a <code translate="no" v-pre>duplicate</code> and changes nothing. A grade is put on the card when it arrives: the next review counts from
+then, not from <code translate="no" v-pre>answered</code> (which only has to be an ISO instant). An <code translate="no" v-pre>unknown</code> card (deleted since, or not due any more
+in a deck) is skipped. Undo looks for the card in the due cards first, then among all stored words, glyphs and grammar
+points, since a graded card is usually no longer due.</p>
+<h2 id="lessons">Lessons</h2>
+<p>The lessons of the Lessons tab. Writing a lesson and judging the answers take the model a while, so they are <strong>jobs</strong>:
+the call answers 202 with the job, which the client asks for until it is <code translate="no" v-pre>done</code>, <code translate="no" v-pre>failed</code> or <code translate="no" v-pre>cancelled</code>. The jobs are
+kept in memory (<code translate="no" v-pre>LessonsApi</code>, an hour after they end), so a restart of the server forgets them; the lesson itself is
+saved as in the UI.</p>
+<retype-table copy-text="| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/lessons` | READ | `today` (the uuid of today's lesson, or `null`), `nextKind` (the kind **Next lesson** would write), `mistakes` (how many items wait for a mistakes lesson) and `lessons`, the newest first. |
+| `GET /api/v1/languages/{language}/lessons/{lesson}` | READ | One lesson, with its exercises and the last attempt. |
+| `POST /api/v1/languages/{language}/lessons` | WRITE | Writes a lesson: `kind` (`NEXT`, `MISTAKES`, `PRACTICE`), `source` and `focus` (for practice), `model` (an AI's uuid; else the model of the task, else the only one). 202 with the job; 409 when there is nothing to learn or no model. |
+| `PUT /api/v1/languages/{language}/lessons/{lesson}/answers` | WRITE | Records answers: `{&quot;answers&quot;: [{&quot;question&quot;, &quot;answer&quot;, &quot;dontKnow&quot;}]}` into the open attempt (a finished attempt starts a new one). The lesson. |
+| `POST /api/v1/languages/{language}/lessons/{lesson}/finish` | WRITE | Finishes the attempt and judges it (202 with the job); the lesson is completed when the judging ends (`LessonService.complete`). 409 without an open attempt. |
+| `GET /api/v1/languages/{language}/lesson-jobs/{job}` | READ | A job: `id`, `type` (`WRITE`, `JUDGE`), `state` (`working`, `done`, `failed`, `cancelled`), `done`, `total`, `lesson`, `error`. |
+| `DELETE /api/v1/languages/{language}/lesson-jobs/{job}` | WRITE | Stops a job; the job. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Call</th>
+<th>Scope</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/lessons</code></td>
+<td>READ</td>
+<td><code translate="no" v-pre>today</code> (the uuid of today&#x27;s lesson, or <code translate="no" v-pre>null</code>), <code translate="no" v-pre>nextKind</code> (the kind <strong>Next lesson</strong> would write), <code translate="no" v-pre>mistakes</code> (how many items wait for a mistakes lesson) and <code translate="no" v-pre>lessons</code>, the newest first.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/lessons/{lesson}</code></td>
+<td>READ</td>
+<td>One lesson, with its exercises and the last attempt.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/v1/languages/{language}/lessons</code></td>
+<td>WRITE</td>
+<td>Writes a lesson: <code translate="no" v-pre>kind</code> (<code translate="no" v-pre>NEXT</code>, <code translate="no" v-pre>MISTAKES</code>, <code translate="no" v-pre>PRACTICE</code>), <code translate="no" v-pre>source</code> and <code translate="no" v-pre>focus</code> (for practice), <code translate="no" v-pre>model</code> (an AI&#x27;s uuid; else the model of the task, else the only one). 202 with the job; 409 when there is nothing to learn or no model.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>PUT /api/v1/languages/{language}/lessons/{lesson}/answers</code></td>
+<td>WRITE</td>
+<td>Records answers: <code translate="no" v-pre>{&quot;answers&quot;: [{&quot;question&quot;, &quot;answer&quot;, &quot;dontKnow&quot;}]}</code> into the open attempt (a finished attempt starts a new one). The lesson.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>POST /api/v1/languages/{language}/lessons/{lesson}/finish</code></td>
+<td>WRITE</td>
+<td>Finishes the attempt and judges it (202 with the job); the lesson is completed when the judging ends (<code translate="no" v-pre>LessonService.complete</code>). 409 without an open attempt.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/lesson-jobs/{job}</code></td>
+<td>READ</td>
+<td>A job: <code translate="no" v-pre>id</code>, <code translate="no" v-pre>type</code> (<code translate="no" v-pre>WRITE</code>, <code translate="no" v-pre>JUDGE</code>), <code translate="no" v-pre>state</code> (<code translate="no" v-pre>working</code>, <code translate="no" v-pre>done</code>, <code translate="no" v-pre>failed</code>, <code translate="no" v-pre>cancelled</code>), <code translate="no" v-pre>done</code>, <code translate="no" v-pre>total</code>, <code translate="no" v-pre>lesson</code>, <code translate="no" v-pre>error</code>.</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>DELETE /api/v1/languages/{language}/lesson-jobs/{job}</code></td>
+<td>WRITE</td>
+<td>Stops a job; the job.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>A lesson has the fields of the list (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>title</code>, <code translate="no" v-pre>kind</code>, <code translate="no" v-pre>kindLabel</code>, <code translate="no" v-pre>day</code>, <code translate="no" v-pre>finished</code>, <code translate="no" v-pre>items</code>, <code translate="no" v-pre>created</code>) and
+<code translate="no" v-pre>explanation</code> (Markdown), <code translate="no" v-pre>itemList</code> (<code translate="no" v-pre>type</code>, <code translate="no" v-pre>role</code>, <code translate="no" v-pre>script</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>reading</code>, <code translate="no" v-pre>meaning</code>, <code translate="no" v-pre>direction</code> and, after
+judging, <code translate="no" v-pre>outcome</code> with <code translate="no" v-pre>correct</code>, <code translate="no" v-pre>before</code>, <code translate="no" v-pre>after</code>), <code translate="no" v-pre>exercises</code> and <code translate="no" v-pre>attempt</code> (<code translate="no" v-pre>finished</code>, <code translate="no" v-pre>judged</code>, <code translate="no" v-pre>score</code>,
+<code translate="no" v-pre>maxScore</code>, <code translate="no" v-pre>correct</code>, <code translate="no" v-pre>partial</code>, <code translate="no" v-pre>summary</code>). <code translate="no" v-pre>exercises</code> has <code translate="no" v-pre>groups</code> (<code translate="no" v-pre>instructions</code>, <code translate="no" v-pre>text</code>) and <code translate="no" v-pre>questions</code>: <code translate="no" v-pre>uuid</code>,
+<code translate="no" v-pre>group</code>, <code translate="no" v-pre>kind</code> (<code translate="no" v-pre>SINGLE</code>, <code translate="no" v-pre>MULTIPLE</code>, <code translate="no" v-pre>ORDER</code>, <code translate="no" v-pre>WRITING</code>, or <code translate="no" v-pre>UNSUPPORTED</code> for an exercise type the API does not know),
+<code translate="no" v-pre>instructions</code>, <code translate="no" v-pre>passage</code>, <code translate="no" v-pre>target</code>, <code translate="no" v-pre>choices</code> (<code translate="no" v-pre>index</code>, <code translate="no" v-pre>text</code>, shuffled) or <code translate="no" v-pre>segments</code> (shuffled), the recorded
+<code translate="no" v-pre>answer</code> and <code translate="no" v-pre>dontKnow</code>, and after judging <code translate="no" v-pre>result</code> (<code translate="no" v-pre>verdict</code>, <code translate="no" v-pre>feedback</code>, <code translate="no" v-pre>correct</code>, <code translate="no" v-pre>yours</code>). An answer is the text
+the exercise type stores: the index of a choice, the indexes joined with commas, the pieces in order, or the text written.
+The texts of an exercise are <code translate="no" v-pre>{&quot;text&quot;, &quot;annotations&quot;: [{&quot;type&quot;, &quot;start&quot;, &quot;end&quot;, &quot;value&quot;}]}</code> (furigana and the like, by
+UTF-16 offsets), read from the stored test data; a kanji reading question leaves out the furigana of the kanji asked.</p>
 <h2 id="usage">Usage</h2>
 <p>What the learner did, day by day, for a dashboard or a phone widget. <code translate="no" v-pre>days</code> (query) is 1 to 366, 7 when not given;
 the days are those of <code translate="no" v-pre>StatisticsService.getClock()</code> (the server&#x27;s zone), today last.</p>
@@ -532,7 +663,8 @@ the days are those of <code translate="no" v-pre>StatisticsService.getClock()</c
 <p><code translate="no" v-pre>LearningUsageService.lastDays(profile, days)</code> builds the <code translate="no" v-pre>DailyUsage</code> of every day (zeros for a day without anything);
 <code translate="no" v-pre>JpaLearningUsageRepository</code> reads only the columns it needs (the messages whole: the role is an extended attribute).
 The review history starts when the records began, so older days count only the daily statistics.</p>
-<p>Tests: <code translate="no" v-pre>LanguageApiTest</code> (profiles, usage, notes) calls <code translate="no" v-pre>ApiDispatcher.handle</code> with keys made by <code translate="no" v-pre>ApiKeyService.create</code> (no HTTP).</p>
+<p>Tests: <code translate="no" v-pre>LanguageApiTest</code> (profiles, usage, notes) and <code translate="no" v-pre>StudyLessonsApiTest</code> (a session graded once and taken back; a
+lesson read, answered and finished) call <code translate="no" v-pre>ApiDispatcher.handle</code> with keys made by <code translate="no" v-pre>ApiKeyService.create</code> (no HTTP).</p>
 
                 
                 <!-- Required only on API pages -->

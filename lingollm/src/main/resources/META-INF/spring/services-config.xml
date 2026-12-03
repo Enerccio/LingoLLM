@@ -377,4 +377,17 @@
     <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="CREATE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="UPDATE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.NotesApiRoute"><constructor-arg value="DELETE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.StudyApi" />
+    <bean class="com.github.enerccio.lingollm.api.StudyApiRoute"><constructor-arg value="BATCHES" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.StudyApiRoute"><constructor-arg value="SESSION" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.StudyApiRoute"><constructor-arg value="ANSWER" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.StudyApiRoute"><constructor-arg value="UNDO" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApi" />
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="LIST" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="GET" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="WRITE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="ANSWER" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="FINISH" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="JOB" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="CANCEL" /></bean>
 </beans>

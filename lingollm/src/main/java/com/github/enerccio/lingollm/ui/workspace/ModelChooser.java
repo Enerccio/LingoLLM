@@ -87,6 +87,19 @@ public class ModelChooser {
     }
 
     /**
+     * The model for the task without asking, for a caller with no screen (the HTTP API): the one the settings name, else
+     * the only model of the user; null when the user has none or would have to pick one.
+     */
+    public AI choose(ModelTask task) throws Exception {
+        List<AI> models = aiService.findAllForUser();
+        AI preferred = findPreferred(task, models);
+        if (preferred != null) {
+            return preferred;
+        }
+        return models.size() == 1 ? models.getFirst() : null;
+    }
+
+    /**
      * The model the settings name for the task (of the profile of the session, then of the user), null when none of
      * them is set or among the models the user can use.
      */

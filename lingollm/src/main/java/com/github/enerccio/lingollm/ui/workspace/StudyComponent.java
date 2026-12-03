@@ -8,7 +8,6 @@ import com.github.enerccio.lingollm.domain.collections.StudyOrder;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
-import com.github.enerccio.lingollm.domain.service.DeckCardService;
 import com.github.enerccio.lingollm.domain.service.DeckService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
@@ -86,16 +85,12 @@ public class StudyComponent implements LanguageUIComponent {
     private DeckService deckService;
 
     @Autowired
-    private DeckCardService deckCardService;
-
-    @Autowired
     private StudyService studyService;
 
     @Autowired
     private LanguageService languageService;
 
     private final LanguageUIBase owner;
-    private final DeckItems deckItems = new DeckItems();
     private final Span emptyText = new Span();
     private Grid<Batch> grid;
     private IntegerField newCardsField;
@@ -342,19 +337,7 @@ public class StudyComponent implements LanguageUIComponent {
 
     /** The cards of the deck as the learner has their items, each way. */
     private List<SrsReview> cards(Deck deck) throws Exception {
-        List<SrsReview> cards = new ArrayList<>();
-        for (DeckItems.DeckItem item : deckItems.resolve(owner, deckCardService.findByDeck(deck))) {
-            // a card whose item the language no longer knows has nothing to study
-            if (item.item().getId() != null || isKnownDefault(item)) {
-                cards.add(SrsReview.of(item.item(), item.card()));
-            }
-        }
-        return cards;
-    }
-
-    /** A default of the language (not stored) has its meanings or reading; an unknown card has neither. */
-    private static boolean isKnownDefault(DeckItems.DeckItem item) {
-        return !item.meanings().isEmpty() || item.reading() != null && !item.reading().isBlank();
+        return new StudyCards(owner).cards(deck);
     }
 
     /** Loads the decks of the profile again. */
@@ -415,11 +398,7 @@ public class StudyComponent implements LanguageUIComponent {
 
     /** The cards of all decks of the profile. */
     private List<SrsReview> allDeckCards() throws Exception {
-        List<SrsReview> cards = new ArrayList<>();
-        for (Deck deck : deckService.findAllForUser(owner.getLanguage())) {
-            cards.addAll(cards(deck));
-        }
-        return cards;
+        return new StudyCards(owner).allDeckCards();
     }
 
     @Override

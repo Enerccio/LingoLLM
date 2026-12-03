@@ -6,10 +6,47 @@ icon: device-mobile
 
 # Using LingoLLM on a phone
 
-LingoLLM has a layout made for phones. The phone layout is **not a copy of the desktop one**: it is simpler, a few things
+There are two ways: the **iPhone app** for reviews and lessons, and LingoLLM's web page, which has a layout made for
+phones.
+
+## The iPhone app
+
+The app (`lingollm-ios` in the repository; there is no App Store build yet, it is built with Xcode) does what is handy
+on the go: the **reviews** of the Study tab and the **lessons**. Decks, word lists, definitions, chats and the settings of
+a profile stay on the web.
+
+**Connecting.** The app talks to your server through its [HTTP API](account.md#api-keys), so the server must be
+reachable from the phone (a [server](getting-started/docker-server.md), not the desktop app) and an administrator must
+turn on the **Device login** in [Admin → API access](administration/index.md) (off by default), and the user may need
+the API permission. Then either:
+
+- in LingoLLM on the web, **Settings → API keys → Pair a device** shows a QR code; scan it with the phone's camera and
+  the app opens signed in, or
+- type the server's address in the app and tap **Sign in**: the app shows a code to approve on the web, or
+- tap **Use an API key instead** and paste a key with read and write access.
+
+**Study.** The Study tab lists *All due cards* and your decks with what is due and new, like the web. A session runs on
+the phone: show the answer and grade it **Fail**, **Hard**, **Normal** or **Easy**; grammar cards are typed into the
+blank of a sentence, with hints and, in a Japanese profile, kana input. **Undo** takes the last grade back;
+**Definition** shows the article of a grammar point.
+
+**Offline.** The app keeps the sessions and lessons it read last. Without a connection you can still study: the grades
+wait on the phone (Settings shows how many) and are sent, in order, as soon as the server can be reached. A card's next
+review counts from when its grade reaches the server.
+
+**Lessons.** The Lessons tab lists your lessons and writes today's or an extra one (with an optional focus) or one for
+your mistakes; writing takes the model a minute or two. A lesson shows its explanation and items, then the exercises:
+choices, word order and written answers. **Finish** sends the answers and the model judges them; the score, the
+correct answers and how your items moved are shown when it is done. Writing and judging need the server.
+
+The profile is picked at the top of the Study and Lessons tabs or in Settings, where you also sign out.
+
+## The web page on a phone
+
+LingoLLM's web page has a layout made for phones. The phone layout is **not a copy of the desktop one**: it is simpler, a few things
 are missing and not every extension works in it. This page lists the differences.
 
-## When the phone layout is used
+### When the phone layout is used
 
 LingoLLM looks at the width of the browser window **when the page loads**. Narrower than 768 pixels gives you the phone
 layout, anything wider the normal [workspace](index.md#the-workspace).
@@ -22,7 +59,7 @@ layout, anything wider the normal [workspace](index.md#the-workspace).
 Like the desktop, the phone layout can be added to the home screen like an app (*Install app* / *Add to Home Screen*
 in the browser menu).
 
-## The workspace
+### The workspace
 
 The tabs on the left are replaced by a **drawer**. Tap the menu button in the top bar to open it, tap a tab to switch
 to it. The tab you are on fills the whole screen and its name is shown in the top bar.
@@ -41,7 +78,7 @@ An administrator on a phone is a normal user: there is **no Admin button**. The 
 the desktop layout, that is in a window wider than 768 pixels (reload the page after widening it).
 !!!
 
-## Extensions
+### Extensions
 
 The phone layout has its own classes, so an extension has to support it explicitly. Extensions that don't may add
 nothing at all on the phone; they appear where their author made them work. If an extension seems to be missing,

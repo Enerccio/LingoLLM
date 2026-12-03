@@ -21,7 +21,8 @@ directly.
 
 A route is an `ApiRoute` bean in `services-config.xml`. The language profiles are one class, `LanguageApiRoute`, made
 once per `Operation` (`<constructor-arg value="LIST" />`...), over `LanguageProfilesApi`, which does what the profile
-settings and **New language** do in the UI; the notes the same way, `NotesApiRoute` over `NotesApi` (the Notes tab).
+settings and **New language** do in the UI; the notes the same way, `NotesApiRoute` over `NotesApi` (the Notes tab); reviews `StudyApiRoute` over `StudyApi` (the
+Study tab) and lessons `LessonsApiRoute` over `LessonsApi` (the Lessons tab). The [iOS app](ios-app.md) uses these.
 
 ## Language profiles
 
@@ -98,6 +99,62 @@ A note:
 
 The checks are those of the profiles: every field first, so a wrong one changes nothing.
 
+## Study
+
+The SRS reviews of the Study tab, made for a client that studies **offline**: it fetches a whole session, grades the
+cards itself and sends the grades later. `StudyApi` builds the sessions like `StudyComponent` does (`StudyCards`, which
+both use, makes the cards of a deck or of *All due cards*; `StudyService.sessionCards` the order and the new cards).
+
+| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/study` | READ | The batches: `newCards` (the profile's new cards a session) and `decks`, *All due cards* first (`deck` `null`), then every deck: `deck`, `name`, `cards`, `due`, `new`. |
+| `GET /api/v1/languages/{language}/study/session?deck=` | READ | A session of a deck (without `deck`: *All due cards*): `deck`, `name`, `repeatFailed`, `kanaInput`, `kanaTable` (`RomajiKana.tableJson()`, Japanese with kana input only), `created` and `cards` in the order to study. |
+| `POST /api/v1/languages/{language}/study/answers` | WRITE | Grades: `{"answers": [{"id", "card", "grade", "answered"}]}`, at most 500, in their order. Each result has `id` and `status`: `graded` (with `before` and `after`), `duplicate` or `unknown`. |
+| `POST /api/v1/languages/{language}/study/undo` | WRITE | Takes a grade back: `{"card", "before"}` puts the card's level and schedule back as `before` was. 404 for an unknown card. |
+
+A card has `id` (URL-safe Base64 of `C` + the uuid of a copied card or `K` + the deck card's key; stable while the card
+exists), `type` (`WORD`, `GLYPH`, `GRAMMAR`), `script`, `direction`, `copy`, `item`, `kind`, `prompt`, `front` and
+`back` (the lines `StudyDialog.front`/`back` show), `level` and `levelLabel`, `before` (`level`, `nextReview`,
+`lastReviewed`: what an undo sends back), and for grammar `grammar`: `name`, `reading`, `meaning`, `clue`,
+`explanation` and `sentences` for the typed review (`sentence`, `segments` with the `blank` ones, `answer`,
+`translation` pieces, `hint`, `reading`, `cue`, `alternatives`, `nearMisses` with `answer` and `nudge`). The client
+checks a typed answer itself (as `GrammarSentence.matches`/`nearMiss` do).
+
+**Grades sent twice.** A client keeps an answer until the server took it, so a lost reply sends it again. The ids of
+the last 300 graded answers are kept in the profile (`Language.syncedAnswers`, an extended attribute); an answer with
+one of them is a `duplicate` and changes nothing. A grade is put on the card when it arrives: the next review counts from
+then, not from `answered` (which only has to be an ISO instant). An `unknown` card (deleted since, or not due any more
+in a deck) is skipped. Undo looks for the card in the due cards first, then among all stored words, glyphs and grammar
+points, since a graded card is usually no longer due.
+
+## Lessons
+
+The lessons of the Lessons tab. Writing a lesson and judging the answers take the model a while, so they are **jobs**:
+the call answers 202 with the job, which the client asks for until it is `done`, `failed` or `cancelled`. The jobs are
+kept in memory (`LessonsApi`, an hour after they end), so a restart of the server forgets them; the lesson itself is
+saved as in the UI.
+
+| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/lessons` | READ | `today` (the uuid of today's lesson, or `null`), `nextKind` (the kind **Next lesson** would write), `mistakes` (how many items wait for a mistakes lesson) and `lessons`, the newest first. |
+| `GET /api/v1/languages/{language}/lessons/{lesson}` | READ | One lesson, with its exercises and the last attempt. |
+| `POST /api/v1/languages/{language}/lessons` | WRITE | Writes a lesson: `kind` (`NEXT`, `MISTAKES`, `PRACTICE`), `source` and `focus` (for practice), `model` (an AI's uuid; else the model of the task, else the only one). 202 with the job; 409 when there is nothing to learn or no model. |
+| `PUT /api/v1/languages/{language}/lessons/{lesson}/answers` | WRITE | Records answers: `{"answers": [{"question", "answer", "dontKnow"}]}` into the open attempt (a finished attempt starts a new one). The lesson. |
+| `POST /api/v1/languages/{language}/lessons/{lesson}/finish` | WRITE | Finishes the attempt and judges it (202 with the job); the lesson is completed when the judging ends (`LessonService.complete`). 409 without an open attempt. |
+| `GET /api/v1/languages/{language}/lesson-jobs/{job}` | READ | A job: `id`, `type` (`WRITE`, `JUDGE`), `state` (`working`, `done`, `failed`, `cancelled`), `done`, `total`, `lesson`, `error`. |
+| `DELETE /api/v1/languages/{language}/lesson-jobs/{job}` | WRITE | Stops a job; the job. |
+
+A lesson has the fields of the list (`uuid`, `title`, `kind`, `kindLabel`, `day`, `finished`, `items`, `created`) and
+`explanation` (Markdown), `itemList` (`type`, `role`, `script`, `name`, `reading`, `meaning`, `direction` and, after
+judging, `outcome` with `correct`, `before`, `after`), `exercises` and `attempt` (`finished`, `judged`, `score`,
+`maxScore`, `correct`, `partial`, `summary`). `exercises` has `groups` (`instructions`, `text`) and `questions`: `uuid`,
+`group`, `kind` (`SINGLE`, `MULTIPLE`, `ORDER`, `WRITING`, or `UNSUPPORTED` for an exercise type the API does not know),
+`instructions`, `passage`, `target`, `choices` (`index`, `text`, shuffled) or `segments` (shuffled), the recorded
+`answer` and `dontKnow`, and after judging `result` (`verdict`, `feedback`, `correct`, `yours`). An answer is the text
+the exercise type stores: the index of a choice, the indexes joined with commas, the pieces in order, or the text written.
+The texts of an exercise are `{"text", "annotations": [{"type", "start", "end", "value"}]}` (furigana and the like, by
+UTF-16 offsets), read from the stored test data; a kanji reading question leaves out the furigana of the kanji asked.
+
 ## Usage
 
 What the learner did, day by day, for a dashboard or a phone widget. `days` (query) is 1 to 366, 7 when not given;
@@ -125,4 +182,5 @@ The counts of a day or a period:
 `JpaLearningUsageRepository` reads only the columns it needs (the messages whole: the role is an extended attribute).
 The review history starts when the records began, so older days count only the daily statistics.
 
-Tests: `LanguageApiTest` (profiles, usage, notes) calls `ApiDispatcher.handle` with keys made by `ApiKeyService.create` (no HTTP).
+Tests: `LanguageApiTest` (profiles, usage, notes) and `StudyLessonsApiTest` (a session graded once and taken back; a
+lesson read, answered and finished) call `ApiDispatcher.handle` with keys made by `ApiKeyService.create` (no HTTP).

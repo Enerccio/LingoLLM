@@ -24,6 +24,7 @@ LingoLLM/
 ├── lingollm/                the application - a Maven project (see below)
 ├── llm-vaadin-commons-extensions/  git submodule: the extensions that need only the platform (Gemma 4 tools fix,
 │                            model providers, ...)
+├── lingollm-ios/            the iPhone app (SwiftPM package LingoKit + XcodeGen project), see The iOS app
 ├── manual/                  sources of this manual (Retype, Markdown)
 ├── docs/                    generated manual, served by GitHub Pages - don't edit by hand
 ├── tools/                   check_dev_docs.py (stale developer pages)
@@ -84,8 +85,9 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 
 | Package | Files |
 |---|---|
+| `api` | The routes of the [HTTP API](api.md): `LanguageApiRoute` / `LanguageProfilesApi`, `NotesApiRoute` / `NotesApi`, `StudyApiRoute` / `StudyApi`, `LessonsApiRoute` / `LessonsApi`, the usage. |
 | `ui.main` | `WebappApplicationInitializer` (creates the Spring context, the session cookie, `/health`), `LingoLLMServlet` (the `VaadinServlet`), `AppShellConfig` (push, theme, global CSS), `Main` (route `/`, a `LoginCheckRoute` of the platform: login, autologin, the workspace). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace` for LingoLLM's workspaces), `DesktopWorkspace` (tabbed, with the footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `TodayComponent`, `GradeUIComponent`, `FreeChatComponent`, `LessonsComponent`, `StudyComponent`, `TestsComponent`, `ExercisesComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent` and `StatisticsComponent`; `DeckItems`, the words, glyphs and grammar points a deck can hold). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace` for LingoLLM's workspaces), `DesktopWorkspace` (tabbed, with the footer buttons), `WorkspaceComponent` (interface of its tabs), `LanguageUI` / `LanguageUIBase` (what the workspace shows for a language profile: a tab sheet of `LanguageUIComponent`s such as `TodayComponent`, `GradeUIComponent`, `FreeChatComponent`, `LessonsComponent`, `StudyComponent`, `TestsComponent`, `ExercisesComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent` and `StatisticsComponent`; `DeckItems`, the words, glyphs and grammar points a deck can hold; `StudyCards`, the cards of a study session, for the Study tab and the HTTP API). |
 | `ui.workspace.phone`, `ui.workspace.phone.parts` | `PhoneWorkspace` (an `AppLayout` with a drawer instead of the left-hand tabs), `PhoneAIPart`, `PhoneSettingsPart`, `PhoneTrashPart`. |
 | `ui.workspace.parts` | One class per workspace tab: `LanguagePart` (Learning: the language selector and the `LanguageUI`), `UserPart` (Settings), `AIPart` (Inference Providers), `ResourcesPart`, `TrashPart`, `AdminPart` (users with their permissions, backups, cleanup, extensions - the platform's panels). |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: `LanguageDefaults` (what a new profile starts with), `LanguageIcons` (flags as SVG) and one `LanguageUI` per language (`Japanese`, `German`, `Czech`). |

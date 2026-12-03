@@ -63,11 +63,11 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [ ] A test of `LanguagePart` / `LanguageCreationDialog` that builds the components without a UI session. (Extension
       loading and Flyway are the platform's and tested there.)
 - [ ] When LingoLLM gets its `V2`: a test that upgrades a copy of a `V1` database (a dump like `dev.sql`).
-- [ ] An API that controls everything the UI can do (today there is none: Vaadin calls the services directly), with
-      authentication, so native companion apps for iOS and Android can use it, e.g. for reviews and lessons on the
-      phone. Joi (`../joi`) already has it: OAuth with device authorization and tokens (`joi-protocol`:
-      `protocol/oauth`, `http/OAuthEndpoints`, `AuthInfo`, `Me`) and its API in `joi-server` - take it over, maybe
-      into the platform so Marginalia gets it too.
+- [x] An HTTP API with the device login for companion apps (the platform's `/api/v1` and OAuth device login, LingoLLM's
+      profiles, notes, usage, study and lessons) and the iPhone app (`lingollm-ios`) for reviews and lessons.
+- [ ] Phone app, next: chat (free chats and the chat of a lesson), the Today tab and reminders (notifications when
+      cards are due), signing and a TestFlight build; then an Android app on the same API. Definitions, decks and
+      settings stay on the web.
 - [ ] Voice: speech synthesis (read the answers, stories and words aloud in the language) and voice connections
       (speaking with the tutor). Joi has fast TTS (`joi-server` `tts/ChatterboxBackend`, also `HiggsComfyBackend`,
       `TtsModelDialog`, voice in its protocol `http/Voice`); Marginalia's audiobook plugin has the stronger models

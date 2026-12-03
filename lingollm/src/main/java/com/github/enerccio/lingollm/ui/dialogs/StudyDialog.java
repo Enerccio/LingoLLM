@@ -552,7 +552,7 @@ public class StudyDialog extends Dialog {
         return card.item().isReversible() ? what + " · " + loc.getValue(card.direction().getLabel()) : what;
     }
 
-    private static LL_L prompt(SrsReview card) {
+    public static LL_L prompt(SrsReview card) {
         if (card.item() instanceof Grammar) {
             return LL_L.MSG_STUDY_GRAMMAR;
         }
@@ -569,7 +569,7 @@ public class StudyDialog extends Dialog {
     }
 
     /** The reading of the item; the on reading of a kanji in hiragana when {@code onHiragana}. */
-    private static String reading(SrsEntity item, boolean onHiragana) {
+    public static String reading(SrsEntity item, boolean onHiragana) {
         String reading = switch (item) {
             case Word word -> word.getReading();
             case Glyph glyph -> KanjiGlyph.shownReading(glyph, onHiragana);
@@ -593,7 +593,7 @@ public class StudyDialog extends Dialog {
      * The question: the writing, or for the reverse way the reading and meanings; the first line is big. The on reading
      * of a kanji in hiragana when {@code onHiragana}.
      */
-    static List<String> front(SrsReview card, boolean onHiragana) {
+    public static List<String> front(SrsReview card, boolean onHiragana) {
         List<String> lines = new ArrayList<>();
         if (card.direction() == SrsDirection.REVERSE && card.item().isReversible()) {
             String reading = reading(card.item(), onHiragana);
@@ -611,7 +611,7 @@ public class StudyDialog extends Dialog {
     }
 
     /** The answer: the writing for the reverse way, else the reading and the meanings; then the examples of grammar. */
-    static List<String> back(SrsReview card, boolean onHiragana) {
+    public static List<String> back(SrsReview card, boolean onHiragana) {
         List<String> lines = new ArrayList<>();
         if (card.direction() == SrsDirection.REVERSE && card.item().isReversible()) {
             lines.add(name(card));

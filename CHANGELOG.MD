@@ -13,6 +13,18 @@ database starts at `V1`.
 
 ### Added
 
+- **iPhone app** (`lingollm-ios`, built with Xcode; no App Store build yet): the reviews and lessons of a profile on the
+  phone. It pairs with the server through the device login (the QR code of **Pair a device**, or a code approved on
+  the web) or takes an API key; studies the batches of the Study tab (grades, typed grammar with hints and kana input,
+  undo, definitions) **offline**, sending the grades when the server can be reached; lists, writes, answers and
+  finishes lessons. See *Using LingoLLM on a phone*.
+- **HTTP API for study and lessons**: `GET /languages/{language}/study` (the batches), `.../study/session` (a whole
+  session with its cards), `POST .../study/answers` (grades, each with a client id: one sent twice is graded once) and
+  `.../study/undo`; `GET /languages/{language}/lessons` and `.../lessons/{lesson}` (explanation, items, exercises,
+  attempt), `POST .../lessons` (write one), `PUT .../lessons/{lesson}/answers`, `POST .../lessons/{lesson}/finish` and
+  the jobs of writing and judging (`GET`/`DELETE .../lesson-jobs/{job}`). The profile keeps the ids of the last graded
+  answers (`Language.syncedAnswers`, an extended attribute, no migration). `StudyCards` builds the cards of a session
+  for the Study tab and the API; `ModelChooser.choose(task)`.
 - **Grammar definitions on demand**: in study sessions the article of a grammar point is no longer put under the answer;
   **Definition** opens it in a popover. The Grammar tab has a **No definition** filter and **Write missing definitions**,
   which has the model write the article of each grammar point without one in turn, with a progress dialog that stops

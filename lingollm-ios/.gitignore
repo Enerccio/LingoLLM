@@ -1,0 +1,6 @@
+*.xcodeproj
+App/Info.plist
+build/
+DerivedData/
+Packages/LingoKit/.build/
+Packages/LingoKit/.swiftpm/

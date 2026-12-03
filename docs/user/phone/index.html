@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849600966833">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849618615955">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -13,7 +13,7 @@
     <!-- Primary Meta Tags -->
     <title>Using LingoLLM on a phone</title>
     <meta name="title" content="Using LingoLLM on a phone">
-    <meta name="description" content="LingoLLM has a layout made for phones. The phone layout is not a copy of the desktop one: it is simpler, a few things are missing and not every extension works in it.">
+    <meta name="description" content="There are two ways: the iPhone app for reviews and lessons, and LingoLLM's web page, which has a layout made for phones.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://enerccio.github.io/LingoLLM/user/phone/">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://enerccio.github.io/LingoLLM/user/phone/">
     <meta property="og:title" content="Using LingoLLM on a phone">
-    <meta property="og:description" content="LingoLLM has a layout made for phones. The phone layout is not a copy of the desktop one: it is simpler, a few things are missing and not every extension works in it.">
+    <meta property="og:description" content="There are two ways: the iPhone app for reviews and lessons, and LingoLLM's web page, which has a layout made for phones.">
     <meta property="og:site_name" content="LingoLLM">
     <meta property="og:locale" content="en_US">
 
@@ -31,18 +31,18 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://enerccio.github.io/LingoLLM/user/phone/">
     <meta name="twitter:title" content="Using LingoLLM on a phone">
-    <meta name="twitter:description" content="LingoLLM has a layout made for phones. The phone layout is not a copy of the desktop one: it is simpler, a few things are missing and not every extension works in it.">
+    <meta name="twitter:description" content="There are two ways: the iPhone app for reviews and lessons, and LingoLLM's web page, which has a layout made for phones.">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://enerccio.github.io/LingoLLM/user/phone.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849600966833" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849618615955" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849618615955" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849618615955" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -165,9 +165,44 @@
 
                 <!-- Page content  -->
 <h1 id="using-lingollm-on-a-phone">Using LingoLLM on a phone</h1>
-<p>LingoLLM has a layout made for phones. The phone layout is <strong>not a copy of the desktop one</strong>: it is simpler, a few things
+<p>There are two ways: the <strong>iPhone app</strong> for reviews and lessons, and LingoLLM&#x27;s web page, which has a layout made for
+phones.</p>
+<h2 id="the-iphone-app">The iPhone app</h2>
+<p>The app (<code translate="no" v-pre>lingollm-ios</code> in the repository; there is no App Store build yet, it is built with Xcode) does what is handy
+on the go: the <strong>reviews</strong> of the Study tab and the <strong>lessons</strong>. Decks, word lists, definitions, chats and the settings of
+a profile stay on the web.</p>
+<p><strong>Connecting.</strong> The app talks to your server through its <a href="../account/#api-keys">HTTP API</a>, so the server must be
+reachable from the phone (a <a href="../getting-started/docker-server/">server</a>, not the desktop app) and an administrator must
+turn on the <strong>Device login</strong> in <a href="../administration/">Admin → API access</a> (off by default), and the user may need
+the API permission. Then either:</p>
+<ul>
+<li>
+<p>in LingoLLM on the web, <strong>Settings → API keys → Pair a device</strong> shows a QR code; scan it with the phone&#x27;s camera and
+the app opens signed in, or</p>
+</li>
+<li>
+<p>type the server&#x27;s address in the app and tap <strong>Sign in</strong>: the app shows a code to approve on the web, or</p>
+</li>
+<li>
+<p>tap <strong>Use an API key instead</strong> and paste a key with read and write access.</p>
+</li>
+</ul>
+<p><strong>Study.</strong> The Study tab lists <em>All due cards</em> and your decks with what is due and new, like the web. A session runs on
+the phone: show the answer and grade it <strong>Fail</strong>, <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong>; grammar cards are typed into the
+blank of a sentence, with hints and, in a Japanese profile, kana input. <strong>Undo</strong> takes the last grade back;
+<strong>Definition</strong> shows the article of a grammar point.</p>
+<p><strong>Offline.</strong> The app keeps the sessions and lessons it read last. Without a connection you can still study: the grades
+wait on the phone (Settings shows how many) and are sent, in order, as soon as the server can be reached. A card&#x27;s next
+review counts from when its grade reaches the server.</p>
+<p><strong>Lessons.</strong> The Lessons tab lists your lessons and writes today&#x27;s or an extra one (with an optional focus) or one for
+your mistakes; writing takes the model a minute or two. A lesson shows its explanation and items, then the exercises:
+choices, word order and written answers. <strong>Finish</strong> sends the answers and the model judges them; the score, the
+correct answers and how your items moved are shown when it is done. Writing and judging need the server.</p>
+<p>The profile is picked at the top of the Study and Lessons tabs or in Settings, where you also sign out.</p>
+<h2 id="the-web-page-on-a-phone">The web page on a phone</h2>
+<p>LingoLLM&#x27;s web page has a layout made for phones. The phone layout is <strong>not a copy of the desktop one</strong>: it is simpler, a few things
 are missing and not every extension works in it. This page lists the differences.</p>
-<h2 id="when-the-phone-layout-is-used">When the phone layout is used</h2>
+<h3 id="when-the-phone-layout-is-used">When the phone layout is used</h3>
 <p>LingoLLM looks at the width of the browser window <strong>when the page loads</strong>. Narrower than 768 pixels gives you the phone
 layout, anything wider the normal <a href="../#the-workspace">workspace</a>.</p>
 <ul>
@@ -184,7 +219,7 @@ layout stays as it was until you <strong>reload the page</strong>.</p>
 </ul>
 <p>Like the desktop, the phone layout can be added to the home screen like an app (<em>Install app</em> / <em>Add to Home Screen</em>
 in the browser menu).</p>
-<h2 id="the-workspace">The workspace</h2>
+<h3 id="the-workspace">The workspace</h3>
 <p>The tabs on the left are replaced by a <strong>drawer</strong>. Tap the menu button in the top bar to open it, tap a tab to switch
 to it. The tab you are on fills the whole screen and its name is shown in the top bar.</p>
 <p>The drawer has the same tabs as the desktop - <em>Learning</em>, <em>Settings</em>, <em>Inference Providers</em>, <em>Resources</em> and <em>Trash</em> -
@@ -213,7 +248,7 @@ the desktop layout, that is in a window wider than 768 pixels (reload the page a
         </div>
     </div>
 </div>
-<h2 id="extensions">Extensions</h2>
+<h3 id="extensions">Extensions</h3>
 <p>The phone layout has its own classes, so an extension has to support it explicitly. Extensions that don&#x27;t may add
 nothing at all on the phone; they appear where their author made them work. If an extension seems to be missing,
 check it in the desktop layout. How an extension supports the phone is described in the

@@ -86,6 +86,14 @@ public class Language extends ExtendableEntity {
     private StudyTieOrder studyTieOrder;
 
     /**
+     * The ids the phone gave the study answers it sent over the HTTP API, the newest last, separated by spaces: an answer
+     * sent again (the connection was lost before the reply) is not graded twice. Only the last ones are kept.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String syncedAnswers;
+
+    /**
      * Data only the {@link Languages language} knows (its own exercises, progress...). Injected, so its keys are
      * stored as {@code languageSpecificData_*} attributes of the extended content.
      */
@@ -153,6 +161,14 @@ public class Language extends ExtendableEntity {
 
     public void setStudyTieOrder(StudyTieOrder studyTieOrder) {
         this.studyTieOrder = studyTieOrder;
+    }
+
+    public String getSyncedAnswers() {
+        return syncedAnswers;
+    }
+
+    public void setSyncedAnswers(String syncedAnswers) {
+        this.syncedAnswers = syncedAnswers;
     }
 
     public Boolean getOnyomiHiragana() {
