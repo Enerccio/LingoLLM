@@ -127,6 +127,23 @@ public class DeckCardServiceImpl extends LanguageBoundServiceImpl<DeckCard, Deck
 
     @Override
     @CommonTx
+    public int removeCards(Deck deck, Collection<DeckCard> cards) throws Exception {
+        checkOwned(deck);
+        int removed = 0;
+        for (DeckCard card : cards) {
+            DeckCard stored = card == null || card.getId() == null ? null : find(card.getId());
+            if (stored == null || stored.isDeleted() || stored.getParentDeck() == null
+                    || !deck.getId().equals(stored.getParentDeck().getId())) {
+                continue;
+            }
+            delete(stored, true);
+            removed++;
+        }
+        return removed;
+    }
+
+    @Override
+    @CommonTx
     public int deleteForDeck(Deck deck, boolean hard) throws Exception {
         return hard ? getRepository().hardDeleteByDeck(deck) : getRepository().softDeleteByDeck(deck);
     }

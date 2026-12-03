@@ -377,7 +377,9 @@ explanation and clue into their fields and appends the new sentences.
 **Write missing sentences** (toolbar of `GrammarComponent`): `withoutSentences()` (the profile's grammar points with no
 sentences, in grid order), `ModelChooser`, then `GrammarWritingService.write` for each in turn (`explanation` when the
 point has none) with a `TestGenerationDialog` (status and progress); a failure is logged and listed at the end, Stop
-cancels the current request and the rest.
+cancels the current request and the rest. **Write missing definitions** is the same run (`writeMissing(Missing)`:
+`Missing.SENTENCES` / `DEFINITIONS` name what is lacking and the texts) over the points without an explanation, with
+`explanation` always on. The **No definition** checkbox (view setting `noDefinition`) filters the grid to those points.
 
 ### The Words tab
 
@@ -500,7 +502,8 @@ settable for the tests). `refresh()` runs again when the dialog closes.
 `StudyDialog` (package `ui.dialogs`) shows the current card in a `study-card`: its kind and direction, the question
 (`front`: the writing, or for a reverse card the reading and meanings; the first line `study-front`), a prompt, and for
 a failed card coming again a hint. **Show answer** (space) adds the `study-back` (`back`: the reading and meanings, or
-the writing; grammar adds its examples and its explanation as `Markdown`) and the four grade buttons (`study-grades`,
+the writing; grammar adds its examples, and its explanation as `Markdown` in a `Popover` behind a **Definition** button, also in
+the answer of a typed grammar review; `grammar-definition-popover` limits its size) and the four grade buttons (`study-grades`,
 keys 1-4). `answer(grade)` asks the session; the first answer of a card calls `StudyService.grade` and puts the saved
 item into the queue (`StudySession.replace`, so a default stored by the first grade is not stored again by its other
 direction), a repeat changes nothing. The last answer is shown under the card (`before → after`); at the end the dialog
@@ -620,7 +623,13 @@ and day (a set in a session attribute), so switching profiles or reloading does 
 of the decks of the profile (a `Grid<Deck>` with the number of cards from `DeckCardService.countByDeck`, rename and
 delete buttons whose clicks do not reach the row; a click on a row opens the deck), and an open deck (**All decks**,
 its name, **Rename**, **Add words** / **Add characters** when the language has words / glyph scripts, **Add grammar**,
-and a `Grid<DeckItem>` of its cards with their direction and a remove button). **New deck** is the platform's `TextInputDialog`, deleting asks
+a **Direction** filter, **Remove selected**, and a `Grid<DeckItem>` of its cards with their direction and a remove
+button). The card grid is multi-select with `RangeSelection` (`ui.components`: Shift-click on a checkbox selects or
+deselects the rows from the last one clicked, in the shown order, from the `item-toggle` events; drag select is on;
+also used by the Words and Grammar tabs and `DeckPickerDialog`), every column sorts (direction: grammar, forward,
+reverse; SRS level by stage), its items are a `ListDataProvider` the direction filter filters (selected rows it hides
+are deselected), and removing (`removeCards`, `DeckCardService.removeCards`, after a `ConfirmDialog` for the
+selection) takes the cards out of that provider instead of building the view again, so the scroll position stays. **New deck** is the platform's `TextInputDialog`, deleting asks
 with `ConfirmDialog` and deletes softly (the cards go with the deck); removing a card deletes it hard (it is only a link).
 `refresh()` (profile changed, tab entered) shows the open deck again, or the list when the profile is another one.
 

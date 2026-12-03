@@ -210,6 +210,7 @@ class GrammarReviewTest extends LingoLLMTestBase {
         Grammar grammar = weil();
         grammar.setSentences(List.of(new GrammarSentence("Er lacht, weil er froh ist.", "weil", "He laughs...")));
         grammar.setSrsLevel(SrsLevel.APPRENTICE_3);
+        grammar.setExplanation("## weil\n\nGives a reason; the verb goes to the end.");
         grammar = grammarService.save(grammar);
         SrsReview card = new SrsReview(grammar, SrsDirection.FORWARD);
 
@@ -225,6 +226,12 @@ class GrammarReviewTest extends LingoLLMTestBase {
         dialog.typeAnswer("weil");
         assertThat(dialog.isAnswerShown()).isTrue();
         assertThat(dialog.getTypedGrade()).isEqualTo(StudyGrade.NORMAL);
+        // the article is behind the Definition button, not in the answer
+        assertThat(dialog.getDefinition()).isNotNull();
+        assertThat(dialog.getDefinition().isOpened()).isFalse();
+        assertThat(dialog.getDefinition().getChildren()).singleElement()
+                .isInstanceOfSatisfying(com.vaadin.flow.component.markdown.Markdown.class,
+                        markdown -> assertThat(markdown.getContent()).contains("Gives a reason"));
         assertThat(dialog.shownGrades()).containsExactly(StudyGrade.HARD, StudyGrade.NORMAL, StudyGrade.EASY);
         dialog.next();
         assertThat(dialog.getSession().isFinished()).isTrue();

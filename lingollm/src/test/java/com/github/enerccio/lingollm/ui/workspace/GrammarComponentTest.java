@@ -68,6 +68,27 @@ class GrammarComponentTest extends LingoLLMTestBase {
     }
 
     @Test
+    void theGrammarWithoutADefinitionIsFilteredAndWrittenByTheRun() throws Exception {
+        grammar("Perfekt", "past, spoken", CEFR.A2, language);
+        grammar("Passiv", "passive voice", CEFR.B1, language);
+        Grammar defined = grammarService.findByName(language, "Perfekt").orElseThrow();
+        defined.setExplanation("## Perfekt\n\nhaben/sein + Partizip II");
+        grammarService.save(defined);
+
+        German german = new German(Languages.GERMAN, null);
+        german.setLanguage(language);
+        GrammarComponent tab = new GrammarComponent(german);
+        tab.create();
+        tab.setNoDefinition(true);
+        assertThat(tab.shown()).extracting(Grammar::getName).containsExactly("Passiv");
+        // the run for the definitions takes the same ones
+        assertThat(tab.lacking(GrammarComponent.Missing.DEFINITIONS)).extracting(Grammar::getName)
+                .containsExactly("Passiv");
+        tab.setNoDefinition(false);
+        assertThat(tab.shown()).hasSize(2);
+    }
+
+    @Test
     void deletingTheProfileDeletesItsGrammar() throws Exception {
         grammar("Perfekt", "past, spoken", CEFR.A2, language);
         Grammar perfekt = grammarService.findByName(language, " Perfekt ").orElseThrow();

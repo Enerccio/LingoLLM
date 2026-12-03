@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849600966833">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849600966833" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -401,7 +401,8 @@ words for the blank, the whole translation (shown at first), and a short sentenc
 language itself. Press Enter (<strong>Check</strong>):</p>
 <ul>
 <li>
-<p>Right: the answer is shown in the sentence with the explanation, and you grade it <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong>
+<p>Right: the answer is shown in the sentence (the article of the grammar point is behind <strong>Definition</strong>, which
+opens it in a popup, here and when a grammar card shows its answer), and you grade it <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong>
 (Enter takes Normal, or Hard when you got it wrong first).</p>
 </li>
 <li>
@@ -481,7 +482,9 @@ sentence (split grammar as <em>habe … gespielt</em>), and put the words for th
 Study tab uses the sentences for grammar reviews. <strong>Write missing sentences</strong> in the toolbar has the model write the
 sentences of every grammar point that has none yet (and its explanation and clue when it lacks them), one after
 another; grammar points the lessons added have none until then. Bunpro&#x27;s API does not give its example sentences,
-so they are written by the model.
+so they are written by the model. <strong>No definition</strong> shows only the grammar points without an article, and <strong>Write
+missing definitions</strong> has the model write the article of each of them in turn (with a few more example sentences);
+<strong>Stop</strong> in its progress dialog cancels the one being written and the rest.
 For Japanese the toolbar also has <strong>Bunpro API key</strong> and <strong>Synchronize with Bunpro</strong>: it takes the grammar points and
 vocabulary you study on <a href="https://bunpro.jp">Bunpro</a> over, with their SRS levels. Copy the API key from the Bunpro
 settings, paste it and click the button; a dialog shows which step runs. The key is stored encrypted, so later
@@ -555,7 +558,11 @@ filter it, tick what you want, choose the <strong>Direction</strong> for words a
 direction is <em>Writing → reading</em> (what WaniKani tracks), <em>Reading → writing</em>, or <em>Both ways, tracked separately</em>:
 two cards, each with its own SRS level. <em>Reading → writing</em> is never taken from WaniKani: adding such a card starts
 it, and the item is due for its first reverse review in the next lesson. Grammar points are practised one way. The
-cross on a card removes it from the deck. A deck never has the same card twice. The tabs <strong>Words</strong>, <strong>Grammar</strong> and
+cross on a card removes it from the deck; to remove many, check them and click <strong>Remove selected</strong> (it asks first).
+Click a column header to sort the cards by it, and pick a <strong>Direction</strong> to see only the cards of that way (e.g. all
+the <em>reading → writing</em> cards, to remove them together). In the lists of cards, words and grammar points,
+Shift-click on a checkbox checks (or unchecks) every row from the last one you clicked, and you can drag over the
+checkboxes. Removing keeps your place in the list. A deck never has the same card twice. The tabs <strong>Words</strong>, <strong>Grammar</strong> and
 <strong>Writing</strong> add to a deck too: <strong>Add to deck</strong> asks for the deck (or the name of a new one, typed into the box) and
 the direction.</p>
 <p>Tick <strong>Copies with their own progress</strong> in <strong>Add to deck</strong> to add the items as <em>copies</em>: a copy has its own SRS

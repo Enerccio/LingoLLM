@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import com.github.enerccio.lingollm.ui.components.RangeSelection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.loc.LL_L;
@@ -86,7 +87,7 @@ public class DeckPickerDialog extends Dialog {
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
-        grid.setSelectionMode(Grid.SelectionMode.MULTI);
+        RangeSelection.enable(grid);
         grid.setItems(provider);
         grid.addColumn(new ComponentRenderer<>(item -> {
             Span text = new Span(item.text());

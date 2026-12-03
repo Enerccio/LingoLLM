@@ -455,6 +455,13 @@
     max-width: min(360px, 80vw);
 }
 
+.grammar-definition-popover vaadin-markdown {
+    display: block;
+    max-width: min(640px, 90vw);
+    max-height: 60vh;
+    overflow: auto;
+}
+
 vaadin-upload.chat-upload {
     padding: 0;
     border: none;

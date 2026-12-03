@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849600966833">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849600966833" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849570255925" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849600966833" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849600966833" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -601,7 +601,9 @@ explanation and clue into their fields and appends the new sentences.</p>
 <p><strong>Write missing sentences</strong> (toolbar of <code translate="no" v-pre>GrammarComponent</code>): <code translate="no" v-pre>withoutSentences()</code> (the profile&#x27;s grammar points with no
 sentences, in grid order), <code translate="no" v-pre>ModelChooser</code>, then <code translate="no" v-pre>GrammarWritingService.write</code> for each in turn (<code translate="no" v-pre>explanation</code> when the
 point has none) with a <code translate="no" v-pre>TestGenerationDialog</code> (status and progress); a failure is logged and listed at the end, Stop
-cancels the current request and the rest.</p>
+cancels the current request and the rest. <strong>Write missing definitions</strong> is the same run (<code translate="no" v-pre>writeMissing(Missing)</code>:
+<code translate="no" v-pre>Missing.SENTENCES</code> / <code translate="no" v-pre>DEFINITIONS</code> name what is lacking and the texts) over the points without an explanation, with
+<code translate="no" v-pre>explanation</code> always on. The <strong>No definition</strong> checkbox (view setting <code translate="no" v-pre>noDefinition</code>) filters the grid to those points.</p>
 <h3 id="the-words-tab">The Words tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>WordsComponent</code> for every language, after the Grammar tab. Its rows are
 <code translate="no" v-pre>DeckItems.words(owner)</code> (the defaults of <code translate="no" v-pre>getDefaultWords()</code> with the stored words in their place, then the stored
@@ -721,7 +723,8 @@ settable for the tests). <code translate="no" v-pre>refresh()</code> runs again 
 <p><code translate="no" v-pre>StudyDialog</code> (package <code translate="no" v-pre>ui.dialogs</code>) shows the current card in a <code translate="no" v-pre>study-card</code>: its kind and direction, the question
 (<code translate="no" v-pre>front</code>: the writing, or for a reverse card the reading and meanings; the first line <code translate="no" v-pre>study-front</code>), a prompt, and for
 a failed card coming again a hint. <strong>Show answer</strong> (space) adds the <code translate="no" v-pre>study-back</code> (<code translate="no" v-pre>back</code>: the reading and meanings, or
-the writing; grammar adds its examples and its explanation as <code translate="no" v-pre>Markdown</code>) and the four grade buttons (<code translate="no" v-pre>study-grades</code>,
+the writing; grammar adds its examples, and its explanation as <code translate="no" v-pre>Markdown</code> in a <code translate="no" v-pre>Popover</code> behind a <strong>Definition</strong> button, also in
+the answer of a typed grammar review; <code translate="no" v-pre>grammar-definition-popover</code> limits its size) and the four grade buttons (<code translate="no" v-pre>study-grades</code>,
 keys 1-4). <code translate="no" v-pre>answer(grade)</code> asks the session; the first answer of a card calls <code translate="no" v-pre>StudyService.grade</code> and puts the saved
 item into the queue (<code translate="no" v-pre>StudySession.replace</code>, so a default stored by the first grade is not stored again by its other
 direction), a repeat changes nothing. The last answer is shown under the card (<code translate="no" v-pre>before → after</code>); at the end the dialog
@@ -833,7 +836,13 @@ and day (a set in a session attribute), so switching profiles or reloading does 
 of the decks of the profile (a <code translate="no" v-pre>Grid&lt;Deck&gt;</code> with the number of cards from <code translate="no" v-pre>DeckCardService.countByDeck</code>, rename and
 delete buttons whose clicks do not reach the row; a click on a row opens the deck), and an open deck (<strong>All decks</strong>,
 its name, <strong>Rename</strong>, <strong>Add words</strong> / <strong>Add characters</strong> when the language has words / glyph scripts, <strong>Add grammar</strong>,
-and a <code translate="no" v-pre>Grid&lt;DeckItem&gt;</code> of its cards with their direction and a remove button). <strong>New deck</strong> is the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code>, deleting asks
+a <strong>Direction</strong> filter, <strong>Remove selected</strong>, and a <code translate="no" v-pre>Grid&lt;DeckItem&gt;</code> of its cards with their direction and a remove
+button). The card grid is multi-select with <code translate="no" v-pre>RangeSelection</code> (<code translate="no" v-pre>ui.components</code>: Shift-click on a checkbox selects or
+deselects the rows from the last one clicked, in the shown order, from the <code translate="no" v-pre>item-toggle</code> events; drag select is on;
+also used by the Words and Grammar tabs and <code translate="no" v-pre>DeckPickerDialog</code>), every column sorts (direction: grammar, forward,
+reverse; SRS level by stage), its items are a <code translate="no" v-pre>ListDataProvider</code> the direction filter filters (selected rows it hides
+are deselected), and removing (<code translate="no" v-pre>removeCards</code>, <code translate="no" v-pre>DeckCardService.removeCards</code>, after a <code translate="no" v-pre>ConfirmDialog</code> for the
+selection) takes the cards out of that provider instead of building the view again, so the scroll position stays. <strong>New deck</strong> is the platform&#x27;s <code translate="no" v-pre>TextInputDialog</code>, deleting asks
 with <code translate="no" v-pre>ConfirmDialog</code> and deletes softly (the cards go with the deck); removing a card deletes it hard (it is only a link).
 <code translate="no" v-pre>refresh()</code> (profile changed, tab entered) shows the open deck again, or the list when the profile is another one.</p>
 <p><code translate="no" v-pre>DeckItems</code> gives the words and glyphs as the learner has them: the defaults of the language with the stored ones by

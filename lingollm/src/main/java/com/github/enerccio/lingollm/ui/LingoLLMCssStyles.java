@@ -70,6 +70,8 @@ public final class LingoLLMCssStyles {
     public static final String CHAT_CORRECTION = "chat-correction";
     /** The popover with the correction. */
     public static final String CHAT_CORRECTION_POPOVER = "chat-correction-popover";
+    /** The popover with the article of a grammar point in a study session. */
+    public static final String GRAMMAR_DEFINITION_POPOVER = "grammar-definition-popover";
     /** The image button of a chat: only its button, no drop area or file list. */
     public static final String CHAT_UPLOAD = "chat-upload";
     /** The images of the next message of a chat, above the text area. */

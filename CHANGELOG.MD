@@ -13,6 +13,14 @@ database starts at `V1`.
 
 ### Added
 
+- **Grammar definitions on demand**: in study sessions the article of a grammar point is no longer put under the answer;
+  **Definition** opens it in a popover. The Grammar tab has a **No definition** filter and **Write missing definitions**,
+  which has the model write the article of each grammar point without one in turn, with a progress dialog that stops
+  it.
+- **Deck cleanup**: the cards of an open deck can be checked and removed together (**Remove selected**, with a
+  confirmation), sorted by every column and filtered by **Direction**; removing a card no longer reloads the list, so
+  it stays where you were. Shift-click on a checkbox selects a range in the deck, Words, Grammar and deck picker lists,
+  and the checkboxes can be dragged over. `DeckCardService.removeCards`; `RangeSelection`.
 - **Practice on WaniKani and Bunpro in the review history**: the synchronizations record the answers given there since
   the last synchronization (`ReviewSource.WANIKANI` / `BUNPRO`). WaniKani from its review statistics (right and wrong
   meaning and reading answers per kanji and word, on the day WaniKani last counted one), Bunpro from how the streaks

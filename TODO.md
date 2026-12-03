@@ -55,8 +55,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [x] Practice outside the app in the review history (`ReviewSource` `WANIKANI` / `BUNPRO`, apart in the
       statistics): WaniKani's review statistics and Bunpro's streaks compared with the last synchronization. Maybe
       later: WaniKani's radicals, and the practice in the Today tab.
-- [ ] Shift-click selects a range in those lists (from the last checked item to the clicked one), for the mass
-      **Add to deck**.
+- [x] Shift-click selects a range in those lists (from the last checked item to the clicked one), for the mass
+      **Add to deck** (also the cards of a deck, which can be removed together).
 
 ## Platform
 

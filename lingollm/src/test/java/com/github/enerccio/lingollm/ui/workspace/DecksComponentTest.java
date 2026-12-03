@@ -26,6 +26,8 @@ import com.github.enerccio.lingollm.ui.components.DirectionGroup;
 import com.github.enerccio.lingollm.ui.dialogs.AddToDeckDialog;
 import com.github.enerccio.lingollm.ui.workspace.DeckItems.DeckItem;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridSortOrder;
+import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -207,6 +209,45 @@ class DecksComponentTest extends LingoLLMTestBase {
         assertThat(cards.get(2).level()).isEqualTo(SrsLevel.NONE);
         assertThat(glyphService.findAllForUser(language, GlyphScript.KANJI)).extracting(Glyph::getName)
                 .as("the reverse card started the reviews of the glyph").containsExactly("日");
+    }
+
+    @Test
+    void cardsAreSortedFilteredByDirectionAndRemovedTogether() throws Exception {
+        DecksComponent decks = new DecksComponent(japanese);
+        decks.create();
+        decks.createDeck("Cleanup");
+        DeckItems deckItems = decks.getDeckItems();
+        decks.addItems(deckItems.words(japanese).stream().filter(item -> item.text().equals("会う")).toList(),
+                DirectionGroup.BOTH);
+        decks.addItems(deckItems.glyphs(japanese).stream()
+                .filter(item -> item.text().equals("日") || item.text().equals("月")).toList(), DirectionGroup.BOTH);
+        Grid<DeckItem> grid = decks.getCardGrid();
+        assertThat(decks.shownCards()).hasSize(6);
+
+        // sorted by direction: the forward cards first
+        grid.sort(List.of(new GridSortOrder<>(grid.getColumnByKey("direction"), SortDirection.DESCENDING)));
+        assertThat(decks.shownCards()).extracting(DeckItem::direction).containsExactly(SrsDirection.REVERSE,
+                SrsDirection.REVERSE, SrsDirection.REVERSE, SrsDirection.FORWARD, SrsDirection.FORWARD,
+                SrsDirection.FORWARD);
+
+        // only the reverse cards, all selected and removed at once: the same grid, no reload
+        decks.setDirectionFilter(SrsDirection.REVERSE);
+        List<DeckItem> reverse = decks.shownCards();
+        assertThat(reverse).hasSize(3).allMatch(item -> item.direction() == SrsDirection.REVERSE);
+        reverse.forEach(grid::select);
+        decks.removeCards(reverse);
+        assertThat(decks.getCardGrid()).isSameAs(grid);
+        assertThat(decks.shownCards()).isEmpty();
+        assertThat(grid.getSelectedItems()).isEmpty();
+
+        decks.setDirectionFilter(null);
+        assertThat(decks.shownCards()).extracting(DeckItem::direction).containsOnly(SrsDirection.FORWARD).hasSize(3);
+        assertThat(deckCardService.findByDeck(decks.getOpenDeck())).hasSize(3)
+                .allMatch(card -> card.getDirection() == SrsDirection.FORWARD);
+
+        // the last ones removed: the deck says it is empty
+        decks.removeCards(decks.shownCards());
+        assertThat(decks.getCardGrid()).isNull();
     }
 
     @Test

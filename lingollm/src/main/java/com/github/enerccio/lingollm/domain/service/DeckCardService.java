@@ -58,6 +58,14 @@ public interface DeckCardService extends LanguageBoundService<DeckCard, DeckCard
                  boolean ownProgress) throws Exception;
 
     /**
+     * Removes cards from a deck for good (only links: nothing for the trash to keep; a copy loses its own progress).
+     * Cards of other decks, or gone meanwhile, are left alone.
+     *
+     * @return how many were removed
+     */
+    int removeCards(Deck deck, Collection<DeckCard> cards) throws Exception;
+
+    /**
      * Deletes the cards of the deck (used when the deck is deleted).
      */
     int deleteForDeck(Deck deck, boolean hard) throws Exception;

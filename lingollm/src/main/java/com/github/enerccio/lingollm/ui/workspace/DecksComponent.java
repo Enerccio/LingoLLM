@@ -30,11 +30,17 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.github.enerccio.lingollm.ui.components.RangeSelection;
+import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,7 +52,9 @@ import java.util.stream.Collectors;
  * cards with **Add words**, **Add characters** and **Add grammar** (the {@link DeckPickerDialog} over the words, glyphs
  * and grammar points of the language, {@link DeckItems}). A language without words or glyphs (no static data, nothing
  * stored) has no such button. Words and glyphs go on the deck one way or both, each card with the SRS level of its
- * way. The tabs Words, Grammar and Writing add to a deck too ({@code AddToDeckDialog}).
+ * way. The tabs Words, Grammar and Writing add to a deck too ({@code AddToDeckDialog}). The cards can be sorted by
+ * every column, filtered by direction and selected (Shift-click for a range, {@link RangeSelection}) to remove them
+ * together; a removal keeps the place in the list.
  */
 @Configurable
 public class DecksComponent implements LanguageUIComponent {
@@ -72,6 +80,9 @@ public class DecksComponent implements LanguageUIComponent {
     private Long openDeckLanguageId;
     private Grid<Deck> deckGrid;
     private Grid<DeckItem> cardGrid;
+    private ListDataProvider<DeckItem> cardProvider;
+    private Select<SrsDirection> directionFilter = new Select<>();
+    private Button removeSelected;
 
     public DecksComponent(LanguageUIBase owner) {
         this.owner = owner;
@@ -180,31 +191,101 @@ public class DecksComponent implements LanguageUIComponent {
                 cardGrid = null;
                 return;
             }
+            directionFilter = new Select<>();
+            directionFilter.setLabel(loc.getValue(LL_L.LABEL_DIRECTION));
+            directionFilter.setItems(SrsDirection.values());
+            directionFilter.setItemLabelGenerator(direction -> direction == null ? ""
+                    : loc.getValue(direction.getLabel()));
+            directionFilter.setEmptySelectionAllowed(true);
+            directionFilter.setValue(null);
+            removeSelected = new Button(loc.getValue(LL_L.LABEL_REMOVE_SELECTED), Solid.XMARK.create(),
+                    event -> askRemoveSelected());
+            removeSelected.addThemeVariants(ButtonVariant.LUMO_ERROR);
+            removeSelected.setEnabled(false);
+            toolbar.add(directionFilter, removeSelected);
+
             cardGrid = new Grid<>();
             cardGrid.addClassName(CssStyles.FULL_SIZE);
+            RangeSelection.enable(cardGrid);
+            cardGrid.addSelectionListener(event -> removeSelected.setEnabled(!event.getAllSelectedItems().isEmpty()));
             cardGrid.addColumn(new ComponentRenderer<>(item -> {
-                Span text = new Span(item.text());
-                text.addClassName(LingoLLMCssStyles.DECK_CARD_TEXT);
-                return text;
-            })).setHeader(loc.getValue(LL_L.LABEL_GLYPH)).setAutoWidth(true).setFlexGrow(0);
-            cardGrid.addColumn(this::kind).setHeader(loc.getValue(L.LABEL_TYPE)).setAutoWidth(true).setFlexGrow(0);
+                        Span text = new Span(item.text());
+                        text.addClassName(LingoLLMCssStyles.DECK_CARD_TEXT);
+                        return text;
+                    })).setHeader(loc.getValue(LL_L.LABEL_GLYPH)).setKey("text").setAutoWidth(true).setFlexGrow(0)
+                    .setComparator(Comparator.comparing(DeckItem::text, Comparator.nullsLast(Comparator.naturalOrder())));
+            cardGrid.addColumn(this::kind).setHeader(loc.getValue(L.LABEL_TYPE)).setKey("type").setAutoWidth(true)
+                    .setFlexGrow(0).setComparator(Comparator.comparing(this::kind));
             cardGrid.addColumn(item -> item.type() == DeckCardType.GRAMMAR ? ""
                             : loc.getValue(item.direction().getLabel()))
-                    .setHeader(loc.getValue(LL_L.LABEL_DIRECTION)).setAutoWidth(true).setFlexGrow(0);
+                    .setHeader(loc.getValue(LL_L.LABEL_DIRECTION)).setKey("direction").setAutoWidth(true)
+                    .setFlexGrow(0).setComparator(Comparator.comparing(DecksComponent::directionOrder));
             cardGrid.addColumn(item -> StringUtils.defaultString(item.reading()))
-                    .setHeader(loc.getValue(LL_L.LABEL_READING)).setAutoWidth(true).setFlexGrow(0);
+                    .setHeader(loc.getValue(LL_L.LABEL_READING)).setKey("reading").setAutoWidth(true).setFlexGrow(0)
+                    .setSortable(true);
             cardGrid.addColumn(item -> String.join(", ", item.meanings())).setHeader(loc.getValue(LL_L.LABEL_MEANINGS))
-                    .setFlexGrow(1);
+                    .setKey("meanings").setFlexGrow(1).setSortable(true);
             cardGrid.addColumn(new ComponentRenderer<>(item -> new SrsBadge(loc, item.level())))
-                    .setHeader(loc.getValue(LL_L.LABEL_SRS_LEVEL)).setAutoWidth(true).setFlexGrow(0);
+                    .setHeader(loc.getValue(LL_L.LABEL_SRS_LEVEL)).setKey("srs").setAutoWidth(true).setFlexGrow(0)
+                    .setComparator(Comparator.comparing(item -> item.level() == null ? -1 : item.level().getStage()));
             cardGrid.addColumn(new ComponentRenderer<>(item -> {
                 Button remove = new Button(Solid.XMARK.create(), event -> remove(item));
                 remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
                 remove.setTooltipText(loc.getValue(L.LABEL_REMOVE));
                 return remove;
             })).setAutoWidth(true).setFlexGrow(0);
-            cardGrid.setItems(items);
+            cardProvider = new ListDataProvider<>(new ArrayList<>(items));
+            cardGrid.setItems(cardProvider);
+            directionFilter.addValueChangeListener(event -> filterCards());
             content.add(cardGrid);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Grammar (no direction) first, then forward, then reverse. */
+    private static int directionOrder(DeckItem item) {
+        return item.type() == DeckCardType.GRAMMAR ? -1 : item.direction().ordinal();
+    }
+
+    /** Shows only the cards of the chosen direction (grammar has none: shown only without a choice). */
+    private void filterCards() {
+        if (cardProvider == null) {
+            return;
+        }
+        SrsDirection direction = directionFilter.getValue();
+        cardProvider.setFilter(direction == null ? null
+                : item -> item.type() != DeckCardType.GRAMMAR && item.direction() == direction);
+        // what is no longer shown is no longer selected
+        Set<DeckItem> shown = new HashSet<>(cardGrid.getListDataView().getItems().toList());
+        cardGrid.getSelectedItems().stream().filter(item -> !shown.contains(item)).toList()
+                .forEach(cardGrid::deselect);
+    }
+
+    private void askRemoveSelected() {
+        Set<DeckItem> selected = cardGrid == null ? Set.of() : cardGrid.getSelectedItems();
+        if (selected.isEmpty()) {
+            return;
+        }
+        ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_REMOVE_CARDS), selected.size()),
+                () -> removeCards(List.copyOf(selected)));
+    }
+
+    /** Removes the cards from the open deck, keeping the place in the list (no reload). */
+    void removeCards(List<DeckItem> items) {
+        try {
+            deckCardService.removeCards(openDeck, items.stream().map(DeckItem::card).toList());
+            if (cardProvider == null) {
+                showDeck(openDeck);
+                return;
+            }
+            items.forEach(cardGrid::deselect);
+            cardProvider.getItems().removeAll(items);
+            if (cardProvider.getItems().isEmpty()) {
+                showDeck(openDeck);
+            } else {
+                cardProvider.refreshAll();
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -327,16 +408,7 @@ public class DecksComponent implements LanguageUIComponent {
     }
 
     private void remove(DeckItem item) {
-        try {
-            DeckCard card = deckCardService.find(item.card().getId());
-            if (card != null) {
-                // only a link: nothing for the trash to keep
-                deckCardService.delete(card, true);
-            }
-            showDeck(openDeck);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
+        removeCards(List.of(item));
     }
 
     /** Shows the open deck again, or the list when there is none or the profile changed. */
@@ -374,6 +446,16 @@ public class DecksComponent implements LanguageUIComponent {
     /** Only for the tests: the cards of the open deck. */
     Grid<DeckItem> getCardGrid() {
         return cardGrid;
+    }
+
+    /** Only for the tests: the cards shown (filtered and sorted). */
+    List<DeckItem> shownCards() {
+        return cardGrid == null ? List.of() : cardGrid.getListDataView().getItems().toList();
+    }
+
+    /** Only for the tests: chooses the direction filter. */
+    void setDirectionFilter(SrsDirection direction) {
+        directionFilter.setValue(direction);
     }
 
     /** Only for the tests: what the pickers offer. */

@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
+import com.github.enerccio.lingollm.ui.components.RangeSelection;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.ui.components.SrsFilters;
@@ -128,7 +129,7 @@ public class WordsComponent implements LanguageUIComponent {
 
         grid = new Grid<>();
         grid.addClassName(CssStyles.FULL_SIZE);
-        grid.setSelectionMode(Grid.SelectionMode.MULTI);
+        RangeSelection.enable(grid);
         grid.addSelectionListener(event -> deckButton.setEnabled(!event.getAllSelectedItems().isEmpty()));
         grid.addColumn(new ComponentRenderer<>(word -> {
                     Span name = new Span(word.getName());

@@ -200,7 +200,8 @@ can't be moved.
   (romaji turn into kana). **Hint** or Space in the empty answer field shows more help, then less again: the English
   words for the blank, the whole translation (shown at first), and a short sentence about the grammar point in the
   language itself. Press Enter (**Check**):
-  - Right: the answer is shown in the sentence with the explanation, and you grade it **Hard**, **Normal** or **Easy**
+  - Right: the answer is shown in the sentence (the article of the grammar point is behind **Definition**, which
+    opens it in a popup, here and when a grammar card shows its answer), and you grade it **Hard**, **Normal** or **Easy**
     (Enter takes Normal, or Hard when you got it wrong first).
   - Wrong: it says so in red and keeps your answer, so you can fix it and press Enter again; pressing Enter again on the
     same wrong answer gives up: the right answer is shown and **Next** grades the card Fail.
@@ -264,7 +265,9 @@ can't be moved.
   Study tab uses the sentences for grammar reviews. **Write missing sentences** in the toolbar has the model write the
   sentences of every grammar point that has none yet (and its explanation and clue when it lacks them), one after
   another; grammar points the lessons added have none until then. Bunpro's API does not give its example sentences,
-  so they are written by the model.
+  so they are written by the model. **No definition** shows only the grammar points without an article, and **Write
+  missing definitions** has the model write the article of each of them in turn (with a few more example sentences);
+  **Stop** in its progress dialog cancels the one being written and the rest.
   For Japanese the toolbar also has **Bunpro API key** and **Synchronize with Bunpro**: it takes the grammar points and
   vocabulary you study on [Bunpro](https://bunpro.jp) over, with their SRS levels. Copy the API key from the Bunpro
   settings, paste it and click the button; a dialog shows which step runs. The key is stored encrypted, so later
@@ -320,7 +323,11 @@ can't be moved.
   direction is *Writing → reading* (what WaniKani tracks), *Reading → writing*, or *Both ways, tracked separately*:
   two cards, each with its own SRS level. *Reading → writing* is never taken from WaniKani: adding such a card starts
   it, and the item is due for its first reverse review in the next lesson. Grammar points are practised one way. The
-  cross on a card removes it from the deck. A deck never has the same card twice. The tabs **Words**, **Grammar** and
+  cross on a card removes it from the deck; to remove many, check them and click **Remove selected** (it asks first).
+  Click a column header to sort the cards by it, and pick a **Direction** to see only the cards of that way (e.g. all
+  the *reading → writing* cards, to remove them together). In the lists of cards, words and grammar points,
+  Shift-click on a checkbox checks (or unchecks) every row from the last one you clicked, and you can drag over the
+  checkboxes. Removing keeps your place in the list. A deck never has the same card twice. The tabs **Words**, **Grammar** and
   **Writing** add to a deck too: **Add to deck** asks for the deck (or the name of a new one, typed into the box) and
   the direction.
 

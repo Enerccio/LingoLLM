@@ -31,8 +31,11 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -92,6 +95,8 @@ public class StudyDialog extends Dialog {
     private final Button closeButton = new Button();
     private final Button undoButton = new Button();
     private boolean answerShown;
+    /** The popover with the article of the grammar point shown last, for the tests. */
+    private Popover definition;
     private boolean changed;
     // a practice session (the random test): the answers move no level, the failed cards go to onFinished at the end
     private Consumer<List<SrsReview>> onFinished;
@@ -300,11 +305,27 @@ public class StudyDialog extends Dialog {
             back.add(text);
         }
         if (current.item() instanceof Grammar grammar && StringUtils.isNotBlank(grammar.getExplanation())) {
-            back.add(new Markdown(Furigana.bracketsToRuby(grammar.getExplanation())));
+            back.add(definition(grammar));
         }
         card.add(back);
         showButton.setVisible(false);
         grades.setVisible(true);
+    }
+
+    /**
+     * The article of a grammar point behind a **Definition** button: a popover opened by a click, so the answer stays
+     * short.
+     */
+    private Component definition(Grammar grammar) {
+        Button button = new Button(loc.getValue(LL_L.LABEL_DEFINITION), Solid.BOOK_OPEN.create());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        Popover popover = new Popover();
+        popover.setTarget(button);
+        popover.setPosition(PopoverPosition.BOTTOM);
+        popover.addClassName(LingoLLMCssStyles.GRAMMAR_DEFINITION_POPOVER);
+        popover.add(new Markdown(Furigana.bracketsToRuby(grammar.getExplanation())));
+        definition = popover;
+        return new Div(button, popover);
     }
 
     /** The question of a typed grammar review: a sentence with the grammar blanked. */
@@ -407,7 +428,7 @@ public class StudyDialog extends Dialog {
         name.addClassName(CssStyles.TEXT_SEMIBOLD);
         back.add(name);
         if (StringUtils.isNotBlank(grammar.getExplanation())) {
-            back.add(new Markdown(Furigana.bracketsToRuby(grammar.getExplanation())));
+            back.add(definition(grammar));
         }
         card.add(back);
         if (typedGrade == StudyGrade.FAIL) {
@@ -617,6 +638,11 @@ public class StudyDialog extends Dialog {
     /** Whether a level was saved in this dialog. */
     public boolean isChanged() {
         return changed;
+    }
+
+    /** Only for the tests: the popover with the article of the grammar point last answered, null when none. */
+    public Popover getDefinition() {
+        return definition;
     }
 
     /** Only for the tests: the session. */

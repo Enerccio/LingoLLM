@@ -244,6 +244,10 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_WANIKANI, "WaniKani");
         setValue(LL_L.LABEL_REVIEWS_ELSEWHERE, "Reviews on WaniKani / Bunpro");
         setValue(LL_L.LABEL_RIGHT_ELSEWHERE, "Right there");
+        setValue(LL_L.LABEL_REMOVE_SELECTED, "Remove selected");
+        setValue(LL_L.LABEL_DEFINITION, "Definition");
+        setValue(LL_L.LABEL_WRITE_MISSING_DEFINITIONS, "Write missing definitions");
+        setValue(LL_L.LABEL_NO_DEFINITION, "No definition");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -520,5 +524,10 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROFILE_TASK_MODELS_HINT, "A model for one kind of task of this profile, e.g. a strong model for tests and a cheap one for grading. Empty uses the model of the profile above.");
         setValue(LL_L.MSG_USER_TASK_MODELS_HINT, "A model for one kind of task, e.g. a strong model for tests and a cheap one for grading. Empty uses the default model. The settings of a profile come first.");
         setValue(LL_L.MSG_ONYOMI_HIRAGANA_HINT, "Shows the on'yomi of kanji in hiragana instead of katakana: on the kanji cards, in their editor and in the study. They are kept in katakana, so the setting can be turned off again any time.");
+        setValue(LL_L.MSG_CONFIRM_REMOVE_CARDS, "Remove %s cards from the deck? Cards with their own progress lose it.");
+        setValue(LL_L.MSG_NO_MISSING_DEFINITIONS, "Every grammar point has a definition.");
+        setValue(LL_L.MSG_WRITING_DEFINITION, "The model writes the definition of %s...");
+        setValue(LL_L.MSG_DEFINITIONS_WRITTEN, "Definitions written for %s grammar points.");
+        setValue(LL_L.MSG_DEFINITIONS_FAILED, "The model could not write the definitions of: %s");
     }
 }
