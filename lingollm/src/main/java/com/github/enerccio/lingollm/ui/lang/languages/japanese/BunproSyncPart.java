@@ -158,7 +158,7 @@ public class BunproSyncPart implements ToolbarPart {
             return;
         }
         Notification.success(String.format(loc.getValue(LL_L.MSG_BUNPRO_SYNCED), result.grammarReviews(),
-                result.grammarUpdated(), result.vocabularyReviews(), result.wordsUpdated()));
+                result.grammarUpdated(), result.vocabularyReviews(), result.wordsUpdated(), result.practice()));
         onSynced.run();
     }
 

@@ -5,9 +5,12 @@ import com.github.enerccio.llm.commons.Configuration;
 import com.google.gson.JsonElement;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The settings of a Japanese language profile, kept in its {@link Language#getLanguageSpecificData()}: whether what
@@ -15,7 +18,8 @@ import java.util.Map;
  * furigana over them, revealed by a click) and the WaniKani API key ({@value #WANIKANI_API_KEY}, encrypted with the
  * installation key) the SRS levels are synchronized with, and the Bunpro API key ({@value #BUNPRO_API_KEY}, encrypted
  * the same way) grammar and vocabulary come over with, and WaniKani's order of the kanji
- * ({@value #WANIKANI_KANJI_ORDER}) the Writing tab can sort by.
+ * ({@value #WANIKANI_KANJI_ORDER}) the Writing tab can sort by, and since when the synchronizations record the practice
+ * on WaniKani ({@value #WANIKANI_PRACTICE_SINCE}) and on Bunpro ({@value #BUNPRO_PRACTICE_SINCE}) in the review history.
  */
 public final class JapaneseSettings {
 
@@ -24,6 +28,13 @@ public final class JapaneseSettings {
     public static final String BUNPRO_API_KEY = "bunproApiKey";
     /** The kanji of WaniKani in its order (level, then lesson position), one string, from the last synchronization. */
     public static final String WANIKANI_KANJI_ORDER = "wanikaniKanjiOrder";
+    /**
+     * When the first WaniKani synchronization that took the review statistics over ran (ISO instant): it only stored
+     * them, the later ones record the answers given since as practice outside the app.
+     */
+    public static final String WANIKANI_PRACTICE_SINCE = "wanikaniPracticeSince";
+    /** The same for Bunpro: when the first synchronization that kept the streaks of the items ran. */
+    public static final String BUNPRO_PRACTICE_SINCE = "bunproPracticeSince";
 
     private JapaneseSettings() {
     }
@@ -72,6 +83,27 @@ public final class JapaneseSettings {
     /** Keeps WaniKani's order of the kanji; the profile has to be saved. */
     public static void setWaniKaniKanjiOrder(Language language, List<String> kanji) {
         language.getLanguageSpecificData().addProperty(WANIKANI_KANJI_ORDER, String.join("", kanji));
+    }
+
+    /**
+     * Since when the synchronizations of a service record the practice there ({@link #WANIKANI_PRACTICE_SINCE},
+     * {@link #BUNPRO_PRACTICE_SINCE}); empty before the first one.
+     */
+    public static Optional<Instant> getPracticeSince(Language language, String key) {
+        JsonElement value = language == null ? null : language.getLanguageSpecificData().get(key);
+        if (value == null || !value.isJsonPrimitive()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Instant.parse(value.getAsString()));
+        } catch (DateTimeParseException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** Keeps since when the practice of a service is recorded; the profile has to be saved. */
+    public static void setPracticeSince(Language language, String key, Instant since) {
+        language.getLanguageSpecificData().addProperty(key, since.toString());
     }
 
     private static String getKey(Language language, String name, Configuration configuration) {

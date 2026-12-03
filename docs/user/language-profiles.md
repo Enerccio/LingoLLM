@@ -272,6 +272,10 @@ can't be moved.
   - Bunpro's streak becomes the level: beginner (0-3) the apprentice levels, adept (4-6) apprentice 4 and guru,
     seasoned (7-9) master, expert (10-11) enlightened, master (12) burned. Ghost and self-study reviews are not read.
     Only the level is taken over, not when Bunpro schedules the next review.
+  - Your practice on Bunpro goes into the review history (see **Statistics**): Bunpro does not tell which reviews you
+    did, so each synchronization compares the streaks with the last one: every step up counts as a right answer, a
+    step down as one wrong answer, at the time of the synchronization. The first synchronization only remembers the
+    streaks; what you did before it is not counted.
 - **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
   active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
   the logins, the lessons you finished and the **SRS changes**, then the active days
@@ -281,6 +285,9 @@ can't be moved.
   hiragana, katakana and kanji) and grammar. **Reviews** counts the answers you gave in the period (cards of the
   **Study** tab, the exercises of lessons, the failed characters of a random test) and **Right answers** how many of
   them were right. Every answer is kept in the review history; one you take back in the **Study** tab is removed.
+  Practice on WaniKani and Bunpro that their synchronizations saw is counted apart: **Reviews on WaniKani / Bunpro**
+  and **Right there** (shown only when there is some in the period). It counts in the filters by right answers and in
+  the *Most failed* study order like your answers in the app.
 - **Words** - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
   of your own and those WaniKani brought, easiest level first: the word, its reading, meanings, CEFR level, your
   **SRS level** and when it is next reviewed, then the same for *reading → writing* (for Japanese also the **WaniKani**
@@ -358,6 +365,10 @@ can't be moved.
     readings or meanings you edited. Vocabulary becomes the words of the profile: a word of the JLPT lists written and
     read the same gets the level, a word the lists don't have is added with the readings and meanings of WaniKani.
     Words you have not started on WaniKani are not stored; the words are in the **Words** tab.
+    Your reviews on WaniKani go into the review history (see **Statistics**): WaniKani no longer gives the reviews
+    themselves, but it counts the right and wrong answers (meaning and reading) of every kanji and word, so each
+    synchronization records the answers given since the last one, on the day WaniKani last counted one. The first
+    synchronization only remembers the counts; what you did before it is not counted.
 
 A profile that has no level yet opens on the **Level** tab (next to **Tests**) and the other tabs stay locked until you
 save the level; a profile with a level opens on **Today**.

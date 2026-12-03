@@ -13,6 +13,15 @@ database starts at `V1`.
 
 ### Added
 
+- **Practice on WaniKani and Bunpro in the review history**: the synchronizations record the answers given there since
+  the last synchronization (`ReviewSource.WANIKANI` / `BUNPRO`). WaniKani from its review statistics (right and wrong
+  meaning and reading answers per kanji and word, on the day WaniKani last counted one), Bunpro from how the streaks
+  moved (a step up a right answer, a step down a wrong one). The first synchronization of a profile only keeps the
+  counts and streaks. The Statistics tab shows them apart (**Reviews on WaniKani / Bunpro**, **Right there**); they count
+  in the accuracy filters, the *Most failed* order and the HTTP API's `reviewsBySource`. The synchronization messages
+  say how many answers were recorded; WaniKani's has a new first step (review statistics).
+  `ReviewRecordService.recordOutside`, `count(language, from, to, outside)`; `SyncResult.practice` of both services.
+
 - **Order of study sessions per deck** (Study tab, **Order**): *Most needed* (lowest SRS level first, the default),
   *Order added* or *Random*; for *Most needed* the order within a level (**Same level**): *Random* (the default),
   *Order added* or *Most failed* (most wrong answers in the review history first). *All due cards* keeps its order in

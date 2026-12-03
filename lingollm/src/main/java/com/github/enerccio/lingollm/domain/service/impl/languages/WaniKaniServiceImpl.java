@@ -3,6 +3,11 @@ package com.github.enerccio.lingollm.domain.service.impl.languages;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
+import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.service.dto.OutsideReview;
+import com.github.enerccio.lingollm.domain.service.impl.languages.OutsidePractice.Pending;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -32,7 +37,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -63,6 +71,16 @@ public class WaniKaniServiceImpl implements WaniKaniService {
     @Autowired
     private LanguageService languageService;
 
+    @Autowired
+    private ReviewRecordService reviewRecordService;
+
+    @Autowired
+    private StatisticsService statisticsService;
+
+    /** WaniKani's running counts of the answers to a subject (meaning and reading together) and when they changed. */
+    record Statistic(long right, long wrong, Date updated) {
+    }
+
     private String apiUrl = "https://api.wanikani.com/v2";
 
     private final HttpClient client = HttpClient.newBuilder()
@@ -77,15 +95,98 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             throw new WaniKaniException("No WaniKani API key", true);
         }
         String key = apiKey.trim();
-        int[] kanji = synchronizeKanji(language, key, progress);
-        int[] words = synchronizeVocabulary(language, key, progress);
+        Language profile = language.getId() == null ? null : languageService.find(language.getId());
+        boolean recording = JapaneseSettings.getPracticeSince(profile, JapaneseSettings.WANIKANI_PRACTICE_SINCE)
+                .isPresent();
+        Map<Long, Statistic> statistics = readStatistics(key, progress);
+        List<OutsideReview> practice = new ArrayList<>();
+        int[] kanji = synchronizeKanji(language, key, statistics, recording, practice, progress);
+        int[] words = synchronizeVocabulary(language, key, statistics, recording, practice, progress);
+        int recorded = reviewRecordService.recordOutside(language, ReviewSource.WANIKANI, practice);
+        if (!recording) {
+            startRecording(language);
+        }
         log.info("WaniKani synchronization of the profile {}: {} kanji assignments, {} glyphs changed, {} vocabulary"
-                + " assignments, {} words changed", language.getUuid(), kanji[0], kanji[1], words[0], words[1]);
-        return new SyncResult(kanji[0], kanji[1], words[0], words[1]);
+                + " assignments, {} words changed, {} answers recorded", language.getUuid(), kanji[0], kanji[1],
+                words[0], words[1], recorded);
+        return new SyncResult(kanji[0], kanji[1], words[0], words[1], recorded);
+    }
+
+    /** Marks the profile: from now on the answers given on WaniKani are recorded (this time they were only kept). */
+    private void startRecording(Language language) throws Exception {
+        Language profile = language.getId() == null ? null : languageService.find(language.getId());
+        if (profile == null) {
+            return;
+        }
+        Instant now = statisticsService.getClock().instant();
+        JapaneseSettings.setPracticeSince(profile, JapaneseSettings.WANIKANI_PRACTICE_SINCE, now);
+        languageService.save(profile);
+        JapaneseSettings.setPracticeSince(language, JapaneseSettings.WANIKANI_PRACTICE_SINCE, now);
+    }
+
+    /** The review statistics of the kanji and vocabulary of the account, by the id of their subject. */
+    private Map<Long, Statistic> readStatistics(String key, SyncProgress progress) throws WaniKaniException {
+        Map<Long, Statistic> statistics = new HashMap<>();
+        for (JsonObject statistic : readAll(apiUrl + "/review_statistics?subject_types=kanji,vocabulary,kana_vocabulary",
+                key, SyncStep.REVIEW_STATISTICS, 0, progress)) {
+            JsonObject data = statistic.getAsJsonObject("data");
+            if (data == null || data.get("subject_id") == null) {
+                continue;
+            }
+            long right = count(data, "meaning_correct") + count(data, "reading_correct");
+            long wrong = count(data, "meaning_incorrect") + count(data, "reading_incorrect");
+            statistics.put(data.get("subject_id").getAsLong(), new Statistic(right, wrong,
+                    date(statistic.get("data_updated_at"))));
+        }
+        return statistics;
+    }
+
+    private static long count(JsonObject data, String field) {
+        JsonElement value = data.get(field);
+        return value == null || !value.isJsonPrimitive() ? 0 : Math.max(0, value.getAsLong());
+    }
+
+    private static Date date(JsonElement value) {
+        String text = string(value);
+        if (text == null) {
+            return null;
+        }
+        try {
+            return Date.from(Instant.parse(text));
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Keeps WaniKani's counts of an item that has a review statistic: the answers since the last synchronization are
+     * added to {@code pending} as those of the item at {@code index} (when recording).
+     *
+     * @return whether the counts changed (the item has to be stored)
+     */
+    private static boolean keepCounts(JsonObject details, Statistic statistic, boolean recording, int index,
+                                      SrsLevel before, SrsLevel after, List<Pending> pending) {
+        if (statistic == null) {
+            return false;
+        }
+        long[] old = OutsidePractice.waniKaniCounts(details);
+        if (old != null && old[0] == statistic.right() && old[1] == statistic.wrong()) {
+            return false;
+        }
+        if (recording) {
+            Pending answers = OutsidePractice.waniKaniAnswers(index, old, statistic.right(), statistic.wrong(), before,
+                    after, statistic.updated());
+            if (answers != null) {
+                pending.add(answers);
+            }
+        }
+        OutsidePractice.setWaniKaniCounts(details, statistic.right(), statistic.wrong());
+        return true;
     }
 
     /** The levels of the Jōyō kanji: how many kanji assignments there are and how many glyphs changed. */
-    private int[] synchronizeKanji(Language language, String key, SyncProgress progress) throws Exception {
+    private int[] synchronizeKanji(Language language, String key, Map<Long, Statistic> statistics, boolean recording,
+                                   List<OutsideReview> practice, SyncProgress progress) throws Exception {
         // the characters of the kanji subjects by their id (radicals and vocabulary are not asked for)
         Map<Long, String> characters = new HashMap<>();
         // WaniKani's order of the kanji, for sorting the Writing tab
@@ -103,6 +204,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
 
         Joyo joyo = Joyo.getInstance();
         Map<String, SrsLevel> levels = new LinkedHashMap<>();
+        Map<String, Long> subjects = new HashMap<>();
         int assignments = 0;
         for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=kanji", key,
                 SyncStep.KANJI_ASSIGNMENTS, 0, progress)) {
@@ -114,6 +216,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             String kanji = characters.get(data.get("subject_id").getAsLong());
             if (kanji != null && joyo.isJoyo(kanji)) {
                 levels.put(kanji, SrsLevel.ofStage(data.get("srs_stage").getAsInt()));
+                subjects.put(kanji, data.get("subject_id").getAsLong());
             }
         }
 
@@ -122,24 +225,30 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             stored.putIfAbsent(glyph.getName(), glyph);
         }
         List<Glyph> changed = new ArrayList<>();
+        List<Pending> pending = new ArrayList<>();
         for (Map.Entry<String, SrsLevel> entry : levels.entrySet()) {
+            SrsLevel level = entry.getValue();
+            Statistic statistic = statistics.get(subjects.get(entry.getKey()));
             Glyph glyph = stored.get(entry.getKey());
             if (glyph == null) {
-                if (entry.getValue() == SrsLevel.NONE) {
+                if (level == SrsLevel.NONE && (statistic == null || statistic.right() + statistic.wrong() == 0)) {
                     // the default has no level either
                     continue;
                 }
                 KanjiDef def = joyo.find(entry.getKey()).orElseThrow();
                 glyph = KanjiGlyph.of(def);
                 glyph.setLanguage(language);
-            } else if (glyph.getSrsLevel() == entry.getValue()) {
-                continue;
             }
-            glyph.setSrsLevel(entry.getValue());
-            changed.add(glyph);
+            SrsLevel before = glyph.getSrsLevel() == null ? SrsLevel.NONE : glyph.getSrsLevel();
+            boolean dirty = !glyph.isStored() || before != level;
+            dirty |= keepCounts(glyph.getDetails(), statistic, recording, changed.size(), before, level, pending);
+            if (dirty) {
+                glyph.setSrsLevel(level);
+                changed.add(glyph);
+            }
         }
         progress.onProgress(SyncStep.KANJI_SAVING, changed.size());
-        glyphService.saveAll(changed);
+        practice.addAll(OutsidePractice.reviews(pending, glyphService.saveAll(changed)));
         return new int[]{assignments, changed.size()};
     }
 
@@ -176,7 +285,9 @@ public class WaniKaniServiceImpl implements WaniKaniService {
      * The levels of the vocabulary (also the kana-only one): how many vocabulary assignments there are and how many words
      * changed. Only the subjects with an assignment are read, by their ids.
      */
-    private int[] synchronizeVocabulary(Language language, String key, SyncProgress progress) throws Exception {
+    private int[] synchronizeVocabulary(Language language, String key, Map<Long, Statistic> statistics,
+                                        boolean recording, List<OutsideReview> practice, SyncProgress progress)
+            throws Exception {
         Map<Long, SrsLevel> levels = new LinkedHashMap<>();
         for (JsonObject assignment : readAll(apiUrl + "/assignments?subject_types=vocabulary,kana_vocabulary", key,
                 SyncStep.VOCABULARY_ASSIGNMENTS, 0, progress)) {
@@ -190,6 +301,7 @@ public class WaniKaniServiceImpl implements WaniKaniService {
         // the word of every subject (from the JLPT lists, else made from the subject) with its level, by the key
         Map<String, Word> words = new LinkedHashMap<>();
         Map<String, SrsLevel> wordLevels = new HashMap<>();
+        Map<String, Statistic> wordStatistics = new HashMap<>();
         List<Long> ids = new ArrayList<>(levels.keySet());
         progress.onProgress(SyncStep.VOCABULARY_SUBJECTS, 0);
         for (int from = 0; from < ids.size(); from += IDS_PER_REQUEST) {
@@ -203,6 +315,10 @@ public class WaniKaniServiceImpl implements WaniKaniService {
                     JapaneseWord.setWaniKani(word, orderOf(subject.getAsJsonObject("data")));
                     words.put(word.getKey(), word);
                     wordLevels.put(word.getKey(), level);
+                    Statistic statistic = statistics.get(subject.get("id").getAsLong());
+                    if (statistic != null) {
+                        wordStatistics.put(word.getKey(), statistic);
+                    }
                 }
             }
         }
@@ -214,26 +330,31 @@ public class WaniKaniServiceImpl implements WaniKaniService {
             stored.putIfAbsent(word.getKey(), word);
         }
         List<Word> changed = new ArrayList<>();
+        List<Pending> pending = new ArrayList<>();
         for (Word candidate : words.values()) {
             SrsLevel level = wordLevels.get(candidate.getKey());
+            Statistic statistic = wordStatistics.get(candidate.getKey());
             Word word = stored.get(candidate.getKey());
             if (word == null) {
-                if (level == SrsLevel.NONE) {
+                if (level == SrsLevel.NONE && (statistic == null || statistic.right() + statistic.wrong() == 0)) {
                     // not learned yet: as the default, or nothing to keep for a word the lists do not have
                     continue;
                 }
                 word = candidate;
                 word.setLanguage(language);
-            } else if (word.getSrsLevel() == level
-                    && JapaneseWord.getWaniKani(word).equals(JapaneseWord.getWaniKani(candidate))) {
-                continue;
             }
-            word.setSrsLevel(level);
-            JapaneseWord.setWaniKani(word, JapaneseWord.getWaniKani(candidate).orElse(null));
-            changed.add(word);
+            SrsLevel before = word.getSrsLevel() == null ? SrsLevel.NONE : word.getSrsLevel();
+            boolean dirty = !word.isStored() || before != level
+                    || !JapaneseWord.getWaniKani(word).equals(JapaneseWord.getWaniKani(candidate));
+            dirty |= keepCounts(word.getDetails(), statistic, recording, changed.size(), before, level, pending);
+            if (dirty) {
+                word.setSrsLevel(level);
+                JapaneseWord.setWaniKani(word, JapaneseWord.getWaniKani(candidate).orElse(null));
+                changed.add(word);
+            }
         }
         progress.onProgress(SyncStep.VOCABULARY_SAVING, changed.size());
-        wordService.saveAll(changed);
+        practice.addAll(OutsidePractice.reviews(pending, wordService.saveAll(changed)));
         return new int[]{levels.size(), changed.size()};
     }
 

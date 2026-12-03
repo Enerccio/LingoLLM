@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -502,6 +502,12 @@ and read the same gets the level, another is added with Bunpro&#x27;s reading an
 seasoned (7-9) master, expert (10-11) enlightened, master (12) burned. Ghost and self-study reviews are not read.
 Only the level is taken over, not when Bunpro schedules the next review.</p>
 </li>
+<li>
+<p>Your practice on Bunpro goes into the review history (see <strong>Statistics</strong>): Bunpro does not tell which reviews you
+did, so each synchronization compares the streaks with the last one: every step up counts as a right answer, a
+step down as one wrong answer, at the time of the synchronization. The first synchronization only remembers the
+streaks; what you did before it is not counted.</p>
+</li>
 </ul>
 </li>
 <li>
@@ -513,7 +519,10 @@ page counts once). An SRS change is any change of the level of a word, a charact
 <strong>Mass change</strong> or by a WaniKani synchronization; the days split them into words, each script (for Japanese
 hiragana, katakana and kanji) and grammar. <strong>Reviews</strong> counts the answers you gave in the period (cards of the
 <strong>Study</strong> tab, the exercises of lessons, the failed characters of a random test) and <strong>Right answers</strong> how many of
-them were right. Every answer is kept in the review history; one you take back in the <strong>Study</strong> tab is removed.</p>
+them were right. Every answer is kept in the review history; one you take back in the <strong>Study</strong> tab is removed.
+Practice on WaniKani and Bunpro that their synchronizations saw is counted apart: <strong>Reviews on WaniKani / Bunpro</strong>
+and <strong>Right there</strong> (shown only when there is some in the period). It counts in the filters by right answers and in
+the <em>Most failed</em> study order like your answers in the app.</p>
 </li>
 <li>
 <p><strong>Words</strong> - the vocabulary of the language (for Japanese the about 8000 words of the JLPT lists) with the words
@@ -597,7 +606,11 @@ and click the button; a dialog shows which step runs and how much is read, until
 then says a key is stored). Only Jōyō kanji are taken over, and a synchronization changes only the level, not the
 readings or meanings you edited. Vocabulary becomes the words of the profile: a word of the JLPT lists written and
 read the same gets the level, a word the lists don&#x27;t have is added with the readings and meanings of WaniKani.
-Words you have not started on WaniKani are not stored; the words are in the <strong>Words</strong> tab.</p>
+Words you have not started on WaniKani are not stored; the words are in the <strong>Words</strong> tab.
+Your reviews on WaniKani go into the review history (see <strong>Statistics</strong>): WaniKani no longer gives the reviews
+themselves, but it counts the right and wrong answers (meaning and reading) of every kanji and word, so each
+synchronization records the answers given since the last one, on the day WaniKani last counted one. The first
+synchronization only remembers the counts; what you did before it is not counted.</p>
 </li>
 </ul>
 </li>

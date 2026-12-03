@@ -283,7 +283,7 @@ public class WritingComponent implements LanguageUIComponent {
             return;
         }
         Notification.success(String.format(loc.getValue(LL_L.MSG_WANIKANI_SYNCED), result.assignments(), result.updated(),
-                result.vocabularyAssignments(), result.wordsUpdated()));
+                result.vocabularyAssignments(), result.wordsUpdated(), result.practice()));
         refreshLists();
         try {
             owner.updateAnnotationConcealer();

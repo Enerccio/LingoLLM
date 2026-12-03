@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849561157041" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849570255925" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -955,7 +955,7 @@ with logins in a row up to today, or up to yesterday while today has none. The d
 <p>A <code translate="no" v-pre>ReviewRecord</code> (table <code translate="no" v-pre>review_records</code>) is one graded answer: <code translate="no" v-pre>itemType</code> (<code translate="no" v-pre>DeckCardType</code>) and <code translate="no" v-pre>itemId</code> (a loose link
 to the word, glyph or grammar point; null for a deck copy of a default item), <code translate="no" v-pre>copyId</code> (the <code translate="no" v-pre>DeckCard</code> of a copy with
 its own progress), <code translate="no" v-pre>direction</code>, <code translate="no" v-pre>grade</code> (<code translate="no" v-pre>StudyGrade</code>), <code translate="no" v-pre>correct</code> (not <code translate="no" v-pre>FAIL</code>), <code translate="no" v-pre>levelBefore</code>, <code translate="no" v-pre>levelAfter</code>,
-<code translate="no" v-pre>reviewed</code> (the statistics clock) and <code translate="no" v-pre>source</code> (<code translate="no" v-pre>ReviewSource</code>: <code translate="no" v-pre>STUDY</code>, <code translate="no" v-pre>LESSON</code>, <code translate="no" v-pre>RANDOM_TEST</code>). All real columns:
+<code translate="no" v-pre>reviewed</code> (the statistics clock) and <code translate="no" v-pre>source</code> (<code translate="no" v-pre>ReviewSource</code>: <code translate="no" v-pre>STUDY</code>, <code translate="no" v-pre>LESSON</code>, <code translate="no" v-pre>RANDOM_TEST</code>; <code translate="no" v-pre>WANIKANI</code> and <code translate="no" v-pre>BUNPRO</code> for practice outside the app that a synchronization saw, <code translate="no" v-pre>isOutside()</code>). All real columns:
 the history is counted in SQL (<code translate="no" v-pre>ReviewRecordService.countByItem</code>, <code translate="no" v-pre>count</code>), which extended attributes would not allow.
 The items keep only their current level; the history is what a filter by accuracy or a scheduler needs later.</p>
 <p>A <code translate="no" v-pre>Story</code> (table <code translate="no" v-pre>stories</code>) is a story of the Fiction tab: <code translate="no" v-pre>title</code> and <code translate="no" v-pre>level</code> (<code translate="no" v-pre>CEFR</code>) as columns, <code translate="no" v-pre>test</code> (the
@@ -1076,7 +1076,7 @@ below it connected. A restored message whose replies were moved does not get the
 automatically. Use a column only when you need to query, sort or join on it.</p>
 </li>
 <li>
-<p>For a column: change <code translate="no" v-pre>V1__initial.sql</code> (before 1.0.0) or add a migration (see <a href="../database/">Database &amp; migrations</a>);
+<p>For a column: add a migration (<code translate="no" v-pre>V1__initial.sql</code> is frozen) (see <a href="../database/">Database &amp; migrations</a>);
 Hibernate validates the schema on start. Extend the backup / restore code if the value should survive a backup.</p>
 </li>
 <li>
@@ -1101,7 +1101,7 @@ referenced row.</p>
 <p>List the class in <code translate="no" v-pre>src/main/webapp/config/persistence.xml</code> - unlisted classes are ignored.</p>
 </li>
 <li>
-<p>Create the table, its <code translate="no" v-pre>&lt;table&gt;_SEQ</code> table and indexes in <code translate="no" v-pre>V1__initial.sql</code> (before 1.0.0) or a new migration.</p>
+<p>Create the table, its <code translate="no" v-pre>&lt;table&gt;_SEQ</code> table and indexes in a new migration (<code translate="no" v-pre>V1__initial.sql</code> is frozen).</p>
 </li>
 <li>
 <p>Add a repository (<code translate="no" v-pre>JpaExtendableRepository</code> subclass) and a service (<code translate="no" v-pre>ExtendableServiceImpl</code> subclass), and

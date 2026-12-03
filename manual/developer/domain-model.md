@@ -398,7 +398,7 @@ with logins in a row up to today, or up to yesterday while today has none. The d
 A `ReviewRecord` (table `review_records`) is one graded answer: `itemType` (`DeckCardType`) and `itemId` (a loose link
 to the word, glyph or grammar point; null for a deck copy of a default item), `copyId` (the `DeckCard` of a copy with
 its own progress), `direction`, `grade` (`StudyGrade`), `correct` (not `FAIL`), `levelBefore`, `levelAfter`,
-`reviewed` (the statistics clock) and `source` (`ReviewSource`: `STUDY`, `LESSON`, `RANDOM_TEST`). All real columns:
+`reviewed` (the statistics clock) and `source` (`ReviewSource`: `STUDY`, `LESSON`, `RANDOM_TEST`; `WANIKANI` and `BUNPRO` for practice outside the app that a synchronization saw, `isOutside()`). All real columns:
 the history is counted in SQL (`ReviewRecordService.countByItem`, `count`), which extended attributes would not allow.
 The items keep only their current level; the history is what a filter by accuracy or a scheduler needs later.
 
@@ -524,7 +524,7 @@ and [Models and inference](https://enerccio.github.io/llm-vaadin-commons/models/
 
 1. Decide where it lives. Prefer an extended attribute (`@ExtendedAttribute @Transient`) - no migration, backed up
    automatically. Use a column only when you need to query, sort or join on it.
-2. For a column: change `V1__initial.sql` (before 1.0.0) or add a migration (see [Database & migrations](database.md));
+2. For a column: add a migration (`V1__initial.sql` is frozen) (see [Database & migrations](database.md));
    Hibernate validates the schema on start. Extend the backup / restore code if the value should survive a backup.
 3. For a reference to another entity: think about its cleanup policy and annotate it if `STRONG` isn't right.
    Soft references (ids) must be annotated with `target` or `targetClassField`, otherwise cleanup may purge the
@@ -537,7 +537,7 @@ and [Models and inference](https://enerccio.github.io/llm-vaadin-commons/models/
 
 1. Extend `ExtendableEntity` (or `OwnedEntity` if it never needs extended data) and annotate the references.
 2. List the class in `src/main/webapp/config/persistence.xml` - unlisted classes are ignored.
-3. Create the table, its `<table>_SEQ` table and indexes in `V1__initial.sql` (before 1.0.0) or a new migration.
+3. Create the table, its `<table>_SEQ` table and indexes in a new migration (`V1__initial.sql` is frozen).
 4. Add a repository (`JpaExtendableRepository` subclass) and a service (`ExtendableServiceImpl` subclass), and
    define both beans in `services-config.xml`. Name it for the trash in `LingoLLMLocalizationImpl` (`putDomainObject`).
 5. Add a CRUD test based on `ExtendableCrudContract` (see [Testing](testing.md)).

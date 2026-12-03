@@ -1,11 +1,18 @@
 package com.github.enerccio.lingollm.domain.service.impl.languages;
 
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.BunproService;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
+import com.github.enerccio.lingollm.domain.service.StatisticsService;
+import com.github.enerccio.lingollm.domain.service.dto.OutsideReview;
+import com.github.enerccio.lingollm.domain.service.impl.languages.OutsidePractice.Pending;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseWord;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JlptLevel;
@@ -28,6 +35,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -68,6 +76,15 @@ public class BunproServiceImpl implements BunproService {
     @Autowired
     private WordService wordService;
 
+    @Autowired
+    private LanguageService languageService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
+
+    @Autowired
+    private StatisticsService statisticsService;
+
     private String apiUrl = "https://api.bunpro.jp/api/frontend";
     /** The first wait after a 429 without {@code Retry-After}; doubled with every try. */
     private Duration retryDelay = Duration.ofSeconds(5);
@@ -88,14 +105,48 @@ public class BunproServiceImpl implements BunproService {
             throw new BunproException("No Bunpro API key", true);
         }
         String key = apiKey.trim();
+        Language profile = language.getId() == null ? null : languageService.find(language.getId());
+        boolean recording = JapaneseSettings.getPracticeSince(profile, JapaneseSettings.BUNPRO_PRACTICE_SINCE)
+                .isPresent();
+        List<OutsideReview> practice = new ArrayList<>();
         List<Review> grammar = readAll(GRAMMAR_TYPE, key, SyncStep.GRAMMAR_READING, progress);
-        int grammarUpdated = storeGrammar(language, grammar, progress);
+        int grammarUpdated = storeGrammar(language, grammar, recording, practice, progress);
         List<Review> vocabulary = readAll(VOCABULARY_TYPE, key, SyncStep.VOCABULARY_READING, progress);
-        int wordsUpdated = storeVocabulary(language, vocabulary, progress);
+        int wordsUpdated = storeVocabulary(language, vocabulary, recording, practice, progress);
+        int recorded = reviewRecordService.recordOutside(language, ReviewSource.BUNPRO, practice);
+        if (!recording && profile != null) {
+            Instant now = statisticsService.getClock().instant();
+            Language fresh = languageService.find(profile.getId());
+            JapaneseSettings.setPracticeSince(fresh, JapaneseSettings.BUNPRO_PRACTICE_SINCE, now);
+            languageService.save(fresh);
+            JapaneseSettings.setPracticeSince(language, JapaneseSettings.BUNPRO_PRACTICE_SINCE, now);
+        }
         log.info("Bunpro synchronization of the profile {}: {} grammar reviews, {} grammar points changed, {} vocabulary"
-                + " reviews, {} words changed", language.getUuid(), grammar.size(), grammarUpdated, vocabulary.size(),
-                wordsUpdated);
-        return new SyncResult(grammar.size(), grammarUpdated, vocabulary.size(), wordsUpdated);
+                + " reviews, {} words changed, {} answers recorded", language.getUuid(), grammar.size(),
+                grammarUpdated, vocabulary.size(), wordsUpdated, recorded);
+        return new SyncResult(grammar.size(), grammarUpdated, vocabulary.size(), wordsUpdated, recorded);
+    }
+
+    /**
+     * Keeps Bunpro's streak of an item: how it moved since the last synchronization is added to {@code pending} as
+     * the answers of the item at {@code index} (when recording).
+     *
+     * @return whether the streak changed (the item has to be stored)
+     */
+    private static boolean keepStreak(JsonObject details, int streak, boolean recording, int index, SrsLevel before,
+                                      SrsLevel after, List<Pending> pending) {
+        Integer old = OutsidePractice.bunproStreak(details);
+        if (old != null && old == streak) {
+            return false;
+        }
+        if (recording) {
+            Pending answers = OutsidePractice.bunproAnswers(index, old, streak, before, after);
+            if (answers != null) {
+                pending.add(answers);
+            }
+        }
+        OutsidePractice.setBunproStreak(details, streak);
+        return true;
     }
 
     /**
@@ -125,7 +176,8 @@ public class BunproServiceImpl implements BunproService {
      *
      * @return how many grammar points were stored
      */
-    private int storeGrammar(Language language, List<Review> reviews, SyncProgress progress) throws Exception {
+    private int storeGrammar(Language language, List<Review> reviews, boolean recording, List<OutsideReview> practice,
+                             SyncProgress progress) throws Exception {
         Map<String, Review> byName = new LinkedHashMap<>();
         for (Review review : reviews) {
             String name = string(review.reviewable().get("title"));
@@ -151,6 +203,7 @@ public class BunproServiceImpl implements BunproService {
         }
 
         List<Grammar> changed = new ArrayList<>();
+        List<Pending> pending = new ArrayList<>();
         for (Map.Entry<String, Review> entry : byName.entrySet()) {
             Review review = entry.getValue();
             JsonObject data = review.reviewable();
@@ -166,6 +219,9 @@ public class BunproServiceImpl implements BunproService {
                 dirty = true;
             }
             SrsLevel level = level(review.streak());
+            SrsLevel before = grammar.getSrsLevel() == null ? SrsLevel.NONE : grammar.getSrsLevel();
+            dirty |= keepStreak(grammar.getDetails(), review.streak(), recording, changed.size(), before, level,
+                    pending);
             if (grammar.getSrsLevel() != level) {
                 grammar.setSrsLevel(level);
                 dirty = true;
@@ -197,9 +253,11 @@ public class BunproServiceImpl implements BunproService {
             }
         }
         progress.onProgress(SyncStep.GRAMMAR_SAVING, changed.size());
+        List<Grammar> saved = new ArrayList<>(changed.size());
         for (Grammar grammar : changed) {
-            grammarService.save(grammar);
+            saved.add(grammarService.save(grammar));
         }
+        practice.addAll(OutsidePractice.reviews(pending, saved));
         return changed.size();
     }
 
@@ -208,9 +266,11 @@ public class BunproServiceImpl implements BunproService {
      *
      * @return how many words were stored
      */
-    private int storeVocabulary(Language language, List<Review> reviews, SyncProgress progress) throws Exception {
+    private int storeVocabulary(Language language, List<Review> reviews, boolean recording,
+                                List<OutsideReview> practice, SyncProgress progress) throws Exception {
         Map<String, Word> words = new LinkedHashMap<>();
         Map<String, SrsLevel> levels = new HashMap<>();
+        Map<String, Integer> streaks = new HashMap<>();
         for (Review review : reviews) {
             Word word = word(review.reviewable());
             if (word == null) {
@@ -221,6 +281,7 @@ public class BunproServiceImpl implements BunproService {
             if (other == null || other.getStage() < level.getStage()) {
                 words.put(word.getKey(), word);
                 levels.put(word.getKey(), level);
+                streaks.put(word.getKey(), review.streak());
             }
         }
 
@@ -231,20 +292,25 @@ public class BunproServiceImpl implements BunproService {
             stored.putIfAbsent(word.getKey(), word);
         }
         List<Word> changed = new ArrayList<>();
+        List<Pending> pending = new ArrayList<>();
         for (Word candidate : words.values()) {
             SrsLevel level = levels.get(candidate.getKey());
             Word word = stored.get(candidate.getKey());
             if (word == null) {
                 word = candidate;
                 word.setLanguage(language);
-            } else if (word.getSrsLevel() == level) {
-                continue;
             }
-            word.setSrsLevel(level);
-            changed.add(word);
+            SrsLevel before = word.getSrsLevel() == null ? SrsLevel.NONE : word.getSrsLevel();
+            boolean dirty = !word.isStored() || before != level;
+            dirty |= keepStreak(word.getDetails(), streaks.get(candidate.getKey()), recording, changed.size(), before,
+                    level, pending);
+            if (dirty) {
+                word.setSrsLevel(level);
+                changed.add(word);
+            }
         }
         progress.onProgress(SyncStep.VOCABULARY_SAVING, changed.size());
-        wordService.saveAll(changed);
+        practice.addAll(OutsidePractice.reviews(pending, wordService.saveAll(changed)));
         return changed.size();
     }
 

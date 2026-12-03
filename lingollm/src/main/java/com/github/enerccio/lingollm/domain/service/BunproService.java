@@ -14,7 +14,9 @@ import com.github.enerccio.lingollm.loc.LL_L;
  *     <li>A vocabulary item becomes the word of the JLPT lists written and read so, or a new word with the reading
  *     and meanings of Bunpro.</li>
  * </ul>
- * Only the grammar points and words that change are stored.
+ * Only the grammar points and words that change are stored. Their streaks are kept on them too: from the second
+ * synchronization of a profile on, how a streak moved since the last one is recorded in the review history as practice
+ * outside the app ({@code ReviewSource.BUNPRO}): every step up a right answer, a step down one wrong answer.
  */
 public interface BunproService {
 
@@ -25,8 +27,10 @@ public interface BunproService {
      * @param grammarUpdated    the grammar points that changed (or were added)
      * @param vocabularyReviews the vocabulary reviews of the account
      * @param wordsUpdated      the words that changed (or were added)
+     * @param practice          the answers given on Bunpro since the last synchronization (as the streaks moved),
+     *                          recorded in the review history
      */
-    record SyncResult(int grammarReviews, int grammarUpdated, int vocabularyReviews, int wordsUpdated) {
+    record SyncResult(int grammarReviews, int grammarUpdated, int vocabularyReviews, int wordsUpdated, int practice) {
     }
 
     /** The steps of a synchronization, in their order. */

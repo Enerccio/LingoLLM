@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849561157041" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849570255925" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -469,8 +469,8 @@ the days are those of <code translate="no" v-pre>StatisticsService.getClock()</c
 |---|---|---|
 | `logins`, `lessons` | `DailyStatistic` | Sessions that opened the profile; finished lessons. |
 | `srsChanges` | `DailyStatistic` | `total`, `words`, `grammar` and `glyphs` by script (`KANJI`...): items whose SRS level changed. |
-| `reviews` | `ReviewRecord` | `right`, `wrong`, `total` of the graded answers (Study tab, lessons, random tests). |
-| `reviewsBySource`, `reviewsByType` | `ReviewRecord` | The same by `ReviewSource` (`STUDY`, `LESSON`, `RANDOM_TEST`) and by `DeckCardType` (`WORD`, `GLYPH`, `GRAMMAR`); the ones without answers are left out. |
+| `reviews` | `ReviewRecord` | `right`, `wrong`, `total` of the graded answers (Study tab, lessons, random tests, practice on WaniKani / Bunpro). |
+| `reviewsBySource`, `reviewsByType` | `ReviewRecord` | The same by `ReviewSource` (`STUDY`, `LESSON`, `RANDOM_TEST`, and the practice on `WANIKANI` and `BUNPRO` their synchronizations saw) and by `DeckCardType` (`WORD`, `GLYPH`, `GRAMMAR`); the ones without answers are left out. |
 | `learned` | `ReviewRecord` | `started` (answers that took an item from `NONE`: learned for the first time), `levelUps`, `levelDowns`, `burned`. |
 | `tests` | `TestResult.creation` | Tests started (any kind). |
 | `stories` | `Story.creation` | Stories written. |
@@ -498,12 +498,12 @@ the days are those of <code translate="no" v-pre>StatisticsService.getClock()</c
 <tr>
 <td><code translate="no" v-pre>reviews</code></td>
 <td><code translate="no" v-pre>ReviewRecord</code></td>
-<td><code translate="no" v-pre>right</code>, <code translate="no" v-pre>wrong</code>, <code translate="no" v-pre>total</code> of the graded answers (Study tab, lessons, random tests).</td>
+<td><code translate="no" v-pre>right</code>, <code translate="no" v-pre>wrong</code>, <code translate="no" v-pre>total</code> of the graded answers (Study tab, lessons, random tests, practice on WaniKani / Bunpro).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>reviewsBySource</code>, <code translate="no" v-pre>reviewsByType</code></td>
 <td><code translate="no" v-pre>ReviewRecord</code></td>
-<td>The same by <code translate="no" v-pre>ReviewSource</code> (<code translate="no" v-pre>STUDY</code>, <code translate="no" v-pre>LESSON</code>, <code translate="no" v-pre>RANDOM_TEST</code>) and by <code translate="no" v-pre>DeckCardType</code> (<code translate="no" v-pre>WORD</code>, <code translate="no" v-pre>GLYPH</code>, <code translate="no" v-pre>GRAMMAR</code>); the ones without answers are left out.</td>
+<td>The same by <code translate="no" v-pre>ReviewSource</code> (<code translate="no" v-pre>STUDY</code>, <code translate="no" v-pre>LESSON</code>, <code translate="no" v-pre>RANDOM_TEST</code>, and the practice on <code translate="no" v-pre>WANIKANI</code> and <code translate="no" v-pre>BUNPRO</code> their synchronizations saw) and by <code translate="no" v-pre>DeckCardType</code> (<code translate="no" v-pre>WORD</code>, <code translate="no" v-pre>GLYPH</code>, <code translate="no" v-pre>GRAMMAR</code>); the ones without answers are left out.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>learned</code></td>

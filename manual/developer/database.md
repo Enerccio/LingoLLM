@@ -68,8 +68,8 @@ sqlite> select id, nameOverride, cast(extendedContent as text) from languages;
 
 ## Startup: migrate, then validate
 
-0. **Reinitialization** (`LingoLLMConfiguration`), a development aid for the time before 1.0.0, when
-   `V1__initial.sql` is edited instead of adding migrations. See [below](#reinitializing-for-development).
+0. **Reinitialization** (`LingoLLMConfiguration`), a development aid: a fresh database of the bundled migrations
+   with your test data. See [below](#reinitializing-for-development).
 1. The platform's `Configuration.resolveDb` swaps in a staged database restore, if there is one, and saves a copy of
    an existing database that is behind the bundled migrations (`db-backups/pre-migration-*`).
 2. Flyway runs every pending migration from `classpath:migration` (`src/main/resources/migration/`) and records it in
@@ -92,8 +92,8 @@ database must have to be accepted (on a restore or an upload): the platform's co
 
 ### Reinitializing for development
 
-Start with `-Dreinitialize-with-sql=/path/to/file.sql` (the desktop launcher: `--reinitialize-with-sql <file>`) after
-changing `V1` to get a database of the new schema with your test data:
+Start with `-Dreinitialize-with-sql=/path/to/file.sql` (the desktop launcher: `--reinitialize-with-sql <file>`) to get
+a fresh database of the bundled migrations with your test data:
 
 - `LingoLLMConfiguration.afterPropertiesSet` reads the script into memory, then wipes the content of the application
   folder (`~/.lingollm`) before the platform creates anything in it. The folder itself, `secret.key` (so encrypted
@@ -113,12 +113,11 @@ changing `V1` to get a database of the new schema with your test data:
 | V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics`, `lessons`, `review_records` and `stories`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
 
 The platform ships no migrations of its own to the application: its schema is copied into LingoLLM's `V1`. When the
-platform adds a migration, copy its SQL into `V1__initial.sql` (before 1.0.0) or into a new `V<n>` file of LingoLLM.
+platform adds a migration, copy its SQL into a new `V<n>` file of LingoLLM.
 
-LingoLLM has no released database yet, so until the first release `V1__initial.sql` is edited when the model
-changes (after editing it, `rm -rf lingollm/target/classes/migration` - stale scripts stay in `target/classes` - and
-delete your development database or [reinitialize](#reinitializing-for-development)). After the first release, every
-change is a new `V<n>` file, see the rules below.
+`V1__initial.sql` is frozen: it is applied to deployed databases, so every change of the model is a new `V<n>` file,
+see the rules below. (After removing or renaming a script, `rm -rf lingollm/target/classes/migration`: stale scripts
+stay in `target/classes`.)
 
 ### Rules
 

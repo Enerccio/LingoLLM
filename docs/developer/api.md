@@ -102,8 +102,8 @@ The counts of a day or a period:
 |---|---|---|
 | `logins`, `lessons` | `DailyStatistic` | Sessions that opened the profile; finished lessons. |
 | `srsChanges` | `DailyStatistic` | `total`, `words`, `grammar` and `glyphs` by script (`KANJI`...): items whose SRS level changed. |
-| `reviews` | `ReviewRecord` | `right`, `wrong`, `total` of the graded answers (Study tab, lessons, random tests). |
-| `reviewsBySource`, `reviewsByType` | `ReviewRecord` | The same by `ReviewSource` (`STUDY`, `LESSON`, `RANDOM_TEST`) and by `DeckCardType` (`WORD`, `GLYPH`, `GRAMMAR`); the ones without answers are left out. |
+| `reviews` | `ReviewRecord` | `right`, `wrong`, `total` of the graded answers (Study tab, lessons, random tests, practice on WaniKani / Bunpro). |
+| `reviewsBySource`, `reviewsByType` | `ReviewRecord` | The same by `ReviewSource` (`STUDY`, `LESSON`, `RANDOM_TEST`, and the practice on `WANIKANI` and `BUNPRO` their synchronizations saw) and by `DeckCardType` (`WORD`, `GLYPH`, `GRAMMAR`); the ones without answers are left out. |
 | `learned` | `ReviewRecord` | `started` (answers that took an item from `NONE`: learned for the first time), `levelUps`, `levelDowns`, `burned`. |
 | `tests` | `TestResult.creation` | Tests started (any kind). |
 | `stories` | `Story.creation` | Stories written. |

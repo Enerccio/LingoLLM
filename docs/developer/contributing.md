@@ -121,7 +121,7 @@ There is no formatter configuration in the repository; match the code around you
   plugins you know of and mention the change in the pull request (see
   [The public API](plugins/extendable.md#the-public-api) and
   [Keeping hooks working](plugins/extendable.md#keeping-hooks-working)).
-- **Schema**: every entity change comes with a migration (before 1.0.0: a change of `V1__initial.sql`); Hibernate only
+- **Schema**: every entity change comes with a new migration (`V1__initial.sql` is frozen); Hibernate only
   validates the schema.
 - **Platform**: what is not about learning languages (users, AIs, settings, trash, extensions, generic UI) belongs in
   [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons), not here. A change there is a pull request to

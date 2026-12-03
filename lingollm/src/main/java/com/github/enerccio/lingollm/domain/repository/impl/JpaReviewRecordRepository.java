@@ -1,6 +1,7 @@
 package com.github.enerccio.lingollm.domain.repository.impl;
 
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.ReviewRecord;
@@ -9,6 +10,7 @@ import com.github.enerccio.lingollm.domain.service.dto.ReviewCounts;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import jakarta.persistence.TypedQuery;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -85,9 +87,14 @@ public class JpaReviewRecordRepository extends JpaLanguageBoundRepository<Review
     }
 
     @Override
-    public ReviewCounts count(User user, Language language, Date from, Date to) throws Exception {
+    public ReviewCounts count(User user, Language language, Date from, Date to, boolean outside) throws Exception {
+        List<ReviewSource> sources = Arrays.stream(ReviewSource.values())
+                .filter(source -> source.isOutside() == outside).toList();
         Object[] row = entityManager.createQuery("SELECT " + RIGHT + ", COUNT(e) FROM ReviewRecord" + WHERE
-                        + " AND e.reviewed >= :from AND e.reviewed < :to", Object[].class)
+                        + " AND e.reviewed >= :from AND e.reviewed < :to AND "
+                        + (outside ? "e.source IN :sources" : "(e.source IS NULL OR e.source IN :sources)"),
+                        Object[].class)
+                .setParameter("sources", sources)
                 .setParameter("owner", user.getId())
                 .setParameter("language", language.getId())
                 .setParameter("from", from)

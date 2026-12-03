@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849561157041" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849570255925" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -821,7 +821,9 @@ attempt answered but not judged is judged on the next click. <strong>Write the q
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>StatisticsComponent</code> for every language, after the Decks tab: a period
 (<code translate="no" v-pre>ComboBox</code> of 7, 30, 90, 365 days, default 30), tiles (<code translate="no" v-pre>stat-tiles</code> / <code translate="no" v-pre>stat-tile</code> / <code translate="no" v-pre>stat-value</code> / <code translate="no" v-pre>stat-label</code>) with
 the days active, <code translate="no" v-pre>StatisticsService.loginStreak</code>, the logins, lessons and SRS changes of the period, the reviews and
-the share of right answers (<code translate="no" v-pre>ReviewRecordService.count</code> over the days of the period, <code translate="no" v-pre>-</code> without reviews), and a <code translate="no" v-pre>Grid</code> of the
+the share of right answers (<code translate="no" v-pre>ReviewRecordService.count</code> over the days of the period, <code translate="no" v-pre>-</code> without reviews; the answers
+given in the app), two more for the practice on WaniKani and Bunpro (<code translate="no" v-pre>count(..., true)</code>, only when there is some), and
+a <code translate="no" v-pre>Grid</code> of the
 active days of <code translate="no" v-pre>StatisticsService.lastDays</code>, newest first. The SRS columns (words, one per <code translate="no" v-pre>getGlyphScripts()</code> of the
 language, grammar) are joined under a header row and made once in <code translate="no" v-pre>create()</code>.</p>
 <p>Logins are counted by <code translate="no" v-pre>LanguagePart.selectLanguage</code> through <code translate="no" v-pre>LoginStatistics.record</code>: once per Vaadin session, profile

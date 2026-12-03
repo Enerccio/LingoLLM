@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849561157041">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849570255925">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849561157041" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849570255925" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849561157041" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849561157041" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849570255925" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849570255925" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -256,8 +256,8 @@ sqlite&gt; select id, nameOverride, cast(extendedContent as text) from languages
 <h2 id="startup-migrate-then-validate">Startup: migrate, then validate</h2>
 <ol start="0">
 <li>
-<p><strong>Reinitialization</strong> (<code translate="no" v-pre>LingoLLMConfiguration</code>), a development aid for the time before 1.0.0, when
-<code translate="no" v-pre>V1__initial.sql</code> is edited instead of adding migrations. See <doc-anchor-trigger to="#reinitializing-for-development">below</doc-anchor-trigger>.</p>
+<p><strong>Reinitialization</strong> (<code translate="no" v-pre>LingoLLMConfiguration</code>), a development aid: a fresh database of the bundled migrations
+with your test data. See <doc-anchor-trigger to="#reinitializing-for-development">below</doc-anchor-trigger>.</p>
 </li>
 <li>
 <p>The platform&#x27;s <code translate="no" v-pre>Configuration.resolveDb</code> swaps in a staged database restore, if there is one, and saves a copy of
@@ -312,8 +312,8 @@ log. Typical messages:</p>
 <p><code translate="no" v-pre>LingoLLMDatabase.SCHEMA</code> (<code translate="no" v-pre>DatabaseCheck.Schema</code>) tells the platform where the migrations are and which tables a
 database must have to be accepted (on a restore or an upload): the platform&#x27;s core tables and <code translate="no" v-pre>languages</code>.</p>
 <h3 id="reinitializing-for-development">Reinitializing for development</h3>
-<p>Start with <code translate="no" v-pre>-Dreinitialize-with-sql=/path/to/file.sql</code> (the desktop launcher: <code translate="no" v-pre>--reinitialize-with-sql &lt;file&gt;</code>) after
-changing <code translate="no" v-pre>V1</code> to get a database of the new schema with your test data:</p>
+<p>Start with <code translate="no" v-pre>-Dreinitialize-with-sql=/path/to/file.sql</code> (the desktop launcher: <code translate="no" v-pre>--reinitialize-with-sql &lt;file&gt;</code>) to get
+a fresh database of the bundled migrations with your test data:</p>
 <ul>
 <li>
 <p><code translate="no" v-pre>LingoLLMConfiguration.afterPropertiesSet</code> reads the script into memory, then wipes the content of the application
@@ -356,11 +356,10 @@ fails is rolled back and stops the startup.</p>
 </div>
 </retype-table>
 <p>The platform ships no migrations of its own to the application: its schema is copied into LingoLLM&#x27;s <code translate="no" v-pre>V1</code>. When the
-platform adds a migration, copy its SQL into <code translate="no" v-pre>V1__initial.sql</code> (before 1.0.0) or into a new <code translate="no" v-pre>V&lt;n&gt;</code> file of LingoLLM.</p>
-<p>LingoLLM has no released database yet, so until the first release <code translate="no" v-pre>V1__initial.sql</code> is edited when the model
-changes (after editing it, <code translate="no" v-pre>rm -rf lingollm/target/classes/migration</code> - stale scripts stay in <code translate="no" v-pre>target/classes</code> - and
-delete your development database or <doc-anchor-trigger to="#reinitializing-for-development">reinitialize</doc-anchor-trigger>). After the first release, every
-change is a new <code translate="no" v-pre>V&lt;n&gt;</code> file, see the rules below.</p>
+platform adds a migration, copy its SQL into a new <code translate="no" v-pre>V&lt;n&gt;</code> file of LingoLLM.</p>
+<p><code translate="no" v-pre>V1__initial.sql</code> is frozen: it is applied to deployed databases, so every change of the model is a new <code translate="no" v-pre>V&lt;n&gt;</code> file,
+see the rules below. (After removing or renaming a script, <code translate="no" v-pre>rm -rf lingollm/target/classes/migration</code>: stale scripts
+stay in <code translate="no" v-pre>target/classes</code>.)</p>
 <h3 id="rules">Rules</h3>
 <ul>
 <li>

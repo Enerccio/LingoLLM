@@ -4,6 +4,10 @@ import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
+import com.github.enerccio.lingollm.domain.model.impl.ReviewRecord;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
+import com.github.enerccio.lingollm.domain.service.dto.ReviewCounts;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -31,6 +35,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +65,9 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
     @Autowired
     private LanguageService languageService;
 
+    @Autowired
+    private ReviewRecordService reviewRecordService;
+
     private HttpServer server;
     private String base;
     private String originalUrl;
@@ -79,6 +88,7 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
         WaniKaniServiceImpl impl = (WaniKaniServiceImpl) waniKaniService;
         originalUrl = impl.getApiUrl();
         impl.setApiUrl(base);
+        pages.put(STATISTICS, collection(null, ""));
     }
 
     @AfterEach
@@ -121,6 +131,16 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
     private static String assignment(long subject, int stage) {
         return "{\"id\":" + (1000 + subject) + ",\"object\":\"assignment\",\"data\":{\"subject_id\":" + subject
                 + ",\"subject_type\":\"kanji\",\"srs_stage\":" + stage + "}}";
+    }
+
+    private static final String STATISTICS = "/review_statistics?subject_types=kanji,vocabulary,kana_vocabulary";
+
+    private static String statistic(long subject, int meaningRight, int meaningWrong, int readingRight,
+                                    int readingWrong, String updated) {
+        return "{\"id\":" + (3000 + subject) + ",\"object\":\"review_statistic\",\"data_updated_at\":\"" + updated
+                + "\",\"data\":{\"subject_id\":" + subject + ",\"subject_type\":\"kanji\",\"meaning_correct\":"
+                + meaningRight + ",\"meaning_incorrect\":" + meaningWrong + ",\"reading_correct\":" + readingRight
+                + ",\"reading_incorrect\":" + readingWrong + "}}";
     }
 
     private static final String VOCABULARY_ASSIGNMENTS = "/assignments?subject_types=vocabulary,kana_vocabulary";
@@ -239,6 +259,59 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
     }
 
     @Test
+    void thePracticeOnWaniKaniIsRecordedFromTheSecondSynchronization() throws Exception {
+        noVocabulary();
+        pages.put("/subjects?types=kanji", collection(null, subject(1, "日") + "," + subject(2, "月") + ","
+                + subject(3, "火")));
+        pages.put("/assignments?subject_types=kanji", collection(null, assignment(1, 5) + "," + assignment(2, 3)
+                + "," + assignment(3, 0)));
+        pages.put(STATISTICS, collection(null, statistic(1, 10, 2, 9, 3, "2026-11-01T10:00:00.000000Z") + ","
+                + statistic(2, 4, 1, 4, 0, "2026-11-01T10:00:00.000000Z")));
+
+        // the first synchronization only keeps the counts: what was answered before is not known by day
+        SyncResult first = waniKaniService.synchronize(language, KEY);
+        assertThat(first.practice()).isZero();
+        assertThat(reviewRecordService.findAllForUser(language)).isEmpty();
+        assertThat(JapaneseSettings.getPracticeSince(languageService.find(language.getId()),
+                JapaneseSettings.WANIKANI_PRACTICE_SINCE)).isPresent();
+
+        // 日: 2 right and 1 wrong since, up a level; 月: no change; 火: learned since, 2 right answers
+        pages.put("/assignments?subject_types=kanji", collection(null, assignment(1, 6) + "," + assignment(2, 3)
+                + "," + assignment(3, 1)));
+        pages.put(STATISTICS, collection(null, statistic(1, 11, 2, 10, 4, "2026-11-20T08:30:00.000000Z") + ","
+                + statistic(2, 4, 1, 4, 0, "2026-11-01T10:00:00.000000Z") + ","
+                + statistic(3, 1, 0, 1, 0, "2026-11-21T09:00:00.000000Z")));
+        SyncResult second = waniKaniService.synchronize(language, KEY);
+
+        assertThat(second.practice()).isEqualTo(5);
+        Glyph sun = glyphService.findByNames(language, GlyphScript.KANJI, List.of("日")).getFirst();
+        Glyph fire = glyphService.findByNames(language, GlyphScript.KANJI, List.of("火")).getFirst();
+        List<ReviewRecord> sunRecords = reviewRecordService.findForItem(language, sun);
+        assertThat(sunRecords).hasSize(3).allSatisfy(record -> {
+            assertThat(record.getSource()).isEqualTo(ReviewSource.WANIKANI);
+            assertThat(record.getReviewed().toInstant()).isEqualTo(Instant.parse("2026-11-20T08:30:00Z"));
+        });
+        assertThat(sunRecords).filteredOn(ReviewRecord::isCorrect).hasSize(2);
+        // one answer moved the level: a right one, as it went up
+        assertThat(sunRecords).filteredOn(record -> record.getLevelAfter() != record.getLevelBefore())
+                .singleElement().satisfies(record -> {
+                    assertThat(record.isCorrect()).isTrue();
+                    assertThat(record.getLevelBefore()).isEqualTo(SrsLevel.GURU_1);
+                    assertThat(record.getLevelAfter()).isEqualTo(SrsLevel.GURU_2);
+                });
+        assertThat(reviewRecordService.findForItem(language, fire)).hasSize(2).allMatch(ReviewRecord::isCorrect);
+        // shown apart from the answers given in the app
+        LocalDate from = LocalDate.parse("2026-11-01");
+        LocalDate to = LocalDate.parse("2026-11-30");
+        assertThat(reviewRecordService.count(language, from, to, true)).isEqualTo(new ReviewCounts(4, 1));
+        assertThat(reviewRecordService.count(language, from, to)).isEqualTo(ReviewCounts.NONE);
+
+        // nothing new on WaniKani: nothing recorded again
+        assertThat(waniKaniService.synchronize(language, KEY).practice()).isZero();
+        assertThat(reviewRecordService.findAllForUser(language)).hasSize(5);
+    }
+
+    @Test
     void everyStepAndPageIsReported() throws Exception {
         noVocabulary();
         pages.put("/subjects?types=kanji", collection("/subjects?types=kanji&page_after_id=2",
@@ -253,6 +326,7 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
 
         // before the first page and after every page; the vocabulary has no assignments, so no subjects to read
         assertThat(reported).containsExactly(
+                SyncStep.REVIEW_STATISTICS + " 0", SyncStep.REVIEW_STATISTICS + " 0",
                 SyncStep.KANJI_SUBJECTS + " 0", SyncStep.KANJI_SUBJECTS + " 2", SyncStep.KANJI_SUBJECTS + " 5",
                 SyncStep.KANJI_ASSIGNMENTS + " 0", SyncStep.KANJI_ASSIGNMENTS + " 3",
                 SyncStep.KANJI_SAVING + " 3",

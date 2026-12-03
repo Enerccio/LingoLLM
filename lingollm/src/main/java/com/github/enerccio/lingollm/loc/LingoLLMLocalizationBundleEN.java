@@ -242,6 +242,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_SORT_ASCENDING, "Ascending");
         setValue(LL_L.LABEL_SORT_DESCENDING, "Descending");
         setValue(LL_L.LABEL_WANIKANI, "WaniKani");
+        setValue(LL_L.LABEL_REVIEWS_ELSEWHERE, "Reviews on WaniKani / Bunpro");
+        setValue(LL_L.LABEL_RIGHT_ELSEWHERE, "Right there");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -305,6 +307,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_ASSIGNMENTS, "Reading your vocabulary assignments: %s read");
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SUBJECTS, "Reading your vocabulary: %s read");
         setValue(LL_L.ENUM_WANIKANI_STEP_VOCABULARY_SAVING, "Storing %s changed words");
+        setValue(LL_L.ENUM_WANIKANI_STEP_REVIEW_STATISTICS, "Reading your review statistics: %s read");
         setValue(LL_L.ENUM_SRS_DIRECTION_FORWARD, "Writing → reading");
         setValue(LL_L.ENUM_SRS_DIRECTION_REVERSE, "Reading → writing");
         setValue(LL_L.ENUM_STUDY_GRADE_FAIL, "Fail");
@@ -382,7 +385,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_WORD_ORDER_HINT, "Tap the parts in the right order. Tap a part of your answer to take it back.");
         setValue(LL_L.MSG_CONFIRM_LEAVE_RECORDED_TEST, "Leave the test? Your answers are saved, you can continue it later.");
         setValue(LL_L.MSG_CONFIRM_DISCARD_GRADE_TEST, "Discard the unfinished grade test and your answers to it? This cannot be undone.");
-        setValue(LL_L.MSG_WANIKANI_SYNCED, "Synchronized with WaniKani: %s kanji assignments, %s kanji changed; %s vocabulary assignments, %s words changed.");
+        setValue(LL_L.MSG_WANIKANI_SYNCED, "Synchronized with WaniKani: %s kanji assignments, %s kanji changed; %s vocabulary assignments, %s words changed; %s answers on WaniKani recorded.");
         setValue(LL_L.MSG_WANIKANI_NO_KEY, "Enter your WaniKani API key first.");
         setValue(LL_L.MSG_BURNED_HIDDEN, "Burned - click to show");
         setValue(LL_L.MSG_GLYPH_LIST_SEPARATOR_HINT, "Separate several values with commas.");
@@ -480,7 +483,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROMPT_VARS_EVALUATE_GRADE_TEST, "Variables: language, questionCount, questions (number, level, kind, instructions, context, choices, correct, answer, verdict, otherOrders), problems.");
         setValue(LL_L.MSG_PROMPT_VARS_REVIEW_ANSWERS, "Variables: language, level, levelDescription, questionCount, questions (as for the grade test), problems.");
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_GRAMMAR, "Variables: language, level, levelDescription, name, reading, meaning, grammarLevel, withExplanation, count, existing, problems.");
-        setValue(LL_L.MSG_BUNPRO_SYNCED, "Synchronized with Bunpro: %s grammar reviews, %s grammar points changed; %s vocabulary reviews, %s words changed.");
+        setValue(LL_L.MSG_BUNPRO_SYNCED, "Synchronized with Bunpro: %s grammar reviews, %s grammar points changed; %s vocabulary reviews, %s words changed; %s answers on Bunpro recorded.");
         setValue(LL_L.MSG_BUNPRO_NO_KEY, "Enter your Bunpro API key first.");
         setValue(LL_L.MSG_NO_STORIES, "No stories yet. Describe a plot and the model writes a short story at your level, with questions about it.");
         setValue(LL_L.MSG_PLOT_HINT, "What the story is about: characters, a place, what happens. The model writes the rest.");

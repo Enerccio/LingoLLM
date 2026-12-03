@@ -26,8 +26,11 @@ public interface ReviewRecordRepository extends LanguageBoundRepository<ReviewRe
     /** @return the right and wrong answers per item id of the type (copies and both ways counted) */
     Map<Long, ReviewCounts> countByItem(User user, Language language, DeckCardType type) throws Exception;
 
-    /** @return the right and wrong answers of the profile reviewed from {@code from} (included) to {@code to} (not) */
-    ReviewCounts count(User user, Language language, Date from, Date to) throws Exception;
+    /**
+     * @param outside whether the answers given outside the app are counted instead of those given in it
+     * @return the right and wrong answers of the profile reviewed from {@code from} (included) to {@code to} (not)
+     */
+    ReviewCounts count(User user, Language language, Date from, Date to, boolean outside) throws Exception;
 
     /** @return at most {@code limit} wrong answers of the profile reviewed at or after {@code since}, newest first */
     List<ReviewRecord> findWrong(User user, Language language, Date since, int limit) throws Exception;

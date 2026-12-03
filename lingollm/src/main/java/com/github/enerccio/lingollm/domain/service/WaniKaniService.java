@@ -7,7 +7,10 @@ import com.github.enerccio.lingollm.loc.LL_L;
  * Takes the SRS levels over from WaniKani (API v2) into a language profile. Every kanji of the account that is in the
  * Jōyō list gets the level of its WaniKani assignment. Every vocabulary item (also the kana-only ones) gets it as a
  * {@code Word}: the word of the JLPT lists written and read so, or else a new word with the meanings and readings of
- * WaniKani. Only the glyphs and words whose level changes are stored.
+ * WaniKani. Only the glyphs and words whose level changes are stored. The review statistics of WaniKani (right and
+ * wrong answers per subject) are kept on the items too: from the second synchronization of a profile on, the answers
+ * given on WaniKani since the last one are recorded in the review history as practice outside the app
+ * ({@code ReviewSource.WANIKANI}).
  */
 public interface WaniKaniService {
 
@@ -18,12 +21,16 @@ public interface WaniKaniService {
      * @param updated               the kanji whose level changed
      * @param vocabularyAssignments the vocabulary assignments of the account
      * @param wordsUpdated          the words whose level changed (or that were added)
+     * @param practice              the answers given on WaniKani since the last synchronization, recorded in the
+     *                              review history
      */
-    record SyncResult(int assignments, int updated, int vocabularyAssignments, int wordsUpdated) {
+    record SyncResult(int assignments, int updated, int vocabularyAssignments, int wordsUpdated, int practice) {
     }
 
     /** The steps of a synchronization, in their order. */
     enum SyncStep {
+        /** The review statistics of the account are read. */
+        REVIEW_STATISTICS,
         /** The kanji subjects of WaniKani are read. */
         KANJI_SUBJECTS,
         /** The kanji assignments of the account are read. */
@@ -40,6 +47,7 @@ public interface WaniKaniService {
         /** The key of the text that says what the step does. */
         public LL_L getLabel() {
             return switch (this) {
+                case REVIEW_STATISTICS -> LL_L.ENUM_WANIKANI_STEP_REVIEW_STATISTICS;
                 case KANJI_SUBJECTS -> LL_L.ENUM_WANIKANI_STEP_KANJI_SUBJECTS;
                 case KANJI_ASSIGNMENTS -> LL_L.ENUM_WANIKANI_STEP_KANJI_ASSIGNMENTS;
                 case KANJI_SAVING -> LL_L.ENUM_WANIKANI_STEP_KANJI_SAVING;

@@ -605,7 +605,9 @@ attempt answered but not judged is judged on the next click. **Write the questio
 `LanguageUIBase.createComponents()` adds `StatisticsComponent` for every language, after the Decks tab: a period
 (`ComboBox` of 7, 30, 90, 365 days, default 30), tiles (`stat-tiles` / `stat-tile` / `stat-value` / `stat-label`) with
 the days active, `StatisticsService.loginStreak`, the logins, lessons and SRS changes of the period, the reviews and
-the share of right answers (`ReviewRecordService.count` over the days of the period, `-` without reviews), and a `Grid` of the
+the share of right answers (`ReviewRecordService.count` over the days of the period, `-` without reviews; the answers
+given in the app), two more for the practice on WaniKani and Bunpro (`count(..., true)`, only when there is some), and
+a `Grid` of the
 active days of `StatisticsService.lastDays`, newest first. The SRS columns (words, one per `getGlyphScripts()` of the
 language, grammar) are joined under a header row and made once in `create()`.
 

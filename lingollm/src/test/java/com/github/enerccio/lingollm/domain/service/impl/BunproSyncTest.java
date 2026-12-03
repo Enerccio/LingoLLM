@@ -2,6 +2,10 @@ package com.github.enerccio.lingollm.domain.service.impl;
 
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
+import com.github.enerccio.lingollm.domain.collections.ReviewSource;
+import com.github.enerccio.lingollm.domain.model.impl.ReviewRecord;
+import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -57,6 +61,9 @@ class BunproSyncTest extends LingoLLMTestBase {
 
     @Autowired
     private LanguageService languageService;
+
+    @Autowired
+    private ReviewRecordService reviewRecordService;
 
     private HttpServer server;
     private String originalUrl;
@@ -160,6 +167,44 @@ class BunproSyncTest extends LingoLLMTestBase {
 
     private Grammar stored(String name) throws Exception {
         return grammarService.findByName(language, name).orElseThrow();
+    }
+
+    @Test
+    void thePracticeOnBunproIsRecordedFromTheSecondSynchronization() throws Exception {
+        pages.put("beginner GrammarPoint 1", page(1, grammar(461, 2, "当たり", "当（あ）たり", "Per~, Each", "JLPT3")));
+        pages.put("adept GrammarPoint 1", page(1, grammar(10, 5, "ておく", "～ておく", "In advance", "JLPT4")));
+
+        // the first synchronization only keeps the streaks
+        assertThat(bunproService.synchronize(language, KEY).practice()).isZero();
+        assertThat(reviewRecordService.findAllForUser(language)).isEmpty();
+        assertThat(JapaneseSettings.getPracticeSince(languageService.find(language.getId()),
+                JapaneseSettings.BUNPRO_PRACTICE_SINCE)).isPresent();
+
+        // 当たり two steps up, ておく missed (down), ために started since
+        pages.put("beginner GrammarPoint 1", page(1, grammar(461, 4, "当たり", "当（あ）たり", "Per~, Each", "JLPT3"),
+                grammar(10, 3, "ておく", "～ておく", "In advance", "JLPT4"),
+                grammar(77, 1, "ために", "ために", "For the sake of", "JLPT4")));
+        pages.remove("adept GrammarPoint 1");
+        SyncResult second = bunproService.synchronize(language, KEY);
+
+        assertThat(second.practice()).isEqualTo(4);
+        List<ReviewRecord> per = reviewRecordService.findForItem(language, stored("当たり"));
+        assertThat(per).hasSize(2).allSatisfy(record -> {
+            assertThat(record.isCorrect()).isTrue();
+            assertThat(record.getSource()).isEqualTo(ReviewSource.BUNPRO);
+        });
+        assertThat(per).extracting(ReviewRecord::getLevelAfter)
+                .containsExactlyInAnyOrder(SrsLevel.APPRENTICE_2, SrsLevel.APPRENTICE_4);
+        assertThat(reviewRecordService.findForItem(language, stored("ておく"))).singleElement().satisfies(record -> {
+            assertThat(record.isCorrect()).isFalse();
+            assertThat(record.getLevelBefore()).isEqualTo(SrsLevel.GURU_1);
+            assertThat(record.getLevelAfter()).isEqualTo(SrsLevel.APPRENTICE_3);
+        });
+        assertThat(reviewRecordService.findForItem(language, stored("ために"))).singleElement()
+                .satisfies(record -> assertThat(record.getLevelBefore()).isEqualTo(SrsLevel.NONE));
+
+        // nothing moved: nothing recorded again
+        assertThat(bunproService.synchronize(language, KEY).practice()).isZero();
     }
 
     @Test

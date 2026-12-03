@@ -52,12 +52,9 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       option instead of the item itself).
 - [ ] More filters for the glyphs, words and grammar lists, so the existing mass **Add to deck** can pick exactly the
       items wanted (which ones? e.g. in / not in a deck, WaniKani level).
-- [ ] Practice outside the app in the review history (a `ReviewSource` `WANIKANI` / `BUNPRO`, shown apart in the
-      statistics). Neither gives the past reviews: WaniKani's `GET /v2/reviews` returns an empty list since 2023 and
-      Bunpro has no public history. What a sync can see: WaniKani's `/v2/review_statistics` (per subject the running
-      counts of right and wrong meaning / reading answers, with `data_updated_at`), so each sync records the difference
-      to the counts of the last sync; Bunpro and WaniKani assignments only by the SRS stage changing between two syncs
-      (up = right, down = wrong, at the time of the sync). The first sync only stores the counts.
+- [x] Practice outside the app in the review history (`ReviewSource` `WANIKANI` / `BUNPRO`, apart in the
+      statistics): WaniKani's review statistics and Bunpro's streaks compared with the last synchronization. Maybe
+      later: WaniKani's radicals, and the practice in the Today tab.
 - [ ] Shift-click selects a range in those lists (from the last checked item to the clicked one), for the mass
       **Add to deck**.
 
@@ -85,4 +82,4 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 
 ## Release
 
-- [ ] Decide whether `V1__initial.sql` is frozen from the first release (after it, every change is a new migration).
+- [x] `V1__initial.sql` is frozen (deployed): every schema change is a new migration.

@@ -31,7 +31,9 @@ import java.util.function.ToIntFunction;
 /**
  * The tab Statistics of a language profile: for a period (the last 7, 30, 90 or 365 days) the days active, the logins,
  * the lessons and the SRS changes as tiles, the current login streak, and a grid of the active days, newest first, with
- * the SRS changes of the words, of the glyphs of each script of the language and of the grammar points.
+ * the SRS changes of the words, of the glyphs of each script of the language and of the grammar points. The reviews
+ * and their share of right answers count the answers given in the app; the practice on WaniKani and Bunpro that their
+ * synchronizations recorded has tiles of its own (only when there is some in the period).
  */
 @Configurable
 public class StatisticsComponent implements LanguageUIComponent {
@@ -131,6 +133,10 @@ public class StatisticsComponent implements LanguageUIComponent {
         return tile;
     }
 
+    private static String percent(ReviewCounts counts) {
+        return counts.percentRight() < 0 ? "-" : counts.percentRight() + " %";
+    }
+
     private int sum(ToIntFunction<DailyStatistic> value) {
         return days.stream().mapToInt(value).sum();
     }
@@ -161,7 +167,13 @@ public class StatisticsComponent implements LanguageUIComponent {
             ReviewCounts reviews = days.isEmpty() ? ReviewCounts.NONE
                     : reviewRecordService.count(language, days.getFirst().getDay(), days.getLast().getDay());
             tiles.add(tile(LL_L.LABEL_REVIEWS, String.valueOf(reviews.total())),
-                    tile(LL_L.LABEL_RIGHT_ANSWERS, reviews.percentRight() < 0 ? "-" : reviews.percentRight() + " %"));
+                    tile(LL_L.LABEL_RIGHT_ANSWERS, percent(reviews)));
+            ReviewCounts outside = days.isEmpty() ? ReviewCounts.NONE
+                    : reviewRecordService.count(language, days.getFirst().getDay(), days.getLast().getDay(), true);
+            if (outside.total() > 0) {
+                tiles.add(tile(LL_L.LABEL_REVIEWS_ELSEWHERE, String.valueOf(outside.total())),
+                        tile(LL_L.LABEL_RIGHT_ELSEWHERE, percent(outside)));
+            }
 
             grid.setItems(active);
             grid.setVisible(!active.isEmpty());
