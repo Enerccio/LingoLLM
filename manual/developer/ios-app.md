@@ -29,7 +29,9 @@ of a profile stay on the web.
 - `LingoClient` (an actor): the calls of the API, the device login (`startPairing`, `pollPairing`, `waitForApproval`,
   RFC 8628 with the server's pairing offer) and the refresh of the access token, one refresh at a time. `serverURL`
   reads what the user typed (`lingo.example.com` becomes `https://`).
-- `Transport.swift`: `HTTPTransport` (the tests give a fake one), `ServerError` (the server's `{"error"}`),
+- `Transport.swift`: `HTTPTransport` (the tests give a fake one; `URLSessionTransport` repeats a call redirected to
+  the same host as it was, `SameServerRedirects`, since URLSession turns a POST into a GET on a 301 such as a proxy's
+  `http` to `https`), `ServerError` (the server's `{"error"}`),
   `Credentials` (key or tokens, bound to the server they are for), `KeychainCredentialStore`.
 - `Models.swift`: the JSON of the API as `Decodable` structs. `RichText.runs` cuts an exercise text by its
   annotations (UTF-16 offsets, as the server counts).
@@ -75,5 +77,16 @@ The tests use a fake transport (`FakeHTTP`, `SilentHTTP`) and need no server. To
 on **Device login** in Admin → API access and open the link of **Settings → API keys → Pair a device** in the
 simulator (`xcrun simctl openurl booted "lingollm://pair?..."`); the simulator reaches the Mac at `localhost`.
 
-For a phone the app needs a signing team (`xcodebuild DEVELOPMENT_TEAM=...` or Xcode's Signing tab). There is no App
-Store or TestFlight build yet.
+For a phone the app needs a signing team (`xcodebuild DEVELOPMENT_TEAM=...` or Xcode's Signing tab).
+
+## TestFlight
+
+`lingollm-ios/testflight.sh` (as nomd's) archives the app, signs it for the App Store (team `UN7458WJ4G`, automatic
+signing with the Apple ID in Xcode → Settings → Accounts, which makes the certificate and profiles as needed) and
+uploads it to App Store Connect (`ExportOptions.plist`), where it shows in TestFlight after Apple processes it.
+`--no-upload` only makes `target/export/LingoLLM.ipa`. The build number is the commit count of `HEAD`, so commit before
+each upload; the version is LingoLLM's (the root `pom.xml`, without `-SNAPSHOT`); `MARKETING_VERSION` and `BUILD_NUMBER`
+override. `Info.plist` takes both from the build settings (`$(MARKETING_VERSION)`, `$(CURRENT_PROJECT_VERSION)`); `ASC_KEY_PATH`/`ASC_KEY_ID`/`ASC_ISSUER` use an App Store
+Connect API key instead of the Xcode account (the team's notarization key may upload but cannot make certificates).
+The app record (bundle id `io.github.enerccio.lingollm`) must exist in App Store Connect before the first upload. The
+icon (`App/Assets.xcassets`) is the desktop app's: a white L on blue.

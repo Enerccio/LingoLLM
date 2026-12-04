@@ -222,3 +222,26 @@ final class Flag: @unchecked Sendable {
         set { lock.withLock { flag = newValue } }
     }
 }
+
+final class RedirectTests: XCTestCase {
+    func testARedirectToHttpsOfTheSameServerKeepsThePost() {
+        var post = URLRequest(url: URL(string: "http://lingo.example.com/oauth/device_authorization")!)
+        post.httpMethod = "POST"
+        post.httpBody = Data("client_id=lingollm-ios".utf8)
+        post.setValue("Bearer k", forHTTPHeaderField: "Authorization")
+        let proposed = URLRequest(url: URL(string: "https://lingo.example.com/oauth/device_authorization")!)
+        let again = SameServerRedirects.redirect(post, to: proposed)
+        XCTAssertEqual(again.url, proposed.url)
+        XCTAssertEqual(again.httpMethod, "POST")
+        XCTAssertEqual(again.httpBody, post.httpBody)
+        XCTAssertEqual(again.value(forHTTPHeaderField: "Authorization"), "Bearer k")
+
+        var elsewhere = URLRequest(url: URL(string: "https://other.example.com/x")!)
+        elsewhere.setValue("Bearer k", forHTTPHeaderField: "Authorization")
+        XCTAssertNil(SameServerRedirects.redirect(post, to: elsewhere).value(forHTTPHeaderField: "Authorization"))
+        let down = URLRequest(url: URL(string: "http://lingo.example.com/x")!)
+        var secure = post
+        secure.url = URL(string: "https://lingo.example.com/oauth/device_authorization")
+        XCTAssertEqual(SameServerRedirects.redirect(secure, to: down).httpMethod, "GET")
+    }
+}

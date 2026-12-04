@@ -10,7 +10,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    # LingoLLM's version (the root pom.xml); testflight.sh takes it from there
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     # the signing team comes from the build (`xcodebuild DEVELOPMENT_TEAM=...`) or Xcode's Signing tab, never from here
     CODE_SIGN_STYLE: Automatic
@@ -30,6 +31,9 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: LingoLLM
+        # the version and build number of the build settings (testflight.sh), not XcodeGen's 1.0 (1)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         # the QR code of the server's Pair a device dialog: the camera opens lingollm://pair?server=...&offer=... in the app
         CFBundleURLTypes:
@@ -43,11 +47,15 @@ targets:
         # a server at home often has no certificate (http://192.168.x.x:8080)
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # only the system's HTTPS: exempt, so App Store Connect does not ask about export compliance for every build
+        ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: LingoLLM connects to your LingoLLM server on the local network.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.enerccio.lingollm
         TARGETED_DEVICE_FAMILY: "1"
+        # App/Assets.xcassets: the desktop app's icon (a white L on blue), 1024 px
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 schemes:
   LingoLLM:
     build:

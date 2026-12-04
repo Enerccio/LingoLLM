@@ -14,9 +14,37 @@ public struct URLSessionTransport: HTTPTransport {
     }
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session.data(for: request, delegate: SameServerRedirects(original: request))
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         return (data, http)
+    }
+}
+
+/// A server behind a proxy often sends `http://` to `https://` with a 301, which URLSession follows as a GET without the body: a
+/// POST would get "Use POST". A redirect to the same host (http to https, or the same scheme) repeats the call as it was, with its
+/// method, body and headers; one to another host is followed as URLSession does, without the credentials.
+final class SameServerRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    private let original: URLRequest
+
+    init(original: URLRequest) {
+        self.original = original
+    }
+
+    static func redirect(_ original: URLRequest, to proposed: URLRequest) -> URLRequest {
+        guard let from = original.url, let to = proposed.url, let host = from.host?.lowercased(), to.host?.lowercased() == host,
+              to.scheme == from.scheme || (from.scheme == "http" && to.scheme == "https") else {
+            var other = proposed
+            other.setValue(nil, forHTTPHeaderField: "Authorization")
+            return other
+        }
+        var again = original
+        again.url = to
+        return again
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        Self.redirect(original, to: request)
     }
 }
 

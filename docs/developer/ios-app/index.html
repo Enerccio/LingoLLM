@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849618615955">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849735992694">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849618615955" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849735992694" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849618615955" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849735992694" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849618615955" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849618615955" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849735992694" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849735992694" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -212,7 +212,9 @@ RFC 8628 with the server&#x27;s pairing offer) and the refresh of the access tok
 reads what the user typed (<code translate="no" v-pre>lingo.example.com</code> becomes <code translate="no" v-pre>https://</code>).</p>
 </li>
 <li>
-<p><code translate="no" v-pre>Transport.swift</code>: <code translate="no" v-pre>HTTPTransport</code> (the tests give a fake one), <code translate="no" v-pre>ServerError</code> (the server&#x27;s <code translate="no" v-pre>{&quot;error&quot;}</code>),
+<p><code translate="no" v-pre>Transport.swift</code>: <code translate="no" v-pre>HTTPTransport</code> (the tests give a fake one; <code translate="no" v-pre>URLSessionTransport</code> repeats a call redirected to
+the same host as it was, <code translate="no" v-pre>SameServerRedirects</code>, since URLSession turns a POST into a GET on a 301 such as a proxy&#x27;s
+<code translate="no" v-pre>http</code> to <code translate="no" v-pre>https</code>), <code translate="no" v-pre>ServerError</code> (the server&#x27;s <code translate="no" v-pre>{&quot;error&quot;}</code>),
 <code translate="no" v-pre>Credentials</code> (key or tokens, bound to the server they are for), <code translate="no" v-pre>KeychainCredentialStore</code>.</p>
 </li>
 <li>
@@ -274,8 +276,17 @@ xcodebuild -project LingoLLM.xcodeproj -scheme LingoLLM -destination 'generic/pl
 <p>The tests use a fake transport (<code translate="no" v-pre>FakeHTTP</code>, <code translate="no" v-pre>SilentHTTP</code>) and need no server. To try the app against a dev server, turn
 on <strong>Device login</strong> in Admin → API access and open the link of <strong>Settings → API keys → Pair a device</strong> in the
 simulator (<code translate="no" v-pre>xcrun simctl openurl booted &quot;lingollm://pair?...&quot;</code>); the simulator reaches the Mac at <code translate="no" v-pre>localhost</code>.</p>
-<p>For a phone the app needs a signing team (<code translate="no" v-pre>xcodebuild DEVELOPMENT_TEAM=...</code> or Xcode&#x27;s Signing tab). There is no App
-Store or TestFlight build yet.</p>
+<p>For a phone the app needs a signing team (<code translate="no" v-pre>xcodebuild DEVELOPMENT_TEAM=...</code> or Xcode&#x27;s Signing tab).</p>
+<h2 id="testflight">TestFlight</h2>
+<p><code translate="no" v-pre>lingollm-ios/testflight.sh</code> (as nomd&#x27;s) archives the app, signs it for the App Store (team <code translate="no" v-pre>UN7458WJ4G</code>, automatic
+signing with the Apple ID in Xcode → Settings → Accounts, which makes the certificate and profiles as needed) and
+uploads it to App Store Connect (<code translate="no" v-pre>ExportOptions.plist</code>), where it shows in TestFlight after Apple processes it.
+<code translate="no" v-pre>--no-upload</code> only makes <code translate="no" v-pre>target/export/LingoLLM.ipa</code>. The build number is the commit count of <code translate="no" v-pre>HEAD</code>, so commit before
+each upload; the version is LingoLLM&#x27;s (the root <code translate="no" v-pre>pom.xml</code>, without <code translate="no" v-pre>-SNAPSHOT</code>); <code translate="no" v-pre>MARKETING_VERSION</code> and <code translate="no" v-pre>BUILD_NUMBER</code>
+override. <code translate="no" v-pre>Info.plist</code> takes both from the build settings (<code translate="no" v-pre>$(MARKETING_VERSION)</code>, <code translate="no" v-pre>$(CURRENT_PROJECT_VERSION)</code>); <code translate="no" v-pre>ASC_KEY_PATH</code>/<code translate="no" v-pre>ASC_KEY_ID</code>/<code translate="no" v-pre>ASC_ISSUER</code> use an App Store
+Connect API key instead of the Xcode account (the team&#x27;s notarization key may upload but cannot make certificates).
+The app record (bundle id <code translate="no" v-pre>io.github.enerccio.lingollm</code>) must exist in App Store Connect before the first upload. The
+icon (<code translate="no" v-pre>App/Assets.xcassets</code>) is the desktop app&#x27;s: a white L on blue.</p>
 
                 
                 <!-- Required only on API pages -->

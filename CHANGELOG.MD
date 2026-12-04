@@ -538,6 +538,13 @@ database starts at `V1`.
 
 ### Fixed
 
+- **Pairing a phone behind a reverse proxy that ends TLS**: **Pair a device** put the `http://` address the server
+  sees into the QR code, and the proxy's redirect to `https://` turned the app's sign-in into a GET ("Use POST"). The
+  dialog now takes the address the browser shows and the OAuth links honor `X-Forwarded-Proto` (llm-vaadin-commons at
+  1543bc4, which also brings the password grant of the device login and charts that follow a theme switch); the iPhone
+  app repeats a call redirected to the same server as it was (method, body, headers).
+- **iPhone app version**: TestFlight showed 1.0 (1); the app now has LingoLLM's version and the build number of
+  `testflight.sh`.
 - The long pause of the Docker build after the application is built (`rebuild.sh`, before the extensions): the builder
   stage deletes the frontend tooling and the build's leftovers in the step that makes them, so they are not written
   into the image layer, as Marginalia's does.
