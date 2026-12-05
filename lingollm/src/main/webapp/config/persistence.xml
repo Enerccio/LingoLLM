@@ -47,6 +47,7 @@
         <class>com.github.enerccio.lingollm.domain.model.impl.DailyStatistic</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.ReviewRecord</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Story</class>
+        <class>com.github.enerccio.lingollm.domain.model.impl.Translation</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Lesson</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 

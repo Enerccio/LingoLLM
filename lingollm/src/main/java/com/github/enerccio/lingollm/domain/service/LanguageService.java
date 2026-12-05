@@ -67,6 +67,18 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
     String getWriteStoryPrompt(Language language);
 
     /**
+     * The prompt that makes the model write the sentences of a translation exercise
+     * ({@code LanguageDefaults.getWriteTranslationsPrompt}), same rules as {@link #getCreateTestPrompt}.
+     */
+    String getWriteTranslationsPrompt(Language language);
+
+    /**
+     * The prompt that makes the model grade the translations of an exercise
+     * ({@code LanguageDefaults.getGradeTranslationsPrompt}), same rules as {@link #getCreateTestPrompt}.
+     */
+    String getGradeTranslationsPrompt(Language language);
+
+    /**
      * The template of the system message of a free chat ({@code LanguageDefaults.getFreeChatPrompt}), same rules as
      * {@link #getCreateTestPrompt}.
      */

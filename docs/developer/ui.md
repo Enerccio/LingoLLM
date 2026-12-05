@@ -34,7 +34,7 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `StudyCards` (the cards of a deck or of *All due cards* to study, also for `StudyApi`), `LoginStatistics`, `ModelChooser` (`choose(task)` also without a UI, for the HTTP API). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `StudyCards` (the cards of a deck or of *All due cards* to study, also for `StudyApi`), `LoginStatistics`, `ModelChooser` (`choose(task)` also without a UI, for the HTTP API). |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
@@ -424,7 +424,7 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 ### The Today tab
 
 `LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
-`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
+`GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
 `StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: `updateTabs()` then disables every tab but the grade one (`TabDock.setTabsEnabled`, which
 also freezes dragging) and selects it. Tabs reach each other
@@ -602,6 +602,24 @@ failure says whether the story or only its questions failed (the story is saved 
 `TestJudgingService.judge` (a model chosen first when written answers need one) and opens in `TestResultDialog`. An
 attempt answered but not judged is judged on the next click. **Write the questions** closes the dialog and runs
 `StoryWritingService.writeQuestions` from the tab.
+
+### The Translations tab
+
+`LanguageUIBase.createComponents()` adds `TranslationsComponent` for every language, after the Fiction tab: a topic
+(`TextField`, required), a level (`Select<CEFR>`, the profile's grade by default), the number of sentences
+(`IntegerField`, `TranslationExerciseService.MIN_SENTENCES` to `MAX_SENTENCES`, 1 to 30, `DEFAULT_SENTENCES` 10) and
+**Write the sentences**, over a `Grid` of `TranslationService.findNewestFirst` (topic, sentences, progress: *n of m
+translated* or the score once graded, level, created), or a hint when there are none. The button chooses the model of
+`ModelTask.TESTS` and starts `TranslationExerciseService.write` with a `TestGenerationDialog` (Stop cancels); the
+written exercise opens. A click on a row opens `TranslationDialog` (package `ui.dialogs`). Not graded: *Sentence n of
+m*, the English sentence (`STUDY_FRONT`), a `TextArea` for the translation (kana input in a Japanese profile,
+`KanaInput.apply`), **Previous** / **Next** (Enter in the field), and **Delete**, **Save and close** and **Finish** in
+the footer. It opens at the first sentence without an answer; moving to another sentence, **Save and close** and
+closing the dialog (Esc, outside click: `addDialogCloseActionListener`) save the answers with
+`TranslationService.saveAnswers`. **Finish** with sentences left goes to the first one; else it chooses the model of
+`ModelTask.GRADING` and runs `TranslationExerciseService.grade`, then shows the graded exercise: the score
+(`MSG_LESSON_SCORE`), the summary and per sentence the verdict, the English, the answer, the correction, the good
+translation and the explanation (the classes of `TestResultDialog`).
 
 ### The Statistics tab
 

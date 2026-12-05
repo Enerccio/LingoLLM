@@ -383,6 +383,65 @@ public class LanguageDefaults {
             {{/if}}
             """;
 
+    private static final String WRITE_TRANSLATIONS_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) wants to practise translating from English into {{language}}, with sentences about
+            this topic:
+
+            {{topic}}
+
+            Write "sentences": exactly {{count}} items, each with "sentence", one natural English sentence about the topic
+            for the learner to translate, and "translation", a good, natural translation of it into {{language}}. The
+            sentences should need the grammar and the words a {{level}} learner knows or is learning now, with a few that
+            stretch them a little; vary the grammar (tenses, questions, negation, subordinate clauses as the level
+            allows) and do not repeat a pattern. Keep each sentence on its own: no "he" or "it" that only an earlier
+            sentence explains. Order them from easier to harder.
+            {{#if problems}}
+
+            Your last answer was rejected:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            """;
+
+    private static final String GRADE_TRANSLATIONS_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) translated the English sentences below into {{language}} (the topic: {{topic}}).
+            Grade every translation.
+
+            For every sentence give:
+            - "verdict": CORRECT when it says what the English says in correct, natural {{language}} (it does not have to
+              be the same as the good translation: any correct translation counts, and small slips a native speaker would
+              barely notice are fine), PARTIAL with a real mistake (grammar, a wrong word, a missing or added part),
+              WRONG when it does not say what the English says or is mostly wrong or not {{language}}.
+            - "correction": the learner's translation made right with as few changes as needed, in {{language}}; empty
+              when it is CORRECT.
+            - "explanation": for the learner, in simple English, one to three sentences: what is wrong and why the
+              correction is right, or for a correct translation a short note of what it does well or a useful tip.
+              Quote {{language}} as it is written in {{language}}.
+
+            Then write "summary": for the learner, two to four sentences in simple English: what went well, what to
+            work on and how.
+
+            The sentences:
+            {{#each sentences}}
+            {{this.number}}. English: {{this.sentence}}
+               A good translation: {{this.sample}}
+               The learner's translation: {{this.answer}}
+            {{/each}}
+            {{#if problems}}
+
+            Your last answer was rejected, grade all the translations again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer with {"verdicts": [...], "summary": "..."}: exactly {{sentenceCount}} verdicts, the one of sentence
+            number 1 first.
+            """;
+
     private static final String REVIEW_ANSWERS_PROMPT = """
             You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
             ({{levelDescription}}) did the exercises below and asks you to go over every answer. The choice and word order
@@ -528,6 +587,8 @@ public class LanguageDefaults {
     private String reviewAnswersPrompt;
     private String writeGrammarPrompt;
     private String writeStoryPrompt;
+    private String writeTranslationsPrompt;
+    private String gradeTranslationsPrompt;
 
     static {
         {
@@ -560,6 +621,17 @@ public class LanguageDefaults {
                     for a word. After every word with kanji above the learner's level, put its reading in hiragana in
                     brackets: 猫（ねこ）. Do not use brackets for anything else in the story.
                     """;
+            JAPANESE.writeTranslationsPrompt = WRITE_TRANSLATIONS_PROMPT + """
+
+                    Write the translations as a Japanese writes them (kanji and kana), never in romaji, in the polite
+                    です/ます form unless the English is clearly casual.
+                    """;
+            JAPANESE.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
+
+                    The learner may write in kana where a Japanese would use kanji: that is fine and not a mistake. The
+                    polite and the plain form are both correct unless the English asks for one. Write the corrections in
+                    kanji and kana, never in romaji.
+                    """;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -583,6 +655,11 @@ public class LanguageDefaults {
             GERMAN.writeGrammarPrompt = WRITE_GRAMMAR_PROMPT;
             GERMAN.writeStoryPrompt = WRITE_STORY_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
+            GERMAN.writeTranslationsPrompt = WRITE_TRANSLATIONS_PROMPT;
+            GERMAN.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
+
+                    A missing umlaut written as ae, oe, ue or ss for ß is fine; a wrong capital of a noun is a small slip.
+                    """;
         }
         {
             CZECH = new LanguageDefaults();
@@ -611,6 +688,16 @@ public class LanguageDefaults {
                     """;
             CZECH.lessonChatPrompt = LESSON_CHAT_PROMPT + """
                     Always write Czech with all of its diacritics.
+                    """;
+            CZECH.writeTranslationsPrompt = WRITE_TRANSLATIONS_PROMPT + """
+
+                    Always write Czech with all of its diacritics. Make the sentences need the cases and the aspect of
+                    verbs.
+                    """;
+            CZECH.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
+
+                    Always write Czech with all of its diacritics. A missing diacritic is a mistake when it changes the
+                    word or its case, else a small slip.
                     """;
         }
     }
@@ -702,5 +789,23 @@ public class LanguageDefaults {
 
     public void setWriteStoryPrompt(String writeStoryPrompt) {
         this.writeStoryPrompt = writeStoryPrompt;
+    }
+
+    /** Template of the prompt that makes the model write the English sentences of a translation exercise. */
+    public String getWriteTranslationsPrompt() {
+        return writeTranslationsPrompt;
+    }
+
+    public void setWriteTranslationsPrompt(String writeTranslationsPrompt) {
+        this.writeTranslationsPrompt = writeTranslationsPrompt;
+    }
+
+    /** Template of the prompt that makes the model grade the translations of a translation exercise. */
+    public String getGradeTranslationsPrompt() {
+        return gradeTranslationsPrompt;
+    }
+
+    public void setGradeTranslationsPrompt(String gradeTranslationsPrompt) {
+        this.gradeTranslationsPrompt = gradeTranslationsPrompt;
     }
 }

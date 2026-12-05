@@ -248,6 +248,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_DEFINITION, "Definition");
         setValue(LL_L.LABEL_WRITE_MISSING_DEFINITIONS, "Write missing definitions");
         setValue(LL_L.LABEL_NO_DEFINITION, "No definition");
+        setValue(LL_L.LABEL_TRANSLATIONS, "Translations");
+        setValue(LL_L.LABEL_SENTENCES, "Sentences");
+        setValue(LL_L.LABEL_WRITE_SENTENCES, "Write the sentences");
+        setValue(LL_L.LABEL_WRITING_SENTENCES, "Writing the sentences");
+        setValue(LL_L.LABEL_SAVE_AND_CLOSE, "Save and close");
+        setValue(LL_L.LABEL_GOOD_TRANSLATION, "A good translation");
+        setValue(LL_L.LABEL_PROMPT_WRITE_TRANSLATIONS, "Translation sentences prompt");
+        setValue(LL_L.LABEL_PROMPT_GRADE_TRANSLATIONS, "Translation grading prompt");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -345,6 +353,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_STUDY_TIE_ORDER_RANDOM, "Random");
         setValue(LL_L.ENUM_STUDY_TIE_ORDER_MOST_FAILED, "Most failed");
         setValue(LL_L.ENUM_KANJI_ORDER_WANIKANI, "WaniKani");
+        setValue(LL_L.ENUM_DOMAIN_TRANSLATION, "Translation exercise");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -529,5 +538,17 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_WRITING_DEFINITION, "The model writes the definition of %s...");
         setValue(LL_L.MSG_DEFINITIONS_WRITTEN, "Definitions written for %s grammar points.");
         setValue(LL_L.MSG_DEFINITIONS_FAILED, "The model could not write the definitions of: %s");
+        setValue(LL_L.MSG_NO_TRANSLATIONS, "No translation exercises yet. Name a topic and the model writes English sentences about it at your level; you translate them and the model grades your translations.");
+        setValue(LL_L.MSG_TRANSLATION_TOPIC_HINT, "What the sentences should be about, e.g. ordering in a restaurant, or a trip to the mountains.");
+        setValue(LL_L.MSG_WRITING_TRANSLATION_SENTENCES, "The model writes the sentences to translate...");
+        setValue(LL_L.MSG_TRANSLATION_SENTENCES_FAILED, "The sentences could not be written: %s");
+        setValue(LL_L.MSG_TRANSLATION_NO_MODEL, "Add an inference provider first (tab Inference Providers): the model writes the sentences and grades your translations.");
+        setValue(LL_L.MSG_TRANSLATE_INTO, "Translate into %s");
+        setValue(LL_L.MSG_SENTENCE_OF, "Sentence %s of %s");
+        setValue(LL_L.MSG_ANSWERED_OF, "%s of %s translated");
+        setValue(LL_L.MSG_TRANSLATE_EVERY_SENTENCE, "Translate every sentence before finishing: %s are left.");
+        setValue(LL_L.MSG_CONFIRM_DELETE_TRANSLATION, "The translation exercise %s will be deleted (to the trash). Continue?");
+        setValue(LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, count, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, sentenceCount, sentences (number, sentence, sample, answer), problems.");
     }
 }

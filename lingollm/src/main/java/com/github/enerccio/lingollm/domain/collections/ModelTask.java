@@ -15,9 +15,9 @@ public enum ModelTask {
     CHAT,
     /** Writing lessons. */
     LESSONS,
-    /** Writing tests (practice tests and the grade test). */
+    /** Writing tests (practice tests and the grade test) and the sentences of translation exercises. */
     TESTS,
-    /** Grading answers (tests, lessons, stories) and the summaries of the grading. */
+    /** Grading answers (tests, lessons, stories, translations) and the summaries of the grading. */
     GRADING,
     /** Writing stories. */
     STORIES,

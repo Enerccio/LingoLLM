@@ -9,6 +9,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.model.impl.ReviewRecord;
 import com.github.enerccio.lingollm.domain.model.impl.Story;
+import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.lingollm.domain.model.impl.UserNote;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChatMessage;
@@ -46,5 +47,6 @@ public class LingoLLMLocalizationImpl extends LocalizationImpl {
         putDomainObject(UserNote.class, LL_L.LABEL_NOTE);
         putDomainObject(ReviewRecord.class, LL_L.ENUM_DOMAIN_REVIEW_RECORD);
         putDomainObject(Story.class, LL_L.ENUM_DOMAIN_STORY);
+        putDomainObject(Translation.class, LL_L.ENUM_DOMAIN_TRANSLATION);
     }
 }

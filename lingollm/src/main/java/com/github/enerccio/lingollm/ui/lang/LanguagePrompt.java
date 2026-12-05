@@ -29,7 +29,11 @@ public enum LanguagePrompt {
     WRITE_GRAMMAR(LL_L.LABEL_PROMPT_WRITE_GRAMMAR, LL_L.MSG_PROMPT_VARS_WRITE_GRAMMAR,
             LanguageDefaults::getWriteGrammarPrompt, LanguageDefaults::setWriteGrammarPrompt),
     WRITE_STORY(LL_L.LABEL_PROMPT_WRITE_STORY, LL_L.MSG_PROMPT_VARS_WRITE_STORY,
-            LanguageDefaults::getWriteStoryPrompt, LanguageDefaults::setWriteStoryPrompt);
+            LanguageDefaults::getWriteStoryPrompt, LanguageDefaults::setWriteStoryPrompt),
+    WRITE_TRANSLATIONS(LL_L.LABEL_PROMPT_WRITE_TRANSLATIONS, LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS,
+            LanguageDefaults::getWriteTranslationsPrompt, LanguageDefaults::setWriteTranslationsPrompt),
+    GRADE_TRANSLATIONS(LL_L.LABEL_PROMPT_GRADE_TRANSLATIONS, LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS,
+            LanguageDefaults::getGradeTranslationsPrompt, LanguageDefaults::setGradeTranslationsPrompt);
 
     private final LL_L label;
     private final LL_L variables;

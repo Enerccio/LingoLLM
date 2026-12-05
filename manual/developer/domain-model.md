@@ -30,6 +30,7 @@ Some entities have a name in the UI that differs from the class. The UI and this
 | `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
 | `ReviewRecord` | `review_records` | One graded answer of the review history |
 | `Story` | `stories` | A story of the Fiction tab (its questions are a `Test` of the type `STORY`) |
+| `Translation` | `translations` | A translation exercise of the Translations tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -406,6 +407,13 @@ The items keep only their current level; the history is what a filter by accurac
 A `Story` (table `stories`) is a story of the Fiction tab: `title` and `level` (`CEFR`) as columns, `test` (the
 questions, `@CleanupReference(OWNS)`, null until written), and `plot`, `text` (Markdown; Japanese with readings in
 brackets) and `translation` as extended attributes.
+
+A `Translation` (table `translations`, `V2__translations.sql`) is an exercise of the Translations tab: `topic` and
+`level` (`CEFR`) as columns; the sentences (`getSentences`/`setSentences`, a list of `TranslationSentence`: the English
+`sentence`, a good translation `sample`, the learner's `answer`, the `verdict` (`TestVerdict`), a `correction` and an
+`explanation`) are the extended attribute `details` (injected as `details_sentences`), the `summary` of the grading
+another. `getAnswered()` counts the answered sentences, `isGraded()` is true when every sentence has a verdict,
+`getScore()` gives 2 points for a correct translation and 1 for a partly correct one (`getMaxScore()` = 2 per sentence).
 
 ### `Lesson`
 

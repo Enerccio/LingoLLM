@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849735992694">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849786043893">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849735992694" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849786043893" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849735992694" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849786043893" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849735992694" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849735992694" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849786043893" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849786043893" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -185,6 +185,7 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 | `DailyStatistic` | `daily_statistics` | A day of the Statistics tab |
 | `ReviewRecord` | `review_records` | One graded answer of the review history |
 | `Story` | `stories` | A story of the Fiction tab (its questions are a `Test` of the type `STORY`) |
+| `Translation` | `translations` | A translation exercise of the Translations tab |
 | `Test`, `TestQuestionGroup`, `TestQuestion`, `TestResult`, `TestQuestionResult` | `tests`, `test_question_groups`, `test_questions`, `test_results`, `test_question_results` | Test, its groups of questions, the questions, an attempt at it, the answers of an attempt |
 | `AI`, `OpenAICompatible` (platform) | `ais`, `ais_openaicompat` | Inference provider |
 | `Usage` | `usages` | Tokens sent / generated column of the Inference Providers tab |
@@ -255,6 +256,11 @@ classes and the platform&#x27;s entities (<code translate="no" v-pre>User</code>
 <td><code translate="no" v-pre>Story</code></td>
 <td><code translate="no" v-pre>stories</code></td>
 <td>A story of the Fiction tab (its questions are a <code translate="no" v-pre>Test</code> of the type <code translate="no" v-pre>STORY</code>)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>Translation</code></td>
+<td><code translate="no" v-pre>translations</code></td>
+<td>A translation exercise of the Translations tab</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>Test</code>, <code translate="no" v-pre>TestQuestionGroup</code>, <code translate="no" v-pre>TestQuestion</code>, <code translate="no" v-pre>TestResult</code>, <code translate="no" v-pre>TestQuestionResult</code></td>
@@ -967,6 +973,12 @@ The items keep only their current level; the history is what a filter by accurac
 <p>A <code translate="no" v-pre>Story</code> (table <code translate="no" v-pre>stories</code>) is a story of the Fiction tab: <code translate="no" v-pre>title</code> and <code translate="no" v-pre>level</code> (<code translate="no" v-pre>CEFR</code>) as columns, <code translate="no" v-pre>test</code> (the
 questions, <code translate="no" v-pre>@CleanupReference(OWNS)</code>, null until written), and <code translate="no" v-pre>plot</code>, <code translate="no" v-pre>text</code> (Markdown; Japanese with readings in
 brackets) and <code translate="no" v-pre>translation</code> as extended attributes.</p>
+<p>A <code translate="no" v-pre>Translation</code> (table <code translate="no" v-pre>translations</code>, <code translate="no" v-pre>V2__translations.sql</code>) is an exercise of the Translations tab: <code translate="no" v-pre>topic</code> and
+<code translate="no" v-pre>level</code> (<code translate="no" v-pre>CEFR</code>) as columns; the sentences (<code translate="no" v-pre>getSentences</code>/<code translate="no" v-pre>setSentences</code>, a list of <code translate="no" v-pre>TranslationSentence</code>: the English
+<code translate="no" v-pre>sentence</code>, a good translation <code translate="no" v-pre>sample</code>, the learner&#x27;s <code translate="no" v-pre>answer</code>, the <code translate="no" v-pre>verdict</code> (<code translate="no" v-pre>TestVerdict</code>), a <code translate="no" v-pre>correction</code> and an
+<code translate="no" v-pre>explanation</code>) are the extended attribute <code translate="no" v-pre>details</code> (injected as <code translate="no" v-pre>details_sentences</code>), the <code translate="no" v-pre>summary</code> of the grading
+another. <code translate="no" v-pre>getAnswered()</code> counts the answered sentences, <code translate="no" v-pre>isGraded()</code> is true when every sentence has a verdict,
+<code translate="no" v-pre>getScore()</code> gives 2 points for a correct translation and 1 for a partly correct one (<code translate="no" v-pre>getMaxScore()</code> = 2 per sentence).</p>
 <h3 id="lesson"><code translate="no" v-pre>Lesson</code></h3>
 <p>A <code translate="no" v-pre>Lesson</code> (table <code translate="no" v-pre>lessons</code>) is a lesson the model wrote: <code translate="no" v-pre>day</code> (<code translate="no" v-pre>LocalDate</code>, <code translate="no" v-pre>LocalDateConverter</code>), <code translate="no" v-pre>kind</code>
 (<code translate="no" v-pre>LessonKind</code>: <code translate="no" v-pre>DAILY</code>, one per day, <code translate="no" v-pre>EXTRA</code>, <code translate="no" v-pre>PRACTICE</code> (new exercises of an earlier lesson) or <code translate="no" v-pre>MISTAKES</code>; only

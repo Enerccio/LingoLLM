@@ -325,6 +325,16 @@
 
     <bean id="storyWritingService" class="com.github.enerccio.lingollm.domain.service.impl.StoryWritingServiceImpl" />
 
+    <bean id="translationRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaTranslationRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="translationService" class="com.github.enerccio.lingollm.domain.service.impl.TranslationServiceImpl">
+        <property name="repository" ref="translationRepository" />
+    </bean>
+
+    <bean id="translationExerciseService" class="com.github.enerccio.lingollm.domain.service.impl.TranslationExerciseServiceImpl" />
+
     <bean id="practiceTestService" class="com.github.enerccio.lingollm.domain.service.impl.PracticeTestServiceImpl" />
 
     <bean id="lessonItemService" class="com.github.enerccio.lingollm.domain.service.impl.LessonItemServiceImpl" />

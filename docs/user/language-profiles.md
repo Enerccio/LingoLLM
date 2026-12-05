@@ -55,7 +55,7 @@ The selector is part of the *Learning* tab, so you cannot switch while another t
 
 ## Which model does a task
 
-Every task (a chat, writing a lesson or a test, grading answers, writing a story or grammar) takes the first of these
+Every task (a chat, writing a lesson, a test or translation sentences, grading answers, writing a story or grammar) takes the first of these
 that is set and that you can still use:
 
 1. the model of the task in **Profile settings** → **Models by task**;
@@ -77,7 +77,7 @@ tests and lessons; grading and grammar sentences often do well with a cheaper on
 ## What is in a profile
 
 Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Fiction**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
+**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Fiction**, **Translations**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
 (and **Writing** for Japanese).
 
 On a computer the tabs are a dock: drag a tab by its title into a sheet of its own beside or under the others, for
@@ -243,6 +243,19 @@ can't be moved.
   result opens as in **Tests**; **Result** shows it again later, and the window shows the score. If the questions could
   not be written, the story is kept and **Write the questions** tries again. **Delete** moves the story and its
   questions to the trash. You can change the prompt under **Settings → Prompts** (*Story writing prompt*).
+- **Translations** - translate English sentences into the language. Name a **Topic** (ordering in a restaurant, a
+  trip to the mountains...), choose the **Level** (your level by default) and how many **Sentences** (1 to 30, 10 by
+  default), click **Write the sentences** and choose the model. It writes that many English sentences about the topic
+  at your level, easier ones first. The exercises are listed newest first with their number of sentences and how far you
+  are (*3 of 10 translated*, or the score once graded); click one to go on. One sentence is shown at a time: write the
+  translation and go on with **Next** (or Enter). You don't have to do them all at once: **Save and close** (or just
+  closing the window) keeps what you wrote, and the exercise opens again at the first sentence you have not translated.
+  In a Japanese profile romaji you type become kana, as in the tests (the あ button turns it off for an IME). When every
+  sentence is translated, **Finish** has a model you choose grade them: each translation is *Correct*, *Partly correct*
+  or *Wrong* (any correct translation counts, not only the model's), with your translation corrected, a good translation
+  and a short explanation, and a summary of what went well and what to work on; 2 points for a correct translation and
+  1 for a partly correct one. **Delete** moves the exercise to the trash. The prompts are under **Settings → Prompts**
+  (*Translation sentences prompt*, *Translation grading prompt*).
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar

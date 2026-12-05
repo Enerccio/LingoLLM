@@ -13,6 +13,12 @@ database starts at `V1`.
 
 ### Added
 
+- **Translations tab**: name a topic, a level and how many sentences (1 to 30); the model writes English sentences
+  about it for you to translate into the language of the profile. The exercises are listed with their number of
+  sentences and your progress; the answers are saved as you go (**Save and close**, or closing the window), so an
+  exercise can be left and resumed at the first sentence not translated. **Finish** has a model grade every
+  translation (verdict, correction, a good translation, explanation) and sum up. Two new prompts under Settings →
+  Prompts. Migration `V2__translations.sql` (table `translations`).
 - **iPhone app** (`lingollm-ios`, built with Xcode; no App Store build yet): the reviews and lessons of a profile on the
   phone. It pairs with the server through the device login (the QR code of **Pair a device**, or a code approved on
   the web) or takes an API key; studies the batches of the Study tab (grades, typed grammar with hints and kana input,

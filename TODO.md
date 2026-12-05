@@ -41,6 +41,10 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       `JavascriptLibrary`), with the same tables on the server for checking (`Kana` has the romaji of every kana).
 - [x] Fiction section: the learner proposes a plot, the model writes a short story at the chosen level, a second pass
       writes questions about it (a test). Maybe later also as a part of lessons.
+- [x] Translations section: the learner names a topic, a level and how many sentences; the model writes English
+      sentences to translate into the language and grades the translations; an exercise can be saved halfway and
+      resumed. Maybe later: the other way (from the language into English), in the HTTP API and the iPhone app, and the
+      mistakes as review items.
 - [x] Sort the kanji and words in WaniKani's order (level, then its lesson position) when the profile is linked to
       WaniKani. Maybe later: the words WaniKani has but you have not started (the sync reads only assigned subjects).
 - [x] An ascending / descending switch next to the kanji sorter (the words and grammar grids sort both ways by their

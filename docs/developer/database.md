@@ -98,6 +98,7 @@ a fresh database of the bundled migrations with your test data:
 | Version | File | Change |
 |---|---|---|
 | V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics`, `lessons`, `review_records` and `stories`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
+| V2 | `V2__translations.sql` | `translations` (the exercises of the Translations tab: `topic`, `level`; the sentences and answers are extended attributes), its `translations_SEQ` and the index by user, profile and deletion. |
 
 The platform ships no migrations of its own to the application: its schema is copied into LingoLLM's `V1`. When the
 platform adds a migration, copy its SQL into a new `V<n>` file of LingoLLM.

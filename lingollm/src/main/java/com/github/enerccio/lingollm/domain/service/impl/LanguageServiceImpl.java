@@ -14,6 +14,7 @@ import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.StoryService;
+import com.github.enerccio.lingollm.domain.service.TranslationService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
@@ -73,6 +74,9 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
 
     @Autowired
     private StoryService storyService;
+
+    @Autowired
+    private TranslationService translationService;
 
     @Autowired
     private FreeChatMessageService messageService;
@@ -142,6 +146,16 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
     }
 
     @Override
+    public String getWriteTranslationsPrompt(Language language) {
+        return resolve(language, LanguageDefaults::getWriteTranslationsPrompt);
+    }
+
+    @Override
+    public String getGradeTranslationsPrompt(Language language) {
+        return resolve(language, LanguageDefaults::getGradeTranslationsPrompt);
+    }
+
+    @Override
     public String getFreeChatPrompt(Language language) {
         return resolve(language, LanguageDefaults::getFreeChatPrompt);
     }
@@ -208,6 +222,7 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
     public Language delete(Language language, boolean hard) throws Exception {
         if (!hard && language != null && language.getId() != null) {
             storyService.softDeleteForLanguage(language);
+            translationService.softDeleteForLanguage(language);
             lessonService.softDeleteForLanguage(language);
             messageService.softDeleteForLanguage(language);
             chatService.softDeleteForLanguage(language);

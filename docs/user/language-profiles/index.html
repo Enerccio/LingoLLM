@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849735992694">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849786043893">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849735992694" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849786043893" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849735992694" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849786043893" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849735992694" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849786043893" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -247,7 +247,7 @@ Switching profiles or logging in again opens them as they were.</p>
     </div>
 </div>
 <h2 id="which-model-does-a-task">Which model does a task</h2>
-<p>Every task (a chat, writing a lesson or a test, grading answers, writing a story or grammar) takes the first of these
+<p>Every task (a chat, writing a lesson, a test or translation sentences, grading answers, writing a story or grammar) takes the first of these
 that is set and that you can still use:</p>
 <ol>
 <li>the model of the task in <strong>Profile settings</strong> → <strong>Models by task</strong>;</li>
@@ -279,7 +279,7 @@ tests and lessons; grading and grammar sentences often do well with a cheaper on
 </div>
 <h2 id="what-is-in-a-profile">What is in a profile</h2>
 <p>Below the selector the <strong>Learning</strong> tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Fiction</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Notes</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
+<strong>Today</strong>, <strong>Lessons</strong>, <strong>Study</strong>, <strong>Level</strong>, <strong>Tests</strong>, <strong>Exercises</strong>, <strong>Free chat</strong>, <strong>Fiction</strong>, <strong>Translations</strong>, <strong>Grammar</strong>, <strong>Words</strong>, <strong>Notes</strong>, <strong>Decks</strong>, <strong>Statistics</strong>
 (and <strong>Writing</strong> for Japanese).</p>
 <p>On a computer the tabs are a dock: drag a tab by its title into a sheet of its own beside or under the others, for
 example <strong>Words</strong> next to <strong>Study</strong>, and each sheet shows its own tab. Drag it back onto another sheet&#x27;s tabs to put it
@@ -464,6 +464,21 @@ above the questions while you answer. When you finish, the written answer is jud
 result opens as in <strong>Tests</strong>; <strong>Result</strong> shows it again later, and the window shows the score. If the questions could
 not be written, the story is kept and <strong>Write the questions</strong> tries again. <strong>Delete</strong> moves the story and its
 questions to the trash. You can change the prompt under <strong>Settings → Prompts</strong> (<em>Story writing prompt</em>).</p>
+</li>
+<li>
+<p><strong>Translations</strong> - translate English sentences into the language. Name a <strong>Topic</strong> (ordering in a restaurant, a
+trip to the mountains...), choose the <strong>Level</strong> (your level by default) and how many <strong>Sentences</strong> (1 to 30, 10 by
+default), click <strong>Write the sentences</strong> and choose the model. It writes that many English sentences about the topic
+at your level, easier ones first. The exercises are listed newest first with their number of sentences and how far you
+are (<em>3 of 10 translated</em>, or the score once graded); click one to go on. One sentence is shown at a time: write the
+translation and go on with <strong>Next</strong> (or Enter). You don&#x27;t have to do them all at once: <strong>Save and close</strong> (or just
+closing the window) keeps what you wrote, and the exercise opens again at the first sentence you have not translated.
+In a Japanese profile romaji you type become kana, as in the tests (the あ button turns it off for an IME). When every
+sentence is translated, <strong>Finish</strong> has a model you choose grade them: each translation is <em>Correct</em>, <em>Partly correct</em>
+or <em>Wrong</em> (any correct translation counts, not only the model&#x27;s), with your translation corrected, a good translation
+and a short explanation, and a summary of what went well and what to work on; 2 points for a correct translation and
+1 for a partly correct one. <strong>Delete</strong> moves the exercise to the trash. The prompts are under <strong>Settings → Prompts</strong>
+(<em>Translation sentences prompt</em>, <em>Translation grading prompt</em>).</p>
 </li>
 <li>
 <p><strong>Grammar</strong> - the grammar points you study, easiest level first. <strong>New grammar point</strong> asks for the pattern (for
