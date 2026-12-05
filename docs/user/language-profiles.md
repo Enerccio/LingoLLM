@@ -248,8 +248,8 @@ can't be moved.
   default), click **Write the sentences** and choose the model. It writes that many English sentences about the topic
   at your level, easier ones first. The exercises are listed newest first with their number of sentences and how far you
   are (*3 of 10 translated*, or the score once graded); click one to go on. One sentence is shown at a time: write the
-  translation and go on with **Next** (or Enter). You don't have to do them all at once: **Save and close** (or just
-  closing the window) keeps what you wrote, and the exercise opens again at the first sentence you have not translated.
+  translation and go on with **Next** (Enter does not move on, so it can confirm an input method's conversion). You don't have to do
+  them all at once: **Save and close** (or just closing the window) keeps what you wrote, and the exercise opens again at the first sentence you have not translated.
   In a Japanese profile romaji you type become kana, as in the tests (the あ button turns it off for an IME). When every
   sentence is translated, **Finish** has a model you choose grade them: each translation is *Correct*, *Partly correct*
   or *Wrong* (any correct translation counts, not only the model's), with your translation corrected, a good translation

@@ -25,7 +25,6 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
-import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
@@ -151,7 +150,6 @@ public class TranslationDialog extends Dialog {
         nextButton.setIconAfterText(true);
         nextButton.addClassName(LingoLLMCssStyles.TEST_NAV_BUTTON);
         nextButton.addClickListener(event -> move(1));
-        nextButton.addClickShortcut(Key.ENTER).listenOn(answerField);
         HorizontalLayout navigation = new HorizontalLayout(previousButton, nextButton);
         navigation.addClassName(LingoLLMCssStyles.TEST_FOOTER);
 
