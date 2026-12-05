@@ -19,6 +19,13 @@ database starts at `V1`.
   exercise can be left and resumed at the first sentence not translated. **Finish** has a model grade every
   translation (verdict, correction, a good translation, explanation) and sum up. Two new prompts under Settings →
   Prompts. Migration `V2__translations.sql` (table `translations`).
+- **Help with a translation**: while translating, select a word or a part of the English sentence and click **Help
+  with the selection**; the model says how it is translated and why. The help is listed under the sentence, kept with
+  the exercise (in the sentence's extended attributes, no migration) and given to the model that grades, which knows
+  you did not know those parts. A new prompt under Settings → Prompts (*Translation help prompt*); the grading prompt
+  gets the `helps` of each sentence (a prompt you wrote yourself does not mention them until you add them).
+  `TranslationExerciseService.help`, `TranslationSentence.helps` (plugins that build a `TranslationSentence` with its
+  constructor now pass the list).
 - **iPhone app** (`lingollm-ios`, built with Xcode; no App Store build yet): the reviews and lessons of a profile on the
   phone. It pairs with the server through the device login (the QR code of **Pair a device**, or a code approved on
   the web) or takes an API key; studies the batches of the Study tab (grades, typed grammar with hints and kana input,

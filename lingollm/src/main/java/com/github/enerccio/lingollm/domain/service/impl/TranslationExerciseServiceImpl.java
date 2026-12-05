@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+import com.github.enerccio.lingollm.domain.model.TranslationHelp;
 import com.github.enerccio.lingollm.domain.model.TranslationSentence;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Translation;
@@ -91,6 +92,48 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
         Grading grading = new Grading(languageService.find(loaded.getLanguage()), ai, callback, loaded);
         grading.send();
         return grading.token;
+    }
+
+    @Override
+    @NoTx
+    public CancellationToken help(Translation translation, int sentence, String part, AI ai,
+                                  TranslationCallback callback) throws Exception {
+        if (translation == null || translation.getId() == null || ai == null || callback == null
+                || StringUtils.isBlank(part)) {
+            throw new IllegalArgumentException("A stored exercise, an AI, a part of the sentence and a callback are "
+                    + "required");
+        }
+        String selected = part.strip().replaceAll("\\s+", " ");
+        if (selected.length() > MAX_HELP_PART) {
+            throw new IllegalArgumentException("A part of a sentence has at most " + MAX_HELP_PART + " characters");
+        }
+        Translation loaded = translationService.find(translation.getId());
+        if (loaded == null) {
+            throw new IllegalArgumentException("No such translation exercise");
+        }
+        if (loaded.isGraded()) {
+            throw new IllegalStateException("A graded exercise gives no help");
+        }
+        List<TranslationSentence> sentences = loaded.getSentences();
+        if (sentence < 0 || sentence >= sentences.size()) {
+            throw new IllegalArgumentException("No such sentence: " + sentence);
+        }
+        Helping helping = new Helping(languageService.find(loaded.getLanguage()), ai, callback, loaded, sentence,
+                selected);
+        helping.send();
+        return helping.token;
+    }
+
+    /** The schema of a help: the part in the language, a note for the learner. */
+    static ObjectNode helpSchema() {
+        ObjectNode schema = JSON.createObjectNode();
+        schema.put("type", "object");
+        ObjectNode properties = schema.putObject("properties");
+        properties.putObject("translation").put("type", "string");
+        properties.putObject("note").put("type", "string");
+        schema.putArray("required").add("translation").add("note");
+        schema.put("additionalProperties", false);
+        return schema;
     }
 
     /** The schema of the sentences: an English sentence and a good translation of each. */
@@ -213,6 +256,72 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
         }
     }
 
+    /** Says how a part of a sentence is translated, and keeps it with the sentence. */
+    private final class Helping extends Request {
+        final Translation translation;
+        final int index;
+        final String part;
+
+        Helping(Language profile, AI ai, TranslationCallback callback, Translation translation, int index,
+                String part) {
+            super(profile, ai, callback);
+            this.translation = translation;
+            this.index = index;
+            this.part = part;
+        }
+
+        @Override
+        String prompt() throws Exception {
+            CEFR level = translation.getLevel() != null ? translation.getLevel() : CEFR.A1;
+            TranslationSentence sentence = translation.getSentences().get(index);
+            Map<String, Object> variables = new LinkedHashMap<>();
+            variables.put("language", languageName(profile));
+            variables.put("level", level.name());
+            variables.put("levelDescription", level.getDescription());
+            variables.put("topic", StringUtils.defaultString(translation.getTopic()));
+            variables.put("sentence", sentence.sentence());
+            variables.put("sample", sentence.sample());
+            variables.put("part", part);
+            variables.put("problems", problems);
+            String template = languageService.getHelpTranslationPrompt(profile);
+            if (StringUtils.isBlank(template)) {
+                throw new IllegalStateException("There is no prompt for the help with the translations of "
+                        + profile.getLanguage());
+            }
+            return templateService.processTemplate(template, "helpTranslationPrompt", new PromptData(variables));
+        }
+
+        @Override
+        ObjectNode schema() {
+            return helpSchema();
+        }
+
+        @Override
+        List<String> accept(JsonObject answer) throws Exception {
+            String translated = trim(answer.get("translation"));
+            if (translated == null) {
+                return List.of("/translation: must not be blank");
+            }
+            Translation target = translationService.find(translation.getId());
+            if (target == null) {
+                throw new IllegalStateException("The translation exercise was deleted");
+            }
+            if (target.isGraded()) {
+                throw new IllegalStateException("The translation exercise was graded during the help");
+            }
+            List<TranslationSentence> sentences = target.getSentences();
+            if (index >= sentences.size() || !StringUtils.equals(sentences.get(index).sentence(),
+                    translation.getSentences().get(index).sentence())) {
+                throw new IllegalStateException("The sentence was changed during the help");
+            }
+            sentences.set(index, sentences.get(index).withHelp(new TranslationHelp(part, translated,
+                    trim(answer.get("note")))));
+            target.setSentences(sentences);
+            callback.onDone(translationService.save(target));
+            return List.of();
+        }
+    }
+
     /** Grades the translations of an exercise. */
     private final class Grading extends Request {
         final Translation translation;
@@ -235,6 +344,14 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
                 item.put("sentence", sentence.sentence());
                 item.put("sample", sentence.sample());
                 item.put("answer", sentence.answer());
+                List<Map<String, Object>> helps = new ArrayList<>();
+                for (TranslationHelp help : sentence.helps()) {
+                    Map<String, Object> value = new LinkedHashMap<>();
+                    value.put("part", help.part());
+                    value.put("translation", help.translation());
+                    helps.add(value);
+                }
+                item.put("helps", helps);
                 items.add(item);
             }
             Map<String, Object> variables = new LinkedHashMap<>();

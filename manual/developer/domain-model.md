@@ -411,7 +411,8 @@ brackets) and `translation` as extended attributes.
 A `Translation` (table `translations`, `V2__translations.sql`) is an exercise of the Translations tab: `topic` and
 `level` (`CEFR`) as columns; the sentences (`getSentences`/`setSentences`, a list of `TranslationSentence`: the English
 `sentence`, a good translation `sample`, the learner's `answer`, the `verdict` (`TestVerdict`), a `correction` and an
-`explanation`) are the extended attribute `details` (injected as `details_sentences`), the `summary` of the grading
+`explanation`, and the `helps`: `TranslationHelp(part, translation, note)`, what the learner asked the model while
+translating, kept through answers and grading) are the extended attribute `details` (injected as `details_sentences`), the `summary` of the grading
 another. `getAnswered()` counts the answered sentences, `isGraded()` is true when every sentence has a verdict,
 `getScore()` gives 2 points for a correct translation and 1 for a partly correct one (`getMaxScore()` = 2 per sentence).
 

@@ -621,6 +621,13 @@ closing the dialog (Esc, outside click: `addDialogCloseActionListener`) save the
 (`MSG_LESSON_SCORE`), the summary and per sentence the verdict, the English, the answer, the correction, the good
 translation and the explanation (the classes of `TestResultDialog`).
 
+**Help with the selection** (under the sentence, not graded only) reads what is selected in the English sentence with
+`JavascriptLibrary.getSelectionContext` (the browser's selection, at most `MAX_HELP_PART` characters; nothing selected
+warns), chooses the model of `ModelTask.GRADING` the first time (the dialog keeps it) and runs
+`TranslationExerciseService.help`, with the button disabled while it runs and the request cancelled when the dialog
+closes. The `TranslationHelp`s of the sentence shown are listed under it (*Help you asked for*, the part, how it is
+said and the note, the classes of the explanation); the graded view repeats them per sentence.
+
 ### The Statistics tab
 
 `LanguageUIBase.createComponents()` adds `StatisticsComponent` for every language, after the Decks tab: a period

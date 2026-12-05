@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.domain.service.impl;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+import com.github.enerccio.lingollm.domain.model.TranslationHelp;
 import com.github.enerccio.lingollm.domain.model.TranslationSentence;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Translation;
@@ -103,6 +104,13 @@ class TranslationExerciseTest extends LingoLLMTestBase {
         llm.enqueue(MockLLMResponse.text(answer.toString()));
     }
 
+    private void enqueueHelp(String translation, String note) {
+        JsonObject answer = new JsonObject();
+        answer.addProperty("translation", translation);
+        answer.addProperty("note", note);
+        llm.enqueue(MockLLMResponse.text(answer.toString()));
+    }
+
     private Translation write() throws Exception {
         enqueueSentences("I have a dog.", "Ich habe einen Hund.", "The dog is big.", "Der Hund ist groß.");
         Collect collect = new Collect();
@@ -186,6 +194,71 @@ class TranslationExerciseTest extends LingoLLMTestBase {
         assertThat(changed.isGraded()).isFalse();
         assertThat(changed.getSummary()).isNull();
         assertThat(changed.getSentences().get(1).verdict()).isEqualTo(TestVerdict.CORRECT);
+    }
+
+    @Test
+    void helpIsKeptWithTheSentenceAndTheGradingKnowsIt() throws Exception {
+        Translation translation = write();
+        enqueueHelp("einen Hund", "Accusative, masculine.");
+        Collect help = new Collect();
+        exerciseService.help(translation, 0, "  a  dog ", createAI(), help);
+        help.await();
+
+        String prompt = llm.getCompletionRequests().getLast().getPromptText();
+        assertThat(prompt).contains("The sentence: I have a dog.").contains("Ich habe einen Hund.")
+                .contains("asks about: a dog").doesNotContain("{{");
+        TranslationSentence sentence = translationService.find(translation.getId()).getSentences().getFirst();
+        assertThat(sentence.helps()).containsExactly(new TranslationHelp("a dog", "einen Hund",
+                "Accusative, masculine."));
+        assertThat(translationService.find(translation.getId()).getSentences().get(1).isHelped()).isFalse();
+
+        // the same part again replaces the help, another part adds one
+        enqueueHelp("ein Hund", "Nominative.");
+        Collect again = new Collect();
+        exerciseService.help(translation, 0, "A DOG", createAI(), again);
+        again.await();
+        enqueueHelp("habe", "From haben.");
+        Collect other = new Collect();
+        exerciseService.help(translation, 0, "have", createAI(), other);
+        other.await();
+        assertThat(translationService.find(translation.getId()).getSentences().getFirst().helps())
+                .extracting(TranslationHelp::part, TranslationHelp::translation)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("A DOG", "ein Hund"),
+                        org.assertj.core.groups.Tuple.tuple("have", "habe"));
+
+        // an answer written later keeps the help
+        Translation answered = translationService.saveAnswers(translation, List.of("Ich habe einen Hund.",
+                "Der Hund ist groß."));
+        assertThat(answered.getSentences().getFirst().helps()).hasSize(2);
+
+        llm.reset();
+        enqueueGrades("Fine.", "CORRECT", "CORRECT");
+        Collect graded = new Collect();
+        exerciseService.grade(answered, createAI(), graded);
+        Translation result = graded.await();
+        String gradePrompt = llm.getCompletionRequests().get(0).getPromptText();
+        assertThat(gradePrompt).contains("asked the model, who told them:").contains("\"A DOG\" is \"ein Hund\"")
+                .contains("\"have\" is \"habe\"").doesNotContain("{{");
+        // only the sentence with help lists it
+        assertThat(gradePrompt.split("asked the model, who told them:", -1)).hasSize(2);
+        assertThat(translationService.find(result.getId()).getSentences().getFirst().helps()).hasSize(2);
+
+        // a graded exercise gives no help
+        Translation done = translationService.find(result.getId());
+        assertThatThrownBy(() -> exerciseService.help(done, 0, "dog", createAI(), new Collect()))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void helpNeedsASentenceAndAPart() throws Exception {
+        Translation translation = write();
+        assertThatThrownBy(() -> exerciseService.help(translation, 2, "dog", createAI(), new Collect()))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> exerciseService.help(translation, 0, "  ", createAI(), new Collect()))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> exerciseService.help(translation, 0,
+                "x".repeat(TranslationExerciseService.MAX_HELP_PART + 1), createAI(), new Collect()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

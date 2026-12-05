@@ -156,6 +156,11 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
     }
 
     @Override
+    public String getHelpTranslationPrompt(Language language) {
+        return resolve(language, LanguageDefaults::getHelpTranslationPrompt);
+    }
+
+    @Override
     public String getFreeChatPrompt(Language language) {
         return resolve(language, LanguageDefaults::getFreeChatPrompt);
     }

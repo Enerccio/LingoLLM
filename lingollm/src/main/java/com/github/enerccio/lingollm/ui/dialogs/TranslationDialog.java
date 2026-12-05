@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.ui.dialogs;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
+import com.github.enerccio.lingollm.domain.model.TranslationHelp;
 import com.github.enerccio.lingollm.domain.model.TranslationSentence;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Translation;
@@ -22,6 +23,7 @@ import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -35,6 +37,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +48,7 @@ import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * A translation exercise of the Translations tab. While it is not graded: one English sentence at a time with a field
@@ -52,6 +57,10 @@ import java.util.List;
  * translations once all are written. It opens at the first sentence without an answer. A graded exercise shows the
  * score, the summary and every sentence with the learner's translation, the verdict, the correction and the
  * explanation.
+ * <p>
+ * **Help with the selection** has the model say how the part of the English sentence the learner selected is
+ * translated. The help stays with the sentence, is listed under it and is told to the model that grades, so the grading
+ * knows which parts the learner did not know.
  */
 @Configurable
 public class TranslationDialog extends Dialog {
@@ -82,8 +91,12 @@ public class TranslationDialog extends Dialog {
     private final TextArea answerField = new TextArea();
     private final Button previousButton = new Button();
     private final Button nextButton = new Button();
+    private final Button helpButton = new Button();
+    private final VerticalLayout helpBox = new VerticalLayout();
     private CancellationToken grading;
     private TestGenerationDialog gradingDialog;
+    private CancellationToken helping;
+    private AI helpModel;
 
     /**
      * @param onChanged run when the answers were saved, the exercise was graded or deleted
@@ -101,6 +114,11 @@ public class TranslationDialog extends Dialog {
         add(content);
         // closing with Esc or a click outside keeps the answers as well
         addDialogCloseActionListener(event -> saveAndClose());
+        addOpenedChangeListener(event -> {
+            if (!event.isOpened()) {
+                stopHelping();
+            }
+        });
         show();
     }
 
@@ -153,7 +171,15 @@ public class TranslationDialog extends Dialog {
         HorizontalLayout navigation = new HorizontalLayout(previousButton, nextButton);
         navigation.addClassName(LingoLLMCssStyles.TEST_FOOTER);
 
-        content.add(position, sentence, answerField, navigation);
+        helpButton.setText(loc.getValue(LL_L.LABEL_ASK_HELP));
+        helpButton.setIcon(Solid.LIGHTBULB.create());
+        helpButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        helpButton.addClickListener(event -> askHelp());
+        helpBox.setPadding(false);
+        helpBox.setSpacing(false);
+        helpBox.addClassName(CssStyles.FULL_WIDTH);
+
+        content.add(position, sentence, helpButton, helpBox, answerField, navigation);
 
         Button deleteButton = new Button(loc.getValue(L.LABEL_DELETE), Solid.TRASH.create(), event -> delete());
         deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
@@ -173,9 +199,149 @@ public class TranslationDialog extends Dialog {
         position.setText(String.format(loc.getValue(LL_L.MSG_SENTENCE_OF), index + 1, sentences.size()));
         sentence.setText(sentences.get(index).sentence());
         answerField.setValue(answers.get(index));
+        showHelps();
         previousButton.setEnabled(index > 0);
         nextButton.setEnabled(index < sentences.size() - 1);
         answerField.focus();
+    }
+
+    /** Lists the help asked for with the sentence shown. */
+    private void showHelps() {
+        helpBox.removeAll();
+        List<TranslationSentence> sentences = translation.getSentences();
+        if (index >= sentences.size() || !sentences.get(index).isHelped()) {
+            return;
+        }
+        Span title = new Span(loc.getValue(LL_L.LABEL_HELP_ASKED));
+        title.addClassName(CssStyles.TEXT_SEMIBOLD);
+        helpBox.add(title);
+        for (TranslationHelp help : sentences.get(index).helps()) {
+            Div item = new Div();
+            item.addClassNames(LingoLLMCssStyles.TEST_RESULT_EXPLANATION, CssStyles.FULL_WIDTH);
+            Span part = new Span(describe(help));
+            part.addClassName(CssStyles.TEXT_SEMIBOLD);
+            item.add(part);
+            if (StringUtils.isNotBlank(help.note())) {
+                item.add(new Div(help.note()));
+            }
+            helpBox.add(item);
+        }
+        Span noted = new Span(loc.getValue(LL_L.MSG_HELP_NOTED));
+        noted.addClassName(CssStyles.TEXT_SECONDARY);
+        helpBox.add(noted);
+    }
+
+    private static String describe(TranslationHelp help) {
+        return "\"" + help.part() + "\" → " + help.translation();
+    }
+
+    /** Asks the model how the selected part of the sentence is translated. */
+    private void askHelp() {
+        if (helping != null || grading != null || translation.isGraded()) {
+            return;
+        }
+        JavascriptLibrary.getSelectionContext(sentence.getElement(), 0).then(String.class, this::help);
+    }
+
+    /** @param selection what the browser says is selected in the sentence: JSON with the text, or an empty text */
+    private void help(String selection) {
+        String part = selectedText(selection);
+        if (part.isEmpty()) {
+            Notification.warning(loc.getValue(LL_L.MSG_SELECT_FOR_HELP));
+            return;
+        }
+        if (helping != null || grading != null) {
+            return;
+        }
+        try {
+            if (helpModel != null) {
+                startHelp(helpModel, part);
+            } else {
+                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_ASK_HELP),
+                        LL_L.MSG_TRANSLATION_NO_MODEL, ai -> {
+                            helpModel = ai;
+                            startHelp(ai, part);
+                        });
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The selected text of what {@code JavascriptLibrary.getSelectionContext} found, without the surplus spaces. */
+    static String selectedText(String selection) {
+        if (StringUtils.isBlank(selection)) {
+            return "";
+        }
+        try {
+            JsonElement text = JsonParser.parseString(selection).getAsJsonObject().get("text");
+            return text == null ? "" : StringUtils.left(StringUtils.normalizeSpace(text.getAsString()),
+                    TranslationExerciseService.MAX_HELP_PART);
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    private void startHelp(AI ai, String part) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        helpButton.setEnabled(false);
+        helpButton.setText(String.format(loc.getValue(LL_L.MSG_ASKING_HELP), part));
+        try {
+            helping = new CancellationToken();
+            CancellationToken token = exerciseService.help(translation, index, part, ai, new TranslationCallback() {
+                @Override
+                public void onDone(Translation helped) {
+                    access(ui, attributes, () -> {
+                        if (helping == null) {
+                            return;
+                        }
+                        helpEnded();
+                        translation = helped;
+                        onChanged.run();
+                        showHelps();
+                    });
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    access(ui, attributes, () -> {
+                        if (helping == null) {
+                            return;
+                        }
+                        helpEnded();
+                        Notification.error(String.format(loc.getValue(LL_L.MSG_HELP_NOT_WRITTEN),
+                                InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
+                    });
+                }
+
+                @Override
+                public void onCancel() {
+                    access(ui, attributes, () -> helpEnded());
+                }
+            });
+            if (helping != null) {
+                helping = token;
+            }
+        } catch (Exception e) {
+            helpEnded();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void helpEnded() {
+        helping = null;
+        helpButton.setEnabled(true);
+        helpButton.setText(loc.getValue(LL_L.LABEL_ASK_HELP));
+    }
+
+    /** Stops the request for help that is running, e.g. when the dialog is closed. */
+    private void stopHelping() {
+        CancellationToken token = helping;
+        helping = null;
+        if (token != null && !token.isCancelled()) {
+            token.cancel();
+        }
     }
 
     /** Goes to the previous or the next sentence; the answers are saved on the way. */
@@ -340,6 +506,10 @@ public class TranslationDialog extends Dialog {
         english.addClassName(CssStyles.WHITE_SPACE_NORMAL);
         item.add(title, english);
         item.add(line(LL_L.LABEL_YOUR_ANSWER, StringUtils.defaultString(graded.answer())));
+        if (graded.isHelped()) {
+            item.add(line(LL_L.LABEL_HELP_ASKED, graded.helps().stream().map(TranslationDialog::describe)
+                    .collect(Collectors.joining("; "))));
+        }
         if (StringUtils.isNotBlank(graded.correction())) {
             item.add(line(LL_L.LABEL_CORRECTION, graded.correction()));
         }
@@ -407,6 +577,12 @@ public class TranslationDialog extends Dialog {
     /** Only for the tests: the number of the sentence shown (from 0). */
     public int index() {
         return index;
+    }
+
+    /** Only for the tests: asks for help with the part of the sentence, as if the learner had selected it. */
+    public void askHelp(String part, AI ai) {
+        helpModel = ai;
+        startHelp(ai, part);
     }
 
     /** Only for the tests: types an answer to the sentence shown, as the learner would. */

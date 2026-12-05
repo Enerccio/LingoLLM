@@ -256,6 +256,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_GOOD_TRANSLATION, "A good translation");
         setValue(LL_L.LABEL_PROMPT_WRITE_TRANSLATIONS, "Translation sentences prompt");
         setValue(LL_L.LABEL_PROMPT_GRADE_TRANSLATIONS, "Translation grading prompt");
+        setValue(LL_L.LABEL_PROMPT_HELP_TRANSLATION, "Translation help prompt");
+        setValue(LL_L.LABEL_ASK_HELP, "Help with the selection");
+        setValue(LL_L.LABEL_HELP_ASKED, "Help you asked for");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -549,6 +552,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_TRANSLATE_EVERY_SENTENCE, "Translate every sentence before finishing: %s are left.");
         setValue(LL_L.MSG_CONFIRM_DELETE_TRANSLATION, "The translation exercise %s will be deleted (to the trash). Continue?");
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, count, problems.");
-        setValue(LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, sentenceCount, sentences (number, sentence, sample, answer), problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, sentenceCount, sentences (number, sentence, sample, answer, helps (part, translation)), problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_HELP_TRANSLATION, "Variables: language, level, levelDescription, topic, sentence, sample, part, problems.");
+        setValue(LL_L.MSG_SELECT_FOR_HELP, "Select a word or a part of the English sentence first.");
+        setValue(LL_L.MSG_ASKING_HELP, "The model looks up \"%s\"");
+        setValue(LL_L.MSG_HELP_NOT_WRITTEN, "The help could not be written: %s");
+        setValue(LL_L.MSG_HELP_NOTED, "The grading will know you needed help with these parts.");
     }
 }

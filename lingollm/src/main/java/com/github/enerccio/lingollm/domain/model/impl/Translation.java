@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.domain.model.impl;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
+import com.github.enerccio.lingollm.domain.model.TranslationHelp;
 import com.github.enerccio.lingollm.domain.model.TranslationSentence;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonArray;
@@ -86,9 +87,20 @@ public class Translation extends LanguageBoundEntity {
             }
             JsonObject sentence = value.getAsJsonObject();
             String verdict = string(sentence, "verdict");
+            List<TranslationHelp> helps = new ArrayList<>();
+            JsonElement helpArray = sentence.get("helps");
+            if (helpArray != null && helpArray.isJsonArray()) {
+                for (JsonElement helpValue : helpArray.getAsJsonArray()) {
+                    if (helpValue.isJsonObject()) {
+                        JsonObject help = helpValue.getAsJsonObject();
+                        helps.add(new TranslationHelp(string(help, "part"), string(help, "translation"),
+                                string(help, "note")));
+                    }
+                }
+            }
             sentences.add(new TranslationSentence(string(sentence, "sentence"), string(sentence, "sample"),
                     string(sentence, "answer"), verdict == null ? null : TestVerdict.valueOf(verdict),
-                    string(sentence, "correction"), string(sentence, "explanation")));
+                    string(sentence, "correction"), string(sentence, "explanation"), helps));
         }
         return sentences;
     }
@@ -110,6 +122,19 @@ public class Translation extends LanguageBoundEntity {
             }
             if (sentence.explanation() != null) {
                 value.addProperty("explanation", sentence.explanation());
+            }
+            if (sentence.isHelped()) {
+                JsonArray helps = new JsonArray();
+                for (TranslationHelp help : sentence.helps()) {
+                    JsonObject helpValue = new JsonObject();
+                    helpValue.addProperty("part", help.part());
+                    helpValue.addProperty("translation", help.translation());
+                    if (help.note() != null) {
+                        helpValue.addProperty("note", help.note());
+                    }
+                    helps.add(helpValue);
+                }
+                value.add("helps", helps);
             }
             array.add(value);
         }

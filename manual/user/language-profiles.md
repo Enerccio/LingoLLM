@@ -256,12 +256,18 @@ can't be moved.
   are (*3 of 10 translated*, or the score once graded); click one to go on. One sentence is shown at a time: write the
   translation and go on with **Next** (Enter does not move on, so it can confirm an input method's conversion). You don't have to do
   them all at once: **Save and close** (or just closing the window) keeps what you wrote, and the exercise opens again at the first sentence you have not translated.
-  In a Japanese profile romaji you type become kana, as in the tests (the あ button turns it off for an IME). When every
+  In a Japanese profile romaji you type become kana, as in the tests (the あ button turns it off for an IME).
+  Stuck on a word or a part of the sentence? Select it in the English sentence with the mouse and click **Help with
+  the selection**: the model tells you how that part is said in the language, with a short note (the form, the case, a
+  particle...), and it is listed under the sentence as **Help you asked for** (the first time you choose the model, it
+  is used for the next requests of the window). The help is kept with the exercise, and when you finish the grading
+  model is told which parts you asked about: it knows you did not know them, does not praise them and tells you to
+  learn them; the help is shown again with the graded sentence. When every
   sentence is translated, **Finish** has a model you choose grade them: each translation is *Correct*, *Partly correct*
   or *Wrong* (any correct translation counts, not only the model's), with your translation corrected, a good translation
   and a short explanation, and a summary of what went well and what to work on; 2 points for a correct translation and
   1 for a partly correct one. **Delete** moves the exercise to the trash. The prompts are under **Settings → Prompts**
-  (*Translation sentences prompt*, *Translation grading prompt*).
+  (*Translation sentences prompt*, *Translation grading prompt*, *Translation help prompt*).
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar

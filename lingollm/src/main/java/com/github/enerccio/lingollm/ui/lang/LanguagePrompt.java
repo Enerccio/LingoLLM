@@ -33,7 +33,9 @@ public enum LanguagePrompt {
     WRITE_TRANSLATIONS(LL_L.LABEL_PROMPT_WRITE_TRANSLATIONS, LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS,
             LanguageDefaults::getWriteTranslationsPrompt, LanguageDefaults::setWriteTranslationsPrompt),
     GRADE_TRANSLATIONS(LL_L.LABEL_PROMPT_GRADE_TRANSLATIONS, LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS,
-            LanguageDefaults::getGradeTranslationsPrompt, LanguageDefaults::setGradeTranslationsPrompt);
+            LanguageDefaults::getGradeTranslationsPrompt, LanguageDefaults::setGradeTranslationsPrompt),
+    HELP_TRANSLATION(LL_L.LABEL_PROMPT_HELP_TRANSLATION, LL_L.MSG_PROMPT_VARS_HELP_TRANSLATION,
+            LanguageDefaults::getHelpTranslationPrompt, LanguageDefaults::setHelpTranslationPrompt);
 
     private final LL_L label;
     private final LL_L variables;

@@ -421,6 +421,12 @@ public class LanguageDefaults {
               correction is right, or for a correct translation a short note of what it does well or a useful tip.
               Quote {{language}} as it is written in {{language}}.
 
+            A sentence that lists the parts the learner asked about: they did not know those parts and were told them,
+            so using them right shows nothing about what the learner knows. Judge the translation as it is (a verdict
+            is about the sentence), but do not praise those parts; in the "explanation" say the learner needed help
+            there, and when the translation of the rest is right, say it is the part they knew. In the "summary" name
+            what they asked about as what to learn next.
+
             Then write "summary": for the learner, two to four sentences in simple English: what went well, what to
             work on and how.
 
@@ -429,6 +435,12 @@ public class LanguageDefaults {
             {{this.number}}. English: {{this.sentence}}
                A good translation: {{this.sample}}
                The learner's translation: {{this.answer}}
+            {{#if this.helps}}
+               The learner did not know how to translate these parts and asked the model, who told them:
+            {{#each this.helps}}
+               - "{{this.part}}" is "{{this.translation}}"
+            {{/each}}
+            {{/if}}
             {{/each}}
             {{#if problems}}
 
@@ -440,6 +452,30 @@ public class LanguageDefaults {
 
             Answer with {"verdicts": [...], "summary": "..."}: exactly {{sentenceCount}} verdicts, the one of sentence
             number 1 first.
+            """;
+
+    private static final String HELP_TRANSLATION_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) is translating an English sentence into {{language}} (the topic: {{topic}}) and
+            does not know how to translate a part of it.
+
+            The sentence: {{sentence}}
+            A good translation of the whole sentence, which the learner has not seen: {{sample}}
+
+            The part the learner asks about: {{part}}
+
+            Write "translation": how that part is said in {{language}} in this sentence, in the form that fits the
+            sentence (as in the good translation, where it fits), only the part and not the whole sentence. Write
+            "note": for the learner, in simple English, one or two sentences with what they need to use it (the
+            dictionary form of a verb, the gender or the case, a particle, the word order, the politeness) without
+            translating the rest of the sentence.
+            {{#if problems}}
+
+            Your last answer was rejected:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
             """;
 
     private static final String REVIEW_ANSWERS_PROMPT = """
@@ -589,6 +625,7 @@ public class LanguageDefaults {
     private String writeStoryPrompt;
     private String writeTranslationsPrompt;
     private String gradeTranslationsPrompt;
+    private String helpTranslationPrompt;
 
     static {
         {
@@ -632,6 +669,12 @@ public class LanguageDefaults {
                     polite and the plain form are both correct unless the English asks for one. Write the corrections in
                     kanji and kana, never in romaji.
                     """;
+            JAPANESE.helpTranslationPrompt = HELP_TRANSLATION_PROMPT + """
+
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji, in the polite です/ます form
+                    unless the English is clearly casual; after a word with kanji put its reading in hiragana in brackets
+                    in the "note": 猫（ねこ）.
+                    """;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -656,6 +699,7 @@ public class LanguageDefaults {
             GERMAN.writeStoryPrompt = WRITE_STORY_PROMPT;
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
             GERMAN.writeTranslationsPrompt = WRITE_TRANSLATIONS_PROMPT;
+            GERMAN.helpTranslationPrompt = HELP_TRANSLATION_PROMPT;
             GERMAN.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
 
                     A missing umlaut written as ae, oe, ue or ss for ß is fine; a wrong capital of a noun is a small slip.
@@ -693,6 +737,11 @@ public class LanguageDefaults {
 
                     Always write Czech with all of its diacritics. Make the sentences need the cases and the aspect of
                     verbs.
+                    """;
+            CZECH.helpTranslationPrompt = HELP_TRANSLATION_PROMPT + """
+
+                    Always write Czech with all of its diacritics. Name the case and the aspect in the "note" where they
+                    matter.
                     """;
             CZECH.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
 
@@ -807,5 +856,14 @@ public class LanguageDefaults {
 
     public void setGradeTranslationsPrompt(String gradeTranslationsPrompt) {
         this.gradeTranslationsPrompt = gradeTranslationsPrompt;
+    }
+
+    /** Template of the prompt that makes the model say how a part of a sentence of a translation exercise is translated. */
+    public String getHelpTranslationPrompt() {
+        return helpTranslationPrompt;
+    }
+
+    public void setHelpTranslationPrompt(String helpTranslationPrompt) {
+        this.helpTranslationPrompt = helpTranslationPrompt;
     }
 }
