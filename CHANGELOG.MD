@@ -19,6 +19,11 @@ database starts at `V1`.
   exercise can be left and resumed at the first sentence not translated. **Finish** has a model grade every
   translation (verdict, correction, a good translation, explanation) and sum up. Two new prompts under Settings →
   Prompts. Migration `V2__translations.sql` (table `translations`).
+- **Ask about it** in the graded translation exercises: every sentence has a button that opens a temporary chat with
+  the model that grades (the model of the grading task). It knows the English sentence, a good translation, your
+  translation and what the grading said, and answers your questions (why it is wrong, what else would do...). The chat
+  is not saved and is gone when the window is closed. A new prompt under Settings → Prompts (*Translation question
+  prompt*). `TranslationExerciseService.ask` (streamed, `Turn`s kept by the caller).
 - **Help with a translation**: while translating, select a word or a part of the English sentence and click **Help
   with the selection**; the model says how it is translated and why. The help is listed under the sentence, kept with
   the exercise (in the sentence's extended attributes, no migration) and given to the model that grades, which knows

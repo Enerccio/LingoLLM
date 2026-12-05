@@ -478,6 +478,34 @@ public class LanguageDefaults {
             {{/if}}
             """;
 
+    private static final String ASK_TRANSLATION_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) translated an English sentence into {{language}} (the topic: {{topic}}) and has
+            questions about it. This is what you know about it:
+
+            The English sentence: {{sentence}}
+            A good translation: {{sample}}
+            The learner's translation: {{answer}}
+            {{#if verdict}}
+            The grading: {{verdict}}.{{#if correction}} The learner's translation corrected: {{correction}}{{/if}}
+            {{#if explanation}}
+            What the learner was told: {{explanation}}
+            {{/if}}
+            {{/if}}
+            {{#if helps}}
+            The learner did not know how to translate these parts and asked the model:
+            {{#each helps}}
+            - "{{this.part}}" is "{{this.translation}}"
+            {{/each}}
+            {{/if}}
+
+            Answer the learner's questions about this sentence: why a translation is right or wrong, the grammar and the
+            words in it, other ways to say it. Write in simple English, briefly and to the point, and quote {{language}}
+            as it is written in {{language}}. Be honest: when the grading was wrong or a translation is fine as it is,
+            say so. Keep to the sentence and what it teaches; when the learner asks about something else, answer in a
+            sentence or two and come back to it.
+            """;
+
     private static final String REVIEW_ANSWERS_PROMPT = """
             You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
             ({{levelDescription}}) did the exercises below and asks you to go over every answer. The choice and word order
@@ -626,6 +654,7 @@ public class LanguageDefaults {
     private String writeTranslationsPrompt;
     private String gradeTranslationsPrompt;
     private String helpTranslationPrompt;
+    private String askTranslationPrompt;
 
     static {
         {
@@ -681,6 +710,11 @@ public class LanguageDefaults {
                     brackets, in the "translation" and in the "note": 猫（ねこ）. The reading covers the whole word up to
                     the bracket, the kana after the kanji of a verb or an adjective included (起（お）きる).
                     """;
+            JAPANESE.askTranslationPrompt = ASK_TRANSLATION_PROMPT + """
+
+                    Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
+                    put its reading in hiragana in brackets: 猫（ねこ）. The texts above have no readings.
+                    """;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -706,6 +740,7 @@ public class LanguageDefaults {
             GERMAN.lessonChatPrompt = LESSON_CHAT_PROMPT;
             GERMAN.writeTranslationsPrompt = WRITE_TRANSLATIONS_PROMPT;
             GERMAN.helpTranslationPrompt = HELP_TRANSLATION_PROMPT;
+            GERMAN.askTranslationPrompt = ASK_TRANSLATION_PROMPT;
             GERMAN.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
 
                     A missing umlaut written as ae, oe, ue or ss for ß is fine; a wrong capital of a noun is a small slip.
@@ -743,6 +778,10 @@ public class LanguageDefaults {
 
                     Always write Czech with all of its diacritics. Make the sentences need the cases and the aspect of
                     verbs.
+                    """;
+            CZECH.askTranslationPrompt = ASK_TRANSLATION_PROMPT + """
+
+                    Always write Czech with all of its diacritics.
                     """;
             CZECH.helpTranslationPrompt = HELP_TRANSLATION_PROMPT + """
 
@@ -871,5 +910,14 @@ public class LanguageDefaults {
 
     public void setHelpTranslationPrompt(String helpTranslationPrompt) {
         this.helpTranslationPrompt = helpTranslationPrompt;
+    }
+
+    /** Template of the prompt of the temporary chat about a sentence of a translation exercise. */
+    public String getAskTranslationPrompt() {
+        return askTranslationPrompt;
+    }
+
+    public void setAskTranslationPrompt(String askTranslationPrompt) {
+        this.askTranslationPrompt = askTranslationPrompt;
     }
 }

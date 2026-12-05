@@ -5,6 +5,9 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+
+import java.util.List;
 
 /**
  * The model's part of the translation exercises (the tab Translations): it writes English sentences about the
@@ -64,6 +67,40 @@ public interface TranslationExerciseService {
      */
     CancellationToken help(Translation translation, int sentence, String part, AI ai, TranslationCallback callback)
             throws Exception;
+
+    /** One message of a temporary chat about a sentence: the learner's question ({@code USER}) or the answer. */
+    record Turn(LLMRole role, String text) {
+    }
+
+    /** Gets the answer to a question about a sentence. Called on another thread. */
+    interface AskCallback {
+
+        /** The next part of the answer, as the model writes it. */
+        void onChunk(String chunk) throws Exception;
+
+        /** The whole answer. */
+        void onReply(String reply) throws Exception;
+
+        void onError(Throwable error) throws Exception;
+
+        default void onCancel() throws Exception {
+        }
+    }
+
+    /**
+     * Has the model answer a question of the learner about a sentence of the exercise (why a translation is wrong, how
+     * else it could be said...). The model knows the sentence, a good translation, the learner's translation and, once
+     * graded, the verdict, the correction and the explanation. The chat is temporary: nothing is saved, the caller
+     * keeps the {@code history} and adds the question and the answer to it. The call returns at once; the answer is
+     * streamed to the callback.
+     *
+     * @param sentence the number of the sentence, from 0
+     * @param history  the earlier questions and answers of this chat, oldest first
+     * @param question the learner's question
+     * @return cancels the request
+     */
+    CancellationToken ask(Translation translation, int sentence, List<Turn> history, String question, AI ai,
+                          AskCallback callback) throws Exception;
 
     /**
      * Has the translations of an exercise graded: a verdict, a correction and an explanation for every sentence, and a

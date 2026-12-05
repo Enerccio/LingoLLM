@@ -38,6 +38,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -64,6 +65,8 @@ import java.util.List;
  * **Help with the selection** has the model say how the part of the English sentence the learner selected is
  * translated. The help stays with the sentence, is listed under it and is told to the model that grades, so the grading
  * knows which parts the learner did not know.
+ * <p>
+ * A graded sentence has **Ask about it**, a temporary chat with the model about it ({@link TranslationChatDialog}).
  */
 @Configurable
 public class TranslationDialog extends Dialog {
@@ -101,7 +104,8 @@ public class TranslationDialog extends Dialog {
     private CancellationToken grading;
     private TestGenerationDialog gradingDialog;
     private CancellationToken helping;
-    private AI helpModel;
+    /** The model of the grading task the learner chose for the help and the questions, for the next requests. */
+    private AI gradingModel;
 
     /**
      * @param onChanged run when the answers were saved, the exercise was graded or deleted
@@ -276,12 +280,12 @@ public class TranslationDialog extends Dialog {
             return;
         }
         try {
-            if (helpModel != null) {
-                startHelp(helpModel, part);
+            if (gradingModel != null) {
+                startHelp(gradingModel, part);
             } else {
                 new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_ASK_HELP),
                         LL_L.MSG_TRANSLATION_NO_MODEL, ai -> {
-                            helpModel = ai;
+                            gradingModel = ai;
                             startHelp(ai, part);
                         });
             }
@@ -526,7 +530,14 @@ public class TranslationDialog extends Dialog {
         }
         Div english = new Div(graded.sentence());
         english.addClassName(CssStyles.WHITE_SPACE_NORMAL);
-        item.add(title, english);
+        Button askButton = new Button(loc.getValue(LL_L.LABEL_ASK_ABOUT_IT), Solid.COMMENTS.create(),
+                event -> askAbout(number - 1));
+        askButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+        HorizontalLayout heading = new HorizontalLayout(title, askButton);
+        heading.setWidthFull();
+        heading.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        heading.setAlignItems(FlexComponent.Alignment.CENTER);
+        item.add(heading, english);
         item.add(line(LL_L.LABEL_YOUR_ANSWER, StringUtils.defaultString(graded.answer())));
         if (graded.isHelped()) {
             Div helped = line(LL_L.LABEL_HELP_ASKED, "");
@@ -612,9 +623,32 @@ public class TranslationDialog extends Dialog {
         return index;
     }
 
+    /** Opens a temporary chat with the model about the sentence (the number from 0). */
+    private void askAbout(int number) {
+        try {
+            if (gradingModel != null) {
+                openChat(number, gradingModel);
+            } else {
+                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_ASK_ABOUT_IT),
+                        LL_L.MSG_TRANSLATION_NO_MODEL, ai -> {
+                            gradingModel = ai;
+                            openChat(number, ai);
+                        });
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void openChat(int number, AI ai) {
+        TranslationChatDialog chat = new TranslationChatDialog(translation, number, ai);
+        chat.create();
+        chat.open();
+    }
+
     /** Only for the tests: asks for help with the part of the sentence, as if the learner had selected it. */
     public void askHelp(String part, AI ai) {
-        helpModel = ai;
+        gradingModel = ai;
         startHelp(ai, part);
     }
 

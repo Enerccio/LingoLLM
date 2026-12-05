@@ -32,11 +32,14 @@ class UserPromptsTest extends LingoLLMTestBase {
     private SettingService settingService;
 
     private Language german;
+    // the current UI is held weakly: without this reference a garbage collection takes it away in the middle of a test
+    private UI ui;
 
     @BeforeEach
     void profile() throws Exception {
         login();
-        UI.setCurrent(new UI());
+        ui = new UI();
+        UI.setCurrent(ui);
         Language l = new Language();
         l.setLanguage(Languages.GERMAN);
         german = languageService.save(l);

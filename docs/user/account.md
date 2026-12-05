@@ -86,8 +86,8 @@ unlock them.
 
 Your own prompts for a language, used by **all your profiles of that language**. Choose the language at the top; there
 is one field per prompt: the free chat, the lesson chat (tutor), writing lessons and tests, annotating texts, judging
-and grading answers, evaluating a grade test, writing grammar and stories, and writing, helping with and grading translation
-exercises. Under each field is the list of the variables the
+and grading answers, evaluating a grade test, writing grammar and stories, and writing, helping with, answering questions
+about and grading translation exercises. Under each field is the list of the variables the
 prompt can use.
 
 An empty field uses the built-in prompt, shown greyed out in it. The info icon of a field shows the built-in prompt and

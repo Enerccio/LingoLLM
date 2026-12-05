@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849800719367">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849801458310">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849800719367" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849801458310" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849800719367" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849800719367" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849800719367" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849801458310" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -842,6 +842,12 @@ warns), chooses the model of <code translate="no" v-pre>ModelTask.GRADING</code>
 <code translate="no" v-pre>TranslationExerciseService.help</code>, with the button disabled while it runs and the request cancelled when the dialog
 closes. The <code translate="no" v-pre>TranslationHelp</code>s of the sentence shown are listed under it (<em>Help you asked for</em>, the part, how it is
 said and the note, the classes of the explanation); the graded view repeats them per sentence.</p>
+<p><strong>Ask about it</strong> (a button in the heading of every graded sentence) chooses the model of <code translate="no" v-pre>ModelTask.GRADING</code> (the dialog
+keeps the one chosen for the help too) and opens <code translate="no" v-pre>TranslationChatDialog</code>: a window of chat bubbles in the classes of
+<code translate="no" v-pre>ChatDialog</code> (the model&#x27;s answer is streamed into a <code translate="no" v-pre>Markdown</code>, readings in brackets as ruby), a <code translate="no" v-pre>TextArea</code> (Ctrl+Enter
+sends) and a note that the chat is temporary. Nothing is saved: the dialog keeps the <code translate="no" v-pre>TranslationExerciseService.Turn</code>s
+and sends them with the next question, closing it cancels an answer on its way; a failed answer gives the question back
+to the field.</p>
 <p>In a Japanese profile what the model wrote (the help, <code translate="no" v-pre>sample</code>, <code translate="no" v-pre>correction</code>, <code translate="no" v-pre>explanation</code>) has its readings in
 brackets, as in stories; <code translate="no" v-pre>TranslationDialog.written</code> turns them into a <code translate="no" v-pre>LanguageString</code>
 (<code translate="no" v-pre>Furigana.fromBrackets</code>: the text without the brackets, furigana over each run of kanji) in a

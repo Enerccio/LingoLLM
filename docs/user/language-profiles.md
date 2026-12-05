@@ -262,9 +262,12 @@ can't be moved.
   this have no furigana. When every
   sentence is translated, **Finish** has a model you choose grade them: each translation is *Correct*, *Partly correct*
   or *Wrong* (any correct translation counts, not only the model's), with your translation corrected, a good translation
-  and a short explanation, and a summary of what went well and what to work on; 2 points for a correct translation and
+  and a short explanation (**Ask about it** next to a sentence opens a chat with the model about it: it knows the
+  sentence, your translation and the grading, and you can ask why it is wrong or what else would do; the chat is
+  temporary, it is not saved and is gone when you close the window), and a summary of what went well and what to work on; 2 points for a correct translation and
   1 for a partly correct one. **Delete** moves the exercise to the trash. The prompts are under **Settings → Prompts**
-  (*Translation sentences prompt*, *Translation grading prompt*, *Translation help prompt*).
+  (*Translation sentences prompt*, *Translation grading prompt*, *Translation help prompt*, *Translation question
+  prompt*).
 - **Grammar** - the grammar points you study, easiest level first. **New grammar point** asks for the pattern (for
   example *〜ている* or *Konjunktiv II*), its reading if the writing doesn't show it, the meaning, the CEFR level, your
   SRS level, an explanation and examples (one per line). A profile can't have the same pattern twice. Click a grammar

@@ -257,6 +257,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_PROMPT_WRITE_TRANSLATIONS, "Translation sentences prompt");
         setValue(LL_L.LABEL_PROMPT_GRADE_TRANSLATIONS, "Translation grading prompt");
         setValue(LL_L.LABEL_PROMPT_HELP_TRANSLATION, "Translation help prompt");
+        setValue(LL_L.LABEL_PROMPT_ASK_TRANSLATION, "Translation question prompt");
+        setValue(LL_L.LABEL_ASK_ABOUT_IT, "Ask about it");
         setValue(LL_L.LABEL_ASK_HELP, "Help with the selection");
         setValue(LL_L.LABEL_HELP_ASKED, "Help you asked for");
 
@@ -554,6 +556,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, count, problems.");
         setValue(LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, sentenceCount, sentences (number, sentence, sample, answer, helps (part, translation)), problems.");
         setValue(LL_L.MSG_PROMPT_VARS_HELP_TRANSLATION, "Variables: language, level, levelDescription, topic, sentence, sample, part, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_ASK_TRANSLATION, "Variables: language, level, levelDescription, topic, sentence, sample, answer, verdict, correction, explanation, helps (part, translation).");
+        setValue(LL_L.MSG_ASK_TEMPORARY, "This chat is temporary: it is not saved and is gone when you close the window. Ctrl+Enter sends.");
         setValue(LL_L.MSG_SELECT_FOR_HELP, "Select a word or a part of the English sentence first.");
         setValue(LL_L.MSG_ASKING_HELP, "The model looks up \"%s\"");
         setValue(LL_L.MSG_HELP_NOT_WRITTEN, "The help could not be written: %s");

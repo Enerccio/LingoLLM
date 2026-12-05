@@ -628,6 +628,13 @@ warns), chooses the model of `ModelTask.GRADING` the first time (the dialog keep
 closes. The `TranslationHelp`s of the sentence shown are listed under it (*Help you asked for*, the part, how it is
 said and the note, the classes of the explanation); the graded view repeats them per sentence.
 
+**Ask about it** (a button in the heading of every graded sentence) chooses the model of `ModelTask.GRADING` (the dialog
+keeps the one chosen for the help too) and opens `TranslationChatDialog`: a window of chat bubbles in the classes of
+`ChatDialog` (the model's answer is streamed into a `Markdown`, readings in brackets as ruby), a `TextArea` (Ctrl+Enter
+sends) and a note that the chat is temporary. Nothing is saved: the dialog keeps the `TranslationExerciseService.Turn`s
+and sends them with the next question, closing it cancels an answer on its way; a failed answer gives the question back
+to the field.
+
 In a Japanese profile what the model wrote (the help, `sample`, `correction`, `explanation`) has its readings in
 brackets, as in stories; `TranslationDialog.written` turns them into a `LanguageString`
 (`Furigana.fromBrackets`: the text without the brackets, furigana over each run of kanji) in a

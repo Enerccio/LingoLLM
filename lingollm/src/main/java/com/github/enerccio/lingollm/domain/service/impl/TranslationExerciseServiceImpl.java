@@ -17,6 +17,9 @@ import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.ChunkType;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncCallback;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncController;
 import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceResultCallback;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.domain.service.TemplateService;
@@ -124,6 +127,108 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
                 selected);
         helping.send();
         return helping.token;
+    }
+
+    @Override
+    @NoTx
+    public CancellationToken ask(Translation translation, int sentence, List<Turn> history, String question, AI ai,
+                                 AskCallback callback) throws Exception {
+        if (translation == null || translation.getId() == null || ai == null || callback == null
+                || StringUtils.isBlank(question)) {
+            throw new IllegalArgumentException("A stored exercise, an AI, a question and a callback are required");
+        }
+        Translation loaded = translationService.find(translation.getId());
+        if (loaded == null) {
+            throw new IllegalArgumentException("No such translation exercise");
+        }
+        List<TranslationSentence> sentences = loaded.getSentences();
+        if (sentence < 0 || sentence >= sentences.size()) {
+            throw new IllegalArgumentException("No such sentence: " + sentence);
+        }
+        Language profile = languageService.find(loaded.getLanguage());
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, askPrompt(profile, loaded, sentences.get(sentence))));
+        for (Turn turn : history == null ? List.<Turn>of() : history) {
+            payload.add(LLMChatMessage.of(turn.role() == LLMRole.ASSISTANT ? LLMRole.ASSISTANT : LLMRole.USER,
+                    turn.text()));
+        }
+        payload.add(LLMChatMessage.of(LLMRole.USER, question.strip()));
+
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        StringBuilder answer = new StringBuilder();
+        return inferenceServices.forAI(ai).stream(payload, new InferenceAsyncCallback() {
+            @Override
+            public void onChunk(InferenceAsyncController controller, ChunkType chunkType, String chunk)
+                    throws Exception {
+                if (chunkType == ChunkType.RESPONSE) {
+                    answer.append(chunk);
+                    callback.onChunk(chunk);
+                }
+                // the stream is pulled: the next chunk (or the completion) comes when asked for
+                controller.continueInference();
+            }
+
+            @Override
+            public void onCompletion() throws Exception {
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    String reply = answer.toString().strip();
+                    if (reply.isEmpty()) {
+                        callback.onError(new IllegalStateException("The model answered nothing"));
+                    } else {
+                        callback.onReply(reply);
+                    }
+                }
+            }
+
+            @Override
+            public void onCancel() throws Exception {
+                callback.onCancel();
+            }
+
+            @Override
+            public void onError(Throwable exception) throws Exception {
+                log.warn("The model could not answer a question about a translation: {}", exception.getMessage());
+                callback.onError(exception);
+            }
+
+            @Override
+            public boolean isDead() {
+                return false;
+            }
+        });
+    }
+
+    /** What the model knows about the sentence when it answers: the system prompt of the temporary chat. */
+    private String askPrompt(Language profile, Translation translation, TranslationSentence sentence)
+            throws Exception {
+        CEFR level = translation.getLevel() != null ? translation.getLevel() : CEFR.A1;
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put("language", languageName(profile));
+        variables.put("level", level.name());
+        variables.put("levelDescription", level.getDescription());
+        variables.put("topic", StringUtils.defaultString(translation.getTopic()));
+        variables.put("sentence", sentence.sentence());
+        variables.put("sample", plain(profile, sentence.sample()));
+        variables.put("answer", StringUtils.defaultString(sentence.answer(), "(none written)"));
+        if (sentence.verdict() != null) {
+            variables.put("verdict", sentence.verdict().name());
+            variables.put("correction", plain(profile, sentence.correction()));
+            variables.put("explanation", plain(profile, sentence.explanation()));
+        }
+        List<Map<String, Object>> helps = new ArrayList<>();
+        for (TranslationHelp help : sentence.helps()) {
+            Map<String, Object> value = new LinkedHashMap<>();
+            value.put("part", help.part());
+            value.put("translation", plain(profile, help.translation()));
+            helps.add(value);
+        }
+        variables.put("helps", helps);
+        String template = languageService.getAskTranslationPrompt(profile);
+        if (StringUtils.isBlank(template)) {
+            throw new IllegalStateException("There is no prompt for the questions about the translations of "
+                    + profile.getLanguage());
+        }
+        return templateService.processTemplate(template, "askTranslationPrompt", new PromptData(variables));
     }
 
     /** The schema of a help: the part in the language, a note for the learner. */
