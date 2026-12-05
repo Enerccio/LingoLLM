@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849795999970">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849800719367">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849795999970" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849800719367" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849795999970" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849800719367" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849795999970" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849795999970" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849800719367" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849800719367" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -842,6 +842,11 @@ warns), chooses the model of <code translate="no" v-pre>ModelTask.GRADING</code>
 <code translate="no" v-pre>TranslationExerciseService.help</code>, with the button disabled while it runs and the request cancelled when the dialog
 closes. The <code translate="no" v-pre>TranslationHelp</code>s of the sentence shown are listed under it (<em>Help you asked for</em>, the part, how it is
 said and the note, the classes of the explanation); the graded view repeats them per sentence.</p>
+<p>In a Japanese profile what the model wrote (the help, <code translate="no" v-pre>sample</code>, <code translate="no" v-pre>correction</code>, <code translate="no" v-pre>explanation</code>) has its readings in
+brackets, as in stories; <code translate="no" v-pre>TranslationDialog.written</code> turns them into a <code translate="no" v-pre>LanguageString</code>
+(<code translate="no" v-pre>Furigana.fromBrackets</code>: the text without the brackets, furigana over each run of kanji) in a
+<code translate="no" v-pre>LanguageStringComponent</code>, which takes the UI&#x27;s concealer (<code translate="no" v-pre>Furigana.concealBurned</code>, set by <code translate="no" v-pre>Japanese</code> when the profile
+hides burned kanji) so a click shows a covered reading. The learner&#x27;s own answer is shown as typed.</p>
 <h3 id="the-statistics-tab">The Statistics tab</h3>
 <p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds <code translate="no" v-pre>StatisticsComponent</code> for every language, after the Decks tab: a period
 (<code translate="no" v-pre>ComboBox</code> of 7, 30, 90, 365 days, default 30), tiles (<code translate="no" v-pre>stat-tiles</code> / <code translate="no" v-pre>stat-tile</code> / <code translate="no" v-pre>stat-value</code> / <code translate="no" v-pre>stat-label</code>) with

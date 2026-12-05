@@ -256,7 +256,10 @@ can't be moved.
   particle...), and it is listed under the sentence as **Help you asked for** (the first time you choose the model, it
   is used for the next requests of the window). The help is kept with the exercise, and when you finish the grading
   model is told which parts you asked about: it knows you did not know them, does not praise them and tells you to
-  learn them; the help is shown again with the graded sentence. When every
+  learn them; the help is shown again with the graded sentence. In a Japanese profile the model's Japanese (the help,
+  the good translation, the corrections and the explanations) has furigana over every word with kanji, covered over
+  the kanji you have burned when the profile hides them (click the word to show its reading); exercises written before
+  this have no furigana. When every
   sentence is translated, **Finish** has a model you choose grade them: each translation is *Correct*, *Partly correct*
   or *Wrong* (any correct translation counts, not only the model's), with your translation corrected, a good translation
   and a short explanation, and a summary of what went well and what to work on; 2 points for a correct translation and
@@ -383,7 +386,7 @@ can't be moved.
 
   - **Hide the meanings and furigana of burned kanji** - the meanings of the kanji you burned are covered in the list
     (click to show them), and so is the furigana over words whose kanji are all burned, everywhere in the profile (for
-    example in tests): the reading is still there, click the word to show it.
+    example in tests and in the translation exercises): the reading is still there, click the word to show it.
   - **WaniKani API key** and **Synchronize with WaniKani** - takes the SRS levels of your kanji and vocabulary
     over from your [WaniKani](https://www.wanikani.com) account. Create a read-only key in WaniKani (*Settings → API Tokens*), paste it
     and click the button; a dialog shows which step runs and how much is read, until the synchronization ends. The key is stored encrypted, later synchronizations use it without typing it again (the field

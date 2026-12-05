@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.domain.service.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.model.TranslationHelp;
 import com.github.enerccio.lingollm.domain.model.TranslationSentence;
@@ -11,6 +12,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.TranslationExerciseService;
 import com.github.enerccio.lingollm.domain.service.TranslationService;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -177,6 +179,14 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
         return StringUtils.capitalize(profile.getLanguage().name().toLowerCase());
     }
 
+    /**
+     * What the model is shown of a text it wrote itself: Japanese is written with the readings in brackets (the screen
+     * draws them as furigana), the model reads it without them.
+     */
+    private static String plain(Language profile, String text) {
+        return profile.getLanguage() == Languages.JAPANESE ? Furigana.withoutReadings(text) : text;
+    }
+
     private static String trim(JsonElement element) {
         return element == null || !element.isJsonPrimitive() ? null : StringUtils.trimToNull(element.getAsString());
     }
@@ -280,7 +290,7 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
             variables.put("levelDescription", level.getDescription());
             variables.put("topic", StringUtils.defaultString(translation.getTopic()));
             variables.put("sentence", sentence.sentence());
-            variables.put("sample", sentence.sample());
+            variables.put("sample", plain(profile, sentence.sample()));
             variables.put("part", part);
             variables.put("problems", problems);
             String template = languageService.getHelpTranslationPrompt(profile);
@@ -342,13 +352,13 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("number", i + 1);
                 item.put("sentence", sentence.sentence());
-                item.put("sample", sentence.sample());
+                item.put("sample", plain(profile, sentence.sample()));
                 item.put("answer", sentence.answer());
                 List<Map<String, Object>> helps = new ArrayList<>();
                 for (TranslationHelp help : sentence.helps()) {
                     Map<String, Object> value = new LinkedHashMap<>();
                     value.put("part", help.part());
-                    value.put("translation", help.translation());
+                    value.put("translation", plain(profile, help.translation()));
                     helps.add(value);
                 }
                 item.put("helps", helps);

@@ -661,19 +661,25 @@ public class LanguageDefaults {
             JAPANESE.writeTranslationsPrompt = WRITE_TRANSLATIONS_PROMPT + """
 
                     Write the translations as a Japanese writes them (kanji and kana), never in romaji, in the polite
-                    です/ます form unless the English is clearly casual.
+                    です/ます form unless the English is clearly casual. After every word with kanji put its reading in
+                    hiragana in brackets, in the "translation" too: 私は猫（ねこ）を飼（か）っています. The reading covers
+                    the whole word up to the bracket (食べ物（たべもの）), the kana after the kanji of a verb or an
+                    adjective included (起（お）きる), and is never romaji. Use only the brackets for readings.
                     """;
             JAPANESE.gradeTranslationsPrompt = GRADE_TRANSLATIONS_PROMPT + """
 
                     The learner may write in kana where a Japanese would use kanji: that is fine and not a mistake. The
                     polite and the plain form are both correct unless the English asks for one. Write the corrections in
-                    kanji and kana, never in romaji.
+                    kanji and kana, never in romaji. After every word with kanji in a correction, and in an explanation
+                    where you quote Japanese, put its reading in hiragana in brackets: 猫（ねこ）. The translations you are
+                    given have no readings.
                     """;
             JAPANESE.helpTranslationPrompt = HELP_TRANSLATION_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji, in the polite です/ます form
-                    unless the English is clearly casual; after a word with kanji put its reading in hiragana in brackets
-                    in the "note": 猫（ねこ）.
+                    unless the English is clearly casual. After every word with kanji put its reading in hiragana in
+                    brackets, in the "translation" and in the "note": 猫（ねこ）. The reading covers the whole word up to
+                    the bracket, the kana after the kanji of a verb or an adjective included (起（お）きる).
                     """;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 

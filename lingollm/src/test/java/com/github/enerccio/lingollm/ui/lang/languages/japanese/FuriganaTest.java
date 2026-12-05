@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FuriganaTest {
@@ -91,5 +92,23 @@ class FuriganaTest {
                 .isEqualTo("`猫（ねこ）` and " + ruby("猫", "ねこ"));
         assertThat(Furigana.bracketsToRuby("German text (ohne Kanji)")).isEqualTo("German text (ohne Kanji)");
         assertThat(Furigana.bracketsToRuby(null)).isNull();
+    }
+
+    @Test
+    void readingsInBracketsBecomeFuriganaOfAString() {
+        LanguageString string = Furigana.fromBrackets("私は食べ物（たべもの）を食（た）べます。Is it 猫（ねこ）? (yes)");
+        assertThat(string.getRawString()).isEqualTo("私は食べ物を食べます。Is it 猫? (yes)");
+        assertThat(Furigana.of(string)).extracting(m -> string.textOf(m), LanguageStringMetadata::getValue)
+                .containsExactly(tuple("食", "た"), tuple("物", "もの"), tuple("食", "た"), tuple("猫", "ねこ"));
+        // not a reading: the brackets stay
+        assertThat(Furigana.fromBrackets("ねこ（cat）").getRawString()).isEqualTo("ねこ（cat）");
+        assertThat(Furigana.fromBrackets("plain").getMetadata()).isEmpty();
+        assertThat(Furigana.fromBrackets(null).getRawString()).isEmpty();
+    }
+
+    @Test
+    void theReadingsCanBeLeftOut() {
+        assertThat(Furigana.withoutReadings("私は猫（ねこ）を飼（か）っています。")).isEqualTo("私は猫を飼っています。");
+        assertThat(Furigana.withoutReadings(null)).isNull();
     }
 }

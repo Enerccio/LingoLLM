@@ -11,8 +11,11 @@ import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.TranslationExerciseService;
 import com.github.enerccio.lingollm.domain.service.TranslationExerciseService.TranslationCallback;
 import com.github.enerccio.lingollm.domain.service.TranslationService;
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.LingoLLMCssStyles;
+import com.github.enerccio.lingollm.ui.components.LanguageStringComponent;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanaInput;
 import com.github.enerccio.lingollm.ui.workspace.ModelChooser;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -27,6 +30,7 @@ import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
@@ -48,7 +52,6 @@ import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * A translation exercise of the Translations tab. While it is not graded: one English sentence at a time with a field
@@ -81,6 +84,8 @@ public class TranslationDialog extends Dialog {
 
     private final Runnable onChanged;
     private Translation translation;
+    /** The profile of the exercise, loaded when first needed. */
+    private Language profile;
     private final List<String> answers = new ArrayList<>();
     private int index;
     private boolean saved = true;
@@ -220,9 +225,9 @@ public class TranslationDialog extends Dialog {
             item.addClassNames(LingoLLMCssStyles.TEST_RESULT_EXPLANATION, CssStyles.FULL_WIDTH);
             Span part = new Span(describe(help));
             part.addClassName(CssStyles.TEXT_SEMIBOLD);
-            item.add(part);
+            item.add(part, written(help.translation()));
             if (StringUtils.isNotBlank(help.note())) {
-                item.add(new Div(help.note()));
+                item.add(written(help.note()));
             }
             helpBox.add(item);
         }
@@ -231,8 +236,25 @@ public class TranslationDialog extends Dialog {
         helpBox.add(noted);
     }
 
+    /** What the learner asked about: the part of the English sentence. */
     private static String describe(TranslationHelp help) {
-        return "\"" + help.part() + "\" → " + help.translation();
+        return "\"" + help.part() + "\" → ";
+    }
+
+    /**
+     * A text the model wrote in the language of the profile (or a note quoting it): Japanese has its readings in
+     * brackets, which are drawn as furigana, covered over the kanji the learner has burned (a click shows them).
+     */
+    private Component written(String text) {
+        Language profile = profile();
+        if (profile == null || profile.getLanguage() != Languages.JAPANESE) {
+            Span plain = new Span(StringUtils.defaultString(text));
+            plain.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            return plain;
+        }
+        LanguageStringComponent furigana = new LanguageStringComponent(Furigana.fromBrackets(text));
+        furigana.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+        return furigana;
     }
 
     /** Asks the model how the selected part of the sentence is translated. */
@@ -507,17 +529,21 @@ public class TranslationDialog extends Dialog {
         item.add(title, english);
         item.add(line(LL_L.LABEL_YOUR_ANSWER, StringUtils.defaultString(graded.answer())));
         if (graded.isHelped()) {
-            item.add(line(LL_L.LABEL_HELP_ASKED, graded.helps().stream().map(TranslationDialog::describe)
-                    .collect(Collectors.joining("; "))));
+            Div helped = line(LL_L.LABEL_HELP_ASKED, "");
+            for (int i = 0; i < graded.helps().size(); i++) {
+                TranslationHelp help = graded.helps().get(i);
+                helped.add(new Span((i > 0 ? "; " : "") + describe(help)), written(help.translation()));
+            }
+            item.add(helped);
         }
         if (StringUtils.isNotBlank(graded.correction())) {
-            item.add(line(LL_L.LABEL_CORRECTION, graded.correction()));
+            item.add(line(LL_L.LABEL_CORRECTION, written(graded.correction())));
         }
         if (StringUtils.isNotBlank(graded.sample())) {
-            item.add(line(LL_L.LABEL_GOOD_TRANSLATION, graded.sample()));
+            item.add(line(LL_L.LABEL_GOOD_TRANSLATION, written(graded.sample())));
         }
         if (StringUtils.isNotBlank(graded.explanation())) {
-            Div explanation = new Div(graded.explanation());
+            Div explanation = new Div(written(graded.explanation()));
             explanation.addClassName(LingoLLMCssStyles.TEST_RESULT_EXPLANATION);
             item.add(explanation);
         }
@@ -525,20 +551,27 @@ public class TranslationDialog extends Dialog {
     }
 
     private Div line(LL_L label, String text) {
+        return line(label, new Span(text));
+    }
+
+    private Div line(LL_L label, Component text) {
         Span name = new Span(loc.getValue(label) + ": ");
         name.addClassName(CssStyles.TEXT_SEMIBOLD);
-        Div line = new Div(name, new Span(text));
+        Div line = new Div(name, text);
         line.addClassName(CssStyles.WHITE_SPACE_NORMAL);
         return line;
     }
 
     private Language profile() {
-        try {
-            return translation.getLanguage() == null ? null : languageService.find(translation.getLanguage().getId());
-        } catch (Exception e) {
-            log.warn("The profile of the translation exercise could not be loaded", e);
-            return null;
+        if (profile == null) {
+            try {
+                profile = translation.getLanguage() == null ? null
+                        : languageService.find(translation.getLanguage().getId());
+            } catch (Exception e) {
+                log.warn("The profile of the translation exercise could not be loaded", e);
+            }
         }
+        return profile;
     }
 
     private void delete() {

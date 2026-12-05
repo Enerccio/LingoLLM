@@ -551,6 +551,11 @@ database starts at `V1`.
 
 ### Fixed
 
+- **Furigana in the translation exercises**: in a Japanese profile the model's Japanese (the good translation, the
+  correction, the help and the quoted words of the explanations) had no furigana. The prompts now have the model write
+  the readings in brackets after every word with kanji (as in the stories), and the exercise draws them as furigana,
+  covered over the kanji you burned when the profile hides burned kanji (a click shows the reading). The model that
+  grades or helps reads the Japanese without the readings. Exercises written before have none: write new ones.
 - **Pairing a phone behind a reverse proxy that ends TLS**: **Pair a device** put the `http://` address the server
   sees into the QR code, and the proxy's redirect to `https://` turned the app's sign-in into a GET ("Use POST"). The
   dialog now takes the address the browser shows and the OAuth links honor `X-Forwarded-Proto` (llm-vaadin-commons at

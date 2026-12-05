@@ -117,6 +117,38 @@ public final class Furigana {
 
     private static String rubyOf(String text) {
         StringBuilder out = new StringBuilder(text.length() + 64);
+        walk(text, new Sink() {
+            @Override
+            public void text(String plain) {
+                out.append(plain);
+            }
+
+            @Override
+            public void piece(String run, String reading) {
+                if (reading == null) {
+                    out.append(run);
+                } else {
+                    out.append("<ruby>").append(run).append("<rp>（</rp><rt>").append(reading)
+                            .append("</rt><rp>）</rp></ruby>");
+                }
+            }
+        });
+        return out.toString();
+    }
+
+    /**
+     * Takes the text apart: the plain text between the readings, and the words with a reading in brackets as pieces
+     * (a run of kanji with its kana, or the kana between the runs with none).
+     */
+    private interface Sink {
+
+        void text(String plain);
+
+        /** @param reading the kana over {@code run}, null for a run of kana that has none */
+        void piece(String run, String reading);
+    }
+
+    private static void walk(String text, Sink sink) {
         int copied = 0;
         int i = 0;
         while (i < text.length()) {
@@ -133,15 +165,20 @@ public final class Furigana {
                 i++;
                 continue;
             }
-            out.append(text, copied, ruby.start()).append(ruby.html());
+            sink.text(text.substring(copied, ruby.start()));
+            ruby.pieces().forEach(piece -> sink.piece(piece.run(), piece.reading()));
             i = end + 1;
             copied = i;
         }
-        return out.append(text, copied, text.length()).toString();
+        sink.text(text.substring(copied));
     }
 
-    /** A word with its furigana: where the word starts in the text and its HTML. */
-    private record Ruby(int start, String html) {
+    /** A word with its furigana: where the word starts in the text and its pieces. */
+    private record Ruby(int start, List<Piece> pieces) {
+    }
+
+    /** A run of the word: kanji with their reading, or kana (no reading). */
+    private record Piece(String run, String reading) {
     }
 
     /**
@@ -160,16 +197,16 @@ public final class Furigana {
             if (!isKanji(text.charAt(s)) || s > start && isKanji(text.charAt(s - 1))) {
                 continue;
             }
-            String html = fit(text.substring(s, bracket), reading, normalized);
-            if (html != null) {
-                return new Ruby(s, html);
+            List<Piece> pieces = fit(text.substring(s, bracket), reading, normalized);
+            if (pieces != null) {
+                return new Ruby(s, pieces);
             }
         }
         return null;
     }
 
-    /** The word as HTML with the reading split over its runs of kanji, null when the reading does not fit it. */
-    private static String fit(String word, String reading, String normalized) {
+    /** The word as pieces with the reading split over its runs of kanji, null when the reading does not fit it. */
+    private static List<Piece> fit(String word, String reading, String normalized) {
         List<String> runs = new ArrayList<>();
         StringBuilder regex = new StringBuilder();
         int i = 0;
@@ -188,17 +225,51 @@ public final class Furigana {
         if (!matcher.matches()) {
             return null;
         }
-        StringBuilder html = new StringBuilder();
+        List<Piece> pieces = new ArrayList<>();
         for (int r = 0; r < runs.size(); r++) {
             String run = runs.get(r);
-            if (isKanji(run.charAt(0))) {
-                html.append("<ruby>").append(run).append("<rp>（</rp><rt>")
-                        .append(reading, matcher.start(r + 1), matcher.end(r + 1)).append("</rt><rp>）</rp></ruby>");
-            } else {
-                html.append(run);
-            }
+            pieces.add(new Piece(run, isKanji(run.charAt(0)) ? reading.substring(matcher.start(r + 1),
+                    matcher.end(r + 1)) : null));
         }
-        return html.toString();
+        return pieces;
+    }
+
+    /**
+     * The text a model wrote with the readings in brackets ({@code 食べ物（たべもの）}, see {@link #bracketsToRuby}) as a
+     * {@link LanguageString}: the text without the brackets, with the furigana over each run of kanji. A
+     * {@code LanguageStringComponent} then covers the furigana of the kanji the learner has burned (a click shows it).
+     * Brackets that are not a reading stay in the text.
+     *
+     * @return the string, an empty one for null
+     */
+    public static LanguageString fromBrackets(String text) {
+        LanguageStringBuilder builder = LanguageString.builder();
+        if (text == null) {
+            return builder.build();
+        }
+        walk(text, new Sink() {
+            @Override
+            public void text(String plain) {
+                if (!plain.isEmpty()) {
+                    builder.append(plain);
+                }
+            }
+
+            @Override
+            public void piece(String run, String reading) {
+                if (reading == null) {
+                    builder.append(run);
+                } else {
+                    append(builder, run, reading);
+                }
+            }
+        });
+        return builder.build();
+    }
+
+    /** The text of {@link #fromBrackets} without the readings: what a learner types, or a model compares. */
+    public static String withoutReadings(String text) {
+        return text == null ? null : fromBrackets(text).getRawString();
     }
 
     private static boolean isKana(String text) {

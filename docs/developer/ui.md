@@ -628,6 +628,12 @@ warns), chooses the model of `ModelTask.GRADING` the first time (the dialog keep
 closes. The `TranslationHelp`s of the sentence shown are listed under it (*Help you asked for*, the part, how it is
 said and the note, the classes of the explanation); the graded view repeats them per sentence.
 
+In a Japanese profile what the model wrote (the help, `sample`, `correction`, `explanation`) has its readings in
+brackets, as in stories; `TranslationDialog.written` turns them into a `LanguageString`
+(`Furigana.fromBrackets`: the text without the brackets, furigana over each run of kanji) in a
+`LanguageStringComponent`, which takes the UI's concealer (`Furigana.concealBurned`, set by `Japanese` when the profile
+hides burned kanji) so a click shows a covered reading. The learner's own answer is shown as typed.
+
 ### The Statistics tab
 
 `LanguageUIBase.createComponents()` adds `StatisticsComponent` for every language, after the Decks tab: a period

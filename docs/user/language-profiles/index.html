@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849795999970">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849800719367">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849795999970" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849800719367" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849795999970" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849800719367" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849795999970" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849800719367" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -479,7 +479,10 @@ the selection</strong>: the model tells you how that part is said in the languag
 particle...), and it is listed under the sentence as <strong>Help you asked for</strong> (the first time you choose the model, it
 is used for the next requests of the window). The help is kept with the exercise, and when you finish the grading
 model is told which parts you asked about: it knows you did not know them, does not praise them and tells you to
-learn them; the help is shown again with the graded sentence. When every
+learn them; the help is shown again with the graded sentence. In a Japanese profile the model&#x27;s Japanese (the help,
+the good translation, the corrections and the explanations) has furigana over every word with kanji, covered over
+the kanji you have burned when the profile hides them (click the word to show its reading); exercises written before
+this have no furigana. When every
 sentence is translated, <strong>Finish</strong> has a model you choose grade them: each translation is <em>Correct</em>, <em>Partly correct</em>
 or <em>Wrong</em> (any correct translation counts, not only the model&#x27;s), with your translation corrected, a good translation
 and a short explanation, and a summary of what went well and what to work on; 2 points for a correct translation and
@@ -625,7 +628,7 @@ changed.</p>
 <li>
 <p><strong>Hide the meanings and furigana of burned kanji</strong> - the meanings of the kanji you burned are covered in the list
 (click to show them), and so is the furigana over words whose kanji are all burned, everywhere in the profile (for
-example in tests): the reading is still there, click the word to show it.</p>
+example in tests and in the translation exercises): the reading is still there, click the word to show it.</p>
 </li>
 <li>
 <p><strong>WaniKani API key</strong> and <strong>Synchronize with WaniKani</strong> - takes the SRS levels of your kanji and vocabulary

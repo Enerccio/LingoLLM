@@ -250,6 +250,40 @@ class TranslationExerciseTest extends LingoLLMTestBase {
     }
 
     @Test
+    void japaneseReadingsAreKeptForTheScreenAndLeftOutOfWhatTheModelIsShown() throws Exception {
+        Language l = new Language();
+        l.setLanguage(Languages.JAPANESE);
+        l.setUserGrade(CEFR.A2);
+        language = languageService.save(l);
+        enqueueSentences("I have a cat.", "私は猫（ねこ）を飼（か）っています。");
+        Collect write = new Collect();
+        exerciseService.write(language, createAI(), "Pets", null, 1, write);
+        Translation translation = write.await();
+        assertThat(llm.getCompletionRequests().get(0).getPromptText()).contains("in brackets");
+        // the readings are stored, they are drawn as furigana
+        assertThat(translationService.find(translation.getId()).getSentences().getFirst().sample())
+                .isEqualTo("私は猫（ねこ）を飼（か）っています。");
+
+        enqueueHelp("猫（ねこ）", "ねこ is a cat.");
+        Collect help = new Collect();
+        exerciseService.help(translation, 0, "cat", createAI(), help);
+        help.await();
+        // the model reads the good translation without them
+        assertThat(llm.getCompletionRequests().getLast().getPromptText()).contains("which the learner has not seen: 私は猫を飼っています。")
+                .doesNotContain("猫（ねこ）を飼");
+
+        translation = translationService.saveAnswers(translation, List.of("私は猫を飼っています。"));
+        llm.reset();
+        enqueueGrades("Fine.", "CORRECT");
+        Collect graded = new Collect();
+        exerciseService.grade(translation, createAI(), graded);
+        graded.await();
+        String prompt = llm.getCompletionRequests().get(0).getPromptText();
+        assertThat(prompt).contains("A good translation: 私は猫を飼っています。").contains("\"cat\" is \"猫\"")
+                .doesNotContain("猫（ねこ）を").doesNotContain("（か）");
+    }
+
+    @Test
     void helpNeedsASentenceAndAPart() throws Exception {
         Translation translation = write();
         assertThatThrownBy(() -> exerciseService.help(translation, 2, "dog", createAI(), new Collect()))
