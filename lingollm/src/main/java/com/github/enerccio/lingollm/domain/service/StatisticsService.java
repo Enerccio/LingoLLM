@@ -8,6 +8,7 @@ import com.github.enerccio.lingollm.domain.repository.DailyStatisticRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The daily statistics of the learner ({@link DailyStatistic}): logins, finished lessons and SRS changes per profile
@@ -29,6 +30,12 @@ public interface StatisticsService extends LanguageBoundService<DailyStatistic, 
     /** Counts a finished lesson today. */
     void recordLesson(Language language) throws Exception;
 
+    /**
+     * Counts the answers given on WaniKani or Bunpro that a synchronization recorded, on the days they were given:
+     * {@code days} maps a day to the number of answers. A day with answers counts for the streak.
+     */
+    void recordOutsideReviews(Language language, Map<LocalDate, Integer> days) throws Exception;
+
     /** Counts a changed SRS level of the word, glyph or grammar point today, in its profile. */
     void recordSrsChange(SrsEntity entity) throws Exception;
 
@@ -39,8 +46,9 @@ public interface StatisticsService extends LanguageBoundService<DailyStatistic, 
     List<DailyStatistic> lastDays(Language language, int days) throws Exception;
 
     /**
-     * The number of days in a row, up to today or yesterday, on which the learner logged in to the profile.
+     * The number of days in a row, up to today or yesterday, on which the learner practised the profile: opened it, or
+     * answered on WaniKani or Bunpro (as a synchronization recorded it, {@link #recordOutsideReviews}).
      */
-    int loginStreak(Language language) throws Exception;
+    int streak(Language language) throws Exception;
 
 }

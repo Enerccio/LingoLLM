@@ -24,6 +24,8 @@ import com.github.enerccio.lingollm.domain.service.TestQuestionService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -36,6 +38,7 @@ import org.springframework.context.annotation.Lazy;
 
 import com.google.gson.JsonObject;
 
+import java.util.List;
 import java.util.function.Function;
 
 public class LanguageServiceImpl extends ExtendableServiceImpl<Language, LanguageRepository> implements LanguageService {
@@ -251,6 +254,12 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
             noteService.softDeleteForLanguage(language);
         }
         return super.delete(language, hard);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Language> findAllOfEveryUser(Languages template) throws Exception {
+        return getRepository().findAllOfEveryUser(template);
     }
 
 }

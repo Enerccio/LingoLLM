@@ -6,7 +6,12 @@ import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.model.impl.ReviewRecord;
+import com.github.enerccio.lingollm.LingoLLMConfiguration;
+import com.github.enerccio.lingollm.domain.model.impl.DailyStatistic;
+import com.github.enerccio.lingollm.domain.service.OutsideSyncService;
+import com.github.enerccio.lingollm.domain.service.OutsideSyncService.Round;
 import com.github.enerccio.lingollm.domain.service.ReviewRecordService;
+import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.dto.ReviewCounts;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
@@ -41,6 +46,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -67,6 +73,15 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
 
     @Autowired
     private ReviewRecordService reviewRecordService;
+
+    @Autowired
+    private StatisticsService statisticsService;
+
+    @Autowired
+    private OutsideSyncService outsideSyncService;
+
+    @Autowired
+    private LingoLLMConfiguration configuration;
 
     private HttpServer server;
     private String base;
@@ -306,9 +321,50 @@ class WaniKaniSyncTest extends LingoLLMTestBase {
         assertThat(reviewRecordService.count(language, from, to, true)).isEqualTo(new ReviewCounts(4, 1));
         assertThat(reviewRecordService.count(language, from, to)).isEqualTo(ReviewCounts.NONE);
 
+        // the daily statistics count them on their days: they make a streak
+        assertThat(statisticsService.findAllForUser(language).stream().mapToInt(DailyStatistic::getOutsideReviews)
+                .sum()).isEqualTo(5);
+
         // nothing new on WaniKani: nothing recorded again
         assertThat(waniKaniService.synchronize(language, KEY).practice()).isZero();
         assertThat(reviewRecordService.findAllForUser(language)).hasSize(5);
+    }
+
+    @Test
+    void aProfileWithAKeyIsSynchronizedInTheBackgroundAsItsOwner() throws Exception {
+        noVocabulary();
+        pages.put("/subjects?types=kanji", collection(null, subject(1, "日")));
+        pages.put("/assignments?subject_types=kanji", collection(null, assignment(1, 5)));
+        Language stored = languageService.find(language.getId());
+        JapaneseSettings.setWaniKaniApiKey(stored, KEY, configuration);
+        languageService.save(stored);
+        Language withoutKey = new Language();
+        withoutKey.setLanguage(Languages.JAPANESE);
+        withoutKey = languageService.save(withoutKey);
+
+        // the background reads the profiles of every user
+        List<Language> profiles = languageService.findAllOfEveryUser(Languages.JAPANESE);
+        Language profile = profiles.stream().filter(p -> p.getId().equals(language.getId())).findFirst().orElseThrow();
+        assertThat(profiles).extracting(Language::getId).contains(withoutKey.getId());
+
+        // a thread with no request context: the round runs as the owner of the profile
+        assertThat(inBackground(profile)).isEqualTo(new Round(1, 0, 0));
+        assertThat(glyphService.findByNames(language, GlyphScript.KANJI, List.of("日")).getFirst().getSrsLevel())
+                .isEqualTo(SrsLevel.GURU_1);
+        Long withoutKeyId = withoutKey.getId();
+        assertThat(inBackground(profiles.stream().filter(p -> p.getId().equals(withoutKeyId)).findFirst()
+                .orElseThrow())).isEqualTo(new Round(0, 0, 0));
+
+        // a refused key is logged, nothing more
+        JapaneseSettings.setWaniKaniApiKey(profile, "wrong-key", configuration);
+        assertThat(inBackground(profile)).isEqualTo(new Round(0, 0, 1));
+    }
+
+    private Round inBackground(Language profile) throws InterruptedException {
+        AtomicReference<Round> round = new AtomicReference<>();
+        Thread thread = Thread.ofPlatform().start(() -> round.set(outsideSyncService.synchronize(profile)));
+        thread.join();
+        return round.get();
     }
 
     @Test

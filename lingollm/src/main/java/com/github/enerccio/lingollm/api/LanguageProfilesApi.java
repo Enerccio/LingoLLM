@@ -156,7 +156,7 @@ public class LanguageProfilesApi {
         JsonObject json = new JsonObject();
         json.add("profile", reference(profile));
         period(json, usage);
-        json.addProperty("loginStreak", statisticsService.loginStreak(profile));
+        json.addProperty("loginStreak", statisticsService.streak(profile));
         json.add("totals", usageJson(total(usage)));
         JsonArray array = new JsonArray();
         for (DailyUsage day : usage) {
@@ -186,7 +186,7 @@ public class LanguageProfilesApi {
         JsonArray profileArray = new JsonArray();
         for (Map.Entry<Language, List<DailyUsage>> entry : byProfile.entrySet()) {
             JsonObject profile = reference(entry.getKey());
-            profile.addProperty("loginStreak", statisticsService.loginStreak(entry.getKey()));
+            profile.addProperty("loginStreak", statisticsService.streak(entry.getKey()));
             profile.add("totals", usageJson(total(entry.getValue())));
             profileArray.add(profile);
         }

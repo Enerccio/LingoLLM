@@ -95,7 +95,7 @@ public enum LL_L implements LocalizationKey {
     LABEL_LOGINS,
     LABEL_LESSONS,
     LABEL_SRS_CHANGES,
-    LABEL_LOGIN_STREAK,
+    LABEL_STREAK,
     LABEL_DAYS_ACTIVE,
     LABEL_PERIOD,
     LABEL_TODAYS_LESSON,

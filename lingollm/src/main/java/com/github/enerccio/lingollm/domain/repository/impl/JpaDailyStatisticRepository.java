@@ -6,7 +6,10 @@ import com.github.enerccio.lingollm.domain.repository.DailyStatisticRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class JpaDailyStatisticRepository extends JpaLanguageBoundRepository<DailyStatistic>
         implements DailyStatisticRepository {
@@ -34,12 +37,20 @@ public class JpaDailyStatisticRepository extends JpaLanguageBoundRepository<Dail
     }
 
     @Override
-    public List<LocalDate> findLoginDays(User user, Language language) throws Exception {
-        return entityManager.createQuery("SELECT DISTINCT e.day FROM DailyStatistic" + WHERE
-                        + " AND e.logins > 0 ORDER BY e.day DESC", LocalDate.class)
+    public List<LocalDate> findActiveDays(User user, Language language) throws Exception {
+        // the answers outside the app are counted in the extended attributes: the rows are filtered here
+        List<DailyStatistic> rows = entityManager.createQuery("SELECT e FROM DailyStatistic" + WHERE
+                        + " ORDER BY e.day DESC", DailyStatistic.class)
                 .setParameter("owner", user.getId())
                 .setParameter("language", language.getId())
                 .getResultList();
+        Set<LocalDate> days = new LinkedHashSet<>();
+        for (DailyStatistic row : rows) {
+            if (hydrate(row).isActive()) {
+                days.add(row.getDay());
+            }
+        }
+        return new ArrayList<>(days);
     }
 
 }

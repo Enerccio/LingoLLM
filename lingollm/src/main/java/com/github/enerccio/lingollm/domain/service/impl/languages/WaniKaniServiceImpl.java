@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 public class WaniKaniServiceImpl implements WaniKaniService {
@@ -91,6 +92,16 @@ public class WaniKaniServiceImpl implements WaniKaniService {
     @Override
     @NoTx
     public SyncResult synchronize(Language language, String apiKey, SyncProgress progress) throws Exception {
+        ReentrantLock lock = OutsidePractice.lock("wanikani", language.getId());
+        lock.lockInterruptibly();
+        try {
+            return synchronizeLocked(language, apiKey, progress);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private SyncResult synchronizeLocked(Language language, String apiKey, SyncProgress progress) throws Exception {
         if (StringUtils.isBlank(apiKey)) {
             throw new WaniKaniException("No WaniKani API key", true);
         }

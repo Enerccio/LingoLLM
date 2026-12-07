@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -101,6 +102,16 @@ public class BunproServiceImpl implements BunproService {
     @Override
     @NoTx
     public SyncResult synchronize(Language language, String apiKey, SyncProgress progress) throws Exception {
+        ReentrantLock lock = OutsidePractice.lock("bunpro", language.getId());
+        lock.lockInterruptibly();
+        try {
+            return synchronizeLocked(language, apiKey, progress);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private SyncResult synchronizeLocked(Language language, String apiKey, SyncProgress progress) throws Exception {
         if (StringUtils.isBlank(apiKey)) {
             throw new BunproException("No Bunpro API key", true);
         }

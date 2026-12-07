@@ -23,6 +23,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 public class ReviewRecordServiceImpl extends LanguageBoundServiceImpl<ReviewRecord, ReviewRecordRepository>
         implements ReviewRecordService {
@@ -59,6 +60,9 @@ public class ReviewRecordServiceImpl extends LanguageBoundServiceImpl<ReviewReco
             throw new IllegalArgumentException("Not a source outside the app: " + source);
         }
         Date now = Date.from(statisticsService.getClock().instant());
+        ZoneId zone = statisticsService.getClock().getZone();
+        // the answers per day, for the daily statistics (a day with answers counts for the streak)
+        Map<LocalDate, Integer> days = new TreeMap<>();
         int recorded = 0;
         for (OutsideReview review : reviews) {
             SrsEntity item = review.item();
@@ -87,8 +91,10 @@ public class ReviewRecordServiceImpl extends LanguageBoundServiceImpl<ReviewReco
                 record.setSource(source);
                 save(record);
                 recorded++;
+                days.merge(LocalDate.ofInstant(record.getReviewed().toInstant(), zone), 1, Integer::sum);
             }
         }
+        statisticsService.recordOutsideReviews(language, days);
         return recorded;
     }
 

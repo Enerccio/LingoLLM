@@ -367,6 +367,8 @@
 
     <bean id="waniKaniService" class="com.github.enerccio.lingollm.domain.service.impl.languages.WaniKaniServiceImpl" />
     <bean id="bunproService" class="com.github.enerccio.lingollm.domain.service.impl.languages.BunproServiceImpl" />
+    <!-- the profiles with a WaniKani or Bunpro key synchronized in the background (the scheduler is at the end) -->
+    <bean id="outsideSyncService" class="com.github.enerccio.lingollm.domain.service.impl.languages.OutsideSyncServiceImpl" />
 
     <bean id="germanLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.GermanLanguageDefinitionServiceImpl" />
     <bean id="czechLanguageDefinitionService" class="com.github.enerccio.lingollm.domain.service.impl.languages.CzechLanguageDefinitionServiceImpl" />
@@ -400,4 +402,9 @@
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="FINISH" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="JOB" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="CANCEL" /></bean>
+
+    <!-- every hour the synchronization with WaniKani and Bunpro; the tests call the service themselves -->
+    <beans profile="!test">
+        <bean class="com.github.enerccio.lingollm.domain.service.impl.languages.OutsideSyncScheduler" />
+    </beans>
 </beans>

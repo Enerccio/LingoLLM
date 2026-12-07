@@ -16,8 +16,9 @@ public interface DailyStatisticRepository extends LanguageBoundRepository<DailyS
     List<DailyStatistic> findDays(User user, Language language, LocalDate from, LocalDate to) throws Exception;
 
     /**
-     * @return the days of the language profile of the user on which they logged in, newest first
+     * @return the days of the language profile of the user on which they were active ({@link DailyStatistic#isActive()}:
+     * logged in or answered on WaniKani or Bunpro), newest first
      */
-    List<LocalDate> findLoginDays(User user, Language language) throws Exception;
+    List<LocalDate> findActiveDays(User user, Language language) throws Exception;
 
 }

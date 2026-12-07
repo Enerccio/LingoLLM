@@ -150,8 +150,8 @@ the days are those of `StatisticsService.getClock()` (the server's zone), today 
 
 | Call | Scope | |
 |---|---|---|
-| `GET /api/v1/usage?days=7` | READ | All the profiles: `from`, `to`, `totals`, `profiles` (`uuid`, `template`, `name`, `loginStreak`, `totals`) and `days`, every day with the sums of all profiles, its `day` and under `profiles` the profiles used that day (each with its `uuid` and its counts). |
-| `GET /api/v1/languages/{language}/usage?days=7` | READ | One profile: `profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak`, `totals` and `days`. |
+| `GET /api/v1/usage?days=7` | READ | All the profiles: `from`, `to`, `totals`, `profiles` (`uuid`, `template`, `name`, `loginStreak` (days in a row with a login or answers on WaniKani / Bunpro), `totals`) and `days`, every day with the sums of all profiles, its `day` and under `profiles` the profiles used that day (each with its `uuid` and its counts). |
+| `GET /api/v1/languages/{language}/usage?days=7` | READ | One profile: `profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak` (days in a row with a login or answers on WaniKani / Bunpro), `totals` and `days`. |
 
 The counts of a day or a period:
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849801458310">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849996888519">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849801458310" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849996888519" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -291,7 +291,7 @@ can&#x27;t be moved.</p>
 <p><strong>Today</strong> - the first tab, what to do now gathered from the others. A large button at the top leads to the next
 step: studying the deck with the most due cards (<strong>Study n cards: deck</strong>), else writing or continuing today&#x27;s lesson,
 else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
-Tiles show the reviews due now (and how many of them go reading → writing), your login streak, your level (click it
+Tiles show the reviews due now (and how many of them go reading → writing), your day streak, your level (click it
 to open the <strong>Level</strong> tab), and the lessons and SRS changes of today. Below are the decks to study (up to three, each
 with <strong>Study</strong>), today&#x27;s and your last lesson, your mistakes to practise and your three newest free chats, each
 opening its tab. <strong>Progress</strong> shows the words, the characters of each script and the grammar points by SRS stage
@@ -542,9 +542,9 @@ streaks; what you did before it is not counted.</p>
 </li>
 <li>
 <p><strong>Statistics</strong> - what you did in the profile, for the last 7, 30, 90 or 365 days (<strong>Period</strong>): the days you were
-active, your <strong>Login streak</strong> (days in a row you opened the profile, still counted until the end of the next day),
-the logins, the lessons you finished and the <strong>SRS changes</strong>, then the active days
-newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
+active, your <strong>Day streak</strong> (days in a row you opened the profile or answered reviews on WaniKani or Bunpro, still
+counted until the end of the next day), the logins, the lessons you finished and the <strong>SRS changes</strong>, then the active
+days newest first (with your answers on WaniKani / Bunpro when the period has some). A login is a session that opened the profile on that day (switching back and forth or reloading the
 page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
 <strong>Mass change</strong> or by a WaniKani synchronization; the days split them into words, each script (for Japanese
 hiragana, katakana and kanji) and grammar. <strong>Reviews</strong> counts the answers you gave in the period (cards of the
@@ -649,6 +649,11 @@ synchronization only remembers the counts; what you did before it is not counted
 </ul>
 </li>
 </ul>
+<p>Once a WaniKani or Bunpro key is stored, the profile is also synchronized in the background every hour (the first time
+a couple of minutes after LingoLLM starts), so what you do on WaniKani or Bunpro shows up here without a click, and your
+answers there keep your day streak. The buttons still synchronize at once; one clicked while a background
+synchronization of the profile runs waits for it. When WaniKani or Bunpro refuses the key or can&#x27;t be reached, the
+server log says so and the next hour tries again.</p>
 <p>A profile that has no level yet opens on the <strong>Level</strong> tab (next to <strong>Tests</strong>) and the other tabs stay locked until you
 save the level; a profile with a level opens on <strong>Today</strong>.</p>
 <p>The language screens are still being built. A chat is stored as a tree of messages whose attachments are links to

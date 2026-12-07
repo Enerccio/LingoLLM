@@ -65,17 +65,32 @@ public class StatisticsServiceImpl extends LanguageBoundServiceImpl<DailyStatist
         }
     }
 
+    @Override
+    @CommonTx
+    public void recordOutsideReviews(Language language, Map<LocalDate, Integer> days) throws Exception {
+        for (Map.Entry<LocalDate, Integer> entry : days.entrySet()) {
+            int reviews = entry.getValue() == null ? 0 : entry.getValue();
+            if (entry.getKey() != null && reviews > 0) {
+                record(language, entry.getKey(), day -> day.setOutsideReviews(day.getOutsideReviews() + reviews));
+            }
+        }
+    }
+
     /** Changes the row of today of the profile (made when there is none). */
     private void record(Language language, Consumer<DailyStatistic> change) throws Exception {
+        record(language, today(), change);
+    }
+
+    /** Changes the row of the day of the profile (made when there is none). */
+    private void record(Language language, LocalDate date, Consumer<DailyStatistic> change) throws Exception {
         if (language == null || language.getId() == null) {
             return;
         }
-        LocalDate today = today();
-        List<DailyStatistic> rows = getRepository().findDays(currentUser, language, today, today);
+        List<DailyStatistic> rows = getRepository().findDays(currentUser, language, date, date);
         DailyStatistic day;
         if (rows.isEmpty()) {
             day = new DailyStatistic();
-            day.setDay(today);
+            day.setDay(date);
             day.setLanguage(languageService.find(language.getId()));
         } else {
             day = rows.getFirst();
@@ -105,18 +120,18 @@ public class StatisticsServiceImpl extends LanguageBoundServiceImpl<DailyStatist
 
     @Override
     @CommonTxReadOnly
-    public int loginStreak(Language language) throws Exception {
+    public int streak(Language language) throws Exception {
         if (language == null || language.getId() == null) {
             return 0;
         }
         LocalDate expected = today();
         int streak = 0;
-        for (LocalDate day : getRepository().findLoginDays(currentUser, language)) {
+        for (LocalDate day : getRepository().findActiveDays(currentUser, language)) {
             if (day.isAfter(expected)) {
                 continue;
             }
             if (streak == 0 && day.equals(expected.minusDays(1))) {
-                // not logged in yet today: the streak up to yesterday still counts
+                // nothing done yet today: the streak up to yesterday still counts
                 expected = day;
             }
             if (!day.equals(expected)) {

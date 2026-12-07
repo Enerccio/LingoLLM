@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849801458310">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849996888519">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849801458310" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849996888519" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -464,6 +464,10 @@ API itself said:</p>
 <strong>Reasoning Effort</strong> (<em>None</em>, <em>Low</em>, <em>Medium</em> or <em>High</em>) to the API as <code translate="no" v-pre>reasoning_effort</code>. More effort usually means
 better planned text, but slower and more expensive responses. Not every API supports the parameter; if requests
 fail with reasoning enabled, turn it off.</p>
+<p>Some models take other values: a local model&#x27;s chat template may want <code translate="no" v-pre>xhigh</code> or <code translate="no" v-pre>off</code>, and refuse <code translate="no" v-pre>medium</code>. Pick
+<em>Custom</em> and type the value into <strong>Custom Reasoning Effort</strong>; it is sent exactly as you write it (nothing is sent while
+the field is empty). The providers of extensions (Anthropic, Google Gen AI, Grok) do not use the text and let the model
+think at its default.</p>
 <p>Reasoning counts toward the response: give reasoning models a larger <strong>Max Response Tokens</strong>, or the text may be cut
 off after a long reasoning.</p>
 <h2 id="shared-providers">Shared providers</h2>

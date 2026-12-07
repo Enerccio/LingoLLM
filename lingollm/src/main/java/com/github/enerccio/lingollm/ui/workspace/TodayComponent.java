@@ -49,7 +49,7 @@ import java.util.function.Consumer;
 /**
  * The tab Today of a language profile, the first one: what to do now and how it goes, gathered from the other tabs
  * and leading to them. The next step (study the deck with the most due cards, else write or finish today's lesson,
- * else practise the recent mistakes, else when the next review comes), tiles (reviews due now, the login streak, the
+ * else practise the recent mistakes, else when the next review comes), tiles (reviews due now, the streak, the
  * level, lessons and SRS changes today), the decks to study, today's and the last lesson, the recent chats, the
  * progress of the words, of each script and of the grammar by SRS level group (both ways), and the reviews of the next
  * 24 hours ({@link DashboardService#forecast}). It only reads; every action opens another tab or its dialog.
@@ -229,7 +229,7 @@ public class TodayComponent implements LanguageUIComponent {
             due.add(reverse);
         }
         tiles.add(due);
-        tiles.add(tile(String.valueOf(statisticsService.loginStreak(language)), loc.getValue(LL_L.LABEL_LOGIN_STREAK)));
+        tiles.add(tile(String.valueOf(statisticsService.streak(language)), loc.getValue(LL_L.LABEL_STREAK)));
         Div level = tile(language.getUserGrade() == null ? "-" : language.getUserGrade().name(),
                 loc.getValue(LL_L.LABEL_LEVEL));
         level.addClickListener(event -> owner.show(GradeUIComponent.class));

@@ -13,6 +13,16 @@ database starts at `V1`.
 
 ### Added
 
+- **Hourly WaniKani and Bunpro synchronization**: every Japanese profile with a stored WaniKani or Bunpro key is
+  synchronized in the background every hour (first a couple of minutes after the start), as its owner, so changes made
+  there (levels, new items, practice) come over without a click. `OutsideSyncService` (`synchronizeAll`,
+  `synchronize(profile)`), `OutsideSyncScheduler`, `LanguageService.findAllOfEveryUser`; a synchronization of a profile
+  waits for the one that runs.
+- **Day streak counts practice on WaniKani and Bunpro**: a day with answers on WaniKani or Bunpro (recorded by a
+  synchronization, on the day they were given) keeps the streak like a login. The tile is now **Day streak**; the
+  Statistics tab's days show the answers there. `DailyStatistic.getOutsideReviews` / `isActive`,
+  `StatisticsService.recordOutsideReviews`; `StatisticsService.loginStreak` is now `streak` (the API keeps
+  `loginStreak`).
 - **Custom reasoning effort** (platform): the AI dialog's *Custom* effort sends its text as `reasoning_effort` exactly as
   written (`xhigh`, `off`...), for models whose chat template takes other values.
 - **Translations tab**: name a topic, a level and how many sentences (1 to 30); the model writes English sentences
@@ -558,6 +568,10 @@ database starts at `V1`.
 
 ### Fixed
 
+- **Saved logins survive a restart with several tabs open** (platform): the tabs that came back together no longer
+  log each other out; a saved login now expires when it is not used for its lifetime.
+- **Stopping a generation stops counting its tokens** (platform): a model server that loads the model on demand no
+  longer holds a stopped generation until the model is loaded.
 - **Furigana in the translation exercises**: in a Japanese profile the model's Japanese (the good translation, the
   correction, the help and the quoted words of the explanations) had no furigana. The prompts now have the model write
   the readings in brackets after every word with kanji (as in the stories), and the exercise draws them as furigana,

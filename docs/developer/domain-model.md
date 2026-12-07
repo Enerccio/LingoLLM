@@ -382,10 +382,13 @@ reverse way (`DeckCardService.addItems`).
 
 A `DailyStatistic` is one day of one profile: `day` (a `LocalDate` stored as ISO text by the platform's
 `LocalDateConverter`), `logins`, `lessons`, `wordSrsChanges`, `glyphSrsChanges`, `grammarSrsChanges` (columns), and the
-glyph changes per script in `details` (`glyphSrsChanges_KANJI`...). `StatisticsService` makes the row of the day on its
-first event (`recordLogin`, `recordLesson` for the lessons to come, `recordSrsChange`); `lastDays(language, n)` gives
-every day of the period with zeros for the days without a row (rows of one day are added up), `loginStreak` the days
-with logins in a row up to today, or up to yesterday while today has none. The day comes from the service's `Clock`
+glyph changes per script in `details` (`glyphSrsChanges_KANJI`...), as are the answers given on WaniKani or Bunpro
+that a synchronization recorded, on the day they were given (`details.outsideReviews`, `getOutsideReviews`).
+`StatisticsService` makes the row of the day on its first event (`recordLogin`, `recordLesson` for the lessons to come,
+`recordSrsChange`, `recordOutsideReviews(language, answers per day)`, called by `ReviewRecordService.recordOutside`);
+`lastDays(language, n)` gives every day of the period with zeros for the days without a row (rows of one day are added
+up), `streak` the active days (`isActive`: a login or answers outside the app; `DailyStatisticRepository.findActiveDays`
+filters the rows, the answers being an extended attribute) in a row up to today, or up to yesterday while today has none. The day comes from the service's `Clock`
 (the server's zone; tests set a fixed one).
 
 A `ReviewRecord` (table `review_records`) is one graded answer: `itemType` (`DeckCardType`) and `itemId` (a loose link

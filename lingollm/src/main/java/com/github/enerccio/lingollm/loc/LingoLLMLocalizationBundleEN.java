@@ -105,7 +105,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_LOGINS, "Logins");
         setValue(LL_L.LABEL_LESSONS, "Lessons");
         setValue(LL_L.LABEL_SRS_CHANGES, "SRS changes");
-        setValue(LL_L.LABEL_LOGIN_STREAK, "Login streak");
+        setValue(LL_L.LABEL_STREAK, "Day streak");
         setValue(LL_L.LABEL_DAYS_ACTIVE, "Days active");
         setValue(LL_L.LABEL_PERIOD, "Period");
         setValue(LL_L.LABEL_TODAYS_LESSON, "Today's lesson");

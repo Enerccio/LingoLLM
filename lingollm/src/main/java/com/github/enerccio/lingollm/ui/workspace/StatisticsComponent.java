@@ -30,8 +30,9 @@ import java.util.function.ToIntFunction;
 
 /**
  * The tab Statistics of a language profile: for a period (the last 7, 30, 90 or 365 days) the days active, the logins,
- * the lessons and the SRS changes as tiles, the current login streak, and a grid of the active days, newest first, with
- * the SRS changes of the words, of the glyphs of each script of the language and of the grammar points. The reviews
+ * the lessons and the SRS changes as tiles, the current streak (days in a row with a login or answers on WaniKani or
+ * Bunpro), and a grid of the active days, newest first, with the answers on WaniKani or Bunpro (when the period has
+ * some) and the SRS changes of the words, of the glyphs of each script of the language and of the grammar points. The reviews
  * and their share of right answers count the answers given in the app; the practice on WaniKani and Bunpro that their
  * synchronizations recorded has tiles of its own (only when there is some in the period).
  */
@@ -57,6 +58,8 @@ public class StatisticsComponent implements LanguageUIComponent {
     private final Div tiles = new Div();
     private final Span emptyText = new Span();
     private Grid<DailyStatistic> grid;
+    /** The answers given on WaniKani or Bunpro per day; shown when the period has some. */
+    private Grid.Column<DailyStatistic> outsideColumn;
     private List<DailyStatistic> days = List.of();
 
     public StatisticsComponent(LanguageUIBase owner) {
@@ -109,6 +112,8 @@ public class StatisticsComponent implements LanguageUIComponent {
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(DailyStatistic::getLogins).setHeader(loc.getValue(LL_L.LABEL_LOGINS));
         grid.addColumn(DailyStatistic::getLessons).setHeader(loc.getValue(LL_L.LABEL_LESSONS));
+        outsideColumn = grid.addColumn(DailyStatistic::getOutsideReviews)
+                .setHeader(loc.getValue(LL_L.LABEL_REVIEWS_ELSEWHERE));
         List<Grid.Column<DailyStatistic>> srs = new ArrayList<>();
         srs.add(grid.addColumn(DailyStatistic::getWordSrsChanges).setHeader(loc.getValue(LL_L.LABEL_WORDS)));
         for (GlyphScript script : owner.getGlyphScripts()) {
@@ -142,7 +147,7 @@ public class StatisticsComponent implements LanguageUIComponent {
     }
 
     private static boolean isActive(DailyStatistic day) {
-        return day.getLogins() > 0 || day.getLessons() > 0 || day.getSrsChanges() > 0;
+        return day.isActive() || day.getLessons() > 0 || day.getSrsChanges() > 0;
     }
 
     /** Loads the statistics of the profile for the period again. */
@@ -160,7 +165,7 @@ public class StatisticsComponent implements LanguageUIComponent {
 
             tiles.removeAll();
             tiles.add(tile(LL_L.LABEL_DAYS_ACTIVE, active.size()),
-                    tile(LL_L.LABEL_LOGIN_STREAK, statisticsService.loginStreak(language)),
+                    tile(LL_L.LABEL_STREAK, statisticsService.streak(language)),
                     tile(LL_L.LABEL_LOGINS, sum(DailyStatistic::getLogins)),
                     tile(LL_L.LABEL_LESSONS, sum(DailyStatistic::getLessons)),
                     tile(LL_L.LABEL_SRS_CHANGES, sum(DailyStatistic::getSrsChanges)));
@@ -175,6 +180,7 @@ public class StatisticsComponent implements LanguageUIComponent {
                         tile(LL_L.LABEL_RIGHT_ELSEWHERE, percent(outside)));
             }
 
+            outsideColumn.setVisible(sum(DailyStatistic::getOutsideReviews) > 0);
             grid.setItems(active);
             grid.setVisible(!active.isEmpty());
             emptyText.setVisible(active.isEmpty());

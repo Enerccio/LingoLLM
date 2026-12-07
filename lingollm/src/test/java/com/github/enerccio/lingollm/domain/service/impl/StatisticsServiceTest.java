@@ -29,6 +29,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -149,20 +150,35 @@ class StatisticsServiceTest extends LingoLLMTestBase {
     }
 
     @Test
-    void theLoginStreakCountsTheDaysInARow() throws Exception {
+    void theStreakCountsTheDaysInARow() throws Exception {
         for (int i = 0; i < 3; i++) {
             setDay(DAY.plusDays(i));
             statisticsService.recordLogin(language);
         }
-        assertThat(statisticsService.loginStreak(language)).isEqualTo(3);
+        assertThat(statisticsService.streak(language)).isEqualTo(3);
         // the next day before logging in: the streak up to yesterday still counts
         setDay(DAY.plusDays(3));
-        assertThat(statisticsService.loginStreak(language)).isEqualTo(3);
+        assertThat(statisticsService.streak(language)).isEqualTo(3);
         // a day missed: no streak; a login starts a new one
         setDay(DAY.plusDays(4));
-        assertThat(statisticsService.loginStreak(language)).isZero();
+        assertThat(statisticsService.streak(language)).isZero();
         statisticsService.recordLogin(language);
-        assertThat(statisticsService.loginStreak(language)).isEqualTo(1);
+        assertThat(statisticsService.streak(language)).isEqualTo(1);
+    }
+
+    @Test
+    void answersOnWaniKaniOrBunproKeepTheStreak() throws Exception {
+        setDay(DAY);
+        statisticsService.recordLogin(language);
+        // not opened on the next two days, but practised on WaniKani or Bunpro (a synchronization recorded it)
+        statisticsService.recordOutsideReviews(language, Map.of(DAY.plusDays(1), 3, DAY.plusDays(2), 1));
+        setDay(DAY.plusDays(2));
+        assertThat(statisticsService.streak(language)).isEqualTo(3);
+        assertThat(statisticsService.lastDays(language, 3)).extracting(DailyStatistic::getOutsideReviews)
+                .containsExactly(0, 3, 1);
+        // answers recorded later for the same day are added
+        statisticsService.recordOutsideReviews(language, Map.of(DAY.plusDays(2), 2));
+        assertThat(statisticsService.lastDays(language, 1).getFirst().getOutsideReviews()).isEqualTo(3);
     }
 
     @Test

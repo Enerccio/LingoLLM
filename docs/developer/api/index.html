@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849801458310">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849996888519">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849801458310" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849996888519" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849801458310" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849801458310" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849996888519" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -569,8 +569,8 @@ UTF-16 offsets), read from the stored test data; a kanji reading question leaves
 the days are those of <code translate="no" v-pre>StatisticsService.getClock()</code> (the server&#x27;s zone), today last.</p>
 <retype-table copy-text="| Call | Scope | |
 |---|---|---|
-| `GET /api/v1/usage?days=7` | READ | All the profiles: `from`, `to`, `totals`, `profiles` (`uuid`, `template`, `name`, `loginStreak`, `totals`) and `days`, every day with the sums of all profiles, its `day` and under `profiles` the profiles used that day (each with its `uuid` and its counts). |
-| `GET /api/v1/languages/{language}/usage?days=7` | READ | One profile: `profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak`, `totals` and `days`. |">
+| `GET /api/v1/usage?days=7` | READ | All the profiles: `from`, `to`, `totals`, `profiles` (`uuid`, `template`, `name`, `loginStreak` (days in a row with a login or answers on WaniKani / Bunpro), `totals`) and `days`, every day with the sums of all profiles, its `day` and under `profiles` the profiles used that day (each with its `uuid` and its counts). |
+| `GET /api/v1/languages/{language}/usage?days=7` | READ | One profile: `profile` (`uuid`, `template`, `name`), `from`, `to`, `loginStreak` (days in a row with a login or answers on WaniKani / Bunpro), `totals` and `days`. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -584,12 +584,12 @@ the days are those of <code translate="no" v-pre>StatisticsService.getClock()</c
 <tr>
 <td><code translate="no" v-pre>GET /api/v1/usage?days=7</code></td>
 <td>READ</td>
-<td>All the profiles: <code translate="no" v-pre>from</code>, <code translate="no" v-pre>to</code>, <code translate="no" v-pre>totals</code>, <code translate="no" v-pre>profiles</code> (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>template</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>loginStreak</code>, <code translate="no" v-pre>totals</code>) and <code translate="no" v-pre>days</code>, every day with the sums of all profiles, its <code translate="no" v-pre>day</code> and under <code translate="no" v-pre>profiles</code> the profiles used that day (each with its <code translate="no" v-pre>uuid</code> and its counts).</td>
+<td>All the profiles: <code translate="no" v-pre>from</code>, <code translate="no" v-pre>to</code>, <code translate="no" v-pre>totals</code>, <code translate="no" v-pre>profiles</code> (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>template</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>loginStreak</code> (days in a row with a login or answers on WaniKani / Bunpro), <code translate="no" v-pre>totals</code>) and <code translate="no" v-pre>days</code>, every day with the sums of all profiles, its <code translate="no" v-pre>day</code> and under <code translate="no" v-pre>profiles</code> the profiles used that day (each with its <code translate="no" v-pre>uuid</code> and its counts).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>GET /api/v1/languages/{language}/usage?days=7</code></td>
 <td>READ</td>
-<td>One profile: <code translate="no" v-pre>profile</code> (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>template</code>, <code translate="no" v-pre>name</code>), <code translate="no" v-pre>from</code>, <code translate="no" v-pre>to</code>, <code translate="no" v-pre>loginStreak</code>, <code translate="no" v-pre>totals</code> and <code translate="no" v-pre>days</code>.</td>
+<td>One profile: <code translate="no" v-pre>profile</code> (<code translate="no" v-pre>uuid</code>, <code translate="no" v-pre>template</code>, <code translate="no" v-pre>name</code>), <code translate="no" v-pre>from</code>, <code translate="no" v-pre>to</code>, <code translate="no" v-pre>loginStreak</code> (days in a row with a login or answers on WaniKani / Bunpro), <code translate="no" v-pre>totals</code> and <code translate="no" v-pre>days</code>.</td>
 </tr>
 </tbody>
 </table>

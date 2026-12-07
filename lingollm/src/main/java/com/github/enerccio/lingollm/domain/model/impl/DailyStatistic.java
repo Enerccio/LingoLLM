@@ -18,7 +18,8 @@ import java.time.LocalDate;
  * What the learner did on one day in one language profile: how many times they opened it (logins), how many lessons
  * they finished, and how many SRS levels of words, glyphs and grammar points changed (by hand, a mass change or a
  * synchronization). One row per profile and day, made on the first event of the day; the changes of the glyphs are
- * also counted per script in {@link #getDetails()}.
+ * also counted per script in {@link #getDetails()}, and so are the answers given on WaniKani or Bunpro that a
+ * synchronization recorded on the day they were given ({@link #getOutsideReviews()}).
  */
 @Entity
 @Table(name = "daily_statistics")
@@ -100,6 +101,24 @@ public class DailyStatistic extends LanguageBoundEntity {
         this.details = details == null ? new JsonObject() : details;
     }
 
+    /** The key of the answers given outside the app in {@link #getDetails()}. */
+    private static final String OUTSIDE_REVIEWS = "outsideReviews";
+
+    /** The answers given on WaniKani or Bunpro on the day (recorded by a synchronization). */
+    public int getOutsideReviews() {
+        JsonElement element = details.get(OUTSIDE_REVIEWS);
+        return element != null && element.isJsonPrimitive() ? element.getAsInt() : 0;
+    }
+
+    public void setOutsideReviews(int reviews) {
+        details.addProperty(OUTSIDE_REVIEWS, reviews);
+    }
+
+    /** Whether the learner practised on the day: opened the profile or answered on WaniKani or Bunpro. */
+    public boolean isActive() {
+        return logins > 0 || getOutsideReviews() > 0;
+    }
+
     private static String scriptKey(GlyphScript script) {
         return "glyphSrsChanges_" + script.name();
     }
@@ -131,6 +150,9 @@ public class DailyStatistic extends LanguageBoundEntity {
             if (changes != 0) {
                 setGlyphSrsChanges(script, getGlyphSrsChanges(script) + changes);
             }
+        }
+        if (other.getOutsideReviews() != 0) {
+            setOutsideReviews(getOutsideReviews() + other.getOutsideReviews());
         }
     }
 }

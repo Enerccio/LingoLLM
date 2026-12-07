@@ -89,7 +89,7 @@ can't be moved.
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
   step: studying the deck with the most due cards (**Study n cards: deck**), else writing or continuing today's lesson,
   else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
-  Tiles show the reviews due now (and how many of them go reading → writing), your login streak, your level (click it
+  Tiles show the reviews due now (and how many of them go reading → writing), your day streak, your level (click it
   to open the **Level** tab), and the lessons and SRS changes of today. Below are the decks to study (up to three, each
   with **Study**), today's and your last lesson, your mistakes to practise and your three newest free chats, each
   opening its tab. **Progress** shows the words, the characters of each script and the grammar points by SRS stage
@@ -305,9 +305,9 @@ can't be moved.
     step down as one wrong answer, at the time of the synchronization. The first synchronization only remembers the
     streaks; what you did before it is not counted.
 - **Statistics** - what you did in the profile, for the last 7, 30, 90 or 365 days (**Period**): the days you were
-  active, your **Login streak** (days in a row you opened the profile, still counted until the end of the next day),
-  the logins, the lessons you finished and the **SRS changes**, then the active days
-  newest first. A login is a session that opened the profile on that day (switching back and forth or reloading the
+  active, your **Day streak** (days in a row you opened the profile or answered reviews on WaniKani or Bunpro, still
+  counted until the end of the next day), the logins, the lessons you finished and the **SRS changes**, then the active
+  days newest first (with your answers on WaniKani / Bunpro when the period has some). A login is a session that opened the profile on that day (switching back and forth or reloading the
   page counts once). An SRS change is any change of the level of a word, a character or a grammar point: by hand, by
   **Mass change** or by a WaniKani synchronization; the days split them into words, each script (for Japanese
   hiragana, katakana and kanji) and grammar. **Reviews** counts the answers you gave in the period (cards of the
@@ -401,6 +401,12 @@ can't be moved.
     themselves, but it counts the right and wrong answers (meaning and reading) of every kanji and word, so each
     synchronization records the answers given since the last one, on the day WaniKani last counted one. The first
     synchronization only remembers the counts; what you did before it is not counted.
+
+Once a WaniKani or Bunpro key is stored, the profile is also synchronized in the background every hour (the first time
+a couple of minutes after LingoLLM starts), so what you do on WaniKani or Bunpro shows up here without a click, and your
+answers there keep your day streak. The buttons still synchronize at once; one clicked while a background
+synchronization of the profile runs waits for it. When WaniKani or Bunpro refuses the key or can't be reached, the
+server log says so and the next hour tries again.
 
 A profile that has no level yet opens on the **Level** tab (next to **Tests**) and the other tabs stay locked until you
 save the level; a profile with a level opens on **Today**.

@@ -10,6 +10,9 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * What the synchronizations with WaniKani and Bunpro keep in the details of a glyph, word or grammar point to see the
@@ -25,7 +28,18 @@ final class OutsidePractice {
     /** Bunpro's streak of the item at the last synchronization. */
     static final String BUNPRO_STREAK = "bunproStreak";
 
+    /** One lock per service and profile: a synchronization of a profile waits for the one that runs. */
+    private static final Map<String, ReentrantLock> LOCKS = new ConcurrentHashMap<>();
+
     private OutsidePractice() {
+    }
+
+    /**
+     * The lock of the synchronizations of the profile with the service: the one started by hand and the hourly one in
+     * the background ({@code OutsideSyncServiceImpl}) must not run at the same time.
+     */
+    static ReentrantLock lock(String service, Long profileId) {
+        return LOCKS.computeIfAbsent(service + ":" + profileId, _ -> new ReentrantLock());
     }
 
     /** Answers to the item at {@code index} of the items to store. */

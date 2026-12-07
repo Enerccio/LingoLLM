@@ -2,9 +2,12 @@ package com.github.enerccio.lingollm.domain.service;
 
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 
+import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.repository.LanguageRepository;
 import com.google.gson.JsonObject;
+
+import java.util.List;
 
 /**
  * The language profiles of the current user.
@@ -102,5 +105,11 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
      * an object of its own, so a later save of it keeps the settings.
      */
     void saveViewSettings(Language profile, String key, JsonObject settings) throws Exception;
+
+    /**
+     * The profiles made from the template of every user (not only the current one), for the work that the application
+     * does in the background for each of them (the hourly synchronization with WaniKani and Bunpro).
+     */
+    List<Language> findAllOfEveryUser(Languages template) throws Exception;
 
 }
