@@ -13,6 +13,8 @@ database starts at `V1`.
 
 ### Added
 
+- **Custom reasoning effort** (platform): the AI dialog's *Custom* effort sends its text as `reasoning_effort` exactly as
+  written (`xhigh`, `off`...), for models whose chat template takes other values.
 - **Translations tab**: name a topic, a level and how many sentences (1 to 30); the model writes English sentences
   about it for you to translate into the language of the profile. The exercises are listed with their number of
   sentences and your progress; the answers are saved as you go (**Save and close**, or closing the window), so an

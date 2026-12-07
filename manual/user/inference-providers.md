@@ -127,6 +127,11 @@ Reasoning models think before they answer. With **Enable Reasoning** checked, Li
 better planned text, but slower and more expensive responses. Not every API supports the parameter; if requests
 fail with reasoning enabled, turn it off.
 
+Some models take other values: a local model's chat template may want `xhigh` or `off`, and refuse `medium`. Pick
+*Custom* and type the value into **Custom Reasoning Effort**; it is sent exactly as you write it (nothing is sent while
+the field is empty). The providers of extensions (Anthropic, Google Gen AI, Grok) do not use the text and let the model
+think at its default.
+
 
 Reasoning counts toward the response: give reasoning models a larger **Max Response Tokens**, or the text may be cut
 off after a long reasoning.
