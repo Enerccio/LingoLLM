@@ -5,6 +5,7 @@ import com.vaadin.flow.component.select.Select;
 import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
 import com.github.enerccio.lingollm.domain.collections.StudyTieOrder;
 import com.github.enerccio.lingollm.domain.collections.StudyOrder;
+import com.github.enerccio.lingollm.domain.collections.StudySet;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -41,11 +42,12 @@ import java.util.Random;
 /**
  * The tab Study of a language profile: first <i>All due cards</i> (every due item of the profile, from the lessons and
  * the decks, with the new cards of all decks, {@link StudyService#allCards}), then every deck as a batch to study, with
- * its cards, how many are due and new in a session ({@link StudyService#sessionCards}: at most
+ * its cards, how many a session of each {@link StudySet} takes ({@link StudyService#sessionCards}: <i>Review</i> the
+ * items reviewed before that are due, <i>Learn new items</i> those never reviewed, at most
  * {@link StudyService#newCardLimit} new ones, set above the list for the profile), whether failed cards come again in
  * a session (the deck's own choice or the default of the profile / the user), the order of a session
- * ({@link StudyCardOrder}: the deck's, the profile's for <i>All due cards</i>) and **Study**, which opens a
- * {@link StudyDialog} over the cards of a session.
+ * ({@link StudyCardOrder}: the deck's, the profile's for <i>All due cards</i>) and the buttons <b>Learn new items</b> and
+ * <b>Review</b>, which open a {@link StudyDialog} over the cards of a session of the set.
  */
 @Configurable
 public class StudyComponent implements LanguageUIComponent {
@@ -129,9 +131,9 @@ public class StudyComponent implements LanguageUIComponent {
         grid.addColumn(batch -> batch.deck().getName()).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1);
         grid.addColumn(batch -> batch.cards().size()).setHeader(loc.getValue(LL_L.LABEL_CARDS))
                 .setAutoWidth(true).setFlexGrow(0);
-        grid.addColumn(batch -> batch.counts().due()).setHeader(loc.getValue(LL_L.LABEL_DUE))
+        grid.addColumn(batch -> batch.counts().review()).setHeader(loc.getValue(L.LABEL_REVIEW))
                 .setAutoWidth(true).setFlexGrow(0);
-        grid.addColumn(batch -> batch.counts().fresh()).setHeader(loc.getValue(LL_L.LABEL_LESSON_ITEM_NEW))
+        grid.addColumn(batch -> batch.counts().learn()).setHeader(loc.getValue(LL_L.LABEL_LESSON_ITEM_NEW))
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(new ComponentRenderer<>(batch -> batch.isAll() ? new Span(repeatDefaultText())
                         : repeatCombo(batch))).setHeader(loc.getValue(LL_L.LABEL_REPEAT_FAILED))
@@ -139,11 +141,16 @@ public class StudyComponent implements LanguageUIComponent {
         grid.addColumn(new ComponentRenderer<>(this::orderChoice)).setHeader(loc.getValue(LL_L.LABEL_STUDY_ORDER))
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(new ComponentRenderer<>(batch -> {
-            Button study = new Button(loc.getValue(LL_L.LABEL_STUDY), Solid.GRADUATION_CAP.create(),
-                    event -> study(batch));
-            study.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-            study.setEnabled(batch.counts().total() > 0);
-            return study;
+            Button learn = new Button(loc.getValue(StudySet.LEARN.getLabel()), Solid.SEEDLING.create(),
+                    event -> study(batch, StudySet.LEARN));
+            learn.setEnabled(batch.counts().learn() > 0);
+            Button review = new Button(loc.getValue(StudySet.REVIEW.getLabel()), Solid.GRADUATION_CAP.create(),
+                    event -> study(batch, StudySet.REVIEW));
+            review.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            review.setEnabled(batch.counts().review() > 0);
+            HorizontalLayout buttons = new HorizontalLayout(learn, review);
+            buttons.setPadding(false);
+            return buttons;
         })).setAutoWidth(true).setFlexGrow(0);
 
         layout.add(newCardsField, emptyText, grid);
@@ -272,15 +279,17 @@ public class StudyComponent implements LanguageUIComponent {
         }
     }
 
-    /** Opens a session over the cards of the deck that can be studied now. */
-    void study(Batch batch) {
-        study(batch, () -> {
+    /** Opens a session over the cards of the set of the deck that can be studied now. */
+    void study(Batch batch, StudySet set) {
+        study(batch, set, () -> {
         });
     }
 
-    /** As {@link #study(Batch)}; {@code afterClose} runs too when the dialog closes (the Today tab refreshes). */
-    void study(Batch batch, Runnable afterClose) {
-        StudyDialog dialog = studyDialog(batch, afterClose);
+    /**
+     * As {@link #study(Batch, StudySet)}; {@code afterClose} runs too when the dialog closes (the Today tab refreshes).
+     */
+    void study(Batch batch, StudySet set, Runnable afterClose) {
+        StudyDialog dialog = studyDialog(batch, set, afterClose);
         if (dialog == null) {
             Notification.warning(loc.getValue(LL_L.MSG_STUDY_NOTHING));
             refresh();
@@ -290,13 +299,15 @@ public class StudyComponent implements LanguageUIComponent {
         dialog.open();
     }
 
-    /** The dialog of a session of the deck (its cards loaded again), {@code null} when nothing can be studied. */
-    StudyDialog studyDialog(Batch batch) {
-        return studyDialog(batch, () -> {
+    /**
+     * The dialog of a session of the set of the deck (its cards loaded again), {@code null} when nothing can be studied.
+     */
+    StudyDialog studyDialog(Batch batch, StudySet set) {
+        return studyDialog(batch, set, () -> {
         });
     }
 
-    private StudyDialog studyDialog(Batch batch, Runnable afterClose) {
+    private StudyDialog studyDialog(Batch batch, StudySet set, Runnable afterClose) {
         try {
             Language language = owner.getLanguage();
             Date now = studyService.now();
@@ -320,12 +331,13 @@ public class StudyComponent implements LanguageUIComponent {
                 order = StudyCardOrder.of(deck);
             }
             List<SrsReview> cards = studyService.sessionCards(language, all, now, studyService.newCardLimit(language),
-                    order);
+                    order, set);
             if (cards.isEmpty()) {
                 return null;
             }
             StudySession session = new StudySession(cards, repeat, random);
-            return new StudyDialog(language, name, session, () -> {
+            String title = name + " · " + loc.getValue(set.getLabel());
+            return new StudyDialog(language, title, session, () -> {
                 refresh();
                 afterClose.run();
             });
@@ -393,7 +405,7 @@ public class StudyComponent implements LanguageUIComponent {
     }
 
     private StudyCounts counts(List<SrsReview> cards, Date now, int newCards) {
-        return studyService.count(studyService.sessionCards(cards, now, newCards), now);
+        return studyService.count(cards, now, newCards);
     }
 
     /** The cards of all decks of the profile. */

@@ -150,7 +150,6 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_REVERSE_SRS_LEVEL, "SRS level, reading → writing");
         setValue(LL_L.LABEL_REVERSE_NEXT_REVIEW, "Next review, reading → writing");
         setValue(LL_L.LABEL_STUDY, "Study");
-        setValue(LL_L.LABEL_DUE, "Due");
         setValue(LL_L.LABEL_SHOW_ANSWER, "Show answer");
         setValue(LL_L.LABEL_REPEAT_FAILED, "Repeat failed cards");
         setValue(LL_L.LABEL_STUDY_REPEAT_FAILED_DEFAULT, "Study: show a failed card again in the same session until it passes");
@@ -261,6 +260,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_ASK_ABOUT_IT, "Ask about it");
         setValue(LL_L.LABEL_ASK_HELP, "Help with the selection");
         setValue(LL_L.LABEL_HELP_ASKED, "Help you asked for");
+        setValue(LL_L.LABEL_LEARN_NEW_ITEMS, "Learn new items");
+        setValue(LL_L.LABEL_NEW_ITEMS_TO_LEARN, "New items to learn");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -464,11 +465,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_STUDY_REVERSE, "How is it written?");
         setValue(LL_L.MSG_STUDY_GRAMMAR, "What does it mean, and how is it used?");
         setValue(LL_L.MSG_STUDY_UNDONE, "%s: %s taken back");
-        setValue(LL_L.MSG_STUDY_CARDS, "Study %s cards: %s");
         setValue(LL_L.MSG_ALL_DONE, "All done for now.");
         setValue(LL_L.MSG_NEXT_REVIEW_AT, "Next review: %s");
         setValue(LL_L.MSG_NO_REVIEWS_SCHEDULED, "No reviews are scheduled.");
-        setValue(LL_L.MSG_DUE_REVERSE, "%s of them reading → writing");
         setValue(LL_L.MSG_LEARNED_OF, "%s of %s learned");
         setValue(LL_L.MSG_MISTAKES_TO_PRACTISE, "%s items you got wrong recently");
         setValue(LL_L.MSG_NO_LESSON_TODAY, "Today's lesson is not written yet.");
@@ -562,5 +561,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_ASKING_HELP, "The model looks up \"%s\"");
         setValue(LL_L.MSG_HELP_NOT_WRITTEN, "The help could not be written: %s");
         setValue(LL_L.MSG_HELP_NOTED, "The grading will know you needed help with these parts.");
+        setValue(LL_L.MSG_REVIEW_CARDS, "Review %s cards: %s");
+        setValue(LL_L.MSG_LEARN_ITEMS, "Learn %s new items: %s");
     }
 }

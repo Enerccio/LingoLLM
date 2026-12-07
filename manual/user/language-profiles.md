@@ -93,11 +93,12 @@ sheet showed, and opens that way again. Until the profile has a level only the *
 can't be moved.
 
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
-  step: studying the deck with the most due cards (**Study n cards: deck**), else writing or continuing today's lesson,
-  else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
-  Tiles show the reviews due now (and how many of them go reading → writing), your day streak, your level (click it
-  to open the **Level** tab), and the lessons and SRS changes of today. Below are the decks to study (up to three, each
-  with **Study**), today's and your last lesson, your mistakes to practise and your three newest free chats, each
+  step: reviewing the deck with the most due reviews (**Review n cards: deck**), else learning the new items of the deck
+  with the most (**Learn n new items: deck**), else writing or continuing today's lesson, else practising your recent
+  mistakes; when everything is done it says so. Under it is when your next review comes. Tiles show the reviews due
+  now and the new items to learn of **All due cards** (click one to start that session), your day streak, your level
+  (click it to open the **Level** tab), and the lessons and SRS changes of today. Below are the decks to study (up to
+  three, each with **Learn new items** and **Review**), today's and your last lesson, your mistakes to practise and your three newest free chats, each
   opening its tab. **Progress** shows the words, the characters of each script and the grammar points by SRS stage
   (not learned, apprentice, guru, master, enlightened, burned), writing → reading and, once you have started it,
   reading → writing too. **Reviews in the next 24 hours** is a bar for each hour; hover over a bar for its hour and
@@ -174,15 +175,19 @@ can't be moved.
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
 - **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is
   everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
-  item and way once). Then every deck with its number of cards,
-  how many are **Due** (their review time has come, or they have a level that was never scheduled, for example from
-  WaniKani) and how many are **New** (not learned that way yet). Burned cards and cards due later are left out.
+  item and way once). Then every deck with its number of cards and its two sessions. **Learn new items** takes the
+  items you never reviewed: those a lesson started, those with a level from somewhere else (set by hand or by WaniKani
+  or Bunpro) and the new ones (not learned that way yet); **New** counts them. **Review** takes the items you reviewed
+  before whose review time has come; the column **Review** counts them. An item is reviewed from your first answer to
+  it in a lesson or a study session on, so after it the item waits in **Review** for its next review time; taking that
+  answer back with **Undo** makes it new again. Burned cards and cards due later are left out.
   **Order** says how a session of the deck orders its cards (for **All due cards** it is the profile's): *Most
   needed* (the default: the lowest SRS level first), *Order added* (as the cards were put on the deck) or *Random*.
   For *Most needed* the second box, **Same level**, orders the cards of one level: *Random* (the default, so cards you
   learned together don't always come in the same order), *Order added* or *Most failed* (the items you answered wrong
-  most often in your review history first). The due cards always come first, then the new ones: the first ones of the
-  deck, in the same order. **Study** opens a session over those cards. A card shows its question (the writing; for a
+  most often in your review history first). In **Learn new items** the items a lesson started or that have a level come
+  first, then the new ones: the first ones of the deck, in the same order. **Learn new items** and **Review** open a
+  session over their cards. A card shows its question (the writing; for a
   *reading → writing* card the reading and meaning; for a grammar point its pattern), **Show answer** (or the space
   key) shows the rest, and you say how well you knew it: **Fail**, **Hard**, **Normal** or **Easy** (or the keys 1-4).
   Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy
@@ -191,7 +196,8 @@ can't be moved.
   as failed: only the first answer of a card changes its level. *Default* follows your **Settings** (on unless you
   turned it off). **Undo** (or Ctrl+Z) takes your last answer back and shows that card again, with its level and next
   review as they were before; press it again to go further back. A session takes at most **New cards per session**
-  new cards (20 unless you set it above the list or in the profile settings; 0 for none); **New** counts only those.
+  new cards (20 unless you set it above the list or in the profile settings; 0 for none); **New** counts only those of
+  them.
   A grammar point with sentences for reviews (see **Grammar**) is reviewed by typing, as Bunpro does it: one of its
   sentences with the grammar blanked. The blank shows a short cue (what is missing or its nuance, such as *advice,
   conditional*) and the word to change follows the sentence in brackets in its dictionary form, so you are tested on

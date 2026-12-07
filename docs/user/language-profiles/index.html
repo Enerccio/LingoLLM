@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849996888519">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849999680270">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849996888519" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849999680270" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -289,11 +289,12 @@ can&#x27;t be moved.</p>
 <ul>
 <li>
 <p><strong>Today</strong> - the first tab, what to do now gathered from the others. A large button at the top leads to the next
-step: studying the deck with the most due cards (<strong>Study n cards: deck</strong>), else writing or continuing today&#x27;s lesson,
-else practising your recent mistakes; when everything is done it says so. Under it is when your next review comes.
-Tiles show the reviews due now (and how many of them go reading → writing), your day streak, your level (click it
-to open the <strong>Level</strong> tab), and the lessons and SRS changes of today. Below are the decks to study (up to three, each
-with <strong>Study</strong>), today&#x27;s and your last lesson, your mistakes to practise and your three newest free chats, each
+step: reviewing the deck with the most due reviews (<strong>Review n cards: deck</strong>), else learning the new items of the deck
+with the most (<strong>Learn n new items: deck</strong>), else writing or continuing today&#x27;s lesson, else practising your recent
+mistakes; when everything is done it says so. Under it is when your next review comes. Tiles show the reviews due
+now and the new items to learn of <strong>All due cards</strong> (click one to start that session), your day streak, your level
+(click it to open the <strong>Level</strong> tab), and the lessons and SRS changes of today. Below are the decks to study (up to
+three, each with <strong>Learn new items</strong> and <strong>Review</strong>), today&#x27;s and your last lesson, your mistakes to practise and your three newest free chats, each
 opening its tab. <strong>Progress</strong> shows the words, the characters of each script and the grammar points by SRS stage
 (not learned, apprentice, guru, master, enlightened, burned), writing → reading and, once you have started it,
 reading → writing too. <strong>Reviews in the next 24 hours</strong> is a bar for each hour; hover over a bar for its hour and
@@ -373,15 +374,19 @@ write in English or ask for help. Its answer appears as it is written;
 <li>
 <p><strong>Study</strong> - your decks as batches to study on your own, as with flash cards. The first row, <strong>All due cards</strong>, is
 everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
-item and way once). Then every deck with its number of cards,
-how many are <strong>Due</strong> (their review time has come, or they have a level that was never scheduled, for example from
-WaniKani) and how many are <strong>New</strong> (not learned that way yet). Burned cards and cards due later are left out.
+item and way once). Then every deck with its number of cards and its two sessions. <strong>Learn new items</strong> takes the
+items you never reviewed: those a lesson started, those with a level from somewhere else (set by hand or by WaniKani
+or Bunpro) and the new ones (not learned that way yet); <strong>New</strong> counts them. <strong>Review</strong> takes the items you reviewed
+before whose review time has come; the column <strong>Review</strong> counts them. An item is reviewed from your first answer to
+it in a lesson or a study session on, so after it the item waits in <strong>Review</strong> for its next review time; taking that
+answer back with <strong>Undo</strong> makes it new again. Burned cards and cards due later are left out.
 <strong>Order</strong> says how a session of the deck orders its cards (for <strong>All due cards</strong> it is the profile&#x27;s): <em>Most
 needed</em> (the default: the lowest SRS level first), <em>Order added</em> (as the cards were put on the deck) or <em>Random</em>.
 For <em>Most needed</em> the second box, <strong>Same level</strong>, orders the cards of one level: <em>Random</em> (the default, so cards you
 learned together don&#x27;t always come in the same order), <em>Order added</em> or <em>Most failed</em> (the items you answered wrong
-most often in your review history first). The due cards always come first, then the new ones: the first ones of the
-deck, in the same order. <strong>Study</strong> opens a session over those cards. A card shows its question (the writing; for a
+most often in your review history first). In <strong>Learn new items</strong> the items a lesson started or that have a level come
+first, then the new ones: the first ones of the deck, in the same order. <strong>Learn new items</strong> and <strong>Review</strong> open a
+session over their cards. A card shows its question (the writing; for a
 <em>reading → writing</em> card the reading and meaning; for a grammar point its pattern), <strong>Show answer</strong> (or the space
 key) shows the rest, and you say how well you knew it: <strong>Fail</strong>, <strong>Hard</strong>, <strong>Normal</strong> or <strong>Easy</strong> (or the keys 1-4).
 Fail drops its SRS level as a wrong answer in a lesson does, Hard keeps the level, Normal raises it one stage and Easy
@@ -390,7 +395,8 @@ back later in the same session, after a few other cards, until you answer it wit
 as failed: only the first answer of a card changes its level. <em>Default</em> follows your <strong>Settings</strong> (on unless you
 turned it off). <strong>Undo</strong> (or Ctrl+Z) takes your last answer back and shows that card again, with its level and next
 review as they were before; press it again to go further back. A session takes at most <strong>New cards per session</strong>
-new cards (20 unless you set it above the list or in the profile settings; 0 for none); <strong>New</strong> counts only those.
+new cards (20 unless you set it above the list or in the profile settings; 0 for none); <strong>New</strong> counts only those of
+them.
 A grammar point with sentences for reviews (see <strong>Grammar</strong>) is reviewed by typing, as Bunpro does it: one of its
 sentences with the grammar blanked. The blank shows a short cue (what is missing or its nuance, such as <em>advice,
 conditional</em>) and the word to change follows the sentence in brackets in its dictionary form, so you are tested on

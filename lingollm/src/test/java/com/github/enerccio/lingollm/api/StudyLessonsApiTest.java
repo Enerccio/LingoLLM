@@ -169,6 +169,15 @@ class StudyLessonsApiTest extends LingoLLMTestBase {
         assertThat(decks.get(0).getAsJsonObject().get("name").getAsString()).isEqualTo("All due cards");
         assertThat(decks.get(1).getAsJsonObject().get("deck").getAsString()).isEqualTo(deck.getUuid());
         assertThat(decks.get(1).getAsJsonObject().get("new").getAsInt()).isEqualTo(1);
+        assertThat(decks.get(1).getAsJsonObject().get("learn").getAsInt()).isEqualTo(1);
+        // 海 was never reviewed: it is learned, not reviewed
+        assertThat(decks.get(0).getAsJsonObject().get("learn").getAsInt()).isEqualTo(2);
+        assertThat(decks.get(0).getAsJsonObject().get("review").getAsInt()).isZero();
+        assertThat(json(call(reader, "GET", base + "/session?set=review", null)).getAsJsonArray("cards")).isEmpty();
+        JsonObject learnSession = json(call(reader, "GET", base + "/session?set=learn", null));
+        assertThat(learnSession.get("set").getAsString()).isEqualTo("learn");
+        assertThat(learnSession.getAsJsonArray("cards")).hasSize(2);
+        assertThat(call(reader, "GET", base + "/session?set=nope", null).status()).isEqualTo(400);
 
         JsonObject session = json(call(reader, "GET", base + "/session", null));
         assertThat(session.get("kanaInput").getAsBoolean()).isTrue();

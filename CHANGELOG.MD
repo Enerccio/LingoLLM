@@ -13,6 +13,17 @@ database starts at `V1`.
 
 ### Added
 
+- **Learn new items and Review**: the Study tab offers two sessions for every deck and for *All due cards*. **Learn
+  new items** takes the items never reviewed (started by a lesson, with a level set by hand or by WaniKani or Bunpro,
+  or new), **Review** the items reviewed before that are due; the grid shows the count of each. An item counts as
+  reviewed from its first graded answer in a lesson or a study session (it has a last review time; existing items need
+  no migration), and an undo of that answer makes it new again. The Today tab's next step reviews the deck with the
+  most reviews, else learns the new items of the deck with the most; its tiles show the reviews due and the new items
+  to learn (a click starts the session), and each deck to study has both buttons. The HTTP API's
+  `GET .../study/session` takes `set=learn|review` and answers `set`; `GET .../study` gives `review` and `learn` for each
+  batch (`due` and `new` repeat them). The iPhone app shows both buttons on every batch. `StudySet`,
+  `SrsReview.reviewed()`, `StudyService.sessionCards(..., set)` and `count(cards, now, newCards)`;
+  `StudyService.StudyCounts` is now `(review, learn)`.
 - **Hourly WaniKani and Bunpro synchronization**: every Japanese profile with a stored WaniKani or Bunpro key is
   synchronized in the background every hour (first a couple of minutes after the start), as its owner, so changes made
   there (levels, new items, practice) come over without a click. `OutsideSyncService` (`synchronizeAll`,

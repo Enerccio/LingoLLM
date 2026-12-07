@@ -4,6 +4,7 @@ import com.github.enerccio.lingollm.domain.service.dto.StudyCardOrder;
 import java.util.function.ToLongFunction;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
+import com.github.enerccio.lingollm.domain.collections.StudySet;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
@@ -25,11 +26,19 @@ public interface StudyService {
     /** How many due items of each kind and way {@link #findDue} loads at most. */
     int MAX_DUE = 1000;
 
-    /** How many cards of a deck can be studied now. */
-    record StudyCounts(int due, int fresh) {
+    /**
+     * How many cards of a deck can be studied now: {@code review} in a session of {@link StudySet#REVIEW} (reviewed before
+     * and due), {@code learn} in one of {@link StudySet#LEARN} (never reviewed).
+     */
+    record StudyCounts(int review, int learn) {
 
         public int total() {
-            return due + fresh;
+            return review + learn;
+        }
+
+        /** The count of the set. */
+        public int of(StudySet set) {
+            return set == StudySet.REVIEW ? review : learn;
         }
     }
 
@@ -65,6 +74,14 @@ public interface StudyService {
                                  StudyCardOrder order) throws Exception;
 
     /**
+     * As {@link #sessionCards(Language, List, Date, int, StudyCardOrder)}, only the cards of the set
+     * ({@link SrsReview#reviewed()}): {@link StudySet#REVIEW} the reviewed ones, {@link StudySet#LEARN} those never
+     * reviewed (the new ones still at most {@code newCards}); {@code null} takes both.
+     */
+    List<SrsReview> sessionCards(Language language, List<SrsReview> cards, Date now, int newCards,
+                                 StudyCardOrder order, StudySet set) throws Exception;
+
+    /**
      * Every stored item of the profile whose review is due at {@code now}, each way (words and glyphs both, grammar
      * forward): what the lessons and the decks scheduled, at most {@link #MAX_DUE} of each kind and way.
      */
@@ -79,8 +96,11 @@ public interface StudyService {
     /** How many new cards a session of the profile takes: its own number, else {@link #DEFAULT_NEW_CARDS}. */
     int newCardLimit(Language language) throws Exception;
 
-    /** {@link #studyCards} counted: new ones and the others. */
+    /** {@link #studyCards} counted: the reviewed ones and those never reviewed. */
     StudyCounts count(List<SrsReview> cards, Date now);
+
+    /** What the sessions of both sets take now ({@link #sessionCards(List, Date, int)} counted). */
+    StudyCounts count(List<SrsReview> cards, Date now, int newCards);
 
     /**
      * Whether a failed card comes again in a session of the deck: the deck says ({@link Deck#getRepeatFailed()}), else

@@ -16,6 +16,7 @@ import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
+import com.github.enerccio.lingollm.domain.collections.StudySet;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
@@ -148,6 +149,15 @@ public class StudyServiceImpl implements StudyService {
     @CommonTxReadOnly
     public List<SrsReview> sessionCards(Language language, List<SrsReview> cards, Date now, int newCards,
                                         StudyCardOrder order) throws Exception {
+        return sessionCards(language, cards, now, newCards, order, null);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<SrsReview> sessionCards(Language language, List<SrsReview> cards, Date now, int newCards,
+                                        StudyCardOrder order, StudySet set) throws Exception {
+        List<SrsReview> selected = set == null ? cards
+                : cards.stream().filter(card -> set.contains(card.reviewed())).toList();
         ToLongFunction<SrsReview> failures = card -> 0;
         if (order.needsFailures()) {
             Map<DeckCardType, Map<Long, ReviewCounts>> counts = new EnumMap<>(DeckCardType.class);
@@ -165,7 +175,7 @@ public class StudyServiceImpl implements StudyService {
                 return count == null ? 0 : count.wrong();
             };
         }
-        return sessionCards(cards, now, newCards, order, failures);
+        return sessionCards(selected, now, newCards, order, failures);
     }
 
     private List<SrsReview> sessionCards(List<SrsReview> cards, Date now, int newCards, StudyCardOrder order,
@@ -246,9 +256,13 @@ public class StudyServiceImpl implements StudyService {
     @Override
     public StudyCounts count(List<SrsReview> cards, Date now) {
         List<SrsReview> study = studyCards(cards, now);
-        int fresh = (int) study.stream().filter(card -> card.due() == null
-                && card.level() == SrsLevel.NONE).count();
-        return new StudyCounts(study.size() - fresh, fresh);
+        int review = (int) study.stream().filter(SrsReview::reviewed).count();
+        return new StudyCounts(review, study.size() - review);
+    }
+
+    @Override
+    public StudyCounts count(List<SrsReview> cards, Date now, int newCards) {
+        return count(sessionCards(cards, now, newCards), now);
     }
 
     @Override

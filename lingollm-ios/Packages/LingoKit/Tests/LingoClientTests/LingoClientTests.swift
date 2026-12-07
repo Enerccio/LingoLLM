@@ -64,6 +64,35 @@ final class StudySessionTests: XCTestCase {
     }
 }
 
+final class StudySetTests: XCTestCase {
+    func testABatchReadsItsSetsAndTheNamesOfAnOlderServer() throws {
+        let batch = try JSONDecoder().decode(StudyBatch.self, from: Data(
+            #"{"deck":"d1","name":"Mine","cards":9,"review":3,"learn":2,"due":3,"new":2}"#.utf8))
+        XCTAssertEqual(batch.count(.review), 3)
+        XCTAssertEqual(batch.count(.learn), 2)
+        XCTAssertEqual(batch.total, 5)
+        let older = try JSONDecoder().decode(StudyBatch.self, from: Data(
+            #"{"deck":null,"name":"All due cards","cards":4,"due":1,"new":3}"#.utf8))
+        XCTAssertEqual(older.review, 1)
+        XCTAssertEqual(older.learn, 3)
+        let again = try JSONDecoder().decode(StudyBatch.self, from: JSONEncoder().encode(batch))
+        XCTAssertEqual(again, batch)
+    }
+
+    func testASessionAsksForItsSet() async throws {
+        let http = FakeHTTP { request in
+            (200, #"{"deck":"d1","set":"learn","name":"Mine","repeatFailed":true,"kanaInput":false,"cards":[]}"#)
+        }
+        let store = MemoryCredentialStore()
+        let server = URL(string: "https://lingo.example.com")!
+        store.save(Credentials(token: "t", server: server.absoluteString))
+        let client = LingoClient(server: server, store: store, transport: http)
+        let session = try await client.studySession("p1", deck: "d1", set: .learn)
+        XCTAssertEqual(session.set, .learn)
+        XCTAssertEqual(http.requests.first?.url?.query, "deck=d1&set=learn")
+    }
+}
+
 final class AnswerCheckTests: XCTestCase {
     private let raining = GrammarSentence(
         sentence: "雨が降っている。", segments: [.init(text: "雨が降っ", blank: false), .init(text: "ている", blank: true),

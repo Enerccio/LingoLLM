@@ -4,6 +4,7 @@ import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
+import com.github.enerccio.lingollm.domain.collections.StudySet;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.DailyStatistic;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
@@ -21,6 +22,7 @@ import com.github.enerccio.lingollm.ui.components.SrsBadge;
 import com.github.enerccio.lingollm.ui.workspace.DeckItems.DeckItem;
 import com.github.enerccio.lingollm.ui.workspace.StudyComponent.Batch;
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -48,9 +50,10 @@ import java.util.function.Consumer;
 
 /**
  * The tab Today of a language profile, the first one: what to do now and how it goes, gathered from the other tabs
- * and leading to them. The next step (study the deck with the most due cards, else write or finish today's lesson,
- * else practise the recent mistakes, else when the next review comes), tiles (reviews due now, the streak, the
- * level, lessons and SRS changes today), the decks to study, today's and the last lesson, the recent chats, the
+ * and leading to them. The next step (review the deck with the most due reviews, else learn the new items of the deck
+ * with the most, else write or finish today's lesson, else practise the recent mistakes, else when the next review
+ * comes), tiles (the reviews due now and the new items to learn of <i>All due cards</i>, the streak, the level, lessons
+ * and SRS changes today), the decks to study (each with <b>Learn new items</b> and <b>Review</b>), today's and the last lesson, the recent chats, the
  * progress of the words, of each script and of the grammar by SRS level group (both ways), and the reviews of the next
  * 24 hours ({@link DashboardService#forecast}). It only reads; every action opens another tab or its dialog.
  */
@@ -100,6 +103,7 @@ public class TodayComponent implements LanguageUIComponent {
 
     // what the last refresh found, for the tests
     private List<Batch> batches = List.of();
+    private Batch all;
     private ReviewForecast forecast;
     private List<Progress> progress = List.of();
     private String nextStep;
@@ -133,6 +137,7 @@ public class TodayComponent implements LanguageUIComponent {
             Date now = studyService.now();
             StudyComponent study = owner.component(StudyComponent.class);
             batches = study == null ? List.of() : study.batches();
+            all = study == null ? null : study.allBatch();
             forecast = dashboardService.forecast(language, now, FORECAST_HOURS);
             Lesson todayLesson = lessonService.findToday(language);
             Lesson lastLesson = lessonService.findNewestFirst(language).stream()
@@ -164,15 +169,17 @@ public class TodayComponent implements LanguageUIComponent {
 
     private Component nextStep(Lesson todayLesson, int mistakes) {
         Div section = section(null);
-        Batch best = batches.stream().filter(batch -> batch.counts().total() > 0)
-                .max(Comparator.comparingInt((Batch batch) -> batch.counts().due())
-                        .thenComparingInt(batch -> batch.counts().total()))
-                .orElse(null);
+        Batch review = most(StudySet.REVIEW);
+        Batch learn = review == null ? most(StudySet.LEARN) : null;
         Button button = null;
-        if (best != null) {
-            nextStep = "study";
-            button = new Button(String.format(loc.getValue(LL_L.MSG_STUDY_CARDS), best.counts().total(),
-                    best.deck().getName()), Solid.GRADUATION_CAP.create(), event -> study(best));
+        if (review != null) {
+            nextStep = "review";
+            button = new Button(String.format(loc.getValue(LL_L.MSG_REVIEW_CARDS), review.counts().review(),
+                    review.deck().getName()), Solid.GRADUATION_CAP.create(), event -> study(review, StudySet.REVIEW));
+        } else if (learn != null) {
+            nextStep = "learn";
+            button = new Button(String.format(loc.getValue(LL_L.MSG_LEARN_ITEMS), learn.counts().learn(),
+                    learn.deck().getName()), Solid.SEEDLING.create(), event -> study(learn, StudySet.LEARN));
         } else if (todayLesson == null || !todayLesson.isFinished()) {
             nextStep = "lesson";
             button = new Button(loc.getValue(todayLesson == null ? LL_L.LABEL_WRITE_TODAYS_LESSON
@@ -203,10 +210,16 @@ public class TodayComponent implements LanguageUIComponent {
                 loc.getDateHourFormat().format(forecast.nextReview()));
     }
 
-    private void study(Batch batch) {
+    /** The deck with the most cards of the set to study now, {@code null} when none has any. */
+    private Batch most(StudySet set) {
+        return batches.stream().filter(batch -> batch.counts().of(set) > 0)
+                .max(Comparator.comparingInt((Batch batch) -> batch.counts().of(set))).orElse(null);
+    }
+
+    private void study(Batch batch, StudySet set) {
         StudyComponent study = owner.component(StudyComponent.class);
         if (study != null) {
-            study.study(batch, this::refresh);
+            study.study(batch, set, this::refresh);
         }
     }
 
@@ -222,13 +235,17 @@ public class TodayComponent implements LanguageUIComponent {
     private Component tiles(Language language) throws Exception {
         Div tiles = new Div();
         tiles.addClassName(LingoLLMCssStyles.STAT_TILES);
-        Div due = tile(String.valueOf(forecast.totalDueNow()), loc.getValue(LL_L.LABEL_REVIEWS_DUE));
-        if (forecast.dueNowReverse() > 0) {
-            Span reverse = new Span(String.format(loc.getValue(LL_L.MSG_DUE_REVERSE), forecast.dueNowReverse()));
-            reverse.addClassName(CssStyles.TEXT_SECONDARY);
-            due.add(reverse);
+        Div due = tile(String.valueOf(all == null ? 0 : all.counts().review()), loc.getValue(LL_L.LABEL_REVIEWS_DUE));
+        if (all != null && all.counts().review() > 0) {
+            due.addClickListener(event -> study(all, StudySet.REVIEW));
         }
         tiles.add(due);
+        Div learn = tile(String.valueOf(all == null ? 0 : all.counts().learn()),
+                loc.getValue(LL_L.LABEL_NEW_ITEMS_TO_LEARN));
+        if (all != null && all.counts().learn() > 0) {
+            learn.addClickListener(event -> study(all, StudySet.LEARN));
+        }
+        tiles.add(learn);
         tiles.add(tile(String.valueOf(statisticsService.streak(language)), loc.getValue(LL_L.LABEL_STREAK)));
         Div level = tile(language.getUserGrade() == null ? "-" : language.getUserGrade().name(),
                 loc.getValue(LL_L.LABEL_LEVEL));
@@ -254,21 +271,31 @@ public class TodayComponent implements LanguageUIComponent {
 
     // --- the lists ---
 
-    /** The decks with something to study, most due first (at most three), {@code null} when none. */
+    /**
+     * The decks with something to study, most reviews first, then most new items (at most three), {@code null} when
+     * none.
+     */
     private Component decks() {
         List<Batch> toStudy = batches.stream().filter(batch -> batch.counts().total() > 0)
-                .sorted(Comparator.comparingInt((Batch batch) -> batch.counts().due()).reversed())
+                .sorted(Comparator.comparingInt((Batch batch) -> batch.counts().review())
+                        .thenComparingInt(batch -> batch.counts().learn()).reversed())
                 .limit(3).toList();
         if (toStudy.isEmpty()) {
             return null;
         }
         Div section = section(LL_L.LABEL_DECKS_TO_STUDY);
         for (Batch batch : toStudy) {
-            Button study = new Button(loc.getValue(LL_L.LABEL_STUDY), event -> study(batch));
-            study.addThemeVariants(ButtonVariant.LUMO_SMALL);
-            section.add(row(new Span(batch.deck().getName()), secondary(loc.getValue(LL_L.LABEL_DUE) + " "
-                    + batch.counts().due() + " · " + loc.getValue(LL_L.LABEL_LESSON_ITEM_NEW) + " "
-                    + batch.counts().fresh()), study));
+            Button learn = new Button(loc.getValue(StudySet.LEARN.getLabel()),
+                    event -> study(batch, StudySet.LEARN));
+            learn.addThemeVariants(ButtonVariant.LUMO_SMALL);
+            learn.setEnabled(batch.counts().learn() > 0);
+            Button review = new Button(loc.getValue(StudySet.REVIEW.getLabel()),
+                    event -> study(batch, StudySet.REVIEW));
+            review.addThemeVariants(ButtonVariant.LUMO_SMALL);
+            review.setEnabled(batch.counts().review() > 0);
+            section.add(row(new Span(batch.deck().getName()), secondary(loc.getValue(L.LABEL_REVIEW) + " "
+                    + batch.counts().review() + " · " + loc.getValue(LL_L.LABEL_LESSON_ITEM_NEW) + " "
+                    + batch.counts().learn()), learn, review));
         }
         return section;
     }

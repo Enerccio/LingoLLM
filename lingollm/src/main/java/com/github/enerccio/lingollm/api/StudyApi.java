@@ -3,6 +3,7 @@ package com.github.enerccio.lingollm.api;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
+import com.github.enerccio.lingollm.domain.collections.StudySet;
 import com.github.enerccio.lingollm.domain.model.GrammarSentence;
 import com.github.enerccio.lingollm.domain.model.SrsEntity;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
@@ -46,6 +47,7 @@ import java.util.Date;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -113,21 +115,26 @@ public class StudyApi {
     }
 
     private JsonObject batch(Deck deck, String name, List<SrsReview> cards, Date now, int newCards) {
-        StudyCounts counts = studyService.count(studyService.sessionCards(cards, now, newCards), now);
+        StudyCounts counts = studyService.count(cards, now, newCards);
         JsonObject json = new JsonObject();
         json.addProperty("deck", deck == null ? null : deck.getUuid());
         json.addProperty("name", name);
         json.addProperty("cards", cards.size());
-        json.addProperty("due", counts.due());
-        json.addProperty("new", counts.fresh());
+        json.addProperty("review", counts.review());
+        json.addProperty("learn", counts.learn());
+        // the names of older apps
+        json.addProperty("due", counts.review());
+        json.addProperty("new", counts.learn());
         return json;
     }
 
     /**
-     * A session of the deck (of <i>All due cards</i> without one): its cards in the order of the deck or profile with at
-     * most the new cards of a session, whether failed cards come again and what the phone needs to show them.
+     * A session of the deck (of <i>All due cards</i> without one): its cards of the set ({@code learn}: never reviewed,
+     * {@code review}: reviewed before and due, none: both) in the order of the deck or profile with at most the new
+     * cards of a session, whether failed cards come again and what the phone needs to show them.
      */
-    public JsonObject session(String profileUuid, String deckUuid) throws Exception {
+    public JsonObject session(String profileUuid, String deckUuid, String setName) throws Exception {
+        StudySet set = studySet(setName);
         Language profile = profile(profileUuid);
         StudyCards studyCards = studyCards(profile);
         Date now = studyService.now();
@@ -151,7 +158,8 @@ public class StudyApi {
             all = studyCards.cards(deck);
             order = StudyCardOrder.of(deck);
         }
-        List<SrsReview> cards = studyService.sessionCards(profile, all, now, studyService.newCardLimit(profile), order);
+        List<SrsReview> cards = studyService.sessionCards(profile, all, now, studyService.newCardLimit(profile), order,
+                set);
         boolean onHiragana = profile.isOnyomiInHiragana();
         JsonArray array = new JsonArray();
         for (SrsReview card : cards) {
@@ -159,6 +167,7 @@ public class StudyApi {
         }
         JsonObject json = new JsonObject();
         json.addProperty("deck", StringUtils.trimToNull(deckUuid));
+        json.addProperty("set", set == null ? null : set.name().toLowerCase(Locale.ROOT));
         json.addProperty("name", name);
         json.addProperty("repeatFailed", repeat);
         json.addProperty("kanaInput", KanaInput.isOn(profile));
@@ -279,6 +288,18 @@ public class StudyApi {
         reply.addProperty("card", id);
         reply.addProperty("level", saved.level().name());
         return reply;
+    }
+
+    /** The set a session asks for ({@code learn}, {@code review}), {@code null} for both. */
+    static StudySet studySet(String name) {
+        if (StringUtils.isBlank(name)) {
+            return null;
+        }
+        try {
+            return StudySet.valueOf(name.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Not a set of cards: " + name);
+        }
     }
 
     /** Every card of the profile an answer can be about, by its id. */

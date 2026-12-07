@@ -44,13 +44,14 @@ public final class Cache: @unchecked Sendable {
         }
     }
 
-    static func sessionName(profile: String, deck: String?) -> String {
-        "session-\(profile)-\(deck ?? "all")"
+    static func sessionName(profile: String, deck: String?, set: StudySet?) -> String {
+        "session-\(profile)-\(deck ?? "all")" + (set.map { "-" + $0.rawValue } ?? "")
     }
 
     /// The card is answered: the cached session no longer has it (`back` puts it first again, after an undo).
-    func updateSession(profile: String, deck: String?, removing card: StudyCard? = nil, back: StudyCard? = nil) {
-        let name = Self.sessionName(profile: profile, deck: deck)
+    func updateSession(profile: String, deck: String?, set: StudySet?, removing card: StudyCard? = nil,
+                       back: StudyCard? = nil) {
+        let name = Self.sessionName(profile: profile, deck: deck, set: set)
         guard var session = read(StudySessionData.self, name) else { return }
         if let card { session.cards.removeAll { $0.id == card.id } }
         if let back, !session.cards.contains(where: { $0.id == back.id }) { session.cards.insert(back, at: 0) }

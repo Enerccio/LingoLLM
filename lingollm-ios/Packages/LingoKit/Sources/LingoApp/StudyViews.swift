@@ -1,12 +1,18 @@
 import LingoClient
 import SwiftUI
 
-/// All due cards and the decks of the profile, each with what a session takes now.
+/// All due cards and the decks of the profile, each with what a session of each set takes now: **Learn new items** (never
+/// reviewed) and **Review** (reviewed before, due).
 struct StudyListView: View {
     let app: AppModel
     @State private var model: StudyListModel?
     @State private var session: StudySessionModel?
-    @State private var opening: String?
+    @State private var opening: Opening?
+
+    struct Opening: Equatable {
+        let batch: String
+        let set: StudySet
+    }
     @State private var nothing = false
 
     var body: some View {
@@ -20,12 +26,10 @@ struct StudyListView: View {
                         Text("Offline: the cards as they were read last.").font(.footnote).foregroundStyle(.secondary)
                     }
                     ForEach(overview.decks) { batch in
-                        Button {
-                            open(batch)
-                        } label: {
-                            BatchRow(batch: batch, opening: opening == batch.id)
+                        BatchRow(batch: batch, opening: opening?.batch == batch.id ? opening?.set : nil,
+                                 offline: model?.fromCache == true) { set in
+                            open(batch, set)
                         }
-                        .disabled(batch.total == 0 && model?.fromCache != true)
                     }
                 } else if model?.loading == true {
                     ProgressView()
@@ -59,48 +63,67 @@ struct StudyListView: View {
         }
     }
 
-    private func open(_ batch: StudyBatch) {
+    private func open(_ batch: StudyBatch, _ set: StudySet) {
         guard opening == nil, let model else { return }
-        opening = batch.id
+        opening = Opening(batch: batch.id, set: set)
         Task {
-            let made = await model.session(batch)
+            let made = await model.session(batch, set)
             opening = nil
             if let made { session = made } else { nothing = true }
         }
     }
 }
 
+/// A batch with a button for each set: **Learn new items** with the count of items never reviewed, **Review** with the due ones.
 struct BatchRow: View {
     let batch: StudyBatch
-    let opening: Bool
+    /// The set whose session is being fetched.
+    let opening: StudySet?
+    let offline: Bool
+    let open: (StudySet) -> Void
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
                 Text(batch.name).font(.headline).foregroundStyle(.primary)
+                Spacer()
                 Text("\(batch.cards) cards").font(.footnote).foregroundStyle(.secondary)
             }
-            Spacer()
-            if opening {
-                ProgressView()
-            } else {
-                Count(value: batch.due, label: "due", color: .orange)
-                Count(value: batch.new, label: "new", color: .blue)
+            HStack(spacing: 12) {
+                SetButton(set: .learn, value: batch.learn, color: .blue, opening: opening == .learn,
+                          enabled: batch.learn > 0 || offline) { open(.learn) }
+                SetButton(set: .review, value: batch.review, color: .orange, opening: opening == .review,
+                          enabled: batch.review > 0 || offline) { open(.review) }
             }
         }
+        .padding(.vertical, 4)
     }
 
-    struct Count: View {
+    struct SetButton: View {
+        let set: StudySet
         let value: Int
-        let label: String
         let color: Color
+        let opening: Bool
+        let enabled: Bool
+        let action: () -> Void
 
         var body: some View {
-            VStack(spacing: 0) {
-                Text("\(value)").font(.headline.monospacedDigit()).foregroundStyle(value > 0 ? color : .secondary)
-                Text(label).font(.caption2).foregroundStyle(.secondary)
+            Button(action: action) {
+                HStack {
+                    Text(set.title).font(.subheadline)
+                    Spacer(minLength: 4)
+                    if opening {
+                        ProgressView()
+                    } else {
+                        Text("\(value)").font(.headline.monospacedDigit())
+                            .foregroundStyle(value > 0 ? color : .secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
-            .frame(minWidth: 40)
+            .buttonStyle(.bordered)
+            .tint(color)
+            .disabled(!enabled)
         }
     }
 }

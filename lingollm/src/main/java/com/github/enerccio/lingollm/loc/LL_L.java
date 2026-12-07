@@ -140,7 +140,6 @@ public enum LL_L implements LocalizationKey {
     LABEL_REVERSE_SRS_LEVEL,
     LABEL_REVERSE_NEXT_REVIEW,
     LABEL_STUDY,
-    LABEL_DUE,
     LABEL_SHOW_ANSWER,
     LABEL_REPEAT_FAILED,
     LABEL_STUDY_REPEAT_FAILED_DEFAULT,
@@ -253,6 +252,8 @@ public enum LL_L implements LocalizationKey {
     LABEL_ASK_ABOUT_IT,
     LABEL_ASK_HELP,
     LABEL_HELP_ASKED,
+    LABEL_LEARN_NEW_ITEMS,
+    LABEL_NEW_ITEMS_TO_LEARN,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -462,11 +463,9 @@ public enum LL_L implements LocalizationKey {
     MSG_STUDY_REVERSE,
     MSG_STUDY_GRAMMAR,
     MSG_STUDY_UNDONE,
-    MSG_STUDY_CARDS,
     MSG_ALL_DONE,
     MSG_NEXT_REVIEW_AT,
     MSG_NO_REVIEWS_SCHEDULED,
-    MSG_DUE_REVERSE,
     MSG_LEARNED_OF,
     MSG_MISTAKES_TO_PRACTISE,
     MSG_NO_LESSON_TODAY,
@@ -552,6 +551,8 @@ public enum LL_L implements LocalizationKey {
     MSG_ASKING_HELP,
     MSG_HELP_NOT_WRITTEN,
     MSG_HELP_NOTED,
+    MSG_REVIEW_CARDS,
+    MSG_LEARN_ITEMS,
 
     ;
 }

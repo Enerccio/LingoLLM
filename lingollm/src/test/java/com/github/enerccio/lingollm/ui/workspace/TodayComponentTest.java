@@ -269,7 +269,13 @@ class TodayComponentTest extends LingoLLMTestBase {
                 List.of(SrsDirection.FORWARD));
         today.refresh();
         assertThat(today.getBatches()).hasSize(1);
-        assertThat(today.getNextStep()).isEqualTo("study");
+        assertThat(today.getNextStep()).as("今 was never reviewed").isEqualTo("learn");
+
+        Word now = wordService.findByNames(language, List.of("今")).getFirst();
+        now.setLastReviewed(Date.from(NOON.minus(Duration.ofDays(1))));
+        wordService.save(now);
+        today.refresh();
+        assertThat(today.getNextStep()).isEqualTo("review");
     }
 
     @Test

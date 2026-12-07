@@ -441,14 +441,17 @@ in whichever sheet it is, when it is enabled).
 `TodayComponent` only reads; `refresh()` (also `onEnter`, and after a study session it started) rebuilds a `Scroller`
 of `TODAY_SECTION`s (`LingoLLMCssStyles.TODAY*`):
 
-- the next step, a large primary button: the `StudyComponent.batches()` batch with the most due cards
-  (`StudyComponent.study(batch, afterClose)`), else today's lesson to write or finish (`show(LessonsComponent.class)`,
+- the next step, a large primary button: the `StudyComponent.batches()` batch with the most cards to review
+  (`StudyCounts.review`, `StudyComponent.study(batch, StudySet.REVIEW, afterClose)`, `MSG_REVIEW_CARDS`), else the one
+  with the most new items to learn (`StudySet.LEARN`, `MSG_LEARN_ITEMS`), else today's lesson to write or finish (`show(LessonsComponent.class)`,
   `LessonsComponent.open`), else **Practise my mistakes** (`LessonService.findMistakes`), else `MSG_ALL_DONE`; under it
   the next review of the forecast;
-- stat tiles (the `STAT_TILE` classes of the Statistics tab): reviews due now (`ReviewForecast.totalDueNow`, the reverse
-  part below), `StatisticsService.loginStreak`, the CEFR level (a click shows `GradeUIComponent`), lessons and SRS
+- stat tiles (the `STAT_TILE` classes of the Statistics tab): the reviews due now and the new items to learn of
+  `StudyComponent.allBatch()` (`StudyCounts.review` / `learn`; a click starts that session),
+  `StatisticsService.streak`, the CEFR level (a click shows `GradeUIComponent`), lessons and SRS
   changes of `lastDays(language, 1)`;
-- up to three decks to study, today's and the last finished lesson, the mistakes, the three newest free chats
+- up to three decks to study (most reviews, then most new items first; **Learn new items** and **Review** each),
+  today's and the last finished lesson, the mistakes, the three newest free chats
   (`FreeChatComponent.open`);
 - the progress (`progress()`, rows of `Progress(kind, direction, groups)`) of the words, the glyphs of each script and
   the grammar from `DeckItems`, counted by SRS group (`group(level)`: the apprentice and guru stages together) with
@@ -496,14 +499,16 @@ stored (`isAll()`): `StudyService.allCards(language, deckCards, now)`, the due i
 cards of all decks, each key once; it uses the profile's default of repeating failed cards. Then it shows every deck of
 the profile as a `Batch`: its cards as `SrsReview`s (each card's item resolved by
 `DeckItems.resolve`, in the card's direction; a card whose item the language no longer knows is left out) and
-`StudyService.count` (due and new now, by the clock of the statistics). A row has a `ComboBox<RepeatChoice>`
+`StudyService.count(cards, now, newCards)` (`StudyCounts`: `review` and `learn`, what a session of each `StudySet`
+takes now, by the clock of the statistics; the columns **Review** and **New**). A row has a `ComboBox<RepeatChoice>`
 (*Default (yes/no)*, *Yes*, *No* → `Deck.repeatFailed` `null` / `true` / `false`, saved at once; the default shown is
 `StudyService.isRepeatFailedByDefault(language)`), the order (`orderChoice`: a `Select<StudyOrder>` and, for
 `MOST_NEEDED`, a `Select<StudyTieOrder>`, saved at once by `setOrder` into `Deck.studyOrder` / `studyTieOrder`, for
 *All due cards* into the same attributes of the `Language`; `StudyCardOrder.of(deck|language)` reads them, `null` is
-most needed / random) and **Study**, enabled while something can be studied, which opens a
-`StudyDialog` over `StudyService.sessionCards(language, cards, now, newCardLimit(language), order)` (`studyCards` with at most that many
-new ones; the counts of the rows are of those too) with a `StudySession` (`isRepeatFailed(deck)`; the `Random` of the gaps is
+most needed / random) and the buttons **Learn new items** and **Review** (`StudySet.getLabel()`), each enabled while
+its set has cards, which open a `StudyDialog` (titled *deck · set*) over
+`StudyService.sessionCards(language, cards, now, newCardLimit(language), order, set)` (`studyCards` of the cards of the
+set, `SrsReview.reviewed()`, with at most that many new ones) with a `StudySession` (`isRepeatFailed(deck)`; the `Random` of the gaps is
 settable for the tests). `refresh()` runs again when the dialog closes.
 
 `StudyDialog` (package `ui.dialogs`) shows the current card in a `study-card`: its kind and direction, the question

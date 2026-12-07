@@ -30,13 +30,17 @@ public class StudyApiRoute implements ApiRoute {
     public enum Operation {
         BATCHES(new ApiDocs.Route("GET", STUDY, ApiScope.READ, TAG, "What can be studied now",
                 "`newCards` (the new cards of a session) and `decks`: first All due cards (`deck` null), then every deck,"
-                        + " each with `name`, `cards`, `due` and `new` (what a session takes now).", false,
+                        + " each with `name`, `cards`, `review` (the cards reviewed before that are due) and `learn` (the"
+                        + " cards never reviewed, at most `newCards` new ones): what a session of each set takes now;"
+                        + " `due` and `new` are the same numbers.", false,
                 ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT)),
         SESSION(new ApiDocs.Route("GET", STUDY + "/session", ApiScope.READ, TAG, "A study session",
-                "The cards of a session of the deck (All due cards without `deck`) in its order with at most the new"
-                        + " cards of a session: `name`, `repeatFailed`, `kanaInput` (and `kanaTable`, romaji to hiragana),"
+                "The cards of a session of the deck (All due cards without `deck`) and the set (`set`: `learn` the cards"
+                        + " never reviewed, `review` those reviewed before that are due, both without it) in its order with"
+                        + " at most the new cards of a session: `name`, `set`, `repeatFailed`, `kanaInput` (and `kanaTable`, romaji to hiragana),"
                         + " `cards`. " + A_CARD + " The phone runs the session itself and sends the grades.", false,
-                ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT, Map.of("deck", "The uuid of a deck of the profile"))),
+                ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT, Map.of("deck", "The uuid of a deck of the profile",
+                "set", "`learn` or `review`; both without it"))),
         ANSWER(new ApiDocs.Route("POST", STUDY + "/answers", ApiScope.WRITE, TAG, "Grade studied cards",
                 "`{\"answers\": [{\"id\": ..., \"card\": ..., \"grade\": \"NORMAL\", \"answered\": ...}]}`: the first answer"
                         + " of each card of a session (FAIL, HARD, NORMAL, EASY), at most " + StudyApi.MAX_ANSWERS
@@ -80,7 +84,8 @@ public class StudyApiRoute implements ApiRoute {
         String profile = call.parameter(LanguageApiRoute.PARAMETER);
         return switch (operation) {
             case BATCHES -> ApiResponse.json(200, api.batches(profile));
-            case SESSION -> ApiResponse.json(200, api.session(profile, call.request().query("deck")));
+            case SESSION -> ApiResponse.json(200, api.session(profile, call.request().query("deck"),
+                    call.request().query("set")));
             case ANSWER -> ApiResponse.json(200, api.answer(profile, call.request().body()));
             case UNDO -> ApiResponse.json(200, api.undo(profile, call.request().body()));
         };

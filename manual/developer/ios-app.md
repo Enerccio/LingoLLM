@@ -33,7 +33,9 @@ of a profile stay on the web.
   the same host as it was, `SameServerRedirects`, since URLSession turns a POST into a GET on a 301 such as a proxy's
   `http` to `https`), `ServerError` (the server's `{"error"}`),
   `Credentials` (key or tokens, bound to the server they are for), `KeychainCredentialStore`.
-- `Models.swift`: the JSON of the API as `Decodable` structs. `RichText.runs` cuts an exercise text by its
+- `Models.swift`: the JSON of the API as `Decodable` structs. `StudySet` (`learn`, `review`) names the two sessions of
+  a batch; `StudyBatch` has their counts (`learn`, `review`; it also reads the `new` and `due` of an older server or
+  cache). `RichText.runs` cuts an exercise text by its
   annotations (UTF-16 offsets, as the server counts).
 - `Outbox`: the grades and undos not yet sent, in order, kept in a file. Each grade has a client id, so a batch sent
   twice is graded once (the server's `duplicate`); an undo of a grade still in the outbox just removes it. `flush`
@@ -51,8 +53,11 @@ of a profile stay on the web.
   (remembered in `UserDefaults`), the pairing link of the server's QR code (`lingollm://pair?server=...&offer=...`), the
   outbox and whether the server is reachable. `sync` sends the outbox when the app becomes active.
 - `Cache`: the overview, the sessions and the lessons as JSON files in Caches, so the app opens and studies without a
-  network. A graded card is removed from the cached session.
-- `StudyModel.swift`: the batches and a session (the typed review with hints, the check and the grades).
+  network. A session is kept per profile, deck and set (`sessionName`). A graded card is removed from the cached
+  session.
+- `StudyModel.swift`: the batches and a session of a set (`session(batch, set)`, `LingoClient.studySession(profile,
+  deck:, set:)`; the typed review with hints, the check and the grades). `BatchRow` shows a batch with a button per
+  set, **Learn new items** and **Review**, each with its count.
 - `LessonsModel.swift`: the list, writing a lesson (asks for the job every two seconds) and one lesson (answers kept
   until **Finish**, which sends them, finishes and waits for the judging).
 - Views: `RootView` (setup, pairing, the tabs Study / Lessons / Settings), `StudyViews`, `LessonViews`, `Components`

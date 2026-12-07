@@ -45,4 +45,13 @@ public record SrsReview(SrsEntity item, SrsDirection direction, DeckCard copy) {
     public Date lastReviewed() {
         return copy != null ? copy.getOwnLastReviewed() : item.getLastReviewed(direction);
     }
+
+    /**
+     * Whether the card was ever reviewed: from its first graded answer (in a lesson or a study session) on it has a time
+     * it was last reviewed, and taking that answer back ({@code StudyService.undo}) makes it never reviewed again. A
+     * level set by hand or by a synchronization is not a review.
+     */
+    public boolean reviewed() {
+        return lastReviewed() != null;
+    }
 }

@@ -25,7 +25,8 @@ the API permission. Then either:
 - type the server's address in the app and tap **Sign in**: the app shows a code to approve on the web, or
 - tap **Use an API key instead** and paste a key with read and write access.
 
-**Study.** The Study tab lists *All due cards* and your decks with what is due and new, like the web. A session runs on
+**Study.** The Study tab lists *All due cards* and your decks, each with two buttons as on the web: **Learn new items**
+(the items you never reviewed, with their number) and **Review** (the items reviewed before that are due). A session runs on
 the phone: show the answer and grade it **Fail**, **Hard**, **Normal** or **Easy**; grammar cards are typed into the
 blank of a sentence, with hints and, in a Japanese profile, kana input. **Undo** takes the last grade back;
 **Definition** shows the article of a grammar point.

@@ -31,14 +31,14 @@ public final class StudyListModel {
         }
     }
 
-    /// The session of the batch: fetched (and kept for offline), else the one kept.
-    public func session(_ batch: StudyBatch) async -> StudySessionModel? {
+    /// The session of the set of the batch: fetched (and kept for offline), else the one kept.
+    public func session(_ batch: StudyBatch, _ set: StudySet) async -> StudySessionModel? {
         guard let client = app.client, let profile = app.profile else { return nil }
-        let name = Cache.sessionName(profile: profile.uuid, deck: batch.deck)
+        let name = Cache.sessionName(profile: profile.uuid, deck: batch.deck, set: set)
         var data: StudySessionData?
         do {
             await app.sync()
-            let fetched = try await client.studySession(profile.uuid, deck: batch.deck)
+            let fetched = try await client.studySession(profile.uuid, deck: batch.deck, set: set)
             app.cache.write(fetched, name)
             data = fetched
         } catch {
@@ -84,6 +84,7 @@ public final class StudySessionModel: Identifiable {
     private let app: AppModel
     private let profile: String
     private let deck: String?
+    private let set: StudySet?
     private let romaji: RomajiKana?
     private var lastWrong: String?
     private var wasWrong = false
@@ -93,7 +94,8 @@ public final class StudySessionModel: Identifiable {
         self.app = app
         self.profile = profile
         deck = data.deck
-        name = data.name
+        set = data.set
+        name = data.set.map { "\(data.name) · \($0.title)" } ?? data.name
         kanaInput = data.kanaInput && data.kanaTable != nil
         kanaOn = kanaInput
         romaji = data.kanaTable.map(RomajiKana.init(table:))
@@ -173,7 +175,7 @@ public final class StudySessionModel: Identifiable {
         let answer = session.answer(grade)
         if answer.graded, let id = answer.answerId {
             lastText = "\(card.name): \(grade.label)"
-            app.cache.updateSession(profile: profile, deck: deck, removing: card)
+            app.cache.updateSession(profile: profile, deck: deck, set: set, removing: card)
             showCard()
             await app.record(PendingAnswer(id: id, profile: profile, card: card.id, grade: grade))
         } else {
@@ -193,7 +195,7 @@ public final class StudySessionModel: Identifiable {
         lastText = "\(undone.card.name): \(undone.grade.label) taken back"
         showCard()
         if undone.graded, let id = undone.answerId {
-            app.cache.updateSession(profile: profile, deck: deck, back: undone.card)
+            app.cache.updateSession(profile: profile, deck: deck, set: set, back: undone.card)
             await app.takeBack(answerId: id, card: undone.card)
         }
     }

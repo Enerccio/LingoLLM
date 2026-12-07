@@ -124,9 +124,12 @@ public actor LingoClient {
         try await call("GET", profilePath(profile) + "/study")
     }
 
-    /// A session of the deck, of All due cards without one.
-    public func studySession(_ profile: String, deck: String?) async throws -> StudySessionData {
-        let query = deck.map { "?deck=" + escaped($0) } ?? ""
+    /// A session of the set of the deck (of All due cards without one); both sets without `set`.
+    public func studySession(_ profile: String, deck: String?, set: StudySet? = nil) async throws -> StudySessionData {
+        var parameters: [String] = []
+        if let deck { parameters.append("deck=" + escaped(deck)) }
+        if let set { parameters.append("set=" + set.rawValue) }
+        let query = parameters.isEmpty ? "" : "?" + parameters.joined(separator: "&")
         return try await call("GET", profilePath(profile) + "/study/session" + query)
     }
 

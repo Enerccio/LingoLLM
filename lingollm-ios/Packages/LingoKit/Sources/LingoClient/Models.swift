@@ -44,29 +44,74 @@ public struct StudyOverview: Codable, Hashable, Sendable {
     public var decks: [StudyBatch]
 }
 
-/// All due cards (`deck` nil) or a deck, with what a session takes now.
+/// Which cards a session takes: `learn` the items never reviewed, `review` those reviewed before that are due.
+public enum StudySet: String, Codable, Hashable, Sendable, CaseIterable {
+    case learn, review
+
+    public var title: String {
+        switch self {
+        case .learn: "Learn new items"
+        case .review: "Review"
+        }
+    }
+}
+
+/// All due cards (`deck` nil) or a deck, with what a session of each set takes now.
 public struct StudyBatch: Codable, Hashable, Identifiable, Sendable {
     public var deck: String?
     public var name: String
     public var cards: Int
-    public var due: Int
-    public var new: Int
+    /// The cards reviewed before that are due.
+    public var review: Int
+    /// The cards never reviewed (at most the new cards of a session).
+    public var learn: Int
 
     public var id: String { deck ?? "all" }
-    public var total: Int { due + new }
+    public var total: Int { review + learn }
 
-    public init(deck: String?, name: String, cards: Int, due: Int, new: Int) {
+    public func count(_ set: StudySet) -> Int {
+        set == .review ? review : learn
+    }
+
+    public init(deck: String?, name: String, cards: Int, review: Int, learn: Int) {
         self.deck = deck
         self.name = name
         self.cards = cards
-        self.due = due
-        self.new = new
+        self.review = review
+        self.learn = learn
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case deck, name, cards, review, learn, due, new
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        deck = try container.decodeIfPresent(String.self, forKey: .deck)
+        name = try container.decode(String.self, forKey: .name)
+        cards = try container.decode(Int.self, forKey: .cards)
+        // `due` and `new`: the names of an older server (and of an overview kept before)
+        review = try container.decodeIfPresent(Int.self, forKey: .review)
+            ?? container.decodeIfPresent(Int.self, forKey: .due) ?? 0
+        learn = try container.decodeIfPresent(Int.self, forKey: .learn)
+            ?? container.decodeIfPresent(Int.self, forKey: .new) ?? 0
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(deck, forKey: .deck)
+        try container.encode(name, forKey: .name)
+        try container.encode(cards, forKey: .cards)
+        try container.encode(review, forKey: .review)
+        try container.encode(learn, forKey: .learn)
     }
 }
 
 /// A study session as the server made it (`GET .../study/session`): the phone runs it by itself.
 public struct StudySessionData: Codable, Hashable, Sendable {
     public var deck: String?
+    /// The set of the session, nil for both.
+    public var set: StudySet?
     public var name: String
     public var repeatFailed: Bool
     public var kanaInput: Bool
@@ -74,9 +119,10 @@ public struct StudySessionData: Codable, Hashable, Sendable {
     public var created: String?
     public var cards: [StudyCard]
 
-    public init(deck: String? = nil, name: String, repeatFailed: Bool, kanaInput: Bool = false,
+    public init(deck: String? = nil, set: StudySet? = nil, name: String, repeatFailed: Bool, kanaInput: Bool = false,
                 kanaTable: [String: String]? = nil, created: String? = nil, cards: [StudyCard]) {
         self.deck = deck
+        self.set = set
         self.name = name
         self.repeatFailed = repeatFailed
         self.kanaInput = kanaInput

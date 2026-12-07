@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849996888519">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849999680270">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849996888519" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849999680270" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849996888519" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849999680270" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -218,7 +218,9 @@ the same host as it was, <code translate="no" v-pre>SameServerRedirects</code>, 
 <code translate="no" v-pre>Credentials</code> (key or tokens, bound to the server they are for), <code translate="no" v-pre>KeychainCredentialStore</code>.</p>
 </li>
 <li>
-<p><code translate="no" v-pre>Models.swift</code>: the JSON of the API as <code translate="no" v-pre>Decodable</code> structs. <code translate="no" v-pre>RichText.runs</code> cuts an exercise text by its
+<p><code translate="no" v-pre>Models.swift</code>: the JSON of the API as <code translate="no" v-pre>Decodable</code> structs. <code translate="no" v-pre>StudySet</code> (<code translate="no" v-pre>learn</code>, <code translate="no" v-pre>review</code>) names the two sessions of
+a batch; <code translate="no" v-pre>StudyBatch</code> has their counts (<code translate="no" v-pre>learn</code>, <code translate="no" v-pre>review</code>; it also reads the <code translate="no" v-pre>new</code> and <code translate="no" v-pre>due</code> of an older server or
+cache). <code translate="no" v-pre>RichText.runs</code> cuts an exercise text by its
 annotations (UTF-16 offsets, as the server counts).</p>
 </li>
 <li>
@@ -248,10 +250,12 @@ outbox and whether the server is reachable. <code translate="no" v-pre>sync</cod
 </li>
 <li>
 <p><code translate="no" v-pre>Cache</code>: the overview, the sessions and the lessons as JSON files in Caches, so the app opens and studies without a
-network. A graded card is removed from the cached session.</p>
+network. A session is kept per profile, deck and set (<code translate="no" v-pre>sessionName</code>). A graded card is removed from the cached
+session.</p>
 </li>
 <li>
-<p><code translate="no" v-pre>StudyModel.swift</code>: the batches and a session (the typed review with hints, the check and the grades).</p>
+<p><code translate="no" v-pre>StudyModel.swift</code>: the batches and a session of a set (<code translate="no" v-pre>session(batch, set)</code>, <code translate="no" v-pre>LingoClient.studySession(profile, deck:, set:)</code>; the typed review with hints, the check and the grades). <code translate="no" v-pre>BatchRow</code> shows a batch with a button per
+set, <strong>Learn new items</strong> and <strong>Review</strong>, each with its count.</p>
 </li>
 <li>
 <p><code translate="no" v-pre>LessonsModel.swift</code>: the list, writing a lesson (asks for the job every two seconds) and one lesson (answers kept

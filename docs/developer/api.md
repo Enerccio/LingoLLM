@@ -95,8 +95,8 @@ both use, makes the cards of a deck or of *All due cards*; `StudyService.session
 
 | Call | Scope | |
 |---|---|---|
-| `GET /api/v1/languages/{language}/study` | READ | The batches: `newCards` (the profile's new cards a session) and `decks`, *All due cards* first (`deck` `null`), then every deck: `deck`, `name`, `cards`, `due`, `new`. |
-| `GET /api/v1/languages/{language}/study/session?deck=` | READ | A session of a deck (without `deck`: *All due cards*): `deck`, `name`, `repeatFailed`, `kanaInput`, `kanaTable` (`RomajiKana.tableJson()`, Japanese with kana input only), `created` and `cards` in the order to study. |
+| `GET /api/v1/languages/{language}/study` | READ | The batches: `newCards` (the profile's new cards a session) and `decks`, *All due cards* first (`deck` `null`), then every deck: `deck`, `name`, `cards`, `review` (the cards of a session of the set *review*), `learn` (of the set *learn*); `due` and `new` repeat them for older apps. |
+| `GET /api/v1/languages/{language}/study/session?deck=&set=` | READ | A session of a deck (without `deck`: *All due cards*) and a set (`StudySet`: `learn` the cards never reviewed, `review` those reviewed before that are due; without `set` both, an unknown one is a 400): `deck`, `set`, `name`, `repeatFailed`, `kanaInput`, `kanaTable` (`RomajiKana.tableJson()`, Japanese with kana input only), `created` and `cards` in the order to study. |
 | `POST /api/v1/languages/{language}/study/answers` | WRITE | Grades: `{"answers": [{"id", "card", "grade", "answered"}]}`, at most 500, in their order. Each result has `id` and `status`: `graded` (with `before` and `after`), `duplicate` or `unknown`. |
 | `POST /api/v1/languages/{language}/study/undo` | WRITE | Takes a grade back: `{"card", "before"}` puts the card's level and schedule back as `before` was. 404 for an unknown card. |
 

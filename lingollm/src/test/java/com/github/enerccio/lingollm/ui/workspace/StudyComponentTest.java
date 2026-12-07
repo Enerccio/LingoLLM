@@ -4,6 +4,7 @@ import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.collections.StudyGrade;
+import com.github.enerccio.lingollm.domain.collections.StudySet;
 import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
@@ -123,6 +124,13 @@ class StudyComponentTest extends LingoLLMTestBase {
         return wordService.save(word);
     }
 
+    /** A word reviewed before (yesterday) whose next review is {@code next}. */
+    private Word reviewed(String name, SrsLevel level, Instant next) throws Exception {
+        Word word = stored(name, level, next);
+        word.setLastReviewed(Date.from(NOON.minus(Duration.ofDays(1))));
+        return wordService.save(word);
+    }
+
     private Deck deck() throws Exception {
         Deck deck = new Deck();
         deck.setName("Words");
@@ -146,32 +154,38 @@ class StudyComponentTest extends LingoLLMTestBase {
     @Test
     void allDueCardsTakeTheProfilesDueItemsAndTheDecksAndNewCardsAreLimited() throws Exception {
         deck();
-        // due from a lesson, on no deck
-        stored("海", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
+        // reviewed before and due again, on no deck
+        reviewed("海", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
         StudyComponent study = new StudyComponent(japanese);
         study.create();
         Batch all = study.shown().getFirst();
         assertThat(all.isAll()).isTrue();
         assertThat(all.deck().getName()).isEqualTo("All due cards");
-        // due: 海, 会う reverse, the unscheduled 知; new: 会う and 青 forward
-        assertThat(all.counts().due()).isEqualTo(3);
-        assertThat(all.counts().fresh()).isEqualTo(2);
-        assertThat(deckBatch(study).counts().due()).isEqualTo(2);
+        // review: 海; learn (never reviewed): 会う reverse (due at once), the unscheduled 知, new 会う and 青 forward
+        assertThat(all.counts().review()).isEqualTo(1);
+        assertThat(all.counts().learn()).isEqualTo(4);
+        assertThat(deckBatch(study).counts().review()).isZero();
+        assertThat(deckBatch(study).counts().learn()).isEqualTo(4);
         assertThat(studyService.newCardLimit(language)).isEqualTo(StudyService.DEFAULT_NEW_CARDS);
 
         study.setNewCards(1);
         assertThat(languageService.find(language.getId()).getStudyNewCards()).isEqualTo(1);
-        assertThat(study.shown().getFirst().counts().fresh()).isEqualTo(1);
-        assertThat(deckBatch(study).counts().fresh()).isEqualTo(1);
-        StudyDialog dialog = study.studyDialog(study.shown().getFirst());
+        assertThat(study.shown().getFirst().counts().learn()).isEqualTo(3);
+        assertThat(deckBatch(study).counts().learn()).isEqualTo(3);
+        StudyDialog dialog = study.studyDialog(study.shown().getFirst(), StudySet.LEARN);
         dialog.create();
-        assertThat(dialog.getSession().remaining()).isEqualTo(4);
+        assertThat(dialog.getSession().remaining()).isEqualTo(3);
+        assertThat(dialog.getSession().queue()).noneMatch(SrsReview::reviewed);
+        dialog = study.studyDialog(study.shown().getFirst(), StudySet.REVIEW);
+        dialog.create();
+        assertThat(dialog.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
+                .containsExactly("海");
 
         study.setNewCards(0);
-        assertThat(study.shown().getFirst().counts().fresh()).isZero();
+        assertThat(study.shown().getFirst().counts().learn()).isEqualTo(2);
         study.setNewCards(null);
         assertThat(studyService.newCardLimit(language)).isEqualTo(StudyService.DEFAULT_NEW_CARDS);
-        assertThat(study.shown().getFirst().counts().fresh()).isEqualTo(2);
+        assertThat(study.shown().getFirst().counts().learn()).isEqualTo(4);
     }
 
     @Test
@@ -182,11 +196,12 @@ class StudyComponentTest extends LingoLLMTestBase {
         study.setRandom(new Random(3));
         Batch batch = deckBatch(study);
         assertThat(batch.cards()).hasSize(6);
-        // due: 会う reverse and the unscheduled 知; new: 会う and 青 forward
-        assertThat(batch.counts().due()).isEqualTo(2);
-        assertThat(batch.counts().fresh()).isEqualTo(2);
+        // all never reviewed: 会う reverse, the unscheduled 知, new 会う and 青 forward
+        assertThat(batch.counts().review()).isZero();
+        assertThat(batch.counts().learn()).isEqualTo(4);
+        assertThat(study.studyDialog(batch, StudySet.REVIEW)).isNull();
 
-        StudyDialog dialog = study.studyDialog(batch);
+        StudyDialog dialog = study.studyDialog(batch, StudySet.LEARN);
         dialog.create();
         assertThat(dialog.getSession().isRepeatFailed()).isTrue();
         List<SrsReview> queue = dialog.getSession().queue();
@@ -235,7 +250,7 @@ class StudyComponentTest extends LingoLLMTestBase {
         // everything is scheduled later now
         study.refresh();
         assertThat(deckBatch(study).counts().total()).isZero();
-        assertThat(study.studyDialog(deckBatch(study))).isNull();
+        assertThat(study.studyDialog(deckBatch(study), StudySet.LEARN)).isNull();
     }
 
     @Test
@@ -261,7 +276,7 @@ class StudyComponentTest extends LingoLLMTestBase {
         assertThat(deckService.find(deck.getId()).getRepeatFailed()).isFalse();
         assertThat(studyService.isRepeatFailed(deck)).isFalse();
         study.refresh();
-        StudyDialog dialog = study.studyDialog(deckBatch(study));
+        StudyDialog dialog = study.studyDialog(deckBatch(study), StudySet.LEARN);
         dialog.create();
         assertThat(dialog.getSession().isRepeatFailed()).isFalse();
 
@@ -286,10 +301,10 @@ class StudyComponentTest extends LingoLLMTestBase {
                 .isEqualTo(StudyOrder.MOST_NEEDED);
 
         // the order added: the due cards as the deck has them, then the new ones
-        StudyDialog dialog = study.studyDialog(deckBatch(study));
+        StudyDialog dialog = study.studyDialog(deckBatch(study), StudySet.LEARN);
         assertThat(dialog).isNotNull();
         study.setOrder(deckBatch(study), new StudyCardOrder(StudyOrder.INSERTION, null));
-        dialog = study.studyDialog(deckBatch(study));
+        dialog = study.studyDialog(deckBatch(study), StudySet.LEARN);
         dialog.create();
         assertThat(dialog.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
                 .containsExactly("会う", "知", "会う", "青");
@@ -302,7 +317,7 @@ class StudyComponentTest extends LingoLLMTestBase {
         Deck deck = deck();
         StudyComponent study = new StudyComponent(japanese);
         study.create();
-        StudyDialog dialog = study.studyDialog(deckBatch(study));
+        StudyDialog dialog = study.studyDialog(deckBatch(study), StudySet.LEARN);
         dialog.create();
 
         // 会う reverse failed, then taken back: started (due now) and not learned again
@@ -363,12 +378,12 @@ class StudyComponentTest extends LingoLLMTestBase {
         study.create();
         Batch batch = deckBatch(study);
         // both copies are new: the burned item is studied again, the due one is not due on the deck
-        assertThat(batch.counts().fresh()).isEqualTo(2);
-        assertThat(batch.counts().due()).isZero();
+        assertThat(batch.counts().learn()).isEqualTo(2);
+        assertThat(batch.counts().review()).isZero();
         // all due cards: the due item itself and the two copies
         assertThat(study.shown().getFirst().counts().total()).isEqualTo(3);
 
-        StudyDialog dialog = study.studyDialog(batch);
+        StudyDialog dialog = study.studyDialog(batch, StudySet.LEARN);
         dialog.create();
         assertThat(dialog.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
                 .containsExactly("燃", "海");
@@ -397,5 +412,49 @@ class StudyComponentTest extends LingoLLMTestBase {
         assertThat(deckCardService.findByDeck(deck).get(1).getOwnLevel()).isEqualTo(SrsLevel.NONE);
         assertThat(deckCardService.findByDeck(deck).get(1).getOwnNextReview()).isNull();
         assertThat(wordService.find(due.getId()).getSrsLevel()).isEqualTo(SrsLevel.APPRENTICE_2);
+    }
+
+    @Test
+    void aGradedItemMovesFromLearningToReviewsAndAnUndoMovesItBack() throws Exception {
+        Deck deck = new Deck();
+        deck.setName("Split");
+        deck.setLanguage(language);
+        deck = deckService.save(deck);
+        Word sea = reviewed("海", SrsLevel.APPRENTICE_2, NOON.minus(Duration.ofHours(1)));
+        // started by a lesson (due now) but never answered
+        Word now = stored("今", SrsLevel.NONE, NOON);
+        deckCardService.addItems(deck, List.of(sea, now, defaultWord("青")), List.of(SrsDirection.FORWARD));
+        StudyComponent study = new StudyComponent(japanese);
+        study.create();
+        assertThat(deckBatch(study).counts()).isEqualTo(new StudyService.StudyCounts(1, 2));
+
+        StudyDialog learn = study.studyDialog(deckBatch(study), StudySet.LEARN);
+        learn.create();
+        assertThat(learn.getHeaderTitle()).isEqualTo("Split · Learn new items");
+        assertThat(learn.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
+                .containsExactly("今", "青");
+        learn.showAnswer();
+        learn.answer(StudyGrade.NORMAL);
+        Word answered = wordService.find(now.getId());
+        assertThat(answered.getLastReviewed()).hasSameTimeAs(Date.from(NOON));
+        // reviewed now, due later: in neither set
+        study.refresh();
+        assertThat(deckBatch(study).counts()).isEqualTo(new StudyService.StudyCounts(1, 1));
+
+        // due again: a review
+        ((StatisticsServiceImpl) statisticsService).setClock(Clock.fixed(NOON.plus(Duration.ofDays(1)), ZoneOffset.UTC));
+        study.refresh();
+        assertThat(deckBatch(study).counts()).isEqualTo(new StudyService.StudyCounts(2, 1));
+        StudyDialog review = study.studyDialog(deckBatch(study), StudySet.REVIEW);
+        review.create();
+        assertThat(review.getSession().queue()).extracting(card -> ((Word) card.item()).getName())
+                .containsExactlyInAnyOrder("海", "今");
+        ((StatisticsServiceImpl) statisticsService).setClock(Clock.fixed(NOON, ZoneOffset.UTC));
+
+        // taken back: never reviewed again
+        learn.undo();
+        assertThat(wordService.find(now.getId()).getLastReviewed()).isNull();
+        study.refresh();
+        assertThat(deckBatch(study).counts()).isEqualTo(new StudyService.StudyCounts(1, 2));
     }
 }

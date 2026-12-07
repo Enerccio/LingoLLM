@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849996888519">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849999680270">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849996888519" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849999680270" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849996888519" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849996888519" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849999680270" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -440,8 +440,8 @@ cards itself and sends the grades later. <code translate="no" v-pre>StudyApi</co
 both use, makes the cards of a deck or of <em>All due cards</em>; <code translate="no" v-pre>StudyService.sessionCards</code> the order and the new cards).</p>
 <retype-table copy-text="| Call | Scope | |
 |---|---|---|
-| `GET /api/v1/languages/{language}/study` | READ | The batches: `newCards` (the profile's new cards a session) and `decks`, *All due cards* first (`deck` `null`), then every deck: `deck`, `name`, `cards`, `due`, `new`. |
-| `GET /api/v1/languages/{language}/study/session?deck=` | READ | A session of a deck (without `deck`: *All due cards*): `deck`, `name`, `repeatFailed`, `kanaInput`, `kanaTable` (`RomajiKana.tableJson()`, Japanese with kana input only), `created` and `cards` in the order to study. |
+| `GET /api/v1/languages/{language}/study` | READ | The batches: `newCards` (the profile's new cards a session) and `decks`, *All due cards* first (`deck` `null`), then every deck: `deck`, `name`, `cards`, `review` (the cards of a session of the set *review*), `learn` (of the set *learn*); `due` and `new` repeat them for older apps. |
+| `GET /api/v1/languages/{language}/study/session?deck=&amp;set=` | READ | A session of a deck (without `deck`: *All due cards*) and a set (`StudySet`: `learn` the cards never reviewed, `review` those reviewed before that are due; without `set` both, an unknown one is a 400): `deck`, `set`, `name`, `repeatFailed`, `kanaInput`, `kanaTable` (`RomajiKana.tableJson()`, Japanese with kana input only), `created` and `cards` in the order to study. |
 | `POST /api/v1/languages/{language}/study/answers` | WRITE | Grades: `{&quot;answers&quot;: [{&quot;id&quot;, &quot;card&quot;, &quot;grade&quot;, &quot;answered&quot;}]}`, at most 500, in their order. Each result has `id` and `status`: `graded` (with `before` and `after`), `duplicate` or `unknown`. |
 | `POST /api/v1/languages/{language}/study/undo` | WRITE | Takes a grade back: `{&quot;card&quot;, &quot;before&quot;}` puts the card's level and schedule back as `before` was. 404 for an unknown card. |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -457,12 +457,12 @@ both use, makes the cards of a deck or of <em>All due cards</em>; <code translat
 <tr>
 <td><code translate="no" v-pre>GET /api/v1/languages/{language}/study</code></td>
 <td>READ</td>
-<td>The batches: <code translate="no" v-pre>newCards</code> (the profile&#x27;s new cards a session) and <code translate="no" v-pre>decks</code>, <em>All due cards</em> first (<code translate="no" v-pre>deck</code> <code translate="no" v-pre>null</code>), then every deck: <code translate="no" v-pre>deck</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>cards</code>, <code translate="no" v-pre>due</code>, <code translate="no" v-pre>new</code>.</td>
+<td>The batches: <code translate="no" v-pre>newCards</code> (the profile&#x27;s new cards a session) and <code translate="no" v-pre>decks</code>, <em>All due cards</em> first (<code translate="no" v-pre>deck</code> <code translate="no" v-pre>null</code>), then every deck: <code translate="no" v-pre>deck</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>cards</code>, <code translate="no" v-pre>review</code> (the cards of a session of the set <em>review</em>), <code translate="no" v-pre>learn</code> (of the set <em>learn</em>); <code translate="no" v-pre>due</code> and <code translate="no" v-pre>new</code> repeat them for older apps.</td>
 </tr>
 <tr>
-<td><code translate="no" v-pre>GET /api/v1/languages/{language}/study/session?deck=</code></td>
+<td><code translate="no" v-pre>GET /api/v1/languages/{language}/study/session?deck=&amp;set=</code></td>
 <td>READ</td>
-<td>A session of a deck (without <code translate="no" v-pre>deck</code>: <em>All due cards</em>): <code translate="no" v-pre>deck</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>repeatFailed</code>, <code translate="no" v-pre>kanaInput</code>, <code translate="no" v-pre>kanaTable</code> (<code translate="no" v-pre>RomajiKana.tableJson()</code>, Japanese with kana input only), <code translate="no" v-pre>created</code> and <code translate="no" v-pre>cards</code> in the order to study.</td>
+<td>A session of a deck (without <code translate="no" v-pre>deck</code>: <em>All due cards</em>) and a set (<code translate="no" v-pre>StudySet</code>: <code translate="no" v-pre>learn</code> the cards never reviewed, <code translate="no" v-pre>review</code> those reviewed before that are due; without <code translate="no" v-pre>set</code> both, an unknown one is a 400): <code translate="no" v-pre>deck</code>, <code translate="no" v-pre>set</code>, <code translate="no" v-pre>name</code>, <code translate="no" v-pre>repeatFailed</code>, <code translate="no" v-pre>kanaInput</code>, <code translate="no" v-pre>kanaTable</code> (<code translate="no" v-pre>RomajiKana.tableJson()</code>, Japanese with kana input only), <code translate="no" v-pre>created</code> and <code translate="no" v-pre>cards</code> in the order to study.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>POST /api/v1/languages/{language}/study/answers</code></td>
