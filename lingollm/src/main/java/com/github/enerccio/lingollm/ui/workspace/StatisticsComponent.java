@@ -181,7 +181,8 @@ public class StatisticsComponent implements LanguageUIComponent {
             }
 
             outsideColumn.setVisible(sum(DailyStatistic::getOutsideReviews) > 0);
-            grid.setItems(active);
+            // the days are made by lastDays, not stored (no id, so equal as entities): a row is its day
+            grid.setItems(active).setIdentifierProvider(DailyStatistic::getDay);
             grid.setVisible(!active.isEmpty());
             emptyText.setVisible(active.isEmpty());
         } catch (Exception e) {
@@ -201,6 +202,11 @@ public class StatisticsComponent implements LanguageUIComponent {
     /** Only for the tests: the active days shown, newest first. */
     List<DailyStatistic> shownDays() {
         return grid.getListDataView().getItems().toList();
+    }
+
+    /** Only for the tests: the keys of the rows shown, as the browser gets them (one per day). */
+    List<String> shownKeys() {
+        return shownDays().stream().map(day -> grid.getDataCommunicator().getKeyMapper().key(day)).toList();
     }
 
     /** Only for the tests: the values of the tiles, in their order. */

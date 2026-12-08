@@ -14,7 +14,11 @@ import com.github.enerccio.lingollm.ui.lang.languages.Japanese;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Joyo;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.KanjiGlyph;
 import org.junit.jupiter.api.BeforeEach;
+import com.github.enerccio.lingollm.domain.service.impl.StatisticsServiceImpl;
 import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,5 +70,20 @@ class StatisticsComponentTest extends LingoLLMTestBase {
         assertThat(today.getGlyphSrsChanges(GlyphScript.KANJI)).isEqualTo(1);
         // days active, login streak, logins, lessons, SRS changes, reviews, right answers
         assertThat(tab.tileValues()).containsExactly("1", "1", "2", "0", "1", "0", "-");
+
+        // several active days are several rows, each with a key of its own
+        StatisticsServiceImpl impl = (StatisticsServiceImpl) statisticsService;
+        Clock original = impl.getClock();
+        try {
+            for (int i = 1; i <= 2; i++) {
+                impl.setClock(Clock.offset(original, Duration.ofDays(-i)));
+                statisticsService.recordLogin(language);
+            }
+        } finally {
+            impl.setClock(original);
+        }
+        tab.setPeriod(30);
+        assertThat(tab.shownDays()).extracting(DailyStatistic::getDay).doesNotHaveDuplicates().hasSize(3);
+        assertThat(tab.shownKeys()).doesNotHaveDuplicates().hasSize(3);
     }
 }
