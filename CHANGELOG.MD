@@ -579,6 +579,10 @@ database starts at `V1`.
 
 ### Fixed
 
+- **A double click on the button of a dialog runs it once** (platform): the main button of a dialog that closes (Save,
+  Create, Send) is disabled once the dialog closes, so a double click no longer saves or creates twice.
+- **Texts in your language outside a page request** (platform): what the page showed after work in the background or
+  in the rows of a table sent later (a label, a badge) could be in English on a page in another language.
 - **Saved logins survive a restart with several tabs open** (platform): the tabs that came back together no longer
   log each other out; a saved login now expires when it is not used for its lifetime.
 - **Stopping a generation stops counting its tokens** (platform): a model server that loads the model on demand no
