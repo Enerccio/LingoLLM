@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl.languages;
 
+import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
@@ -84,6 +85,9 @@ public class BunproServiceImpl implements BunproService {
     private ReviewRecordService reviewRecordService;
 
     @Autowired
+    private LingoLLMWebhookEvents webhookEvents;
+
+    @Autowired
     private StatisticsService statisticsService;
 
     private String apiUrl = "https://api.bunpro.jp/api/frontend";
@@ -105,7 +109,9 @@ public class BunproServiceImpl implements BunproService {
         ReentrantLock lock = OutsidePractice.lock("bunpro", language.getId());
         lock.lockInterruptibly();
         try {
-            return synchronizeLocked(language, apiKey, progress);
+            SyncResult result = synchronizeLocked(language, apiKey, progress);
+            webhookEvents.practiceSynced(language, "Bunpro", result.practice(), result.grammarUpdated() + result.wordsUpdated());
+            return result;
         } finally {
             lock.unlock();
         }

@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.github.enerccio.lingollm.domain.collections.DeckCardType;
 import com.github.enerccio.lingollm.domain.collections.ReviewSource;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
@@ -31,6 +32,9 @@ public class ReviewRecordServiceImpl extends LanguageBoundServiceImpl<ReviewReco
     @Autowired
     private StatisticsService statisticsService;
 
+    @Autowired
+    private LingoLLMWebhookEvents webhookEvents;
+
     @Override
     @CommonTx
     public ReviewRecord record(Language language, SrsEntity item, DeckCard copy, SrsDirection direction,
@@ -50,7 +54,9 @@ public class ReviewRecordServiceImpl extends LanguageBoundServiceImpl<ReviewReco
         record.setLevelAfter(after);
         record.setReviewed(Date.from(statisticsService.getClock().instant()));
         record.setSource(source);
-        return save(record);
+        ReviewRecord saved = save(record);
+        webhookEvents.answered(language, item, copy, direction, grade, before, after, source);
+        return saved;
     }
 
     @Override

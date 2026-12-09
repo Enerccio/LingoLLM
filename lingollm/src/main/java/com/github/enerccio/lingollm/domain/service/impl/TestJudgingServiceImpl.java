@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -73,6 +74,9 @@ public class TestJudgingServiceImpl implements TestJudgingService {
 
     @Autowired
     private TestResultService resultService;
+
+    @Autowired
+    private LingoLLMWebhookEvents webhookEvents;
 
     @Autowired
     private TestQuestionService questionService;
@@ -162,6 +166,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         List<Item> forModel = grade ? items : items.stream().filter(item -> item.verdict == null).toList();
         Judging judging = new Judging(profile, result, ai, items, forModel, grade ? Mode.GRADE_TEST : Mode.ANSWERS,
                 callback);
+        // the first judging of the answers finishes the test for the webhooks; judging them again does not
+        judging.announce = true;
         if (forModel.isEmpty()) {
             judging.finish();
         } else {
@@ -272,6 +278,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
     }
 
     private final class Judging {
+        /** Whether the judged answers are told to the webhooks ({@code test.finished}). */
+        boolean announce;
         final Language profile;
         final TestResult result;
         final AI ai;
@@ -501,7 +509,10 @@ public class TestJudgingServiceImpl implements TestJudgingService {
                 // judged again without the model: what it said before does not fit the verdicts any more
                 loaded.setAiSummary(null);
             }
-            resultService.save(loaded);
+            TestResult saved = resultService.save(loaded);
+            if (announce) {
+                webhookEvents.testFinished(profile, saved);
+            }
             callback.onJudged(judged);
         }
 

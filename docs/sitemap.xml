@@ -67,10 +67,10 @@
     <loc>https://enerccio.github.io/LingoLLM/user/administration/database-backups/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/services/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/architecture/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/architecture/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/services/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/project-structure/</loc>
@@ -85,6 +85,9 @@
     <loc>https://enerccio.github.io/LingoLLM/developer/testing/</loc>
   </url>
   <url>
+    <loc>https://enerccio.github.io/LingoLLM/user/administration/users/</loc>
+  </url>
+  <url>
     <loc>https://enerccio.github.io/LingoLLM/user/administration/updates/</loc>
   </url>
   <url>
@@ -94,9 +97,6 @@
     <loc>https://enerccio.github.io/LingoLLM/credits/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/user/administration/users/</loc>
-  </url>
-  <url>
     <loc>https://enerccio.github.io/LingoLLM/user/administration/cleanup/</loc>
   </url>
   <url>
@@ -104,6 +104,9 @@
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/administration/extensions/</loc>
+  </url>
+  <url>
+    <loc>https://enerccio.github.io/LingoLLM/developer/webhooks/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/user/extensions/gemma-4-tools-fix/</loc>
@@ -127,10 +130,10 @@
     <loc>https://enerccio.github.io/LingoLLM/developer/plugins/extendable/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/example/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/ui-extensions/</loc>
   </url>
   <url>
-    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/ui-extensions/</loc>
+    <loc>https://enerccio.github.io/LingoLLM/developer/plugins/example/</loc>
   </url>
   <url>
     <loc>https://enerccio.github.io/LingoLLM/developer/plugins/extended-attributes/</loc>

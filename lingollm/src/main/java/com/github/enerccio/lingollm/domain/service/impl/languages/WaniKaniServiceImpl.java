@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl.languages;
 
+import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.collections.GlyphScript;
@@ -76,6 +77,9 @@ public class WaniKaniServiceImpl implements WaniKaniService {
     private ReviewRecordService reviewRecordService;
 
     @Autowired
+    private LingoLLMWebhookEvents webhookEvents;
+
+    @Autowired
     private StatisticsService statisticsService;
 
     /** WaniKani's running counts of the answers to a subject (meaning and reading together) and when they changed. */
@@ -95,7 +99,9 @@ public class WaniKaniServiceImpl implements WaniKaniService {
         ReentrantLock lock = OutsidePractice.lock("wanikani", language.getId());
         lock.lockInterruptibly();
         try {
-            return synchronizeLocked(language, apiKey, progress);
+            SyncResult result = synchronizeLocked(language, apiKey, progress);
+            webhookEvents.practiceSynced(language, "WaniKani", result.practice(), result.updated() + result.wordsUpdated());
+            return result;
         } finally {
             lock.unlock();
         }

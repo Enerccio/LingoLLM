@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.collections.SrsDirection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
@@ -45,6 +46,9 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private LingoLLMWebhookEvents webhookEvents;
 
     @Autowired
     private LanguageService languageService;
@@ -101,6 +105,7 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
         loaded.setFinished(true);
         Lesson saved = save(loaded);
         statisticsService.recordLesson(saved.getLanguage());
+        webhookEvents.lessonFinished(saved);
         return saved;
     }
 
@@ -141,6 +146,7 @@ public class LessonServiceImpl extends LanguageBoundServiceImpl<Lesson, LessonRe
         loaded.setFinished(true);
         Lesson saved = save(loaded);
         statisticsService.recordLesson(language);
+        webhookEvents.lessonFinished(saved);
         return saved;
     }
 

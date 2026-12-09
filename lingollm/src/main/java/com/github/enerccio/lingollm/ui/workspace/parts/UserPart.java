@@ -7,6 +7,7 @@ import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import com.github.enerccio.lingollm.ui.lang.LanguagePrompt;
 import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
 import com.github.enerccio.llm.commons.ui.components.ApiKeysView;
+import com.github.enerccio.llm.commons.ui.components.WebhooksView;
 import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
 import com.github.enerccio.llm.commons.ui.widgets.TemplateHints;
 import com.github.enerccio.llm.commons.ui.widgets.TextAreaPopoverComponent;
@@ -132,6 +133,8 @@ public class UserPart implements WorkspaceComponent {
 
         // the keys are stored at once, not by the Save of the settings
         tabSheet.add(loc.getValue(LL_L.LABEL_API_KEYS), new ApiKeysView());
+        // the webhooks too
+        tabSheet.add(loc.getValue(L.LABEL_WEBHOOKS), new WebhooksView());
 
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();

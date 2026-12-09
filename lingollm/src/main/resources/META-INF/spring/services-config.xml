@@ -403,6 +403,22 @@
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="JOB" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="CANCEL" /></bean>
 
+    <!-- outgoing webhooks (the platform's): the user's addresses told about what the learner does (signed JSON), the
+         deliveries kept and retried by the worker's thread; LingoLLMWebhookEvents lists LingoLLM's events and makes the
+         scheduled ones -->
+    <bean id="webhookRepository" class="com.github.enerccio.llm.commons.domain.repository.impl.JpaWebhookRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="webhookDeliveryRepository" class="com.github.enerccio.llm.commons.domain.repository.impl.JpaWebhookDeliveryRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.domain.service.impl.WebhookServiceImpl">
+        <property name="repository" ref="webhookRepository" />
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.domain.webhook.WebhookSender" />
+    <bean class="com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents" />
+    <bean id="webhookWorker" class="com.github.enerccio.llm.commons.domain.webhook.WebhookWorker" />
+
     <!-- every hour the synchronization with WaniKani and Bunpro; the tests call the service themselves -->
     <beans profile="!test">
         <bean class="com.github.enerccio.lingollm.domain.service.impl.languages.OutsideSyncScheduler" />

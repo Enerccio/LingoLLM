@@ -360,6 +360,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_STUDY_TIE_ORDER_MOST_FAILED, "Most failed");
         setValue(LL_L.ENUM_KANJI_ORDER_WANIKANI, "WaniKani");
         setValue(LL_L.ENUM_DOMAIN_TRANSLATION, "Translation exercise");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_STUDY_ANSWERED, "A card answered");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_LESSON_FINISHED, "A lesson finished");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_TEST_FINISHED, "A test judged");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_TRANSLATION_GRADED, "A translation graded");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_PRACTICE_SYNCED, "WaniKani or Bunpro synchronized");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_REVIEWS_DUE, "Reviews waiting");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_STREAK_AT_RISK, "Day streak at risk");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Summary of the week");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");

@@ -13,6 +13,13 @@ database starts at `V1`.
 
 ### Added
 
+- **Webhooks** (**Settings → Webhooks**, the platform's, llm-vaadin-commons d7836ba): LingoLLM tells other programs
+  what the learner does, as signed JSON to the user's addresses, tried again when the receiver does not answer. Events:
+  `study.answered`, `lesson.finished`, `test.finished`, `translation.graded`, `practice.synced` (WaniKani or Bunpro),
+  `reviews.due` and `streak.at_risk` (once a day at an hour the user sets, 9 and 20 by default), `summary.weekly`
+  (Mondays). Needs the permission for messages to the user's addresses. Migration `V3__webhooks.sql` (tables
+  `webhooks`, `webhook_deliveries`). Plugins: `LingoLLMWebhookEvents` (a `WebhookEventSource` bean) and
+  `LingoLLMWebhookEvent`.
 - **Learn new items and Review**: the Study tab offers two sessions for every deck and for *All due cards*. **Learn
   new items** takes the items never reviewed (started by a lesson, with a level set by hand or by WaniKani or Bunpro,
   or new), **Review** the items reviewed before that are due; the grid shows the count of each. An item counts as

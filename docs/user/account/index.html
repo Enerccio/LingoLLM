@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849999680270">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850157539219">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849999680270" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850157539219" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849999680270" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -330,6 +330,37 @@ the one the device reaches. The code works once, and only while the window is op
 <p>A device reads and writes, never updates the installation or manages the extensions. It is listed with your keys and
 is revoked the same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator
 turns the device login off, or it is not used for as long as the administrator set.</p>
+<h3 id="webhooks">Webhooks</h3>
+<p>A webhook tells another program what you do in LingoLLM as it happens, instead of that program asking again and again:
+an assistant, a notification service, a script of yours. LingoLLM sends each event to the webhook&#x27;s address as a short
+JSON message signed with the webhook&#x27;s secret, whether it happened on the web, on the phone or through the API. Like
+the API keys, a webhook is saved at once, not by <strong>Save</strong>.</p>
+<ul>
+<li>
+<p><strong>Add webhook</strong> asks for a <strong>Name</strong>, the <strong>Address (URL)</strong> (<code translate="no" v-pre>http://</code> or <code translate="no" v-pre>https://</code>), whether it is <strong>On</strong>, the
+<strong>Events</strong> it wants and the hours of the two reminders. The secret is shown <strong>once</strong> after saving: copy it into the
+receiving program, which uses it to check that a message really comes from your LingoLLM.</p>
+</li>
+<li>
+<p>The events: a card answered (in the Study tab, a lesson or the random test), a lesson finished, a test judged, a
+translation graded, new practice seen on WaniKani or Bunpro, <strong>Reviews waiting</strong> (once a day at an hour you set, 9:00
+unless you change it, when a profile has reviews or new items), <strong>Day streak at risk</strong> (at an hour you set, 20:00,
+when a profile has a streak and nothing done yet today) and a <strong>Summary of the week</strong> before, every Monday. The hours
+are the server&#x27;s.</p>
+</li>
+<li>
+<p>The pencil changes a webhook, the key gives it a <strong>New secret</strong> (the old one stops working at once), <strong>Send test</strong>
+sends a test message and the bin deletes it.</p>
+</li>
+<li>
+<p><strong>Recent deliveries</strong> shows the selected webhook&#x27;s last messages: when, which event, whether it was <strong>Delivered</strong>, is
+still <strong>Waiting</strong> or <strong>Failed</strong>, the answer&#x27;s code and the problem. A receiver that does not answer gets the message
+again after 1 minute, 5 and 30 minutes, 2 and 12 hours; after that it is given up.</p>
+</li>
+</ul>
+<p>Webhooks need the administrator&#x27;s permission for messages to your addresses (<strong>Admin → Users → Permissions</strong>); an
+address on the server&#x27;s own machine or network needs the permission for local addresses too. What a message contains
+is in the developer manual (<em>Webhooks</em>).</p>
 <h3 id="extension-settings">Extension Settings</h3>
 <p>Settings of the installed <a href="../extensions/">extensions</a>, one section per extension. They are saved with the same
 <strong>Save</strong> button. The tab is empty when no extension with settings is installed.</p>

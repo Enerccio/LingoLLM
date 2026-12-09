@@ -131,6 +131,31 @@ A device reads and writes, never updates the installation or manages the extensi
 is revoked the same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator
 turns the device login off, or it is not used for as long as the administrator set.
 
+### Webhooks
+
+A webhook tells another program what you do in LingoLLM as it happens, instead of that program asking again and again:
+an assistant, a notification service, a script of yours. LingoLLM sends each event to the webhook's address as a short
+JSON message signed with the webhook's secret, whether it happened on the web, on the phone or through the API. Like
+the API keys, a webhook is saved at once, not by **Save**.
+
+- **Add webhook** asks for a **Name**, the **Address (URL)** (`http://` or `https://`), whether it is **On**, the
+  **Events** it wants and the hours of the two reminders. The secret is shown **once** after saving: copy it into the
+  receiving program, which uses it to check that a message really comes from your LingoLLM.
+- The events: a card answered (in the Study tab, a lesson or the random test), a lesson finished, a test judged, a
+  translation graded, new practice seen on WaniKani or Bunpro, **Reviews waiting** (once a day at an hour you set, 9:00
+  unless you change it, when a profile has reviews or new items), **Day streak at risk** (at an hour you set, 20:00,
+  when a profile has a streak and nothing done yet today) and a **Summary of the week** before, every Monday. The hours
+  are the server's.
+- The pencil changes a webhook, the key gives it a **New secret** (the old one stops working at once), **Send test**
+  sends a test message and the bin deletes it.
+- **Recent deliveries** shows the selected webhook's last messages: when, which event, whether it was **Delivered**, is
+  still **Waiting** or **Failed**, the answer's code and the problem. A receiver that does not answer gets the message
+  again after 1 minute, 5 and 30 minutes, 2 and 12 hours; after that it is given up.
+
+Webhooks need the administrator's permission for messages to your addresses (**Admin → Users → Permissions**); an
+address on the server's own machine or network needs the permission for local addresses too. What a message contains
+is in the developer manual (*Webhooks*).
+
 ### Extension Settings
 
 Settings of the installed [extensions](extensions/index.md), one section per extension. They are saved with the same

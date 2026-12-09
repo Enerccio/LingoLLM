@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.domain.service.impl;
 
+import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
@@ -51,6 +52,9 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
 
     @Autowired
     private TranslationService translationService;
+
+    @Autowired
+    private LingoLLMWebhookEvents webhookEvents;
 
     @Autowired
     private LanguageService languageService;
@@ -526,7 +530,9 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
             }
             target.setSentences(graded);
             target.setSummary(trim(answer.get("summary")));
-            callback.onDone(translationService.save(target));
+            Translation saved = translationService.save(target);
+            webhookEvents.translationGraded(saved);
+            callback.onDone(saved);
             return List.of();
         }
 
