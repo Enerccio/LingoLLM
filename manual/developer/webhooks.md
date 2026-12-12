@@ -4,7 +4,7 @@ order: 904
 covers:
   - lingollm/src/main/java/com/github/enerccio/lingollm/domain/webhook
   - lingollm/src/main/resources/migration/V3__webhooks.sql
-verified: b8f4cdc
+verified: dd5b148
 ---
 
 # Webhooks
