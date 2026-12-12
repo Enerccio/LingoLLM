@@ -620,6 +620,7 @@ public enum LL_L implements LocalizationKey {
     MSG_TOPIC_NO_REPORT,
     MSG_WRITING_REPORT,
     MSG_PROMPT_VARS_REPORT_TOPIC,
+    MSG_CONFIRM_SECTION_UNANSWERED,
 
     ;
 }

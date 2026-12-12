@@ -214,8 +214,8 @@ public class TopicDialog extends Dialog {
     void show(int index) {
         shown = Math.max(0, Math.min(index, Math.min(topic.getStep(), steps.size() - 1)));
         TopicStep step = steps.get(shown);
-        progress.setMax(Math.max(1, steps.size() - 1));
-        progress.setValue(Math.min(topic.getStep(), steps.size() - 1));
+        progress.setMax(1);
+        progress.setValue(ComplexTopicService.progress(steps, topic.getParts().size(), topic.getStep()));
         body.removeAll();
         boolean current = shown == topic.getStep();
         previousButton.setEnabled(shown > 0);
@@ -636,7 +636,8 @@ public class TopicDialog extends Dialog {
             TestDialog dialog = new TestDialog(test, result);
             dialog.setQuestions(ComplexTopicService.questionsOf(lesson, step.section()));
             dialog.setFinishesAttempt(last);
-            dialog.setPassage(section.title(), section.text());
+            // the learner has just read it: folded, the question first
+            dialog.setPassage(section.title(), section.text(), false);
             dialog.setOnFinish(answers -> {
                 if (last) {
                     judge(lesson, result);

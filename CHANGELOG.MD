@@ -30,7 +30,9 @@ database starts at `V1`.
   written overnight). Migration `V4__topics.sql` (table `complex_topics`, column `lessons.topic_id`). Plugins:
   `ComplexTopic`, `ComplexTopicService`, `TopicGenerationService`, `LessonKind.TOPIC`, `Lesson.getSections()` /
   `getTopic()` / `getTopicPart()`; `TestDialog.setQuestions` and `setFinishesAttempt`, `Lesson.getTopicReviews()` /
-  `getTopicTranslation()`, `TopicReportService`, `ComplexTopic.getReport()`.
+  `getTopicTranslation()`, `TopicReportService`, `ComplexTopic.getReport()`, `TranslationExerciseService.write` with
+  `practise` (the *Translation sentences prompt* has the variable `practise`), `TestDialog.setPassage(title, text,
+  opened)`.
 - **Webhooks** (**Settings → Webhooks**, the platform's, llm-vaadin-commons d7836ba): LingoLLM tells other programs
   what the learner does, as signed JSON to the user's addresses, tried again when the receiver does not answer. Events:
   `study.answered`, `lesson.finished`, `test.finished`, `translation.graded`, `practice.synced` (WaniKani or Bunpro),

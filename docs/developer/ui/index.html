@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395528336">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850398180808">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850395528336" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850398180808" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395528336" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850398180808" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395528336" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395528336" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850398180808" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850398180808" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -720,7 +720,7 @@ then a <code translate="no" v-pre>TestGenerationDialog</code> titled <strong>Wri
 the progress of the exercises; <strong>Stop Generation</strong> cancels), the callbacks run through <code translate="no" v-pre>ui.access</code>, a failure is a
 notification.</p>
 <p><code translate="no" v-pre>TopicDialog</code> shows one step of <code translate="no" v-pre>ComplexTopicService.steps</code> at a time (<code translate="no" v-pre>show(index)</code>, never after the topic&#x27;s <code translate="no" v-pre>step</code>):
-the position (<code translate="no" v-pre>MSG_TOPIC_POSITION</code>), a <code translate="no" v-pre>ProgressBar</code> of the steps done, <strong>Plan of the topic</strong> (a <code translate="no" v-pre>Details</code> with the parts
+the position (<code translate="no" v-pre>MSG_TOPIC_POSITION</code>), a <code translate="no" v-pre>ProgressBar</code> (<code translate="no" v-pre>ComplexTopicService.progress</code>: the steps done of all of them, a lesson not written yet counted as the average written one), <strong>Plan of the topic</strong> (a <code translate="no" v-pre>Details</code> with the parts
 and their goals, a check mark on finished lessons) and the step:</p>
 <ul>
 <li>
@@ -730,7 +730,7 @@ and their goals, a check mark on finished lessons) and the step:</p>
 <li>
 <p><code translate="no" v-pre>EXERCISES</code>: how many questions (<code translate="no" v-pre>questionsOf</code>); the current step opens a <code translate="no" v-pre>TestDialog</code> of the lesson&#x27;s test in the
 attempt that goes on (<code translate="no" v-pre>TestResultService.start</code> when there is none) with <code translate="no" v-pre>setQuestions</code> (only the section&#x27;s
-ordinals), <code translate="no" v-pre>setPassage</code> (the section&#x27;s text) and <code translate="no" v-pre>setFinishesAttempt(finishesLesson)</code>: only the last exercises of a
+ordinals), <code translate="no" v-pre>setPassage(title, text, false)</code> (the section&#x27;s text, folded: the question comes first) and <code translate="no" v-pre>setFinishesAttempt(finishesLesson)</code>: only the last exercises of a
 lesson finish the attempt. Finishing those judges it as <code translate="no" v-pre>LessonDialog</code> does (<code translate="no" v-pre>TestJudgingService.judge</code>, a model
 chosen with <code translate="no" v-pre>ModelTask.GRADING</code> when <code translate="no" v-pre>needsModel</code>) and completes the lesson (<code translate="no" v-pre>LessonService.complete</code>); the others
 only advance. The button reads <strong>Start the exercises</strong>, <strong>Continue the exercises</strong> (an answer of the section is

@@ -132,6 +132,7 @@ public class TestDialog extends Dialog {
     private Div questionArea;
     private String passageTitle;
     private String passage;
+    private boolean passageOpened = true;
     // the ordinals of the questions shown, null for all of them
     private Set<Integer> shownOrdinals;
     private boolean finishesAttempt = true;
@@ -187,8 +188,17 @@ public class TestDialog extends Dialog {
      * @param markdown the text, Markdown; readings in brackets are shown as furigana
      */
     public void setPassage(String title, String markdown) {
+        setPassage(title, markdown, true);
+    }
+
+    /**
+     * As {@link #setPassage(String, String)}; {@code opened} false shows the panel folded (the section of a topic the
+     * learner has just read).
+     */
+    public void setPassage(String title, String markdown, boolean opened) {
         this.passageTitle = title;
         this.passage = markdown;
+        this.passageOpened = opened;
     }
 
     /**
@@ -240,7 +250,7 @@ public class TestDialog extends Dialog {
         if (StringUtils.isNotBlank(passage)) {
             Details passagePanel = new Details(StringUtils.defaultString(passageTitle),
                     new Markdown(Furigana.bracketsToRuby(passage)));
-            passagePanel.setOpened(true);
+            passagePanel.setOpened(passageOpened);
             passagePanel.addClassName(CssStyles.FULL_WIDTH);
             content.addComponentAsFirst(passagePanel);
         }
@@ -385,7 +395,8 @@ public class TestDialog extends Dialog {
         }
         long unanswered = answers().stream().filter(answer -> answer.answer() == null && !answer.dontKnow()).count();
         if (unanswered > 0) {
-            ConfirmDialog.show(String.format(loc.getValue(LL_L.MSG_CONFIRM_FINISH_UNANSWERED), unanswered),
+            ConfirmDialog.show(String.format(loc.getValue(finishesAttempt ? LL_L.MSG_CONFIRM_FINISH_UNANSWERED
+                            : LL_L.MSG_CONFIRM_SECTION_UNANSWERED), unanswered),
                     () -> finish(then));
         } else {
             finish(then);

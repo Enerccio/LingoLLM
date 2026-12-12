@@ -10,7 +10,9 @@ import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The topics of the learner (the tab Topics): a plan of lessons written by the model, gone through step by step
@@ -129,5 +131,33 @@ public interface ComplexTopicService extends LanguageBoundService<ComplexTopic, 
             }
         }
         return ordinals;
+    }
+
+    /**
+     * How far the learner is in the topic, 0 to 1: the steps done of all the steps, where a lesson not written yet
+     * counts as many steps as the written ones have on average (one when none is written), so the share does not jump
+     * to the end while a lesson waits. 1 at {@link TopicStep.Kind#DONE}.
+     *
+     * @param parts how many lessons the plan has
+     * @param step  the index of the step to do next
+     */
+    static double progress(List<TopicStep> steps, int parts, int step) {
+        if (steps.isEmpty()) {
+            return 0;
+        }
+        if (steps.get(Math.min(step, steps.size() - 1)).kind() == TopicStep.Kind.DONE) {
+            return 1;
+        }
+        int lessonSteps = 0;
+        Set<Integer> written = new HashSet<>();
+        for (TopicStep each : steps) {
+            if (each.kind() != TopicStep.Kind.WAITING && each.kind() != TopicStep.Kind.DONE) {
+                lessonSteps++;
+                written.add(each.lesson());
+            }
+        }
+        double average = written.isEmpty() ? 1 : (double) lessonSteps / written.size();
+        double total = lessonSteps + Math.max(0, parts - written.size()) * average;
+        return total <= 0 ? 0 : Math.min(1, Math.min(step, lessonSteps) / total);
     }
 }

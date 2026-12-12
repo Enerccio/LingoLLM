@@ -500,14 +500,14 @@ the progress of the exercises; **Stop Generation** cancels), the callbacks run t
 notification.
 
 `TopicDialog` shows one step of `ComplexTopicService.steps` at a time (`show(index)`, never after the topic's `step`):
-the position (`MSG_TOPIC_POSITION`), a `ProgressBar` of the steps done, **Plan of the topic** (a `Details` with the parts
+the position (`MSG_TOPIC_POSITION`), a `ProgressBar` (`ComplexTopicService.progress`: the steps done of all of them, a lesson not written yet counted as the average written one), **Plan of the topic** (a `Details` with the parts
 and their goals, a check mark on finished lessons) and the step:
 
 - `PART`: the section's title and its `Markdown` (furigana in brackets as ruby); **Continue** (the current step) calls
   `ComplexTopicService.advance`.
 - `EXERCISES`: how many questions (`questionsOf`); the current step opens a `TestDialog` of the lesson's test in the
   attempt that goes on (`TestResultService.start` when there is none) with `setQuestions` (only the section's
-  ordinals), `setPassage` (the section's text) and `setFinishesAttempt(finishesLesson)`: only the last exercises of a
+  ordinals), `setPassage(title, text, false)` (the section's text, folded: the question comes first) and `setFinishesAttempt(finishesLesson)`: only the last exercises of a
   lesson finish the attempt. Finishing those judges it as `LessonDialog` does (`TestJudgingService.judge`, a model
   chosen with `ModelTask.GRADING` when `needsModel`) and completes the lesson (`LessonService.complete`); the others
   only advance. The button reads **Start the exercises**, **Continue the exercises** (an answer of the section is

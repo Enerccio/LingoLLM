@@ -587,7 +587,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_ANSWERED_OF, "%s of %s translated");
         setValue(LL_L.MSG_TRANSLATE_EVERY_SENTENCE, "Translate every sentence before finishing: %s are left.");
         setValue(LL_L.MSG_CONFIRM_DELETE_TRANSLATION, "The translation exercise %s will be deleted (to the trash). Continue?");
-        setValue(LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, count, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_WRITE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, practise (what a topic's lesson teaches, else empty), count, problems.");
         setValue(LL_L.MSG_PROMPT_VARS_GRADE_TRANSLATIONS, "Variables: language, level, levelDescription, topic, sentenceCount, sentences (number, sentence, sample, answer, helps (part, translation)), problems.");
         setValue(LL_L.MSG_PROMPT_VARS_HELP_TRANSLATION, "Variables: language, level, levelDescription, topic, sentence, sample, part, problems.");
         setValue(LL_L.MSG_PROMPT_VARS_ASK_TRANSLATION, "Variables: language, level, levelDescription, topic, sentence, sample, answer, verdict, correction, explanation, helps (part, translation).");
@@ -630,5 +630,6 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_TOPIC_NO_REPORT, "The model can look at how all the lessons went (the exercises, what you knew and got wrong, the translations) and write you a report: what went well, what to work on, what to repeat and a topic to learn next.");
         setValue(LL_L.MSG_WRITING_REPORT, "Writing the report of the topic");
         setValue(LL_L.MSG_PROMPT_VARS_REPORT_TOPIC, "Variables: language, level, levelDescription, title, focus, lessons (number, title, goal, score, maxScore, known, mistakes, translation: score, maxScore, summary, wrong: sentence, answer, correction), topics, problems.");
+        setValue(LL_L.MSG_CONFIRM_SECTION_UNANSWERED, "%s questions are not answered (they count as wrong). Go on anyway?");
     }
 }

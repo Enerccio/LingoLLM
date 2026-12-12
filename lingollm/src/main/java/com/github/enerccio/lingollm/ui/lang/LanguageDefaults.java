@@ -516,8 +516,10 @@ public class LanguageDefaults {
             Write a JSON object with "sections": {{minSections}} to {{maxSections}} items in the order of the lesson, each
             with "title" (a short title of the section, in English), "start" (the number of the block the section starts
             with: the first section starts with block 0 and every next one later than the one before) and "items" (the
-            numbers of the items the section teaches or uses most; every item in exactly one section, an item reviewed at
-            the end of the lesson in the last one).
+            numbers of the items the section teaches or uses most; every item in exactly one section). The exercises of a
+            section are the questions about its items, so spread the items: give every section a fair share, and put an
+            item the lesson only reviews into the section whose subject it fits best (a reviewed grammar point where it
+            is used, a reviewed word where it appears or with the words like it), not all of them into the last one.
             {{#if problems}}
 
             Your last answer was rejected, write it again and fix this:
@@ -542,6 +544,10 @@ public class LanguageDefaults {
             stretch them a little; vary the grammar (tenses, questions, negation, subordinate clauses as the level
             allows) and do not repeat a pattern. Keep each sentence on its own: no "he" or "it" that only an earlier
             sentence explains. Order them from easier to harder.
+            {{#if practise}}
+
+            The learner has just learned this; every sentence should need some of it: {{practise}}.
+            {{/if}}
             {{#if problems}}
 
             Your last answer was rejected:

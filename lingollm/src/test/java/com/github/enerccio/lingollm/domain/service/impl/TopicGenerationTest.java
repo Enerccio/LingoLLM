@@ -116,7 +116,9 @@ class TopicGenerationTest extends LingoLLMTestBase {
                 .contains("2. the word Katze")
                 .doesNotContain("{{");
         // the sentences to translate are about the topic and the lesson
-        assertThat(llm.getCompletionRequests().get(4).getPromptText()).contains("Rainy days: Weil and the house");
+        assertThat(llm.getCompletionRequests().get(4).getPromptText()).contains("Rainy days: Weil and the house")
+                .contains("The learner has just learned this; every sentence should need some of it: weil, Haus.")
+                .doesNotContain("{{");
 
         ComplexTopic loaded = topicService.find(topic.getId());
         assertThat(loaded.getTitle()).isEqualTo("Rainy days");
@@ -149,7 +151,8 @@ class TopicGenerationTest extends LingoLLMTestBase {
         assertThat(lesson.getTopicReviews()).isEqualTo(TopicGenerationService.DEFAULT_REVIEW_CARDS);
         Translation translation = translationService.findForUser(lesson.getTopicTranslation());
         assertThat(translation.getSentences()).hasSize(2);
-        assertThat(translation.getTopic()).startsWith("Rainy days: Weil and the house");
+        // the exercise's title is the topic and the lesson, what it teaches only went to the prompt
+        assertThat(translation.getTopic()).isEqualTo("Rainy days: Weil and the house");
         assertThat(ComplexTopicService.questionsOf(lesson, 0)).containsExactly(0, 1);
         assertThat(ComplexTopicService.questionsOf(lesson, 1)).containsExactly(2, 3);
         assertThat(ComplexTopicService.finishesLesson(steps, 1)).isFalse();

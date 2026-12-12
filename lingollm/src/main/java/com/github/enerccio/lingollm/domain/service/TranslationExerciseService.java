@@ -53,6 +53,14 @@ public interface TranslationExerciseService {
     CancellationToken write(Language language, AI ai, String topic, CEFR level, int count,
                             TranslationCallback callback) throws Exception;
 
+    /**
+     * As {@link #write(Language, AI, String, CEFR, int, TranslationCallback)}, and the sentences should use
+     * {@code practise} (what the learner is learning now, e.g. the grammar points and words of a lesson; the prompt's
+     * {@code practise}, not kept with the exercise). Null or blank for nothing in particular.
+     */
+    CancellationToken write(Language language, AI ai, String topic, String practise, CEFR level, int count,
+                            TranslationCallback callback) throws Exception;
+
     /** The longest part of a sentence the learner can ask about. */
     int MAX_HELP_PART = 200;
 

@@ -69,6 +69,13 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
     @NoTx
     public CancellationToken write(Language language, AI ai, String topic, CEFR level, int count,
                                    TranslationCallback callback) throws Exception {
+        return write(language, ai, topic, null, level, count, callback);
+    }
+
+    @Override
+    @NoTx
+    public CancellationToken write(Language language, AI ai, String topic, String practise, CEFR level, int count,
+                                   TranslationCallback callback) throws Exception {
         if (language == null || language.getId() == null || ai == null || callback == null
                 || StringUtils.isBlank(topic)) {
             throw new IllegalArgumentException("A stored profile, an AI, a topic and a callback are required");
@@ -80,6 +87,7 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
         Language profile = languageService.find(language);
         CEFR sentenceLevel = level != null ? level : profile.getUserGrade() != null ? profile.getUserGrade() : CEFR.A1;
         Writing writing = new Writing(profile, ai, callback, topic.trim(), sentenceLevel, count);
+        writing.practise = StringUtils.trimToEmpty(practise);
         writing.send();
         return writing.token;
     }
@@ -305,6 +313,7 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
         final String topic;
         final CEFR level;
         final int count;
+        String practise = "";
 
         Writing(Language profile, AI ai, TranslationCallback callback, String topic, CEFR level, int count) {
             super(profile, ai, callback);
@@ -320,6 +329,7 @@ public class TranslationExerciseServiceImpl implements TranslationExerciseServic
             variables.put("level", level.name());
             variables.put("levelDescription", level.getDescription());
             variables.put("topic", topic);
+            variables.put("practise", practise);
             variables.put("count", count);
             variables.put("problems", problems);
             String template = languageService.getWriteTranslationsPrompt(profile);

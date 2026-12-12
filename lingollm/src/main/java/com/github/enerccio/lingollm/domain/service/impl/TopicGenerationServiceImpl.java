@@ -746,7 +746,8 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
                 }
             };
             try {
-                current = translationExerciseService.write(profile, ai, translationTopic(), null, sentences, written);
+                current = translationExerciseService.write(profile, ai, translationTopic(), taught(), null,
+                        sentences, written);
             } catch (Exception e) {
                 log.warn("The sentences of the lesson {} could not be written: {}", lesson.getUuid(), e.getMessage());
                 save(sections, null);
@@ -757,13 +758,15 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
             }
         }
 
-        /** What the sentences to translate are about: the topic, the lesson and what it teaches. */
+        /** What the sentences to translate are about: the topic and the lesson (the exercise's title). */
         String translationTopic() {
-            List<String> taught = lesson.getItems().stream()
-                    .filter(item -> item.role() == LessonItemRef.Role.NEW).map(LessonItemRef::name).toList();
-            String text = topic.getTitle() + ": " + lesson.getTitle()
-                    + (taught.isEmpty() ? "" : " (using " + String.join(", ", taught) + ")");
-            return StringUtils.abbreviate(text, MAX_TRANSLATION_TOPIC);
+            return StringUtils.abbreviate(topic.getTitle() + ": " + lesson.getTitle(), MAX_TRANSLATION_TOPIC);
+        }
+
+        /** What the sentences should use: the new grammar points and words of the lesson. */
+        String taught() {
+            return String.join(", ", lesson.getItems().stream()
+                    .filter(item -> item.role() == LessonItemRef.Role.NEW).map(LessonItemRef::name).toList());
         }
 
         void save(List<LessonSection> sections, String translation) throws Exception {

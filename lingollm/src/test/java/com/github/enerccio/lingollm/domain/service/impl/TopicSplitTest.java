@@ -2,6 +2,8 @@ package com.github.enerccio.lingollm.domain.service.impl;
 
 import com.github.enerccio.lingollm.domain.model.LessonSection;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
+import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** The pieces of {@link TopicGenerationServiceImpl} that need no model: the blocks, the split, the hour. */
 class TopicSplitTest {
@@ -66,5 +69,19 @@ class TopicSplitTest {
         assertThat(TopicGenerationServiceImpl.isTime(profile, day.withHour(22))).isFalse();
         profile.setTopicsOvernight(false);
         assertThat(TopicGenerationServiceImpl.isTime(profile, day.withHour(23))).isFalse();
+    }
+
+    @Test
+    void progressCountsTheLessonsNotWrittenYet() {
+        List<TopicStep> steps = List.of(new TopicStep(TopicStep.Kind.PART, 0, 0),
+                new TopicStep(TopicStep.Kind.EXERCISES, 0, 0), new TopicStep(TopicStep.Kind.PART, 0, 1),
+                new TopicStep(TopicStep.Kind.EXERCISES, 0, 1), new TopicStep(TopicStep.Kind.WAITING, 1, 0));
+        // 4 steps written, 2 more lessons of 4 steps each to come: 12 in all
+        assertThat(ComplexTopicService.progress(steps, 3, 0)).isZero();
+        assertThat(ComplexTopicService.progress(steps, 3, 2)).isCloseTo(2 / 12.0, within(1e-9));
+        // waiting for the second lesson: a third of the way, not the end
+        assertThat(ComplexTopicService.progress(steps, 3, 4)).isCloseTo(4 / 12.0, within(1e-9));
+        assertThat(ComplexTopicService.progress(List.of(new TopicStep(TopicStep.Kind.PART, 0, 0),
+                new TopicStep(TopicStep.Kind.DONE, 0, 0)), 1, 1)).isEqualTo(1);
     }
 }
