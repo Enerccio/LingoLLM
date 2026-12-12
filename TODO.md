@@ -6,8 +6,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 
 - [x] Topics, phase 1: a plan of lessons (`ComplexTopic`), each split into sections followed by their exercises, the
       next lesson written overnight.
-- [ ] Topics, phase 2: between the lessons a short review block: due SRS items of earlier lessons and topics, one
-      translation sentence or one writing exercise (the mix and count a setting).
+- [x] Topics, phase 2: after each lesson a review of a few due cards of earlier items and a few sentences about it to
+      translate (both numbers in the profile settings).
 - [ ] Topics, phase 3: a final report with the model's evaluation (what went well, what to repeat, a next topic),
       and optionally a new topic planned overnight from it.
 - [ ] Topics, phase 4: the HTTP API and the iOS app; prepare the daily lesson overnight as well?

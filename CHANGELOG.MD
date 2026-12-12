@@ -15,17 +15,20 @@ database starts at `V1`.
 
 - **Topics** (a new tab after **Lessons**): say what you want to learn about and how many lessons (1 to 5), and the
   model plans them as one course (a title and a goal for each, prompt *Topic planning prompt*) and writes the first.
-  Every lesson of a topic is a lesson of the new kind `TOPIC` (it moves SRS levels; it is never today's lesson),
-  split into two or three sections (prompt *Lesson splitting prompt*); the topic window takes the learner through them
-  in order, a section's text, then its exercises (the questions about what it teaches, one attempt over the whole
-  lesson), and the last exercises of a lesson judge the answers and complete it. Where the learner is, is kept. The
-  next lesson is written **overnight** once the lessons before it are finished: from an hour set in the profile's
-  settings (**Write the next lessons overnight**, **From the hour**; 3:00 by default, the server's time), once a night,
-  with the model for writing lessons, or at once with **Write it now**. The Today tab offers to continue a topic whose
-  lesson is ready. New webhook event `topic.ready` (a lesson written overnight). Migration `V4__topics.sql` (table
-  `complex_topics`, column `lessons.topic_id`). Plugins: `ComplexTopic`, `ComplexTopicService`,
-  `TopicGenerationService`, `LessonKind.TOPIC`, `Lesson.getSections()` / `getTopic()` / `getTopicPart()`;
-  `TestDialog.setQuestions` and `setFinishesAttempt`.
+  Every lesson of a topic is a lesson of the new kind `TOPIC` (it moves SRS levels; it is never today's lesson), split
+  into two or three sections (prompt *Lesson splitting prompt*); the topic window takes the learner through them in
+  order, a section's text, then its exercises (the questions about what it teaches, one attempt over the whole lesson),
+  and the last exercises of a lesson judge the answers and complete it. After them a lesson mixes in a **Review** of a
+  few due cards of what was learned before (5 by default) and a **Translation** of a few sentences about it (2 by
+  default; both set in the profile's settings, **Reviews after a lesson**, **Sentences to translate after a lesson**, 0
+  for none). Where the learner is, is kept. The next lesson is written **overnight** once the lessons before it are
+  finished: from an hour set in the profile's settings (**Write the next lessons overnight**, **From the hour**; 3:00 by
+  default, the server's time), once a night, with the model for writing lessons, or at once with **Write it now**. The
+  Today tab offers to continue a topic whose lesson is ready. New webhook event `topic.ready` (a lesson written
+  overnight). Migration `V4__topics.sql` (table `complex_topics`, column `lessons.topic_id`). Plugins: `ComplexTopic`,
+  `ComplexTopicService`, `TopicGenerationService`, `LessonKind.TOPIC`, `Lesson.getSections()` / `getTopic()` /
+  `getTopicPart()`; `TestDialog.setQuestions` and `setFinishesAttempt`, `Lesson.getTopicReviews()` /
+  `getTopicTranslation()`.
 - **Webhooks** (**Settings → Webhooks**, the platform's, llm-vaadin-commons d7836ba): LingoLLM tells other programs
   what the learner does, as signed JSON to the user's addresses, tried again when the receiver does not answer. Events:
   `study.answered`, `lesson.finished`, `test.finished`, `translation.graded`, `practice.synced` (WaniKani or Bunpro),

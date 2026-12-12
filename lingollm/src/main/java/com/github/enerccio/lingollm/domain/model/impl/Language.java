@@ -73,6 +73,22 @@ public class Language extends ExtendableEntity {
     @Transient
     private Integer topicHour;
 
+    /**
+     * How many due cards of earlier lessons a lesson of a topic reviews after its exercises; {@code null} for the
+     * default ({@code TopicGenerationService.DEFAULT_REVIEW_CARDS}), 0 for none.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Integer topicReviewCards;
+
+    /**
+     * How many sentences a lesson of a topic has the learner translate at its end; {@code null} for the default
+     * ({@code TopicGenerationService.DEFAULT_SENTENCES}), 0 for none.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Integer topicSentences;
+
     /** Whether typed Japanese answers turn romaji into kana ({@code KanaInput}); {@code null} is on. */
     @ExtendedAttribute
     @Transient
@@ -211,6 +227,22 @@ public class Language extends ExtendableEntity {
 
     public void setTopicHour(Integer topicHour) {
         this.topicHour = topicHour;
+    }
+
+    public Integer getTopicReviewCards() {
+        return topicReviewCards;
+    }
+
+    public void setTopicReviewCards(Integer topicReviewCards) {
+        this.topicReviewCards = topicReviewCards;
+    }
+
+    public Integer getTopicSentences() {
+        return topicSentences;
+    }
+
+    public void setTopicSentences(Integer topicSentences) {
+        this.topicSentences = topicSentences;
     }
 
     public Integer getStudyNewCards() {

@@ -93,6 +93,8 @@ public class LanguageSettingsDialog extends Dialog {
     Checkbox kanaBox;
     Checkbox topicsOvernightBox;
     IntegerField topicHourField;
+    IntegerField topicReviewsField;
+    IntegerField topicSentencesField;
     Checkbox onyomiBox;
 
     /**
@@ -226,6 +228,24 @@ public class LanguageSettingsDialog extends Dialog {
         topicHourField.setEnabled(topicsOvernightBox.getValue());
         topicsOvernightBox.addValueChangeListener(event -> topicHourField.setEnabled(event.getValue()));
         form.add(topicsOvernightBox, topicHourField);
+        topicReviewsField = new IntegerField(loc.getValue(LL_L.LABEL_TOPIC_REVIEW_CARDS));
+        topicReviewsField.setMin(0);
+        topicReviewsField.setMax(TopicGenerationService.MAX_REVIEW_CARDS);
+        topicReviewsField.setStepButtonsVisible(true);
+        topicReviewsField.setClearButtonVisible(true);
+        topicReviewsField.setPlaceholder(String.valueOf(TopicGenerationService.DEFAULT_REVIEW_CARDS));
+        topicReviewsField.setValue(shown.getTopicReviewCards());
+        topicSentencesField = new IntegerField(loc.getValue(LL_L.LABEL_TOPIC_SENTENCES));
+        topicSentencesField.setMin(0);
+        topicSentencesField.setMax(TopicGenerationService.MAX_SENTENCES);
+        topicSentencesField.setStepButtonsVisible(true);
+        topicSentencesField.setClearButtonVisible(true);
+        topicSentencesField.setPlaceholder(String.valueOf(TopicGenerationService.DEFAULT_SENTENCES));
+        topicSentencesField.setValue(shown.getTopicSentences());
+        form.add(topicReviewsField, topicSentencesField);
+        Span afterHint = new Span(loc.getValue(LL_L.MSG_TOPIC_AFTER_LESSON_HINT));
+        afterHint.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+        form.add(afterHint, 2);
         add(form);
 
         Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
@@ -268,6 +288,12 @@ public class LanguageSettingsDialog extends Dialog {
             target.setTopicsOvernight(topicsOvernightBox.getValue() ? null : Boolean.FALSE);
             Integer hour = topicHourField.getValue();
             target.setTopicHour(hour == null ? null : Math.floorMod(hour, 24));
+            Integer reviews = topicReviewsField.getValue();
+            target.setTopicReviewCards(reviews == null ? null
+                    : Math.max(0, Math.min(TopicGenerationService.MAX_REVIEW_CARDS, reviews)));
+            Integer sentences = topicSentencesField.getValue();
+            target.setTopicSentences(sentences == null ? null
+                    : Math.max(0, Math.min(TopicGenerationService.MAX_SENTENCES, sentences)));
             Language saved = languageService.save(target);
             close();
             onSaved.accept(saved);

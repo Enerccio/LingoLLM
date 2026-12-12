@@ -274,6 +274,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_TOPIC_HOUR, "From the hour");
         setValue(LL_L.LABEL_PROMPT_PLAN_TOPIC, "Topic planning prompt");
         setValue(LL_L.LABEL_PROMPT_SPLIT_LESSON, "Lesson splitting prompt");
+        setValue(LL_L.LABEL_TOPIC_REVIEW, "Review");
+        setValue(LL_L.LABEL_TOPIC_TRANSLATION, "Translation");
+        setValue(LL_L.LABEL_TOPIC_TRANSLATE, "Translate the sentences");
+        setValue(LL_L.LABEL_TOPIC_REVIEW_CARDS, "Reviews after a lesson");
+        setValue(LL_L.LABEL_TOPIC_SENTENCES, "Sentences to translate after a lesson");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -607,5 +612,11 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_PROMPT_VARS_PLAN_TOPIC, "Variables: language, level, levelDescription, focus, count, knownGrammar, topics, notes, problems.");
         setValue(LL_L.MSG_PROMPT_VARS_SPLIT_LESSON, "Variables: language, title, paragraphs (index, text), items (index, text), minSections, maxSections, problems.");
         setValue(LL_L.MSG_CONTINUE_TOPIC, "Continue the topic \"%s\": lesson %s of %s");
+        setValue(LL_L.MSG_TOPIC_POSITION_AFTER, "Lesson %s of %s: %s · %s");
+        setValue(LL_L.MSG_TOPIC_NOTHING_DUE, "Nothing from earlier lessons and topics is due for review now.");
+        setValue(LL_L.MSG_TOPIC_REVIEW, "Review %s cards from earlier lessons and topics: what you learned before, mixed in.");
+        setValue(LL_L.MSG_TOPIC_TRANSLATE, "Translate %s sentences about the lesson.");
+        setValue(LL_L.MSG_TOPIC_TRANSLATION_GONE, "The sentences to translate were deleted.");
+        setValue(LL_L.MSG_TOPIC_AFTER_LESSON_HINT, "After the exercises of a topic's lesson: a few due cards of earlier lessons and topics, then a few sentences about the lesson to translate (0 for none). A lesson keeps the numbers it was written with.");
     }
 }

@@ -423,7 +423,8 @@ attributes). `details` holds `items`, what the lesson is about as loose links (`
 as a deck card, not a foreign key), and
 `questionItems`, for every question of the test by its ordinal the index of the item it practises, and once finished
 `outcomes` (`LessonItemOutcome`: `correct`, the SRS level `before` and `after`, in the order of the items); a lesson of a
-topic also `topicPart` (its index in the topic's plan) and `sections` (`LessonSection`: `title`, `text`, the Markdown
+topic also `topicPart` (its index in the topic's plan), `topicReviews` (how many due cards it reviews after its
+exercises), `topicTranslation` (the uuid of its `Translation`, a loose link) and `sections` (`LessonSection`: `title`, `text`, the Markdown
 of the section, and `items`, the indexes of the items it teaches; the questions about those items are its
 exercises). `LessonService`
 finds today's daily lesson (`findToday`) and the lessons newest first; `complete(lesson, judged, defaultWords)` finds
@@ -445,11 +446,14 @@ the next lesson could not be written the last time, null once one is), `prepared
 preparation last tried it) and the injected `details` with `parts` (`ComplexTopic.Part`: `title` and `goal` of every
 lesson of the plan). Its lessons are `Lesson`s of the kind `TOPIC` that name it (`topic`, `topicPart`); a part without
 one is not written yet. `ComplexTopicService.steps(topic, lessons)` (static) turns them into `TopicStep`s: for every
-lesson every section (`PART`) and its exercises (`EXERCISES`, when the section has questions), a lesson not written yet
+lesson every section (`PART`) and its exercises (`EXERCISES`, when the section has questions), then `REVIEW` (when
+`topicReviews` > 0) and `TRANSLATE` (when it has a translation), a lesson not written yet
 `WAITING` with nothing after it, at the end `DONE`; a lesson that is not split is one section
 (`ComplexTopicService.sectionsOf`). `findLessons(topic)` gives the lessons in the order of the plan (null for a part not
-written), `advance(topic, step)` moves the learner on (never back; `DONE` finishes the topic) and deleting a topic
-deletes its lessons.
+written), `reviewCards(lesson, now)` the due cards of the review (`StudyService.findDue` without deck copies and
+without the lesson's own items, in the order of `studyCards`, at most `topicReviews`), `advance(topic, step)` moves the
+learner on (never back; `DONE` finishes the topic) and deleting a topic deletes its lessons and their translations.
+`Language` keeps `topicsOvernight`, `topicHour`, `topicReviewCards` and `topicSentences` (extended attributes).
 
 The answers of a test are judged by `TestJudgingService` ([Services](services.md)): `TestQuestionHandler.judge(answer)`
 compares with the stored answer (`SingleChoiceHandler` and its subclasses: the index; `MultipleChoiceHandler`: the

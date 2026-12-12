@@ -14,7 +14,9 @@ import java.util.List;
  * Has the model write a topic ({@link ComplexTopic}): first the plan (a title and a goal for every lesson, one request),
  * then the lessons one at a time. A lesson is written as any lesson is ({@link LessonGenerationService}, of the kind
  * {@code TOPIC}, about the goal of its part), then split into sections by one more request ({@code start} block and
- * items of each section; asked again up to three times, else the lesson stays one section). The first lesson is written
+ * items of each section; asked again up to three times, else the lesson stays one section), and a translation exercise
+ * of a few sentences about it is written for its end ({@code TranslationExerciseService.write}; without it when that
+ * fails). The first lesson is written
  * with the plan; the next one when the learner asks, or overnight ({@link #prepareAll}) once the lessons before it are
  * finished.
  */
@@ -27,6 +29,14 @@ public interface TopicGenerationService {
     int MAX_SECTIONS = 3;
     /** The hour from which the next lessons are written overnight, unless the profile names another. */
     int DEFAULT_HOUR = 3;
+    /** How many due cards of earlier lessons a lesson reviews after its exercises, unless the profile says. */
+    int DEFAULT_REVIEW_CARDS = 5;
+    /** The most due cards a lesson reviews after its exercises. */
+    int MAX_REVIEW_CARDS = 20;
+    /** How many sentences about a lesson the learner translates at its end, unless the profile says. */
+    int DEFAULT_SENTENCES = 2;
+    /** The most sentences to translate at the end of a lesson. */
+    int MAX_SENTENCES = 5;
     /** How long the overnight preparation waits for one lesson. */
     long PREPARE_TIMEOUT_MINUTES = 30;
 

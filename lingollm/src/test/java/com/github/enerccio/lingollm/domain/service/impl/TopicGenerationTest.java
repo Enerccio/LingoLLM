@@ -3,19 +3,23 @@ package com.github.enerccio.lingollm.domain.service.impl;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
+import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.lingollm.domain.model.LessonSection;
 import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
+import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
 import com.github.enerccio.lingollm.domain.service.GrammarService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
+import com.github.enerccio.lingollm.domain.service.TranslationService;
 import com.github.enerccio.lingollm.domain.service.WordService;
-import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
+import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.lingollm.domain.service.dto.TopicStep.Kind;
+import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 import com.github.enerccio.lingollm.test.LingoLLMTestBase;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
@@ -23,7 +27,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import static com.github.enerccio.lingollm.domain.service.impl.TopicFixture.EXPLANATION;
@@ -56,6 +64,9 @@ class TopicGenerationTest extends LingoLLMTestBase {
     @Autowired
     private GrammarService grammarService;
 
+    @Autowired
+    private TranslationService translationService;
+
     private Language language;
     private List<Word> defaults;
     private AI ai;
@@ -69,6 +80,7 @@ class TopicGenerationTest extends LingoLLMTestBase {
         language = languageService.save(l);
         defaults = TopicFixture.items(language, grammarService, wordService);
         ai = createAI();
+        TopicFixture.sentencesByDefault(llm);
     }
 
     private ComplexTopic createTopic() throws Exception {
@@ -86,7 +98,7 @@ class TopicGenerationTest extends LingoLLMTestBase {
     void theTopicIsPlannedAndItsFirstLessonWrittenAndSplit() throws Exception {
         ComplexTopic topic = createTopic();
 
-        assertThat(llm.getCompletionRequests()).hasSize(4);
+        assertThat(llm.getCompletionRequests()).hasSize(5);
         String plan = llm.getCompletionRequests().get(0).getPromptText();
         assertThat(plan).contains("learner of German at the CEFR level A2")
                 .contains("talking about rainy days")
@@ -103,6 +115,8 @@ class TopicGenerationTest extends LingoLLMTestBase {
                 .contains("0. the grammar point weil: because")
                 .contains("2. the word Katze")
                 .doesNotContain("{{");
+        // the sentences to translate are about the topic and the lesson
+        assertThat(llm.getCompletionRequests().get(4).getPromptText()).contains("Rainy days: Weil and the house");
 
         ComplexTopic loaded = topicService.find(topic.getId());
         assertThat(loaded.getTitle()).isEqualTo("Rainy days");
@@ -130,7 +144,12 @@ class TopicGenerationTest extends LingoLLMTestBase {
 
         List<TopicStep> steps = ComplexTopicService.steps(loaded, lessons);
         assertThat(steps).containsExactly(new TopicStep(Kind.PART, 0, 0), new TopicStep(Kind.EXERCISES, 0, 0),
-                new TopicStep(Kind.PART, 0, 1), new TopicStep(Kind.EXERCISES, 0, 1), new TopicStep(Kind.WAITING, 1, 0));
+                new TopicStep(Kind.PART, 0, 1), new TopicStep(Kind.EXERCISES, 0, 1), new TopicStep(Kind.REVIEW, 0, 0),
+                new TopicStep(Kind.TRANSLATE, 0, 0), new TopicStep(Kind.WAITING, 1, 0));
+        assertThat(lesson.getTopicReviews()).isEqualTo(TopicGenerationService.DEFAULT_REVIEW_CARDS);
+        Translation translation = translationService.findForUser(lesson.getTopicTranslation());
+        assertThat(translation.getSentences()).hasSize(2);
+        assertThat(translation.getTopic()).startsWith("Rainy days: Weil and the house");
         assertThat(ComplexTopicService.questionsOf(lesson, 0)).containsExactly(0, 1);
         assertThat(ComplexTopicService.questionsOf(lesson, 1)).containsExactly(2, 3);
         assertThat(ComplexTopicService.finishesLesson(steps, 1)).isFalse();
@@ -150,8 +169,8 @@ class TopicGenerationTest extends LingoLLMTestBase {
         assertThat(llm.getCompletionRequests().get(1).getPromptText()).contains("rejected")
                 .contains("at least 2 items");
         assertThat(topic.getParts()).hasSize(2);
-        // a short lesson is one section: no request to split it
-        assertThat(llm.getCompletionRequests()).hasSize(4);
+        // a short lesson is one section: no request to split it, only the sentences to translate
+        assertThat(llm.getCompletionRequests()).hasSize(5);
         Lesson lesson = topicService.findLessons(topic).getFirst();
         assertThat(lesson.getSections()).hasSize(1);
         assertThat(lesson.getSections().getFirst().items()).containsExactly(0, 1, 2);
@@ -169,7 +188,8 @@ class TopicGenerationTest extends LingoLLMTestBase {
         generationService.create(language, ai, "rain", 1, defaults, collect);
         ComplexTopic topic = collect.await();
 
-        assertThat(llm.getCompletionRequests()).hasSize(3 + TopicGenerationService.MAX_ATTEMPTS);
+        // the plan, the explanation, the exercises, the splits and the sentences
+        assertThat(llm.getCompletionRequests()).hasSize(4 + TopicGenerationService.MAX_ATTEMPTS);
         assertThat(llm.getCompletionRequests().get(4).getPromptText()).contains("/sections/1/start");
         Lesson lesson = topicService.findLessons(topic).getFirst();
         assertThat(lesson.getSections()).hasSize(1);
@@ -184,7 +204,7 @@ class TopicGenerationTest extends LingoLLMTestBase {
         generationService.writeNext(topic, ai, defaults, collect);
         ComplexTopic written = collect.await();
 
-        assertThat(llm.getCompletionRequests().get(4).getPromptText())
+        assertThat(llm.getCompletionRequests().get(5).getPromptText())
                 .contains("This is lesson 2 of 3")
                 .contains("The lessons before it taught: Why it rains.");
         List<Lesson> lessons = topicService.findLessons(written);
@@ -264,8 +284,67 @@ class TopicGenerationTest extends LingoLLMTestBase {
         assertThat(topic.isFinished()).isFalse();
 
         Lesson lesson = topicService.findLessons(topic).getFirst();
+        Translation translation = translationService.findForUser(lesson.getTopicTranslation());
         topicService.delete(topic, false);
         assertThat(lessonService.find(lesson.getId()).isDeleted()).isTrue();
+        assertThat(translationService.find(translation.getId()).isDeleted()).isTrue();
         assertThat(topicService.findNewestFirst(language)).isEmpty();
+    }
+
+    @Test
+    void withoutReviewsAndSentencesALessonEndsWithItsExercises() throws Exception {
+        Language profile = languageService.find(language.getId());
+        profile.setTopicReviewCards(0);
+        profile.setTopicSentences(0);
+        languageService.save(profile);
+        ComplexTopic topic = createTopic();
+        // the plan, the explanation, the exercises and the split: no sentences
+        assertThat(llm.getCompletionRequests()).hasSize(4);
+        Lesson lesson = topicService.findLessons(topic).getFirst();
+        assertThat(lesson.getTopicReviews()).isZero();
+        assertThat(lesson.getTopicTranslation()).isNull();
+        assertThat(ComplexTopicService.steps(topic, topicService.findLessons(topic))).extracting(TopicStep::kind)
+                .containsExactly(Kind.PART, Kind.EXERCISES, Kind.PART, Kind.EXERCISES, Kind.WAITING);
+    }
+
+    @Test
+    void sentencesThatFailLeaveTheLessonWithoutThem() throws Exception {
+        llm.fallback(MockLLMResponse.error(400, "no sentences today"));
+        ComplexTopic topic = createTopic();
+        Lesson lesson = topicService.findLessons(topic).getFirst();
+        assertThat(lesson.getTopicTranslation()).isNull();
+        assertThat(lesson.getSections()).hasSize(2);
+        assertThat(topicService.find(topic.getId()).getError()).isNull();
+    }
+
+    @Test
+    void theReviewIsOfDueCardsOfEarlierLessonsNotOfTheLessonsOwn() throws Exception {
+        ComplexTopic topic = createTopic();
+        Lesson lesson = topicService.findLessons(topic).getFirst();
+        Date past = Date.from(Instant.now().minus(1, ChronoUnit.HOURS));
+        for (Word word : wordService.findAllForUser(language)) {
+            // every stored word is due, the lesson's own ones are left out
+            word.setSrsLevel(SrsLevel.APPRENTICE_2);
+            word.setNextReview(past);
+            wordService.save(word);
+        }
+        List<String> due = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            Word word = new Word();
+            word.setLanguage(language);
+            word.setName("Wort" + i);
+            word.setReading("");
+            word.setLevel(CEFR.A1);
+            word.setMeanings(List.of("word " + i));
+            word.setSrsLevel(SrsLevel.APPRENTICE_2);
+            word.setNextReview(past);
+            wordService.save(word);
+            due.add(word.getName());
+        }
+        List<SrsReview> cards = topicService.reviewCards(lesson, new Date());
+        assertThat(cards).hasSize(TopicGenerationService.DEFAULT_REVIEW_CARDS);
+        // Katze (a review of the lesson) and the new Haus are the lesson's own; Hund was learned before
+        assertThat(cards).extracting(card -> ((Word) card.item()).getName()).doesNotContain("Katze", "Haus")
+                .allMatch(name -> due.contains(name) || name.equals("Hund"));
     }
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850390160494">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395118490">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850390160494" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850395118490" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850390160494" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395118490" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -995,7 +995,8 @@ attributes). <code translate="no" v-pre>details</code> holds <code translate="no
 as a deck card, not a foreign key), and
 <code translate="no" v-pre>questionItems</code>, for every question of the test by its ordinal the index of the item it practises, and once finished
 <code translate="no" v-pre>outcomes</code> (<code translate="no" v-pre>LessonItemOutcome</code>: <code translate="no" v-pre>correct</code>, the SRS level <code translate="no" v-pre>before</code> and <code translate="no" v-pre>after</code>, in the order of the items); a lesson of a
-topic also <code translate="no" v-pre>topicPart</code> (its index in the topic&#x27;s plan) and <code translate="no" v-pre>sections</code> (<code translate="no" v-pre>LessonSection</code>: <code translate="no" v-pre>title</code>, <code translate="no" v-pre>text</code>, the Markdown
+topic also <code translate="no" v-pre>topicPart</code> (its index in the topic&#x27;s plan), <code translate="no" v-pre>topicReviews</code> (how many due cards it reviews after its
+exercises), <code translate="no" v-pre>topicTranslation</code> (the uuid of its <code translate="no" v-pre>Translation</code>, a loose link) and <code translate="no" v-pre>sections</code> (<code translate="no" v-pre>LessonSection</code>: <code translate="no" v-pre>title</code>, <code translate="no" v-pre>text</code>, the Markdown
 of the section, and <code translate="no" v-pre>items</code>, the indexes of the items it teaches; the questions about those items are its
 exercises). <code translate="no" v-pre>LessonService</code>
 finds today&#x27;s daily lesson (<code translate="no" v-pre>findToday</code>) and the lessons newest first; <code translate="no" v-pre>complete(lesson, judged, defaultWords)</code> finds
@@ -1015,11 +1016,14 @@ the next lesson could not be written the last time, null once one is), <code tra
 preparation last tried it) and the injected <code translate="no" v-pre>details</code> with <code translate="no" v-pre>parts</code> (<code translate="no" v-pre>ComplexTopic.Part</code>: <code translate="no" v-pre>title</code> and <code translate="no" v-pre>goal</code> of every
 lesson of the plan). Its lessons are <code translate="no" v-pre>Lesson</code>s of the kind <code translate="no" v-pre>TOPIC</code> that name it (<code translate="no" v-pre>topic</code>, <code translate="no" v-pre>topicPart</code>); a part without
 one is not written yet. <code translate="no" v-pre>ComplexTopicService.steps(topic, lessons)</code> (static) turns them into <code translate="no" v-pre>TopicStep</code>s: for every
-lesson every section (<code translate="no" v-pre>PART</code>) and its exercises (<code translate="no" v-pre>EXERCISES</code>, when the section has questions), a lesson not written yet
+lesson every section (<code translate="no" v-pre>PART</code>) and its exercises (<code translate="no" v-pre>EXERCISES</code>, when the section has questions), then <code translate="no" v-pre>REVIEW</code> (when
+<code translate="no" v-pre>topicReviews</code> &gt; 0) and <code translate="no" v-pre>TRANSLATE</code> (when it has a translation), a lesson not written yet
 <code translate="no" v-pre>WAITING</code> with nothing after it, at the end <code translate="no" v-pre>DONE</code>; a lesson that is not split is one section
 (<code translate="no" v-pre>ComplexTopicService.sectionsOf</code>). <code translate="no" v-pre>findLessons(topic)</code> gives the lessons in the order of the plan (null for a part not
-written), <code translate="no" v-pre>advance(topic, step)</code> moves the learner on (never back; <code translate="no" v-pre>DONE</code> finishes the topic) and deleting a topic
-deletes its lessons.</p>
+written), <code translate="no" v-pre>reviewCards(lesson, now)</code> the due cards of the review (<code translate="no" v-pre>StudyService.findDue</code> without deck copies and
+without the lesson&#x27;s own items, in the order of <code translate="no" v-pre>studyCards</code>, at most <code translate="no" v-pre>topicReviews</code>), <code translate="no" v-pre>advance(topic, step)</code> moves the
+learner on (never back; <code translate="no" v-pre>DONE</code> finishes the topic) and deleting a topic deletes its lessons and their translations.
+<code translate="no" v-pre>Language</code> keeps <code translate="no" v-pre>topicsOvernight</code>, <code translate="no" v-pre>topicHour</code>, <code translate="no" v-pre>topicReviewCards</code> and <code translate="no" v-pre>topicSentences</code> (extended attributes).</p>
 <p>The answers of a test are judged by <code translate="no" v-pre>TestJudgingService</code> (<a href="../services/">Services</a>): <code translate="no" v-pre>TestQuestionHandler.judge(answer)</code>
 compares with the stored answer (<code translate="no" v-pre>SingleChoiceHandler</code> and its subclasses: the index; <code translate="no" v-pre>MultipleChoiceHandler</code>: the
 exact set is <code translate="no" v-pre>CORRECT</code>, some correct ones <code translate="no" v-pre>PARTIAL</code>; <code translate="no" v-pre>WordOrderQuestionHandler</code>: the placed segments read as the

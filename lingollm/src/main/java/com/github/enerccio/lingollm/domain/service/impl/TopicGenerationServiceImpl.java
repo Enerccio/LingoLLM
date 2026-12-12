@@ -13,6 +13,7 @@ import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
+import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.lingollm.domain.model.impl.UserNote;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
@@ -22,6 +23,9 @@ import com.github.enerccio.lingollm.domain.service.LessonGenerationService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService.LessonCallback;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
+import com.github.enerccio.lingollm.domain.service.TranslationExerciseService;
+import com.github.enerccio.lingollm.domain.service.TranslationExerciseService.TranslationCallback;
+import com.github.enerccio.lingollm.domain.service.TranslationService;
 import com.github.enerccio.lingollm.domain.service.UserNoteService;
 import com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents;
 import com.github.enerccio.lingollm.ui.workspace.LanguageUIBase;
@@ -68,6 +72,8 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
     static final int PREPARE_WINDOW_HOURS = 4;
     /** The longest error kept on a topic. */
     private static final int MAX_ERROR = 500;
+    /** The longest topic of a translation exercise (its column). */
+    private static final int MAX_TRANSLATION_TOPIC = 255;
 
     @Autowired
     private ComplexTopicService topicService;
@@ -95,6 +101,12 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
 
     @Autowired
     private LingoLLMWebhookEvents webhookEvents;
+
+    @Autowired
+    private TranslationExerciseService translationExerciseService;
+
+    @Autowired
+    private TranslationService translationService;
 
     @Override
     @NoTx
@@ -258,6 +270,18 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         } catch (Exception e) {
             log.warn("The failure of the topic {} could not be kept", topic.getUuid(), e);
         }
+    }
+
+    /** How many due cards a lesson of the profile's topics reviews after its exercises. */
+    static int reviewsOf(Language profile) {
+        Integer own = profile.getTopicReviewCards();
+        return own == null ? DEFAULT_REVIEW_CARDS : Math.max(0, Math.min(MAX_REVIEW_CARDS, own));
+    }
+
+    /** How many sentences a lesson of the profile's topics has the learner translate. */
+    static int sentencesOf(Language profile) {
+        Integer own = profile.getTopicSentences();
+        return own == null ? DEFAULT_SENTENCES : Math.max(0, Math.min(MAX_SENTENCES, own));
     }
 
     /** The schema of the plan: the title and exactly {@code count} lessons. */
@@ -682,11 +706,73 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
             store(sections);
         }
 
+        /**
+         * The sections are known: the sentences to translate at the end of the lesson are written (when the profile
+         * wants any; the lesson goes on without them when they fail), then the lesson is saved.
+         */
         void store(List<LessonSection> sections) throws Exception {
+            int sentences = sentencesOf(profile);
+            if (sentences <= 0) {
+                save(sections, null);
+                return;
+            }
+            TranslationCallback written = new TranslationCallback() {
+                @Override
+                public void onDone(Translation translation) {
+                    step(() -> {
+                        if (token.isCancelled()) {
+                            translationService.delete(translation, true);
+                            lessonService.delete(lesson, true);
+                            cancelled();
+                            return;
+                        }
+                        save(sections, translation.getUuid());
+                    });
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    log.warn("The sentences of the lesson {} could not be written: {}", lesson.getUuid(),
+                            error.getMessage());
+                    step(() -> save(sections, null));
+                }
+
+                @Override
+                public void onCancel() {
+                    step(() -> {
+                        lessonService.delete(lesson, true);
+                        cancelled();
+                    });
+                }
+            };
+            try {
+                current = translationExerciseService.write(profile, ai, translationTopic(), null, sentences, written);
+            } catch (Exception e) {
+                log.warn("The sentences of the lesson {} could not be written: {}", lesson.getUuid(), e.getMessage());
+                save(sections, null);
+                return;
+            }
+            if (token.isCancelled()) {
+                current.cancel();
+            }
+        }
+
+        /** What the sentences to translate are about: the topic, the lesson and what it teaches. */
+        String translationTopic() {
+            List<String> taught = lesson.getItems().stream()
+                    .filter(item -> item.role() == LessonItemRef.Role.NEW).map(LessonItemRef::name).toList();
+            String text = topic.getTitle() + ": " + lesson.getTitle()
+                    + (taught.isEmpty() ? "" : " (using " + String.join(", ", taught) + ")");
+            return StringUtils.abbreviate(text, MAX_TRANSLATION_TOPIC);
+        }
+
+        void save(List<LessonSection> sections, String translation) throws Exception {
             Lesson loaded = lessonService.find(lesson.getId());
             loaded.setTopic(topicService.find(topic.getId()));
             loaded.setTopicPart(part);
             loaded.setSections(sections);
+            loaded.setTopicReviews(reviewsOf(profile));
+            loaded.setTopicTranslation(translation);
             lessonService.save(loaded);
             ComplexTopic stored = topicService.find(topic.getId());
             stored.setError(null);

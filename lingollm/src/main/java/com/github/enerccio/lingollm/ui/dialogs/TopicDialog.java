@@ -8,6 +8,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
+import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
@@ -17,7 +18,11 @@ import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallb
 import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
+import com.github.enerccio.lingollm.domain.service.StudyService;
 import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
+import com.github.enerccio.lingollm.domain.service.TranslationService;
+import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
+import com.github.enerccio.lingollm.domain.service.dto.StudySession;
 import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
@@ -53,7 +58,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Random;
 
 /**
  * A topic, gone through step by step ({@link ComplexTopicService#steps}): a section of a lesson to read, then its
@@ -91,6 +98,12 @@ public class TopicDialog extends Dialog {
 
     @Autowired
     private TopicGenerationService topicGenerationService;
+
+    @Autowired
+    private StudyService studyService;
+
+    @Autowired
+    private TranslationService translationService;
 
     private ComplexTopic topic;
     private final List<Word> defaultWords;
@@ -195,6 +208,8 @@ public class TopicDialog extends Dialog {
         switch (step.kind()) {
             case PART -> showPart(step, current);
             case EXERCISES -> showExercises(step, current);
+            case REVIEW -> showReview(step, current);
+            case TRANSLATE -> showTranslate(step, current);
             case WAITING -> showWaiting(step);
             case DONE -> showDone();
         }
@@ -288,6 +303,129 @@ public class TopicDialog extends Dialog {
             Span summary = new Span(judged.getAiSummary());
             summary.addClassName(CssStyles.WHITE_SPACE_NORMAL);
             body.add(new Div(summary));
+        }
+    }
+
+    /** The position of a step after the sections of a lesson (the review, the translation). */
+    private void showPosition(TopicStep step, LL_L what) {
+        Lesson lesson = lessons.get(step.lesson());
+        position.setText(String.format(loc.getValue(LL_L.MSG_TOPIC_POSITION_AFTER), step.lesson() + 1,
+                topic.getParts().size(), StringUtils.defaultString(lesson.getTitle()), loc.getValue(what)));
+    }
+
+    /** A primary button that moves the learner on. */
+    private Button continueButton() {
+        Button next = new Button(loc.getValue(LL_L.LABEL_CONTINUE_TEST), VaadinIcon.ARROW_RIGHT.create(),
+                event -> advance());
+        next.setIconAfterText(true);
+        next.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        return next;
+    }
+
+    /** A few due cards of earlier lessons and topics, studied in a {@link StudyDialog}; closing it moves on. */
+    private void showReview(TopicStep step, boolean current) {
+        showPosition(step, LL_L.LABEL_TOPIC_REVIEW);
+        if (!current) {
+            Span done = new Span(loc.getValue(LL_L.MSG_TOPIC_EXERCISES_DONE));
+            done.addClassName(CssStyles.TEXT_SUCCESS);
+            body.add(new Div(done));
+            return;
+        }
+        try {
+            Lesson lesson = lessons.get(step.lesson());
+            List<SrsReview> cards = topicService.reviewCards(lesson, new Date());
+            if (cards.isEmpty()) {
+                Span text = new Span(loc.getValue(LL_L.MSG_TOPIC_NOTHING_DUE));
+                text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+                body.add(new Div(text), new Div(continueButton()));
+                return;
+            }
+            Span text = new Span(String.format(loc.getValue(LL_L.MSG_TOPIC_REVIEW), cards.size()));
+            text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            Button start = new Button(loc.getValue(LL_L.LABEL_TOPIC_REVIEW), Solid.GRADUATION_CAP.create(),
+                    event -> openReview(lesson, cards));
+            start.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            body.add(new Div(text), new Div(start));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private StudyDialog openReview(Lesson lesson, List<SrsReview> cards) {
+        try {
+            Language profile = languageService.find(lesson.getLanguage().getId());
+            StudySession session = new StudySession(cards, studyService.isRepeatFailedByDefault(profile), new Random());
+            StudyDialog dialog = new StudyDialog(profile, topic.getTitle() + " · " + loc.getValue(LL_L.LABEL_TOPIC_REVIEW),
+                    session, this::advance);
+            dialog.create();
+            dialog.open();
+            return dialog;
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return null;
+        }
+    }
+
+    /** The sentences about the lesson to translate, in a {@link TranslationDialog}; graded, the learner moves on. */
+    private void showTranslate(TopicStep step, boolean current) {
+        showPosition(step, LL_L.LABEL_TOPIC_TRANSLATION);
+        try {
+            Translation translation = translationOf(lessons.get(step.lesson()));
+            if (translation == null) {
+                Span gone = new Span(loc.getValue(LL_L.MSG_TOPIC_TRANSLATION_GONE));
+                gone.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+                body.add(new Div(gone));
+                if (current) {
+                    body.add(new Div(continueButton()));
+                }
+                return;
+            }
+            Span text = new Span(String.format(loc.getValue(LL_L.MSG_TOPIC_TRANSLATE),
+                    translation.getSentences().size()));
+            text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            body.add(new Div(text));
+            if (translation.isGraded()) {
+                Span score = new Span(String.format(loc.getValue(LL_L.MSG_POINTS), translation.getScore(),
+                        translation.getMaxScore()));
+                score.addClassName(CssStyles.TEXT_SEMIBOLD);
+                body.add(new Div(score));
+                if (StringUtils.isNotBlank(translation.getSummary())) {
+                    Span summary = new Span(translation.getSummary());
+                    summary.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+                    body.add(new Div(summary));
+                }
+            }
+            Button open = new Button(loc.getValue(translation.isGraded() ? L.LABEL_OPEN : LL_L.LABEL_TOPIC_TRANSLATE),
+                    Solid.LANGUAGE.create(), event -> openTranslation(translation));
+            if (current && translation.isGraded()) {
+                body.add(new Div(open, continueButton()));
+            } else {
+                if (current) {
+                    open.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                }
+                body.add(new Div(open));
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private Translation translationOf(Lesson lesson) throws Exception {
+        String uuid = lesson.getTopicTranslation();
+        Translation translation = uuid == null ? null : translationService.findForUser(uuid);
+        return translation == null || translation.isDeleted() ? null : translation;
+    }
+
+    private TranslationDialog openTranslation(Translation translation) {
+        try {
+            Translation loaded = translationService.find(translation.getId());
+            TranslationDialog dialog = new TranslationDialog(loaded, () -> show(shown));
+            dialog.create();
+            dialog.open();
+            return dialog;
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return null;
         }
     }
 
@@ -543,9 +681,24 @@ public class TopicDialog extends Dialog {
         }
     }
 
-    /** Only for the tests: what the main button of the step shown does (continue a section, open the exercises). */
-    TestDialog continueForTest() {
+    /**
+     * Only for the tests: what the main button of the step shown does (continue a section; open the exercises, the
+     * review or the translation, whose dialog it returns).
+     */
+    Dialog continueForTest() throws Exception {
         TopicStep step = steps.get(shown);
+        if (step.kind() == TopicStep.Kind.REVIEW) {
+            List<SrsReview> cards = topicService.reviewCards(lessons.get(step.lesson()), new Date());
+            if (!cards.isEmpty()) {
+                return openReview(lessons.get(step.lesson()), cards);
+            }
+        }
+        if (step.kind() == TopicStep.Kind.TRANSLATE) {
+            Translation translation = translationOf(lessons.get(step.lesson()));
+            if (translation != null && !translation.isGraded()) {
+                return openTranslation(translation);
+            }
+        }
         if (step.kind() == TopicStep.Kind.EXERCISES) {
             Lesson lesson = lessons.get(step.lesson());
             return openExercises(lesson, step, ComplexTopicService.finishesLesson(steps, shown));

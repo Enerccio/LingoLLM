@@ -102,13 +102,19 @@ public final class TopicFixture {
             // every question asked for is an object with its section and its type
             Matcher asked = Pattern.compile("\\{[^{}]*\"section\" : \"lesson\"[^{}]*}").matcher(request.getPromptText());
             JsonArray questions = new JsonArray();
+            boolean exercises = false;
             while (asked.find()) {
+                exercises = true;
                 Matcher type = Pattern.compile("\"type\" : \"(\\w+)\"").matcher(asked.group());
                 questions.add(question(type.find() ? type.group(1) : SINGLE));
             }
-            JsonObject exercises = new JsonObject();
-            exercises.add("questions", questions);
-            return MockLLMResponse.text(exercises.toString());
+            if (!exercises) {
+                // not the exercises: the sentences to translate
+                return sentences();
+            }
+            JsonObject exercisesAnswer = new JsonObject();
+            exercisesAnswer.add("questions", questions);
+            return MockLLMResponse.text(exercisesAnswer.toString());
         });
     }
 
@@ -127,6 +133,26 @@ public final class TopicFixture {
         JsonObject exercises = new JsonObject();
         exercises.add("questions", questions);
         llm.enqueue(MockLLMResponse.text(exercises.toString()));
+    }
+
+    /** The two sentences to translate at the end of a lesson (the default number). */
+    public static MockLLMResponse sentences() {
+        JsonArray sentences = new JsonArray();
+        for (String[] pair : new String[][]{{"I stay because it rains.", "Ich bleibe, weil es regnet."},
+                {"The house is big.", "Das Haus ist groß."}}) {
+            JsonObject sentence = new JsonObject();
+            sentence.addProperty("sentence", pair[0]);
+            sentence.addProperty("translation", pair[1]);
+            sentences.add(sentence);
+        }
+        JsonObject answer = new JsonObject();
+        answer.add("sentences", sentences);
+        return MockLLMResponse.text(answer.toString());
+    }
+
+    /** Every request nothing else answers gets the sentences to translate of a lesson. */
+    public static void sentencesByDefault(MockLLMScenario llm) {
+        llm.fallback(sentences());
     }
 
     /** The split: sections of a title, a first block and items. */

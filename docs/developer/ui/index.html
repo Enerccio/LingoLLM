@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850390160494">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395118490">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850390160494" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850395118490" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850390160494" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395118490" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -737,6 +737,16 @@ only advance. The button reads <strong>Start the exercises</strong>, <strong>Con
 recorded) or <strong>Judge the answers</strong> (the attempt is finished, not judged). A lesson finished elsewhere shows its score.</p>
 </li>
 <li>
+<p><code translate="no" v-pre>REVIEW</code>: how many cards <code translate="no" v-pre>ComplexTopicService.reviewCards</code> has (or that nothing is due, with <strong>Continue</strong>); the
+button opens a <code translate="no" v-pre>StudyDialog</code> of a <code translate="no" v-pre>StudySession</code> of them (repeating failed cards as the profile does), whose closing
+advances.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>TRANSLATE</code>: the lesson&#x27;s <code translate="no" v-pre>Translation</code> (or that it was deleted, with <strong>Continue</strong>): the number of sentences, once
+graded the score and the summary; <strong>Translate the sentences</strong> / <strong>Open</strong> opens a <code translate="no" v-pre>TranslationDialog</code>, which shows the
+step again when it changes; <strong>Continue</strong> once it is graded.</p>
+</li>
+<li>
 <p><code translate="no" v-pre>WAITING</code>: the lesson is not written yet; when it is written overnight (<code translate="no" v-pre>Language.topicsOvernight</code>, <code translate="no" v-pre>topicHour</code>) or
 that it is off, the topic&#x27;s <code translate="no" v-pre>error</code>, and <strong>Write it now</strong> (<code translate="no" v-pre>TopicGenerationService.writeNext</code> through
 <code translate="no" v-pre>TopicWriting</code>).</p>
@@ -747,7 +757,8 @@ that it is off, the topic&#x27;s <code translate="no" v-pre>error</code>, and <s
 </ul>
 <p><strong>Previous</strong> and <strong>Next</strong> move what is shown back and forth up to the current step; <strong>Delete the topic</strong> deletes it
 with its lessons (to the trash). <code translate="no" v-pre>LanguageSettingsDialog</code> has <strong>Write the next lessons overnight</strong> and <strong>From the hour</strong>
-under <strong>Topics</strong> (<code translate="no" v-pre>Language.topicsOvernight</code>, null for on; <code translate="no" v-pre>topicHour</code>, null for <code translate="no" v-pre>DEFAULT_HOUR</code>).</p>
+under <strong>Topics</strong> (<code translate="no" v-pre>Language.topicsOvernight</code>, null for on; <code translate="no" v-pre>topicHour</code>, null for <code translate="no" v-pre>DEFAULT_HOUR</code>), and <strong>Reviews after
+a lesson</strong> and <strong>Sentences to translate after a lesson</strong> (<code translate="no" v-pre>topicReviewCards</code>, <code translate="no" v-pre>topicSentences</code>, null for the defaults).</p>
 <h3 id="the-study-tab">The Study tab</h3>
 <p><code translate="no" v-pre>StudyComponent</code> has an <code translate="no" v-pre>IntegerField</code> <strong>New cards per session</strong> (<code translate="no" v-pre>Language.studyNewCards</code>, saved at once; empty for
 <code translate="no" v-pre>StudyService.DEFAULT_NEW_CARDS</code>), then a grid whose first row is <strong>All due cards</strong>, a <code translate="no" v-pre>Batch</code> over a <code translate="no" v-pre>Deck</code> that is not

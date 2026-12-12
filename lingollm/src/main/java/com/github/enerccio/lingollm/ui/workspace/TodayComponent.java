@@ -221,7 +221,7 @@ public class TodayComponent implements LanguageUIComponent {
                 }
                 List<TopicStep> steps = ComplexTopicService.steps(topic, topicService.findLessons(topic));
                 TopicStep step = steps.get(Math.min(topic.getStep(), steps.size() - 1));
-                if (step.kind() == TopicStep.Kind.PART || step.kind() == TopicStep.Kind.EXERCISES) {
+                if (step.kind() != TopicStep.Kind.WAITING && step.kind() != TopicStep.Kind.DONE) {
                     Button button = new Button(String.format(loc.getValue(LL_L.MSG_CONTINUE_TOPIC), topic.getTitle(),
                             step.lesson() + 1, topic.getParts().size()), Solid.LAYER_GROUP.create(), event -> {
                         TopicsComponent topics = owner.show(TopicsComponent.class);

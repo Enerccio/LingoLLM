@@ -519,6 +519,12 @@ and their goals, a check mark on finished lessons) and the step:
   chosen with `ModelTask.GRADING` when `needsModel`) and completes the lesson (`LessonService.complete`); the others
   only advance. The button reads **Start the exercises**, **Continue the exercises** (an answer of the section is
   recorded) or **Judge the answers** (the attempt is finished, not judged). A lesson finished elsewhere shows its score.
+- `REVIEW`: how many cards `ComplexTopicService.reviewCards` has (or that nothing is due, with **Continue**); the
+  button opens a `StudyDialog` of a `StudySession` of them (repeating failed cards as the profile does), whose closing
+  advances.
+- `TRANSLATE`: the lesson's `Translation` (or that it was deleted, with **Continue**): the number of sentences, once
+  graded the score and the summary; **Translate the sentences** / **Open** opens a `TranslationDialog`, which shows the
+  step again when it changes; **Continue** once it is graded.
 - `WAITING`: the lesson is not written yet; when it is written overnight (`Language.topicsOvernight`, `topicHour`) or
   that it is off, the topic's `error`, and **Write it now** (`TopicGenerationService.writeNext` through
   `TopicWriting`).
@@ -526,7 +532,8 @@ and their goals, a check mark on finished lessons) and the step:
 
 **Previous** and **Next** move what is shown back and forth up to the current step; **Delete the topic** deletes it
 with its lessons (to the trash). `LanguageSettingsDialog` has **Write the next lessons overnight** and **From the hour**
-under **Topics** (`Language.topicsOvernight`, null for on; `topicHour`, null for `DEFAULT_HOUR`).
+under **Topics** (`Language.topicsOvernight`, null for on; `topicHour`, null for `DEFAULT_HOUR`), and **Reviews after
+a lesson** and **Sentences to translate after a lesson** (`topicReviewCards`, `topicSentences`, null for the defaults).
 
 ### The Study tab
 

@@ -42,7 +42,8 @@ the kanji cards of **Writing**, in the editor of a kanji (what you type there in
 the **Study** sessions. It changes only how they are shown, so you can turn it off again at any time; the filter of
 **Writing** finds an on reading typed either way. Under **Topics**, **Write the next lessons overnight** (on by
 default) and **From the hour** (3 when empty, the server's time) say when the next lesson of a topic is written for you
-(see **Topics** below). **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+(see **Topics** below); **Reviews after a lesson** (5 when empty) and **Sentences to translate after a lesson** (2)
+say what follows the exercises of a topic's lesson, 0 for nothing. **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or **New language** when it was the last.
 
 Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the **Level** tab
@@ -179,7 +180,11 @@ can't be moved.
   sections. The topic then opens in a window that takes you through it step by step: read a section, then do its
   exercises (the questions about what the section teaches; your answers are saved as you go), then the next section.
   The exercises of the last section finish the lesson: your answers are judged as in a lesson and your SRS levels move
-  (a window shows the judging when the model has to judge what you wrote). **Previous** and **Next** go back to read
+  (a window shows the judging when the model has to judge what you wrote). After them come a **Review** of a few due
+  cards of what you learned before (in earlier lessons, topics or decks; the lesson's own items are left out), studied
+  as in the **Study** tab, and a **Translation** of a few sentences about the lesson, as in the **Translations** tab;
+  once the model has graded it, **Continue** goes on. When nothing is due the review says so and you go on. A lesson
+  keeps the numbers of the profile's settings from when it was written. **Previous** and **Next** go back to read
   what you have done; the window opens where you left. **Plan of the topic** lists the lessons and their goals, with
   a check mark at those you finished.
 
@@ -189,7 +194,7 @@ can't be moved.
   written yet; **Write it now** writes it at once. When writing it fails the window says why; it is tried again the next
   night. Below **New topic** are your topics, unfinished first, with how far you are (**Lesson n of m**, **not written
   yet**, **failed**, **Finished**); click one to open it, and **Delete the topic** in its window moves it with its
-  lessons to the trash. The lessons of a topic are in the **Lessons** tab too (kind **Topic**), where you can open them
+  lessons and their translations to the trash. The lessons of a topic are in the **Lessons** tab too (kind **Topic**), where you can open them
   whole; finishing one there finishes it in the topic. A topic lesson is never today's lesson. The prompts are under
   **Settings → Prompts** (*Topic planning prompt*, *Lesson splitting prompt*).
 - **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is

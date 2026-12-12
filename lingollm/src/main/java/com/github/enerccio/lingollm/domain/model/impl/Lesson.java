@@ -48,6 +48,8 @@ public class Lesson extends LanguageBoundEntity {
     private static final String OUTCOMES = "outcomes";
     private static final String TOPIC_PART = "topicPart";
     private static final String SECTIONS = "sections";
+    private static final String TOPIC_REVIEWS = "topicReviews";
+    private static final String TOPIC_TRANSLATION = "topicTranslation";
 
     /** The day it is for, as the server counts days. */
     @Convert(converter = LocalDateConverter.class)
@@ -272,6 +274,33 @@ public class Lesson extends LanguageBoundEntity {
             details.remove(TOPIC_PART);
         } else {
             details.addProperty(TOPIC_PART, part);
+        }
+    }
+
+    /**
+     * How many due cards of earlier lessons a lesson of a topic reviews after its exercises (the profile's setting when
+     * the lesson was written); 0 for none.
+     */
+    public int getTopicReviews() {
+        JsonElement element = details.get(TOPIC_REVIEWS);
+        return element == null || element.isJsonNull() ? 0 : element.getAsInt();
+    }
+
+    public void setTopicReviews(int reviews) {
+        details.addProperty(TOPIC_REVIEWS, Math.max(0, reviews));
+    }
+
+    /** The uuid of the {@link Translation} a lesson of a topic has the learner do at its end, null for none. */
+    public String getTopicTranslation() {
+        JsonElement element = details.get(TOPIC_TRANSLATION);
+        return element == null || element.isJsonNull() ? null : element.getAsString();
+    }
+
+    public void setTopicTranslation(String uuid) {
+        if (uuid == null) {
+            details.remove(TOPIC_TRANSLATION);
+        } else {
+            details.addProperty(TOPIC_TRANSLATION, uuid);
         }
     }
 

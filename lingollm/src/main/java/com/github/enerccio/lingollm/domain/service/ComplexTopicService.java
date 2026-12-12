@@ -5,9 +5,11 @@ import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.repository.ComplexTopicRepository;
+import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -28,6 +30,12 @@ public interface ComplexTopicService extends LanguageBoundService<ComplexTopic, 
      */
     List<Lesson> findLessons(ComplexTopic topic) throws Exception;
 
+    /**
+     * The due cards of the profile to review after the lesson of a topic: those of earlier lessons and topics (not the
+     * lesson's own items), as the Study tab orders them, at most {@link Lesson#getTopicReviews()}.
+     */
+    List<SrsReview> reviewCards(Lesson lesson, Date now) throws Exception;
+
     /** @return the topics of every user that are not finished; for the overnight preparation */
     List<ComplexTopic> findUnfinishedOfEveryUser() throws Exception;
 
@@ -41,7 +49,8 @@ public interface ComplexTopicService extends LanguageBoundService<ComplexTopic, 
 
     /**
      * The steps of the topic with its lessons ({@link #findLessons}): for every lesson, every section and then its
-     * exercises (when it has any); a lesson not written yet is a {@link TopicStep.Kind#WAITING} step and nothing comes
+     * exercises (when it has any), then the review of earlier items and the translation when the lesson has them
+     * ({@link Lesson#getTopicReviews()}, {@link Lesson#getTopicTranslation()}); a lesson not written yet is a {@link TopicStep.Kind#WAITING} step and nothing comes
      * after it; when every lesson is written the last step is {@link TopicStep.Kind#DONE}.
      */
     static List<TopicStep> steps(ComplexTopic topic, List<Lesson> lessons) {
@@ -59,6 +68,12 @@ public interface ComplexTopicService extends LanguageBoundService<ComplexTopic, 
                 if (!questionsOf(lesson, section).isEmpty()) {
                     steps.add(new TopicStep(TopicStep.Kind.EXERCISES, part, section));
                 }
+            }
+            if (lesson.getTopicReviews() > 0) {
+                steps.add(new TopicStep(TopicStep.Kind.REVIEW, part, 0));
+            }
+            if (lesson.getTopicTranslation() != null) {
+                steps.add(new TopicStep(TopicStep.Kind.TRANSLATE, part, 0));
             }
         }
         steps.add(new TopicStep(TopicStep.Kind.DONE, count, 0));
