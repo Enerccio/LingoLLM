@@ -1,5 +1,9 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import java.util.Set;
+import java.util.HashSet;
+import com.github.enerccio.lingollm.domain.service.TestQuestionService;
+import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
 import java.util.function.Consumer;
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.html.ListItem;
@@ -105,6 +109,9 @@ public class TopicDialog extends Dialog {
 
     @Autowired
     private TopicReportService topicReportService;
+
+    @Autowired
+    private TestQuestionService questionService;
 
     @Autowired
     private StudyService studyService;
@@ -276,7 +283,7 @@ public class TopicDialog extends Dialog {
             TestResult latest = latestResult(lesson);
             boolean judge = last && latest != null && latest.isFinished();
             LL_L label = judge ? LL_L.LABEL_JUDGE_ANSWERS
-                    : latest != null && !latest.isFinished() && answeredAny(latest, questions)
+                    : latest != null && !latest.isFinished() && answeredAny(lesson, latest, questions)
                     ? LL_L.LABEL_CONTINUE_EXERCISES
                     : LL_L.LABEL_START_EXERCISES;
             Button start = new Button(loc.getValue(label), Solid.PEN.create(), event -> {
@@ -293,10 +300,19 @@ public class TopicDialog extends Dialog {
         }
     }
 
-    /** Whether the attempt has an answer to one of the questions (of these ordinals). */
-    private boolean answeredAny(TestResult result, List<Integer> ordinals) throws Exception {
+    /**
+     * Whether the attempt has an answer to one of the questions (of these ordinals). The question of an answer is a lazy
+     * reference: only its id is read.
+     */
+    private boolean answeredAny(Lesson lesson, TestResult result, List<Integer> ordinals) throws Exception {
+        Set<Long> ids = new HashSet<>();
+        for (TestQuestion question : questionService.findByTest(lessonService.findTest(lesson))) {
+            if (ordinals.contains(question.getOrdinal())) {
+                ids.add(question.getId());
+            }
+        }
         return answerService.findByTestResult(result).stream()
-                .anyMatch(answer -> answer.getQuestion() != null && ordinals.contains(answer.getQuestion().getOrdinal()));
+                .anyMatch(answer -> answer.getQuestion() != null && ids.contains(answer.getQuestion().getId()));
     }
 
     private void showScore(Lesson lesson) throws Exception {
