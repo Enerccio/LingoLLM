@@ -52,23 +52,31 @@ public class TopicWriting {
      * @param onTopic gets the topic: written, or planned when its lesson could not be written
      */
     public void start(String status, Writer writer, Consumer<ComplexTopic> onTopic) {
+        start(ModelTask.LESSONS, LL_L.LABEL_WRITING_TOPIC, status, writer, onTopic);
+    }
+
+    /**
+     * As {@link #start(String, Writer, Consumer)} with the model of another task and another title (the report: the
+     * model for grading).
+     */
+    public void start(ModelTask task, LL_L title, String status, Writer writer, Consumer<ComplexTopic> onTopic) {
         if (writing != null) {
             return;
         }
         try {
-            new ModelChooser().choose(ModelTask.LESSONS, loc.getValue(LL_L.LABEL_WRITING_TOPIC),
-                    LL_L.MSG_LESSON_NO_MODEL, ai -> write(status, writer, ai, onTopic));
+            new ModelChooser().choose(task, loc.getValue(title), LL_L.MSG_LESSON_NO_MODEL,
+                    ai -> write(title, status, writer, ai, onTopic));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
     }
 
-    private void write(String status, Writer writer, AI ai, Consumer<ComplexTopic> onTopic) {
+    private void write(LL_L title, String status, Writer writer, AI ai, Consumer<ComplexTopic> onTopic) {
         UI ui = UI.getCurrent();
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         planned = null;
         try {
-            dialog = new TestGenerationDialog(LL_L.LABEL_WRITING_TOPIC, this::stop);
+            dialog = new TestGenerationDialog(title, this::stop);
             dialog.create();
             dialog.setStatus(status);
             dialog.open();

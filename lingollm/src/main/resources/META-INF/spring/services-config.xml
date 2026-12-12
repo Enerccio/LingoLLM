@@ -361,6 +361,7 @@
         <property name="repository" ref="complexTopicRepository" />
     </bean>
     <bean id="topicGenerationService" class="com.github.enerccio.lingollm.domain.service.impl.TopicGenerationServiceImpl" />
+    <bean id="topicReportService" class="com.github.enerccio.lingollm.domain.service.impl.TopicReportServiceImpl" />
 
     <bean id="testJudgingService" class="com.github.enerccio.lingollm.domain.service.impl.TestJudgingServiceImpl" />
     <bean id="gradeTestService" class="com.github.enerccio.lingollm.domain.service.impl.GradeTestServiceImpl" />

@@ -200,9 +200,15 @@ can't be moved.
   written yet; **Write it now** writes it at once. When writing it fails the window says why; it is tried again the next
   night. Below **New topic** are your topics, unfinished first, with how far you are (**Lesson n of m**, **not written
   yet**, **failed**, **Finished**); click one to open it, and **Delete the topic** in its window moves it with its
-  lessons and their translations to the trash. The lessons of a topic are in the **Lessons** tab too (kind **Topic**), where you can open them
-  whole; finishing one there finishes it in the topic. A topic lesson is never today's lesson. The prompts are under
-  **Settings → Prompts** (*Topic planning prompt*, *Lesson splitting prompt*).
+  lessons and their translations to the trash. The lessons of a topic are in the **Lessons** tab too (kind
+  **Topic**), where you can open them whole; finishing one there finishes it in the topic. A topic lesson is never today's lesson.
+
+  When every lesson is done the window shows the score of each and offers **Write the report**: the model for grading
+  looks at how all the lessons went (the scores of the exercises, what you knew and got wrong, your translations and
+  what was wrong in them) and writes a **Report**: how it went, **What went well**, **What to work on**, what **To
+  repeat** and a topic to learn **Next**. **Plan this topic** closes the window and puts that topic into **New topic**,
+  ready to plan (change it if you like); **Write it again** writes a new report. The prompts are under **Settings →
+  Prompts** (*Topic planning prompt*, *Lesson splitting prompt*, *Topic report prompt*).
 - **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is
   everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
   item and way once). Then every deck with its number of cards and its two sessions. **Learn new items** takes the

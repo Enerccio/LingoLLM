@@ -1,5 +1,9 @@
 package com.github.enerccio.lingollm.ui.dialogs;
 
+import java.util.function.Consumer;
+import com.vaadin.flow.component.html.UnorderedList;
+import com.vaadin.flow.component.html.ListItem;
+import com.github.enerccio.lingollm.domain.service.TopicReportService;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.lingollm.domain.collections.ModelTask;
 import com.github.enerccio.lingollm.domain.model.LessonSection;
@@ -100,6 +104,9 @@ public class TopicDialog extends Dialog {
     private TopicGenerationService topicGenerationService;
 
     @Autowired
+    private TopicReportService topicReportService;
+
+    @Autowired
     private StudyService studyService;
 
     @Autowired
@@ -123,6 +130,7 @@ public class TopicDialog extends Dialog {
     private CancellationToken judging;
     private TestGenerationDialog judgingDialog;
     private final TopicWriting writing = new TopicWriting();
+    private Consumer<String> onPlanNext;
 
     /**
      * @param defaultWords the words of the static data of the language, for the new words of the lessons
@@ -460,6 +468,7 @@ public class TopicDialog extends Dialog {
 
     private void showDone() {
         position.setText(loc.getValue(LL_L.MSG_TOPIC_FINISHED));
+        showReport();
         try {
             for (int i = 0; i < lessons.size(); i++) {
                 Lesson lesson = lessons.get(i);
@@ -471,6 +480,94 @@ public class TopicDialog extends Dialog {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /**
+     * The model's evaluation of the topic: the summary, what went well, what to work on, what to repeat and the topic
+     * to learn next (with **Plan this topic** when the dialog was given where to plan it); **Write the report** while
+     * there is none, **Write it again** once there is.
+     */
+    private void showReport() {
+        ComplexTopic.Report report = topic.getReport();
+        Button write = new Button(loc.getValue(report == null ? LL_L.LABEL_WRITE_REPORT : LL_L.LABEL_WRITE_REPORT_AGAIN),
+                Solid.ROBOT.create(), event -> writeReport());
+        if (report == null) {
+            Span text = new Span(loc.getValue(LL_L.MSG_TOPIC_NO_REPORT));
+            text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            write.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            body.add(new Div(text), new Div(write));
+            return;
+        }
+        Span heading = new Span(loc.getValue(LL_L.LABEL_TOPIC_REPORT));
+        heading.addClassName(CssStyles.SECTION_TITLE);
+        Span summary = new Span(StringUtils.defaultString(report.summary()));
+        summary.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+        body.add(new Div(heading), new Div(summary));
+        reportList(LL_L.LABEL_TOPIC_STRENGTHS, report.strengths());
+        reportList(LL_L.LABEL_TOPIC_WEAKNESSES, report.weaknesses());
+        if (!report.repeat().isEmpty()) {
+            Span label = new Span(loc.getValue(LL_L.LABEL_TOPIC_REPEAT) + ": ");
+            label.addClassName(CssStyles.TEXT_SEMIBOLD);
+            Span items = new Span(String.join(", ", report.repeat()));
+            items.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            body.add(new Div(label, items));
+        }
+        Div buttons = new Div();
+        if (StringUtils.isNotBlank(report.nextTopic())) {
+            Span label = new Span(loc.getValue(LL_L.LABEL_NEXT) + ": ");
+            label.addClassName(CssStyles.TEXT_SEMIBOLD);
+            Span next = new Span(report.nextTopic());
+            next.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            body.add(new Div(label, next));
+            if (onPlanNext != null) {
+                Button plan = new Button(loc.getValue(LL_L.LABEL_PLAN_THIS_TOPIC), Solid.LAYER_GROUP.create(),
+                        event -> planNext(report.nextTopic()));
+                plan.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                buttons.add(plan);
+            }
+        }
+        buttons.add(write);
+        body.add(buttons);
+    }
+
+    private void reportList(LL_L title, List<String> points) {
+        if (points.isEmpty()) {
+            return;
+        }
+        Span label = new Span(loc.getValue(title));
+        label.addClassName(CssStyles.TEXT_SEMIBOLD);
+        UnorderedList list = new UnorderedList();
+        for (String point : points) {
+            ListItem item = new ListItem(point);
+            item.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            list.add(item);
+        }
+        body.add(new Div(label), list);
+    }
+
+    /** Has the model of grading write the report, then shows it. */
+    private void writeReport() {
+        writing.start(ModelTask.GRADING, LL_L.LABEL_WRITING_REPORT, loc.getValue(LL_L.MSG_WRITING_REPORT),
+                (ai, callback) -> topicReportService.report(topic, ai, callback),
+                written -> {
+                    try {
+                        reload();
+                        show(shown);
+                        onChanged.run();
+                    } catch (Exception e) {
+                        UIUtils.internalServerError(loc, e);
+                    }
+                });
+    }
+
+    private void planNext(String focus) {
+        close();
+        onPlanNext.accept(focus);
+    }
+
+    /** Where **Plan this topic** of the report plans the topic it suggests (the field of a new topic). */
+    public void setOnPlanNext(Consumer<String> onPlanNext) {
+        this.onPlanNext = onPlanNext;
     }
 
     /** The learner did the step that is shown: the next one is to be done. */
@@ -705,6 +802,16 @@ public class TopicDialog extends Dialog {
         }
         advance();
         return null;
+    }
+
+    /** Only for the tests: the text of the step shown. */
+    String bodyText() {
+        return body.getElement().getTextRecursively();
+    }
+
+    /** Only for the tests: plans the topic the report suggests, as its button does. */
+    void planNextForTest() {
+        planNext(topic.getReport().nextTopic());
     }
 
     /** Only for the tests: the position text. */

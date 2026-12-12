@@ -8,8 +8,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       next lesson written overnight.
 - [x] Topics, phase 2: after each lesson a review of a few due cards of earlier items and a few sentences about it to
       translate (both numbers in the profile settings).
-- [ ] Topics, phase 3: a final report with the model's evaluation (what went well, what to repeat, a next topic),
-      and optionally a new topic planned overnight from it.
+- [x] Topics, phase 3: a final report with the model's evaluation (what went well, what to repeat, a next topic).
+- [ ] Topics: maybe plan the suggested next topic overnight, or add the items to repeat to a deck.
 - [ ] Topics, phase 4: the HTTP API and the iOS app; prepare the daily lesson overnight as well?
 
 - [ ] Grade test: try the 60 % threshold (`GradeTestService.PASS_SHARE`) with real learners.

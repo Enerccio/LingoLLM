@@ -279,6 +279,15 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_TOPIC_TRANSLATE, "Translate the sentences");
         setValue(LL_L.LABEL_TOPIC_REVIEW_CARDS, "Reviews after a lesson");
         setValue(LL_L.LABEL_TOPIC_SENTENCES, "Sentences to translate after a lesson");
+        setValue(LL_L.LABEL_TOPIC_REPORT, "Report");
+        setValue(LL_L.LABEL_TOPIC_STRENGTHS, "What went well");
+        setValue(LL_L.LABEL_TOPIC_WEAKNESSES, "What to work on");
+        setValue(LL_L.LABEL_TOPIC_REPEAT, "To repeat");
+        setValue(LL_L.LABEL_PLAN_THIS_TOPIC, "Plan this topic");
+        setValue(LL_L.LABEL_WRITE_REPORT, "Write the report");
+        setValue(LL_L.LABEL_WRITE_REPORT_AGAIN, "Write it again");
+        setValue(LL_L.LABEL_WRITING_REPORT, "Writing the report");
+        setValue(LL_L.LABEL_PROMPT_REPORT_TOPIC, "Topic report prompt");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -618,5 +627,8 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_TOPIC_TRANSLATE, "Translate %s sentences about the lesson.");
         setValue(LL_L.MSG_TOPIC_TRANSLATION_GONE, "The sentences to translate were deleted.");
         setValue(LL_L.MSG_TOPIC_AFTER_LESSON_HINT, "After the exercises of a topic's lesson: a few due cards of earlier lessons and topics, then a few sentences about the lesson to translate (0 for none). A lesson keeps the numbers it was written with.");
+        setValue(LL_L.MSG_TOPIC_NO_REPORT, "The model can look at how all the lessons went (the exercises, what you knew and got wrong, the translations) and write you a report: what went well, what to work on, what to repeat and a topic to learn next.");
+        setValue(LL_L.MSG_WRITING_REPORT, "Writing the report of the topic");
+        setValue(LL_L.MSG_PROMPT_VARS_REPORT_TOPIC, "Variables: language, level, levelDescription, title, focus, lessons (number, title, goal, score, maxScore, known, mistakes, translation: score, maxScore, summary, wrong: sentence, answer, correction), topics, problems.");
     }
 }

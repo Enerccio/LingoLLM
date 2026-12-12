@@ -39,6 +39,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -192,6 +193,40 @@ class TopicDialogTest extends LingoLLMTestBase {
         assertThat(changed.get()).isEqualTo(6);
         assertThat(TopicGenerationService.needsLesson(topicService.find(topic.getId()),
                 topicService.findLessons(topic))).isTrue();
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFinishedTopicShowsItsReport() throws Exception {
+        Language l = new Language();
+        l.setLanguage(Languages.GERMAN);
+        l.setUserGrade(CEFR.A2);
+        Language language = languageService.save(l);
+        List<Word> defaults = TopicFixture.items(language, grammarService, wordService);
+        TopicFixture.sentencesByDefault(llm);
+        TopicFixture.enqueuePlan(llm, "Rainy days", "Why it rains");
+        TopicFixture.enqueueLesson(llm, "Weil", "## weil\nShort.");
+        TopicFixture.Collect collect = new TopicFixture.Collect();
+        generationService.create(language, createAI(), "rain", 1, defaults, collect);
+        ComplexTopic topic = topicService.advance(collect.await(), Integer.MAX_VALUE);
+
+        TopicDialog empty = new TopicDialog(topic, defaults, () -> {
+        });
+        empty.create();
+        assertThat(empty.steps().get(empty.shownStep()).kind()).isEqualTo(TopicStep.Kind.DONE);
+        assertThat(empty.bodyText()).contains("write you a report");
+
+        topic.setReport(new ComplexTopic.Report("You did well.", List.of("Word order"), List.of("Plurals"),
+                List.of("Katze"), "The weather tomorrow"));
+        topic = topicService.save(topic);
+        AtomicReference<String> planned = new AtomicReference<>();
+        TopicDialog dialog = new TopicDialog(topic, defaults, () -> {
+        });
+        dialog.setOnPlanNext(planned::set);
+        dialog.create();
+        assertThat(dialog.bodyText()).contains("You did well.").contains("Word order").contains("Plurals")
+                .contains("Katze").contains("The weather tomorrow");
+        dialog.planNextForTest();
+        assertThat(planned.get()).isEqualTo("The weather tomorrow");
     }
 
     private void enqueueGrades() {

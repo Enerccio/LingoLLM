@@ -124,6 +124,11 @@ public class LanguageServiceImpl extends ExtendableServiceImpl<Language, Languag
     }
 
     @Override
+    public String getReportTopicPrompt(Language language) {
+        return resolve(language, LanguageDefaults::getReportTopicPrompt);
+    }
+
+    @Override
     public String getSplitLessonPrompt(Language language) {
         return resolve(language, LanguageDefaults::getSplitLessonPrompt);
     }

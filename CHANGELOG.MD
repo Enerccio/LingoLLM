@@ -23,12 +23,14 @@ database starts at `V1`.
   default; both set in the profile's settings, **Reviews after a lesson**, **Sentences to translate after a lesson**, 0
   for none). Where the learner is, is kept. The next lesson is written **overnight** once the lessons before it are
   finished: from an hour set in the profile's settings (**Write the next lessons overnight**, **From the hour**; 3:00 by
-  default, the server's time), once a night, with the model for writing lessons, or at once with **Write it now**. The
-  Today tab offers to continue a topic whose lesson is ready. New webhook event `topic.ready` (a lesson written
-  overnight). Migration `V4__topics.sql` (table `complex_topics`, column `lessons.topic_id`). Plugins: `ComplexTopic`,
-  `ComplexTopicService`, `TopicGenerationService`, `LessonKind.TOPIC`, `Lesson.getSections()` / `getTopic()` /
-  `getTopicPart()`; `TestDialog.setQuestions` and `setFinishesAttempt`, `Lesson.getTopicReviews()` /
-  `getTopicTranslation()`.
+  default, the server's time), once a night, with the model for writing lessons, or at once with **Write it now**. A
+  finished topic gets a **report** written by the model for grading (prompt *Topic report prompt*): how it went, what
+  went well, what to work on, what to repeat and a topic to learn next, which **Plan this topic** puts into **New
+  topic**. The Today tab offers to continue a topic whose lesson is ready. New webhook event `topic.ready` (a lesson
+  written overnight). Migration `V4__topics.sql` (table `complex_topics`, column `lessons.topic_id`). Plugins:
+  `ComplexTopic`, `ComplexTopicService`, `TopicGenerationService`, `LessonKind.TOPIC`, `Lesson.getSections()` /
+  `getTopic()` / `getTopicPart()`; `TestDialog.setQuestions` and `setFinishesAttempt`, `Lesson.getTopicReviews()` /
+  `getTopicTranslation()`, `TopicReportService`, `ComplexTopic.getReport()`.
 - **Webhooks** (**Settings → Webhooks**, the platform's, llm-vaadin-commons d7836ba): LingoLLM tells other programs
   what the learner does, as signed JSON to the user's addresses, tried again when the receiver does not answer. Events:
   `study.answered`, `lesson.finished`, `test.finished`, `translation.graded`, `practice.synced` (WaniKani or Bunpro),

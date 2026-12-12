@@ -26,6 +26,7 @@ import java.util.List;
 public class ComplexTopic extends LanguageBoundEntity {
 
     private static final String PARTS = "parts";
+    private static final String REPORT = "report";
 
     /** The learner went through every lesson of the topic. */
     @Column(nullable = false)
@@ -62,6 +63,20 @@ public class ComplexTopic extends LanguageBoundEntity {
 
     /** One lesson of the plan: its title and what it is to teach. */
     public record Part(String title, String goal) {
+    }
+
+    /**
+     * The model's evaluation of a finished topic: how it went, what the learner does well, what to work on, what to
+     * repeat (grammar points and words) and a topic to learn next.
+     */
+    public record Report(String summary, List<String> strengths, List<String> weaknesses, List<String> repeat,
+                         String nextTopic) {
+
+        public Report {
+            strengths = strengths == null ? List.of() : List.copyOf(strengths);
+            weaknesses = weaknesses == null ? List.of() : List.copyOf(weaknesses);
+            repeat = repeat == null ? List.of() : List.copyOf(repeat);
+        }
     }
 
     public boolean isFinished() {
@@ -145,6 +160,50 @@ public class ComplexTopic extends LanguageBoundEntity {
             array.add(value);
         }
         details.add(PARTS, array);
+    }
+
+    /** The model's evaluation ({@value #REPORT}), null until it is written. */
+    public Report getReport() {
+        JsonElement element = details.get(REPORT);
+        if (element == null || !element.isJsonObject()) {
+            return null;
+        }
+        JsonObject value = element.getAsJsonObject();
+        return new Report(string(value, "summary"), strings(value, "strengths"), strings(value, "weaknesses"),
+                strings(value, "repeat"), string(value, "nextTopic"));
+    }
+
+    public void setReport(Report report) {
+        if (report == null) {
+            details.remove(REPORT);
+            return;
+        }
+        JsonObject value = new JsonObject();
+        value.addProperty("summary", report.summary());
+        value.add("strengths", array(report.strengths()));
+        value.add("weaknesses", array(report.weaknesses()));
+        value.add("repeat", array(report.repeat()));
+        value.addProperty("nextTopic", report.nextTopic());
+        details.add(REPORT, value);
+    }
+
+    private static List<String> strings(JsonObject object, String key) {
+        List<String> values = new ArrayList<>();
+        JsonElement element = object.get(key);
+        if (element != null && element.isJsonArray()) {
+            for (JsonElement value : element.getAsJsonArray()) {
+                if (value.isJsonPrimitive()) {
+                    values.add(value.getAsString());
+                }
+            }
+        }
+        return values;
+    }
+
+    private static JsonArray array(List<String> values) {
+        JsonArray array = new JsonArray();
+        values.forEach(array::add);
+        return array;
     }
 
     private static String string(JsonObject object, String key) {

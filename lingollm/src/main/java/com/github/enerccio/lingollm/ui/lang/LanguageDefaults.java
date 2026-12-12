@@ -434,6 +434,62 @@ public class LanguageDefaults {
             """;
 
     /**
+     * The evaluation of a finished topic. Variables: {@code language}, {@code level}, {@code levelDescription},
+     * {@code title} and {@code focus} (of the topic), {@code lessons} (each with {@code number}, {@code title},
+     * {@code goal}, {@code score} and {@code maxScore} of its exercises (no score when not judged), {@code known} and
+     * {@code mistakes} (the items the learner knew and got wrong, as text), and when it had a translation
+     * {@code translation} with {@code score}, {@code maxScore}, {@code summary} and {@code wrong} (each with
+     * {@code sentence}, {@code answer}, {@code correction})), {@code topics} (the titles of the profile's other topics)
+     * and {@code problems}. The answer is {@code {"summary", "strengths", "weaknesses", "repeat", "nextTopic"}}.
+     */
+    private static final String REPORT_TOPIC_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) has finished a short course titled "{{title}}" about this topic:
+
+            {{focus}}
+
+            These are its lessons and how the learner did:
+            {{#each lessons}}
+
+            Lesson {{number}}: {{title}}
+            Goal: {{goal}}
+            {{#if maxScore}}Exercises: {{score}} of {{maxScore}} points.{{else}}The exercises were not judged.{{/if}}
+            {{#if known}}Knew: {{known}}.{{/if}}
+            {{#if mistakes}}Got wrong: {{mistakes}}.{{/if}}
+            {{#if translation}}
+            Translation: {{translation.score}} of {{translation.maxScore}} points. {{translation.summary}}
+            {{#each translation.wrong}}
+            - "{{sentence}}": the learner wrote "{{answer}}", better: "{{correction}}"
+            {{/each}}
+            {{/if}}
+            {{/each}}
+            {{#if topics}}
+
+            The learner did these other topics, do not suggest them again:
+            {{#each topics}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Evaluate the course for the learner, in English, addressing them as "you". Write a JSON object with:
+            - "summary": a few sentences on how the course went as a whole, honest and encouraging.
+            - "strengths": up to 5 short points the learner does well.
+            - "weaknesses": up to 5 short points to work on, each concrete (a grammar point, a kind of word, a mistake
+              they repeat).
+            - "repeat": up to 10 grammar points or words of the course to repeat, as they are written in {{language}}.
+            - "nextTopic": one sentence: a topic to learn next that builds on this one, as the learner would ask for it.
+            {{#if problems}}
+
+            Your last answer was rejected, write it again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer only with the JSON.
+            """;
+
+    /**
      * Splits the explanation of a lesson of a topic into sections the learner reads one at a time, each followed by its
      * exercises. Variables: {@code language}, {@code title} (of the lesson), {@code paragraphs} (the explanation in
      * numbered blocks: {@code index} and {@code text}), {@code items} (what the lesson teaches, numbered: {@code index}
@@ -746,6 +802,7 @@ public class LanguageDefaults {
     private String helpTranslationPrompt;
     private String askTranslationPrompt;
     private String planTopicPrompt;
+    private String reportTopicPrompt;
     private String splitLessonPrompt;
 
     static {
@@ -809,6 +866,7 @@ public class LanguageDefaults {
                     """;
             JAPANESE.planTopicPrompt = PLAN_TOPIC_PROMPT;
             JAPANESE.splitLessonPrompt = SPLIT_LESSON_PROMPT;
+            JAPANESE.reportTopicPrompt = REPORT_TOPIC_PROMPT;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -827,6 +885,7 @@ public class LanguageDefaults {
             GERMAN.createTestPrompt = CREATE_TEST_PROMPT;
             GERMAN.planTopicPrompt = PLAN_TOPIC_PROMPT;
             GERMAN.splitLessonPrompt = SPLIT_LESSON_PROMPT;
+            GERMAN.reportTopicPrompt = REPORT_TOPIC_PROMPT;
             GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
@@ -856,6 +915,7 @@ public class LanguageDefaults {
                     """;
             CZECH.planTopicPrompt = PLAN_TOPIC_PROMPT;
             CZECH.splitLessonPrompt = SPLIT_LESSON_PROMPT;
+            CZECH.reportTopicPrompt = REPORT_TOPIC_PROMPT;
             CZECH.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Always write Czech with all of its diacritics. When a lesson shows a noun or an adjective, give the
@@ -928,6 +988,14 @@ public class LanguageDefaults {
 
     public void setPlanTopicPrompt(String planTopicPrompt) {
         this.planTopicPrompt = planTopicPrompt;
+    }
+
+    public String getReportTopicPrompt() {
+        return reportTopicPrompt;
+    }
+
+    public void setReportTopicPrompt(String reportTopicPrompt) {
+        this.reportTopicPrompt = reportTopicPrompt;
     }
 
     /** Template of the prompt that makes the model split a lesson of a topic into sections. */

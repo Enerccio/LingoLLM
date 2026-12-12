@@ -521,7 +521,11 @@ and their goals, a check mark on finished lessons) and the step:
 - `WAITING`: the lesson is not written yet; when it is written overnight (`Language.topicsOvernight`, `topicHour`) or
   that it is off, the topic's `error`, and **Write it now** (`TopicGenerationService.writeNext` through
   `TopicWriting`).
-- `DONE`: every lesson with the score of its newest judged attempt and the model's summary.
+- `DONE`: the report (`ComplexTopic.getReport()`: the summary, **What went well** and **What to work on** as lists,
+  **To repeat**, **Next** with **Plan this topic** when `setOnPlanNext` was given, which `TopicsComponent.open` does:
+  it closes the dialog and fills the field of a new topic), **Write the report** / **Write it again**
+  (`TopicWriting.start(ModelTask.GRADING, LABEL_WRITING_REPORT, ...)` with `TopicReportService.report`); then every
+  lesson with the score of its newest judged attempt and the model's summary.
 
 **Previous** and **Next** move what is shown back and forth up to the current step; **Delete the topic** deletes it
 with its lessons (to the trash). `LanguageSettingsDialog` has **Write the next lessons overnight** and **From the hour**

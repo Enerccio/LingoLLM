@@ -186,6 +186,10 @@ public class TopicsComponent implements LanguageUIComponent {
                 return;
             }
             TopicDialog dialog = new TopicDialog(loaded, owner.getDefaultWords(), this::refresh);
+            dialog.setOnPlanNext(focus -> {
+                focusField.setValue(focus);
+                focusField.focus();
+            });
             dialog.create();
             dialog.open();
         } catch (Exception e) {

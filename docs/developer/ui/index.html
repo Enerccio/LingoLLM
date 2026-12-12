@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395118490">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395528336">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850395118490" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850395528336" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395528336" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395118490" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395528336" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395528336" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -752,7 +752,11 @@ that it is off, the topic&#x27;s <code translate="no" v-pre>error</code>, and <s
 <code translate="no" v-pre>TopicWriting</code>).</p>
 </li>
 <li>
-<p><code translate="no" v-pre>DONE</code>: every lesson with the score of its newest judged attempt and the model&#x27;s summary.</p>
+<p><code translate="no" v-pre>DONE</code>: the report (<code translate="no" v-pre>ComplexTopic.getReport()</code>: the summary, <strong>What went well</strong> and <strong>What to work on</strong> as lists,
+<strong>To repeat</strong>, <strong>Next</strong> with <strong>Plan this topic</strong> when <code translate="no" v-pre>setOnPlanNext</code> was given, which <code translate="no" v-pre>TopicsComponent.open</code> does:
+it closes the dialog and fills the field of a new topic), <strong>Write the report</strong> / <strong>Write it again</strong>
+(<code translate="no" v-pre>TopicWriting.start(ModelTask.GRADING, LABEL_WRITING_REPORT, ...)</code> with <code translate="no" v-pre>TopicReportService.report</code>); then every
+lesson with the score of its newest judged attempt and the model&#x27;s summary.</p>
 </li>
 </ul>
 <p><strong>Previous</strong> and <strong>Next</strong> move what is shown back and forth up to the current step; <strong>Delete the topic</strong> deletes it

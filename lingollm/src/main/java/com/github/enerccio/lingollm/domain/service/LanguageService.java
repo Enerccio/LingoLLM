@@ -39,6 +39,9 @@ public interface LanguageService extends ExtendableService<Language, LanguageRep
      */
     String getPlanTopicPrompt(Language language);
 
+    /** The template of the prompt that has the model evaluate a finished topic, same rules as {@link #getCreateTestPrompt}. */
+    String getReportTopicPrompt(Language language);
+
     /**
      * The template of the prompt that makes the model split a lesson of a topic into sections
      * ({@code LanguageDefaults.getSplitLessonPrompt}), same rules as {@link #getCreateTestPrompt}.

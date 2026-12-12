@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395118490">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850395528336">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850395118490" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850395528336" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850395528336" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395118490" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395118490" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850395528336" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850395528336" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -1014,7 +1014,8 @@ what the learner chose. <code translate="no" v-pre>finished</code> (a column: th
 extended attributes: <code translate="no" v-pre>title</code>, <code translate="no" v-pre>focus</code> (the learner&#x27;s words), <code translate="no" v-pre>step</code> (the index of the step to do next), <code translate="no" v-pre>error</code> (why
 the next lesson could not be written the last time, null once one is), <code translate="no" v-pre>prepared</code> (the ISO day the overnight
 preparation last tried it) and the injected <code translate="no" v-pre>details</code> with <code translate="no" v-pre>parts</code> (<code translate="no" v-pre>ComplexTopic.Part</code>: <code translate="no" v-pre>title</code> and <code translate="no" v-pre>goal</code> of every
-lesson of the plan). Its lessons are <code translate="no" v-pre>Lesson</code>s of the kind <code translate="no" v-pre>TOPIC</code> that name it (<code translate="no" v-pre>topic</code>, <code translate="no" v-pre>topicPart</code>); a part without
+lesson of the plan) and, once the model evaluated the finished topic, <code translate="no" v-pre>report</code> (<code translate="no" v-pre>ComplexTopic.Report</code>: <code translate="no" v-pre>summary</code>,
+<code translate="no" v-pre>strengths</code>, <code translate="no" v-pre>weaknesses</code>, <code translate="no" v-pre>repeat</code>, <code translate="no" v-pre>nextTopic</code>). Its lessons are <code translate="no" v-pre>Lesson</code>s of the kind <code translate="no" v-pre>TOPIC</code> that name it (<code translate="no" v-pre>topic</code>, <code translate="no" v-pre>topicPart</code>); a part without
 one is not written yet. <code translate="no" v-pre>ComplexTopicService.steps(topic, lessons)</code> (static) turns them into <code translate="no" v-pre>TopicStep</code>s: for every
 lesson every section (<code translate="no" v-pre>PART</code>) and its exercises (<code translate="no" v-pre>EXERCISES</code>, when the section has questions), then <code translate="no" v-pre>REVIEW</code> (when
 <code translate="no" v-pre>topicReviews</code> &gt; 0) and <code translate="no" v-pre>TRANSLATE</code> (when it has a translation), a lesson not written yet

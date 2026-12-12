@@ -444,7 +444,8 @@ what the learner chose. `finished` (a column: the overnight preparation reads th
 extended attributes: `title`, `focus` (the learner's words), `step` (the index of the step to do next), `error` (why
 the next lesson could not be written the last time, null once one is), `prepared` (the ISO day the overnight
 preparation last tried it) and the injected `details` with `parts` (`ComplexTopic.Part`: `title` and `goal` of every
-lesson of the plan). Its lessons are `Lesson`s of the kind `TOPIC` that name it (`topic`, `topicPart`); a part without
+lesson of the plan) and, once the model evaluated the finished topic, `report` (`ComplexTopic.Report`: `summary`,
+`strengths`, `weaknesses`, `repeat`, `nextTopic`). Its lessons are `Lesson`s of the kind `TOPIC` that name it (`topic`, `topicPart`); a part without
 one is not written yet. `ComplexTopicService.steps(topic, lessons)` (static) turns them into `TopicStep`s: for every
 lesson every section (`PART`) and its exercises (`EXERCISES`, when the section has questions), then `REVIEW` (when
 `topicReviews` > 0) and `TRANSLATE` (when it has a translation), a lesson not written yet
