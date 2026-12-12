@@ -136,7 +136,7 @@ the API keys, a webhook is saved at once, not by **Save**.
   **Events** it wants and the hours of the two reminders. The secret is shown **once** after saving: copy it into the
   receiving program, which uses it to check that a message really comes from your LingoLLM.
 - The events: a card answered (in the Study tab, a lesson or the random test), a lesson finished, a test judged, a
-  translation graded, new practice seen on WaniKani or Bunpro, **Reviews waiting** (once a day at an hour you set, 9:00
+  translation graded, new practice seen on WaniKani or Bunpro, the next lesson of a topic written overnight, **Reviews waiting** (once a day at an hour you set, 9:00
   unless you change it, when a profile has reviews or new items), **Day streak at risk** (at an hour you set, 20:00,
   when a profile has a streak and nothing done yet today) and a **Summary of the week** before, every Monday. The hours
   are the server's.

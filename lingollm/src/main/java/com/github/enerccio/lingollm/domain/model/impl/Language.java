@@ -60,6 +60,19 @@ public class Language extends ExtendableEntity {
     @Transient
     private Integer studyNewCards;
 
+    /** Whether the next lesson of a topic is written overnight ({@code TopicGenerationService}); {@code null} is on. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean topicsOvernight;
+
+    /**
+     * The hour (0 to 23, as the server counts time) from which the next lesson of a topic is written overnight;
+     * {@code null} for the default ({@code TopicGenerationService.DEFAULT_HOUR}).
+     */
+    @ExtendedAttribute
+    @Transient
+    private Integer topicHour;
+
     /** Whether typed Japanese answers turn romaji into kana ({@code KanaInput}); {@code null} is on. */
     @ExtendedAttribute
     @Transient
@@ -182,6 +195,22 @@ public class Language extends ExtendableEntity {
     /** Whether the on'yomi are shown in hiragana ({@link #getOnyomiHiragana()}). */
     public boolean isOnyomiInHiragana() {
         return Boolean.TRUE.equals(onyomiHiragana);
+    }
+
+    public Boolean getTopicsOvernight() {
+        return topicsOvernight;
+    }
+
+    public void setTopicsOvernight(Boolean topicsOvernight) {
+        this.topicsOvernight = topicsOvernight;
+    }
+
+    public Integer getTopicHour() {
+        return topicHour;
+    }
+
+    public void setTopicHour(Integer topicHour) {
+        this.topicHour = topicHour;
     }
 
     public Integer getStudyNewCards() {

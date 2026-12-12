@@ -46,9 +46,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -129,6 +132,9 @@ public class TestDialog extends Dialog {
     private Div questionArea;
     private String passageTitle;
     private String passage;
+    // the ordinals of the questions shown, null for all of them
+    private Set<Integer> shownOrdinals;
+    private boolean finishesAttempt = true;
     private Button previousButton;
     private Button nextButton;
     private Button aiButton;
@@ -183,6 +189,22 @@ public class TestDialog extends Dialog {
     public void setPassage(String title, String markdown) {
         this.passageTitle = title;
         this.passage = markdown;
+    }
+
+    /**
+     * Shows only the questions of these ordinals (the exercises of one section of a topic's lesson), in their order.
+     * Call before {@link #create()}.
+     */
+    public void setQuestions(Collection<Integer> ordinals) {
+        this.shownOrdinals = ordinals == null ? null : new HashSet<>(ordinals);
+    }
+
+    /**
+     * Whether finishing marks the attempt finished (the default); off for a part of the questions when the attempt
+     * goes on with the others. Call before {@link #create()}.
+     */
+    public void setFinishesAttempt(boolean finishesAttempt) {
+        this.finishesAttempt = finishesAttempt;
     }
 
     public void create() throws Exception {
@@ -268,6 +290,9 @@ public class TestDialog extends Dialog {
 
     private void loadQuestions() throws Exception {
         questions.addAll(questionService.findByTest(test));
+        if (shownOrdinals != null) {
+            questions.removeIf(question -> !shownOrdinals.contains(question.getOrdinal()));
+        }
         Map<Long, TestQuestionGroup> groups = new HashMap<>();
         for (TestQuestionGroup group : groupService.findByTest(test)) {
             groups.put(group.getId(), group);
@@ -379,7 +404,7 @@ public class TestDialog extends Dialog {
 
     private void finish(Consumer<List<Answer>> then) {
         List<Answer> answers = answers();
-        if (result != null) {
+        if (result != null && finishesAttempt) {
             try {
                 // the last answer was recorded when Finish was clicked, the others when their questions were left
                 result.setFinished(true);

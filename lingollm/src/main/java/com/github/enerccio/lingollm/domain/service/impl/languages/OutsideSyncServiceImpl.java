@@ -7,25 +7,19 @@ import com.github.enerccio.lingollm.domain.service.BunproService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.OutsideSyncService;
 import com.github.enerccio.lingollm.domain.service.WaniKaniService;
+import com.github.enerccio.lingollm.domain.service.impl.ProfileRequestAttributes;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.JapaneseSettings;
-import com.github.enerccio.llm.commons.bound.DetachedRequestAttributes;
-import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.List;
 
 public class OutsideSyncServiceImpl implements OutsideSyncService {
 
     private static final Logger log = LoggerFactory.getLogger(OutsideSyncServiceImpl.class);
-
-    /** The name of the target of the session scoped {@code language} bean (the profile of the session). */
-    private static final String LANGUAGE_TARGET_NAME = "scopedTarget.language";
 
     @Autowired
     private LanguageService languageService;
@@ -38,20 +32,6 @@ public class OutsideSyncServiceImpl implements OutsideSyncService {
 
     @Autowired
     private LingoLLMConfiguration configuration;
-
-    /** The request context of the background work of one user: no browser, no session of the container. */
-    private static final class SyncRequestAttributes extends DetachedRequestAttributes {
-
-        SyncRequestAttributes(User user, Language profile) {
-            super("sync", user, new SessionPoint());
-            Language reference = new Language();
-            reference.setId(profile.getId());
-            reference.setUuid(profile.getUuid());
-            reference.setLanguage(profile.getLanguage());
-            reference.setNameOverride(profile.getNameOverride());
-            setAttribute(LANGUAGE_TARGET_NAME, reference, RequestAttributes.SCOPE_SESSION);
-        }
-    }
 
     @Override
     @NoTx
@@ -97,7 +77,7 @@ public class OutsideSyncServiceImpl implements OutsideSyncService {
         int waniKani = 0;
         int bunpro = 0;
         int failed = 0;
-        try (SyncRequestAttributes attributes = new SyncRequestAttributes(profile.getOwner(), profile);
+        try (ProfileRequestAttributes attributes = new ProfileRequestAttributes("sync", profile.getOwner(), profile);
              InRequestScope _ = new InRequestScope(attributes)) {
             if (waniKaniKey != null) {
                 if (run("WaniKani", profile, () -> waniKaniService.synchronize(profile, waniKaniKey))) {

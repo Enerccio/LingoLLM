@@ -107,9 +107,9 @@ class TodayComponentTest extends LingoLLMTestBase {
         japanese.create();
         LanguageUIBase ui = japanese;
         List<LanguageUIComponent> tabs = ui.components();
-        assertThat(tabs.subList(0, 6)).extracting(tab -> (Object) tab.getClass()).containsExactly(TodayComponent.class,
-                LessonsComponent.class, StudyComponent.class, GradeUIComponent.class, TestsComponent.class,
-                ExercisesComponent.class);
+        assertThat(tabs.subList(0, 7)).extracting(tab -> (Object) tab.getClass()).containsExactly(TodayComponent.class,
+                LessonsComponent.class, TopicsComponent.class, StudyComponent.class, GradeUIComponent.class,
+                TestsComponent.class, ExercisesComponent.class);
         assertThat(ui.selected()).isInstanceOf(GradeUIComponent.class);
         TodayComponent today = japanese.component(TodayComponent.class);
         assertThat(ui.isEnabled(today)).isFalse();

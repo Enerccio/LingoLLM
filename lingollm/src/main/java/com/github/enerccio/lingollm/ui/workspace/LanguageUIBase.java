@@ -101,6 +101,7 @@ public abstract class LanguageUIBase implements LanguageUI {
         List<LanguageUIComponent> components = new ArrayList<>();
         components.add(new TodayComponent(this));
         components.add(new LessonsComponent(this));
+        components.add(new TopicsComponent(this));
         components.add(new StudyComponent(this));
         components.add(gradeComponent);
         components.add(new TestsComponent(this));
@@ -130,6 +131,16 @@ public abstract class LanguageUIBase implements LanguageUI {
      */
     public List<Glyph> getDefaultGlyphs(GlyphScript script) {
         return List.of();
+    }
+
+    /**
+     * The words of the static data of the language of the profile, for work without a screen (the HTTP API, the
+     * overnight preparation of topics).
+     */
+    public static List<Word> defaultWordsOf(Language profile) {
+        LanguageUIBase owner = (LanguageUIBase) profile.getLanguage().create(null);
+        owner.setLanguage(profile);
+        return owner.getDefaultWords();
     }
 
     /**

@@ -383,6 +383,96 @@ public class LanguageDefaults {
             {{/if}}
             """;
 
+    /**
+     * The plan of a topic: the title of the topic and a title and a goal for each of its lessons. Variables:
+     * {@code language}, {@code level} and {@code levelDescription} (the CEFR level of the learner), {@code focus} (what
+     * the learner wants the topic to be about), {@code count} (how many lessons), {@code knownGrammar} (the grammar
+     * points of the profile, separated by commas, may be empty), {@code topics} (the titles of the learner's earlier
+     * topics), {@code notes} (as for the create lesson prompt) and {@code problems}. The answer is
+     * {@code {"title": ..., "lessons": [{"title": ..., "goal": ...}]}}.
+     */
+    private static final String PLAN_TOPIC_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) wants to learn about this topic:
+
+            {{focus}}
+
+            Plan a short course of exactly {{count}} lesson(s) about it. Every lesson builds on the ones before it, from
+            what is easiest to what is hardest, and teaches a few new grammar points and words the topic needs at the
+            learner's level; together the lessons cover the topic as well as {{count}} lesson(s) can.{{#if knownGrammar}}
+            The learner has these grammar points already, teach them only where the topic needs them again:
+            {{knownGrammar}}.{{/if}}
+            {{#if topics}}
+
+            The learner did these topics before, do not repeat them:
+            {{#each topics}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+            {{#if notes}}
+
+            The learner keeps these notes for planning their lessons; take them into account where they fit:
+            {{#each notes}}
+            - [{{category}}] {{title}}{{#if text}}: {{text}}{{/if}}
+            {{/each}}
+            {{/if}}
+
+            Write a JSON object with:
+            - "title": a short title of the course, in English.
+            - "lessons": exactly {{count}} item(s), in the order they are taught, each with "title" (a short title of the
+              lesson, in English) and "goal" (one or two sentences in English: what the lesson teaches, the grammar
+              points and the kind of words it introduces, and how it connects to the topic).
+            {{#if problems}}
+
+            Your last answer was rejected, write it again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer only with the JSON.
+            """;
+
+    /**
+     * Splits the explanation of a lesson of a topic into sections the learner reads one at a time, each followed by its
+     * exercises. Variables: {@code language}, {@code title} (of the lesson), {@code paragraphs} (the explanation in
+     * numbered blocks: {@code index} and {@code text}), {@code items} (what the lesson teaches, numbered: {@code index}
+     * and {@code text}), {@code minSections} and {@code maxSections}, and {@code problems}. The answer is
+     * {@code {"sections": [{"title": ..., "start": <block>, "items": [<item>...]}]}}.
+     */
+    private static final String SPLIT_LESSON_PROMPT = """
+            You are an experienced {{language}} teacher. Below is a lesson titled "{{title}}", in numbered blocks. The
+            learner will read it in {{minSections}} to {{maxSections}} sections, doing the exercises of each section
+            before reading the next one. Split it where one subject ends and the next begins, so that every section
+            teaches something of its own and is about as long as the others.
+
+            The lesson:
+            {{#each paragraphs}}
+            [{{index}}]
+            {{text}}
+
+            {{/each}}
+            What the lesson teaches (the exercises practise these):
+            {{#each items}}
+            {{index}}. {{this.text}}
+            {{/each}}
+
+            Write a JSON object with "sections": {{minSections}} to {{maxSections}} items in the order of the lesson, each
+            with "title" (a short title of the section, in English), "start" (the number of the block the section starts
+            with: the first section starts with block 0 and every next one later than the one before) and "items" (the
+            numbers of the items the section teaches or uses most; every item in exactly one section, an item reviewed at
+            the end of the lesson in the last one).
+            {{#if problems}}
+
+            Your last answer was rejected, write it again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer only with the JSON.
+            """;
+
     private static final String WRITE_TRANSLATIONS_PROMPT = """
             You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
             ({{levelDescription}}) wants to practise translating from English into {{language}}, with sentences about
@@ -655,6 +745,8 @@ public class LanguageDefaults {
     private String gradeTranslationsPrompt;
     private String helpTranslationPrompt;
     private String askTranslationPrompt;
+    private String planTopicPrompt;
+    private String splitLessonPrompt;
 
     static {
         {
@@ -715,6 +807,8 @@ public class LanguageDefaults {
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
                     put its reading in hiragana in brackets: 猫（ねこ）. The texts above have no readings.
                     """;
+            JAPANESE.planTopicPrompt = PLAN_TOPIC_PROMPT;
+            JAPANESE.splitLessonPrompt = SPLIT_LESSON_PROMPT;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Write Japanese as a Japanese writes it (kanji and kana), never in romaji. After every word with kanji
@@ -731,6 +825,8 @@ public class LanguageDefaults {
                     Say "du" to the learner, as friends do, unless they say "Sie" to you.
                     """;
             GERMAN.createTestPrompt = CREATE_TEST_PROMPT;
+            GERMAN.planTopicPrompt = PLAN_TOPIC_PROMPT;
+            GERMAN.splitLessonPrompt = SPLIT_LESSON_PROMPT;
             GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
             GERMAN.judgeAnswersPrompt = JUDGE_ANSWERS_PROMPT;
             GERMAN.evaluateGradeTestPrompt = EVALUATE_GRADE_TEST_PROMPT;
@@ -758,6 +854,8 @@ public class LanguageDefaults {
                     adjectives are what learners get wrong most: test them at every level, simple uses first.
 
                     """;
+            CZECH.planTopicPrompt = PLAN_TOPIC_PROMPT;
+            CZECH.splitLessonPrompt = SPLIT_LESSON_PROMPT;
             CZECH.createLessonPrompt = CREATE_LESSON_PROMPT + """
 
                     Always write Czech with all of its diacritics. When a lesson shows a noun or an adjective, give the
@@ -821,6 +919,24 @@ public class LanguageDefaults {
 
     public void setAnnotateTextsPrompt(String annotateTextsPrompt) {
         this.annotateTextsPrompt = annotateTextsPrompt;
+    }
+
+    /** Template of the prompt that makes the model plan the lessons of a topic. */
+    public String getPlanTopicPrompt() {
+        return planTopicPrompt;
+    }
+
+    public void setPlanTopicPrompt(String planTopicPrompt) {
+        this.planTopicPrompt = planTopicPrompt;
+    }
+
+    /** Template of the prompt that makes the model split a lesson of a topic into sections. */
+    public String getSplitLessonPrompt() {
+        return splitLessonPrompt;
+    }
+
+    public void setSplitLessonPrompt(String splitLessonPrompt) {
+        this.splitLessonPrompt = splitLessonPrompt;
     }
 
     /** Template of the prompt that makes the model write a lesson. */

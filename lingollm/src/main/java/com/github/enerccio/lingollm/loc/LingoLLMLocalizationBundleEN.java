@@ -262,6 +262,18 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_HELP_ASKED, "Help you asked for");
         setValue(LL_L.LABEL_LEARN_NEW_ITEMS, "Learn new items");
         setValue(LL_L.LABEL_NEW_ITEMS_TO_LEARN, "New items to learn");
+        setValue(LL_L.LABEL_TOPICS, "Topics");
+        setValue(LL_L.LABEL_NEW_TOPIC, "New topic");
+        setValue(LL_L.LABEL_TOPIC_FOCUS, "What should the topic be about?");
+        setValue(LL_L.LABEL_PLAN_TOPIC, "Plan the topic");
+        setValue(LL_L.LABEL_WRITING_TOPIC, "Writing the topic");
+        setValue(LL_L.LABEL_TOPIC_PLAN, "Plan of the topic");
+        setValue(LL_L.LABEL_DELETE_TOPIC, "Delete the topic");
+        setValue(LL_L.LABEL_WRITE_NOW, "Write it now");
+        setValue(LL_L.LABEL_TOPICS_OVERNIGHT, "Write the next lessons overnight");
+        setValue(LL_L.LABEL_TOPIC_HOUR, "From the hour");
+        setValue(LL_L.LABEL_PROMPT_PLAN_TOPIC, "Topic planning prompt");
+        setValue(LL_L.LABEL_PROMPT_SPLIT_LESSON, "Lesson splitting prompt");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -368,6 +380,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_WEBHOOK_EVENT_REVIEWS_DUE, "Reviews waiting");
         setValue(LL_L.ENUM_WEBHOOK_EVENT_STREAK_AT_RISK, "Day streak at risk");
         setValue(LL_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Summary of the week");
+        setValue(LL_L.ENUM_WEBHOOK_EVENT_TOPIC_READY, "Next lesson of a topic ready");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -571,5 +584,28 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_HELP_NOTED, "The grading will know you needed help with these parts.");
         setValue(LL_L.MSG_REVIEW_CARDS, "Review %s cards: %s");
         setValue(LL_L.MSG_LEARN_ITEMS, "Learn %s new items: %s");
+        setValue(LL_L.MSG_TOPIC_FOCUS_HINT, "For example: ordering in a restaurant, the past tense, talking about your family. The model plans the lessons and writes the first one.");
+        setValue(LL_L.MSG_TOPIC_FOCUS_REQUIRED, "Say what the topic should be about.");
+        setValue(LL_L.MSG_PLANNING_TOPIC, "Planning the lessons of the topic");
+        setValue(LL_L.MSG_WRITING_TOPIC_LESSON, "Writing lesson %s of %s");
+        setValue(LL_L.MSG_TOPIC_FAILED, "The topic could not be written: %s");
+        setValue(LL_L.MSG_NO_TOPICS, "No topics yet: say what you want to learn about and the model plans a few lessons on it.");
+        setValue(LL_L.MSG_TOPIC_STATUS_LESSON, "Lesson %s of %s");
+        setValue(LL_L.MSG_TOPIC_STATUS_WAITING, "Lesson %s of %s not written yet");
+        setValue(LL_L.MSG_TOPIC_STATUS_FAILED, "Lesson %s of %s failed");
+        setValue(LL_L.MSG_TOPIC_POSITION, "Lesson %s of %s: %s · section %s of %s");
+        setValue(LL_L.MSG_TOPIC_POSITION_WAITING, "Lesson %s of %s: %s");
+        setValue(LL_L.MSG_TOPIC_EXERCISES, "%s exercises about this section.");
+        setValue(LL_L.MSG_TOPIC_EXERCISES_DONE, "Done.");
+        setValue(LL_L.MSG_TOPIC_LESSON_NOT_WRITTEN, "Lesson %s, \"%s\", is not written yet.");
+        setValue(LL_L.MSG_TOPIC_WRITTEN_OVERNIGHT, "It is written overnight from %s:00 (server time) once the lessons before it are finished, or now with the button.");
+        setValue(LL_L.MSG_TOPIC_OVERNIGHT_OFF, "Writing the next lessons overnight is off in the profile's settings: write it with the button.");
+        setValue(LL_L.MSG_TOPIC_LESSON_FAILED, "The last attempt to write it failed: %s");
+        setValue(LL_L.MSG_TOPIC_FINISHED, "Topic finished");
+        setValue(LL_L.MSG_CONFIRM_DELETE_TOPIC, "Delete the topic \"%s\" with its lessons?");
+        setValue(LL_L.MSG_TOPIC_HOUR_HINT, "The next lesson of a topic is written from this hour (server time, 0 to 23) once the lessons before it are finished.");
+        setValue(LL_L.MSG_PROMPT_VARS_PLAN_TOPIC, "Variables: language, level, levelDescription, focus, count, knownGrammar, topics, notes, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_SPLIT_LESSON, "Variables: language, title, paragraphs (index, text), items (index, text), minSections, maxSections, problems.");
+        setValue(LL_L.MSG_CONTINUE_TOPIC, "Continue the topic \"%s\": lesson %s of %s");
     }
 }

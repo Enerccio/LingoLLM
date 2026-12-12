@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850157539219">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850390160494">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850157539219" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850390160494" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850157539219" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850390160494" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -196,11 +196,11 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 <retype-table copy-text="| Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `StudyCards` (the cards of a deck or of *All due cards* to study, also for `StudyApi`), `LoginStatistics`, `ModelChooser` (`choose(task)` also without a UI, for the HTTP API). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `TopicsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `StudyCards` (the cards of a deck or of *All due cards* to study, also for `StudyApi`), `LoginStatistics`, `ModelChooser` (`choose(task)` also without a UI, for the HTTP API). |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `LanguageSettingsDialog`, `NoteDialog`, `StepProgressDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `TopicDialog`, `TopicWriting`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `LanguageSettingsDialog`, `NoteDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |">
@@ -219,7 +219,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace</code></td>
-<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>FictionComponent</code>, <code translate="no" v-pre>TranslationsComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>StudyCards</code> (the cards of a deck or of <em>All due cards</em> to study, also for <code translate="no" v-pre>StudyApi</code>), <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code> (<code translate="no" v-pre>choose(task)</code> also without a UI, for the HTTP API).</td>
+<td><code translate="no" v-pre>Workspace</code> (the platform&#x27;s <code translate="no" v-pre>BaseWorkspace</code>), <code translate="no" v-pre>DesktopWorkspace</code>, <code translate="no" v-pre>WorkspaceComponent</code> (a tab), <code translate="no" v-pre>LanguageUI</code> / <code translate="no" v-pre>LanguageUIBase</code> (a tab sheet of <code translate="no" v-pre>LanguageUIComponent</code>s: <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>TopicsComponent</code>, <code translate="no" v-pre>StudyComponent</code>, <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>FictionComponent</code>, <code translate="no" v-pre>TranslationsComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>, <code translate="no" v-pre>StatisticsComponent</code>), <code translate="no" v-pre>DeckItems</code>, <code translate="no" v-pre>StudyCards</code> (the cards of a deck or of <em>All due cards</em> to study, also for <code translate="no" v-pre>StudyApi</code>), <code translate="no" v-pre>LoginStatistics</code>, <code translate="no" v-pre>ModelChooser</code> (<code translate="no" v-pre>choose(task)</code> also without a UI, for the HTTP API).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.workspace.parts</code></td>
@@ -235,7 +235,7 @@ generic parts (login, the dialogs of users, AIs and limits, the trash grid, the 
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.dialogs</code></td>
-<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>AddToDeckDialog</code>, <code translate="no" v-pre>StudyDialog</code>, <code translate="no" v-pre>LanguageSettingsDialog</code>, <code translate="no" v-pre>NoteDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
+<td><code translate="no" v-pre>LanguageCreationDialog</code>, <code translate="no" v-pre>TestGenerationDialog</code>, <code translate="no" v-pre>TestDialog</code>, <code translate="no" v-pre>LessonDialog</code>, <code translate="no" v-pre>TopicDialog</code>, <code translate="no" v-pre>TopicWriting</code>, <code translate="no" v-pre>ChatDialog</code>, <code translate="no" v-pre>GlyphDialog</code>, <code translate="no" v-pre>GrammarDialog</code>, <code translate="no" v-pre>WordDialog</code>, <code translate="no" v-pre>DeckPickerDialog</code>, <code translate="no" v-pre>AddToDeckDialog</code>, <code translate="no" v-pre>StudyDialog</code>, <code translate="no" v-pre>LanguageSettingsDialog</code>, <code translate="no" v-pre>NoteDialog</code>, <code translate="no" v-pre>StepProgressDialog</code>.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>ui.components</code></td>
@@ -641,7 +641,7 @@ checked against the defaults and the stored words (<code translate="no" v-pre>ER
 <strong>Reset to default</strong> (<code translate="no" v-pre>WordService.reset</code>, hard delete) is offered for a stored word that has a default,
 <strong>Delete</strong> (soft, asks first) for a word of the learner&#x27;s own.</p>
 <h3 id="the-today-tab">The Today tab</h3>
-<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds the tabs in the order <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>StudyComponent</code>,
+<p><code translate="no" v-pre>LanguageUIBase.createComponents()</code> adds the tabs in the order <code translate="no" v-pre>TodayComponent</code>, <code translate="no" v-pre>LessonsComponent</code>, <code translate="no" v-pre>TopicsComponent</code>, <code translate="no" v-pre>StudyComponent</code>,
 <code translate="no" v-pre>GradeUIComponent</code>, <code translate="no" v-pre>TestsComponent</code>, <code translate="no" v-pre>ExercisesComponent</code>, <code translate="no" v-pre>FreeChatComponent</code>, <code translate="no" v-pre>FictionComponent</code>, <code translate="no" v-pre>TranslationsComponent</code>, <code translate="no" v-pre>GrammarComponent</code>, <code translate="no" v-pre>WordsComponent</code>, <code translate="no" v-pre>NotesComponent</code>, <code translate="no" v-pre>DecksComponent</code>,
 <code translate="no" v-pre>StatisticsComponent</code>; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: <code translate="no" v-pre>updateTabs()</code> then disables every tab but the grade one (<code translate="no" v-pre>TabDock.setTabsEnabled</code>, which
@@ -655,8 +655,9 @@ of <code translate="no" v-pre>TODAY_SECTION</code>s (<code translate="no" v-pre>
 <p>the next step, a large primary button: the <code translate="no" v-pre>StudyComponent.batches()</code> batch with the most cards to review
 (<code translate="no" v-pre>StudyCounts.review</code>, <code translate="no" v-pre>StudyComponent.study(batch, StudySet.REVIEW, afterClose)</code>, <code translate="no" v-pre>MSG_REVIEW_CARDS</code>), else the one
 with the most new items to learn (<code translate="no" v-pre>StudySet.LEARN</code>, <code translate="no" v-pre>MSG_LEARN_ITEMS</code>), else today&#x27;s lesson to write or finish (<code translate="no" v-pre>show(LessonsComponent.class)</code>,
-<code translate="no" v-pre>LessonsComponent.open</code>), else <strong>Practise my mistakes</strong> (<code translate="no" v-pre>LessonService.findMistakes</code>), else <code translate="no" v-pre>MSG_ALL_DONE</code>; under it
-the next review of the forecast;</p>
+<code translate="no" v-pre>LessonsComponent.open</code>), else <strong>Practise my mistakes</strong> (<code translate="no" v-pre>LessonService.findMistakes</code>), else <code translate="no" v-pre>MSG_ALL_DONE</code>; then,
+for the first unfinished topic whose step is a section or its exercises, <code translate="no" v-pre>MSG_CONTINUE_TOPIC</code> (<code translate="no" v-pre>show(TopicsComponent.class)</code>,
+<code translate="no" v-pre>TopicsComponent.open</code>); under it the next review of the forecast;</p>
 </li>
 <li>
 <p>stat tiles (the <code translate="no" v-pre>STAT_TILE</code> classes of the Statistics tab): the reviews due now and the new items to learn of
@@ -707,6 +708,46 @@ alone and the dialog shows the score as <em>Attempt n</em>) and <strong>New exer
 practice and shows only <strong>Right</strong> / <strong>Wrong</strong>.</p>
 <p><strong>Talk about it</strong> (finished lessons) chooses the model with <code translate="no" v-pre>ModelChooser</code> and opens a <code translate="no" v-pre>ChatDialog</code> on
 <code translate="no" v-pre>LessonChatService.chatFor(lesson)</code>, the model named <strong>Tutor</strong>.</p>
+<h3 id="the-topics-tab">The Topics tab</h3>
+<p><code translate="no" v-pre>TopicsComponent</code> comes after the Lessons tab. A box (<code translate="no" v-pre>SUBTLE_BOX</code>) holds <strong>New topic</strong>: the <code translate="no" v-pre>TextField</code> of what it is
+about (required), an <code translate="no" v-pre>IntegerField</code> <strong>Lessons</strong> (1 to <code translate="no" v-pre>ComplexTopicService.MAX_LESSONS</code>, 3 by default) and <strong>Plan the
+topic</strong>, which calls <code translate="no" v-pre>TopicGenerationService.create</code> through <code translate="no" v-pre>TopicWriting</code> and opens the topic when its first lesson is
+written (or when it is planned but the lesson failed). Below, a <code translate="no" v-pre>Grid</code> of <code translate="no" v-pre>ComplexTopicService.findNewestFirst</code> (title,
+lessons, status: finished, <code translate="no" v-pre>MSG_TOPIC_STATUS_LESSON</code> / <code translate="no" v-pre>_WAITING</code> / <code translate="no" v-pre>_FAILED</code> from the step the learner is at); a click
+opens a <code translate="no" v-pre>TopicDialog</code>.</p>
+<p><code translate="no" v-pre>TopicWriting</code> (in <code translate="no" v-pre>ui.dialogs</code>) is what both use to have the model write: <code translate="no" v-pre>ModelChooser</code> with <code translate="no" v-pre>ModelTask.LESSONS</code>,
+then a <code translate="no" v-pre>TestGenerationDialog</code> titled <strong>Writing the topic</strong> (the status says the plan, then <code translate="no" v-pre>MSG_WRITING_TOPIC_LESSON</code>;
+the progress of the exercises; <strong>Stop Generation</strong> cancels), the callbacks run through <code translate="no" v-pre>ui.access</code>, a failure is a
+notification.</p>
+<p><code translate="no" v-pre>TopicDialog</code> shows one step of <code translate="no" v-pre>ComplexTopicService.steps</code> at a time (<code translate="no" v-pre>show(index)</code>, never after the topic&#x27;s <code translate="no" v-pre>step</code>):
+the position (<code translate="no" v-pre>MSG_TOPIC_POSITION</code>), a <code translate="no" v-pre>ProgressBar</code> of the steps done, <strong>Plan of the topic</strong> (a <code translate="no" v-pre>Details</code> with the parts
+and their goals, a check mark on finished lessons) and the step:</p>
+<ul>
+<li>
+<p><code translate="no" v-pre>PART</code>: the section&#x27;s title and its <code translate="no" v-pre>Markdown</code> (furigana in brackets as ruby); <strong>Continue</strong> (the current step) calls
+<code translate="no" v-pre>ComplexTopicService.advance</code>.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>EXERCISES</code>: how many questions (<code translate="no" v-pre>questionsOf</code>); the current step opens a <code translate="no" v-pre>TestDialog</code> of the lesson&#x27;s test in the
+attempt that goes on (<code translate="no" v-pre>TestResultService.start</code> when there is none) with <code translate="no" v-pre>setQuestions</code> (only the section&#x27;s
+ordinals), <code translate="no" v-pre>setPassage</code> (the section&#x27;s text) and <code translate="no" v-pre>setFinishesAttempt(finishesLesson)</code>: only the last exercises of a
+lesson finish the attempt. Finishing those judges it as <code translate="no" v-pre>LessonDialog</code> does (<code translate="no" v-pre>TestJudgingService.judge</code>, a model
+chosen with <code translate="no" v-pre>ModelTask.GRADING</code> when <code translate="no" v-pre>needsModel</code>) and completes the lesson (<code translate="no" v-pre>LessonService.complete</code>); the others
+only advance. The button reads <strong>Start the exercises</strong>, <strong>Continue the exercises</strong> (an answer of the section is
+recorded) or <strong>Judge the answers</strong> (the attempt is finished, not judged). A lesson finished elsewhere shows its score.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>WAITING</code>: the lesson is not written yet; when it is written overnight (<code translate="no" v-pre>Language.topicsOvernight</code>, <code translate="no" v-pre>topicHour</code>) or
+that it is off, the topic&#x27;s <code translate="no" v-pre>error</code>, and <strong>Write it now</strong> (<code translate="no" v-pre>TopicGenerationService.writeNext</code> through
+<code translate="no" v-pre>TopicWriting</code>).</p>
+</li>
+<li>
+<p><code translate="no" v-pre>DONE</code>: every lesson with the score of its newest judged attempt and the model&#x27;s summary.</p>
+</li>
+</ul>
+<p><strong>Previous</strong> and <strong>Next</strong> move what is shown back and forth up to the current step; <strong>Delete the topic</strong> deletes it
+with its lessons (to the trash). <code translate="no" v-pre>LanguageSettingsDialog</code> has <strong>Write the next lessons overnight</strong> and <strong>From the hour</strong>
+under <strong>Topics</strong> (<code translate="no" v-pre>Language.topicsOvernight</code>, null for on; <code translate="no" v-pre>topicHour</code>, null for <code translate="no" v-pre>DEFAULT_HOUR</code>).</p>
 <h3 id="the-study-tab">The Study tab</h3>
 <p><code translate="no" v-pre>StudyComponent</code> has an <code translate="no" v-pre>IntegerField</code> <strong>New cards per session</strong> (<code translate="no" v-pre>Language.studyNewCards</code>, saved at once; empty for
 <code translate="no" v-pre>StudyService.DEFAULT_NEW_CARDS</code>), then a grid whose first row is <strong>All due cards</strong>, a <code translate="no" v-pre>Batch</code> over a <code translate="no" v-pre>Deck</code> that is not

@@ -41,11 +41,11 @@ flowchart TB
 | Package | Contents |
 |---|---|
 | `ui.main` | `AppShellConfig`, `LingoLLMServlet`, `WebappApplicationInitializer`, `Main` (a `LoginCheckRoute` of the platform). |
-| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `StudyCards` (the cards of a deck or of *All due cards* to study, also for `StudyApi`), `LoginStatistics`, `ModelChooser` (`choose(task)` also without a UI, for the HTTP API). |
+| `ui.workspace` | `Workspace` (the platform's `BaseWorkspace`), `DesktopWorkspace`, `WorkspaceComponent` (a tab), `LanguageUI` / `LanguageUIBase` (a tab sheet of `LanguageUIComponent`s: `TodayComponent`, `LessonsComponent`, `TopicsComponent`, `StudyComponent`, `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`, `StatisticsComponent`), `DeckItems`, `StudyCards` (the cards of a deck or of *All due cards* to study, also for `StudyApi`), `LoginStatistics`, `ModelChooser` (`choose(task)` also without a UI, for the HTTP API). |
 | `ui.workspace.parts` | One class per tab (the admin panels are the platform's). |
 | `ui.workspace.phone`, `.parts` | `PhoneWorkspace` and the phone specific tabs. |
 | `ui.lang`, `ui.lang.languages` | The learnable languages: defaults, flags, one `LanguageUI` each. |
-| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `LanguageSettingsDialog`, `NoteDialog`, `StepProgressDialog`. |
+| `ui.dialogs` | `LanguageCreationDialog`, `TestGenerationDialog`, `TestDialog`, `LessonDialog`, `TopicDialog`, `TopicWriting`, `ChatDialog`, `GlyphDialog`, `GrammarDialog`, `WordDialog`, `DeckPickerDialog`, `AddToDeckDialog`, `StudyDialog`, `LanguageSettingsDialog`, `NoteDialog`, `StepProgressDialog`. |
 | `ui.components` | `MessageImages`, `LanguageStringComponent`, `SrsBadge`, `DirectionGroup`. |
 | `ui.widgets` | `LanguageItem`. |
 | `ui` | `LingoLLMCssStyles`. |
@@ -430,7 +430,7 @@ checked against the defaults and the stored words (`ERROR_WORD_EXISTS`) for a ne
 
 ### The Today tab
 
-`LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `StudyComponent`,
+`LanguageUIBase.createComponents()` adds the tabs in the order `TodayComponent`, `LessonsComponent`, `TopicsComponent`, `StudyComponent`,
 `GradeUIComponent`, `TestsComponent`, `ExercisesComponent`, `FreeChatComponent`, `FictionComponent`, `TranslationsComponent`, `GrammarComponent`, `WordsComponent`, `NotesComponent`, `DecksComponent`,
 `StatisticsComponent`; a language adds its own after them (Japanese: Writing). The first tab is selected, except while
 the profile has no level: `updateTabs()` then disables every tab but the grade one (`TabDock.setTabsEnabled`, which
@@ -444,8 +444,9 @@ of `TODAY_SECTION`s (`LingoLLMCssStyles.TODAY*`):
 - the next step, a large primary button: the `StudyComponent.batches()` batch with the most cards to review
   (`StudyCounts.review`, `StudyComponent.study(batch, StudySet.REVIEW, afterClose)`, `MSG_REVIEW_CARDS`), else the one
   with the most new items to learn (`StudySet.LEARN`, `MSG_LEARN_ITEMS`), else today's lesson to write or finish (`show(LessonsComponent.class)`,
-  `LessonsComponent.open`), else **Practise my mistakes** (`LessonService.findMistakes`), else `MSG_ALL_DONE`; under it
-  the next review of the forecast;
+  `LessonsComponent.open`), else **Practise my mistakes** (`LessonService.findMistakes`), else `MSG_ALL_DONE`; then,
+  for the first unfinished topic whose step is a section or its exercises, `MSG_CONTINUE_TOPIC` (`show(TopicsComponent.class)`,
+  `TopicsComponent.open`); under it the next review of the forecast;
 - stat tiles (the `STAT_TILE` classes of the Statistics tab): the reviews due now and the new items to learn of
   `StudyComponent.allBatch()` (`StudyCounts.review` / `learn`; a click starts that session),
   `StatisticsService.streak`, the CEFR level (a click shows `GradeUIComponent`), lessons and SRS
@@ -490,6 +491,42 @@ practice and shows only **Right** / **Wrong**.
 
 **Talk about it** (finished lessons) chooses the model with `ModelChooser` and opens a `ChatDialog` on
 `LessonChatService.chatFor(lesson)`, the model named **Tutor**.
+
+### The Topics tab
+
+`TopicsComponent` comes after the Lessons tab. A box (`SUBTLE_BOX`) holds **New topic**: the `TextField` of what it is
+about (required), an `IntegerField` **Lessons** (1 to `ComplexTopicService.MAX_LESSONS`, 3 by default) and **Plan the
+topic**, which calls `TopicGenerationService.create` through `TopicWriting` and opens the topic when its first lesson is
+written (or when it is planned but the lesson failed). Below, a `Grid` of `ComplexTopicService.findNewestFirst` (title,
+lessons, status: finished, `MSG_TOPIC_STATUS_LESSON` / `_WAITING` / `_FAILED` from the step the learner is at); a click
+opens a `TopicDialog`.
+
+`TopicWriting` (in `ui.dialogs`) is what both use to have the model write: `ModelChooser` with `ModelTask.LESSONS`,
+then a `TestGenerationDialog` titled **Writing the topic** (the status says the plan, then `MSG_WRITING_TOPIC_LESSON`;
+the progress of the exercises; **Stop Generation** cancels), the callbacks run through `ui.access`, a failure is a
+notification.
+
+`TopicDialog` shows one step of `ComplexTopicService.steps` at a time (`show(index)`, never after the topic's `step`):
+the position (`MSG_TOPIC_POSITION`), a `ProgressBar` of the steps done, **Plan of the topic** (a `Details` with the parts
+and their goals, a check mark on finished lessons) and the step:
+
+- `PART`: the section's title and its `Markdown` (furigana in brackets as ruby); **Continue** (the current step) calls
+  `ComplexTopicService.advance`.
+- `EXERCISES`: how many questions (`questionsOf`); the current step opens a `TestDialog` of the lesson's test in the
+  attempt that goes on (`TestResultService.start` when there is none) with `setQuestions` (only the section's
+  ordinals), `setPassage` (the section's text) and `setFinishesAttempt(finishesLesson)`: only the last exercises of a
+  lesson finish the attempt. Finishing those judges it as `LessonDialog` does (`TestJudgingService.judge`, a model
+  chosen with `ModelTask.GRADING` when `needsModel`) and completes the lesson (`LessonService.complete`); the others
+  only advance. The button reads **Start the exercises**, **Continue the exercises** (an answer of the section is
+  recorded) or **Judge the answers** (the attempt is finished, not judged). A lesson finished elsewhere shows its score.
+- `WAITING`: the lesson is not written yet; when it is written overnight (`Language.topicsOvernight`, `topicHour`) or
+  that it is off, the topic's `error`, and **Write it now** (`TopicGenerationService.writeNext` through
+  `TopicWriting`).
+- `DONE`: every lesson with the score of its newest judged attempt and the model's summary.
+
+**Previous** and **Next** move what is shown back and forth up to the current step; **Delete the topic** deletes it
+with its lessons (to the trash). `LanguageSettingsDialog` has **Write the next lessons overnight** and **From the hour**
+under **Topics** (`Language.topicsOvernight`, null for on; `topicHour`, null for `DEFAULT_HOUR`).
 
 ### The Study tab
 

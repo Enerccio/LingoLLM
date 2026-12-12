@@ -6,6 +6,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Deck;
 import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
+import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.model.impl.ReviewRecord;
 import com.github.enerccio.lingollm.domain.model.impl.Story;
@@ -44,6 +45,7 @@ public class LingoLLMLocalizationImpl extends LocalizationImpl {
         putDomainObject(Grammar.class, LL_L.ENUM_DOMAIN_GRAMMAR);
         putDomainObject(DailyStatistic.class, LL_L.ENUM_DOMAIN_DAILY_STATISTIC);
         putDomainObject(Lesson.class, LL_L.ENUM_DOMAIN_LESSON);
+        putDomainObject(ComplexTopic.class, LL_L.LABEL_TOPIC);
         putDomainObject(UserNote.class, LL_L.LABEL_NOTE);
         putDomainObject(ReviewRecord.class, LL_L.ENUM_DOMAIN_REVIEW_RECORD);
         putDomainObject(Story.class, LL_L.ENUM_DOMAIN_STORY);

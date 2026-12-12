@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850157539219">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850390160494">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850157539219" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850390160494" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850157539219" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850390160494" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -191,6 +191,7 @@ change made through the API or MCP has <code translate="no" v-pre>actor</code> (
 | `test.finished` | the first judging of a test's answers (`TestJudgingServiceImpl.judge`; judging them again with the model sends nothing) | `test` (`id`, `name`, `type`), `resultId`, `score`, `maxScore`, `questions`, `correct`, `partial`, `level` (a grade test) |
 | `translation.graded` | the model graded a translation exercise | `id`, `topic`, `level`, `score`, `maxScore`, `answered`, `verdicts` (one per sentence), `summary` |
 | `practice.synced` | a WaniKani or Bunpro synchronization (by hand or the hourly one) that saw answers or moved levels | `service` (`WaniKani`, `Bunpro`), `reviews` (the answers there), `itemsUpdated` |
+| `topic.ready` | the overnight preparation wrote the next lesson of a topic (`TopicGenerationService.prepare`) | `topic` (`id`, `title`, `lessons`: how many the plan has), `lesson` (`id`, `title`, `part`: its number in the topic, from 1) |
 | `reviews.due` | once a day at the webhook's hour (9 by default), when a profile has something to study | `review` (all profiles), `profiles` (each with `review` and `learn`, as *All due cards* counts them) |
 | `streak.at_risk` | once a day at the webhook's hour (20 by default), when a profile has a day streak and nothing done today | `profiles` (each with `streak`) |
 | `summary.weekly` | once a week, from Monday | `from`, `to` (the Monday and Sunday before), `profiles` (each with `daysActive`, `lessons`, `answers`, `correct`, `outsideReviews`, `streak`); the envelope's `day` is `from` |">
@@ -228,6 +229,11 @@ change made through the API or MCP has <code translate="no" v-pre>actor</code> (
 <td><code translate="no" v-pre>practice.synced</code></td>
 <td>a WaniKani or Bunpro synchronization (by hand or the hourly one) that saw answers or moved levels</td>
 <td><code translate="no" v-pre>service</code> (<code translate="no" v-pre>WaniKani</code>, <code translate="no" v-pre>Bunpro</code>), <code translate="no" v-pre>reviews</code> (the answers there), <code translate="no" v-pre>itemsUpdated</code></td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>topic.ready</code></td>
+<td>the overnight preparation wrote the next lesson of a topic (<code translate="no" v-pre>TopicGenerationService.prepare</code>)</td>
+<td><code translate="no" v-pre>topic</code> (<code translate="no" v-pre>id</code>, <code translate="no" v-pre>title</code>, <code translate="no" v-pre>lessons</code>: how many the plan has), <code translate="no" v-pre>lesson</code> (<code translate="no" v-pre>id</code>, <code translate="no" v-pre>title</code>, <code translate="no" v-pre>part</code>: its number in the topic, from 1)</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>reviews.due</code></td>

@@ -38,6 +38,7 @@ change made through the API or MCP has `actor` (the key that made it). Every eve
 | `test.finished` | the first judging of a test's answers (`TestJudgingServiceImpl.judge`; judging them again with the model sends nothing) | `test` (`id`, `name`, `type`), `resultId`, `score`, `maxScore`, `questions`, `correct`, `partial`, `level` (a grade test) |
 | `translation.graded` | the model graded a translation exercise | `id`, `topic`, `level`, `score`, `maxScore`, `answered`, `verdicts` (one per sentence), `summary` |
 | `practice.synced` | a WaniKani or Bunpro synchronization (by hand or the hourly one) that saw answers or moved levels | `service` (`WaniKani`, `Bunpro`), `reviews` (the answers there), `itemsUpdated` |
+| `topic.ready` | the overnight preparation wrote the next lesson of a topic (`TopicGenerationService.prepare`) | `topic` (`id`, `title`, `lessons`: how many the plan has), `lesson` (`id`, `title`, `part`: its number in the topic, from 1) |
 | `reviews.due` | once a day at the webhook's hour (9 by default), when a profile has something to study | `review` (all profiles), `profiles` (each with `review` and `learn`, as *All due cards* counts them) |
 | `streak.at_risk` | once a day at the webhook's hour (20 by default), when a profile has a day streak and nothing done today | `profiles` (each with `streak`) |
 | `summary.weekly` | once a week, from Monday | `from`, `to` (the Monday and Sunday before), `profiles` (each with `daysActive`, `lessons`, `answers`, `correct`, `outsideReviews`, `streak`); the envelope's `day` is `from` |

@@ -400,9 +400,7 @@ public class LessonsApi {
     }
 
     private static List<Word> defaultWords(Language profile) {
-        LanguageUIBase owner = (LanguageUIBase) profile.getLanguage().create(null);
-        owner.setLanguage(profile);
-        return owner.getDefaultWords();
+        return LanguageUIBase.defaultWordsOf(profile);
     }
 
     private Lesson lesson(Language profile, String uuid) throws Exception {

@@ -46,7 +46,9 @@ the **あ** button at the end of an answer field (it shows **A** while kana inpu
 too. **On'yomi in hiragana** (off by default) shows the on readings of kanji in hiragana instead of katakana: on
 the kanji cards of **Writing**, in the editor of a kanji (what you type there in hiragana is kept in katakana) and in
 the **Study** sessions. It changes only how they are shown, so you can turn it off again at any time; the filter of
-**Writing** finds an on reading typed either way. **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
+**Writing** finds an on reading typed either way. Under **Topics**, **Write the next lessons overnight** (on by
+default) and **From the hour** (3 when empty, the server's time) say when the next lesson of a topic is written for you
+(see **Topics** below). **Delete profile** deletes the profile with everything in it (lessons, tests, words, grammar, decks,
 notes, statistics) to the trash; another profile opens, or **New language** when it was the last.
 
 Each profile remembers how you left its tabs: the tab you were on (while the profile has no level the **Level** tab
@@ -83,7 +85,7 @@ tests and lessons; grading and grammar sentences often do well with a cheaper on
 ## What is in a profile
 
 Below the selector the **Learning** tab has the tabs of the profile (on a phone they scroll sideways) in this order:
-**Today**, **Lessons**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Fiction**, **Translations**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
+**Today**, **Lessons**, **Topics**, **Study**, **Level**, **Tests**, **Exercises**, **Free chat**, **Fiction**, **Translations**, **Grammar**, **Words**, **Notes**, **Decks**, **Statistics**
 (and **Writing** for Japanese).
 
 On a computer the tabs are a dock: drag a tab by its title into a sheet of its own beside or under the others, for
@@ -95,7 +97,8 @@ can't be moved.
 - **Today** - the first tab, what to do now gathered from the others. A large button at the top leads to the next
   step: reviewing the deck with the most due reviews (**Review n cards: deck**), else learning the new items of the deck
   with the most (**Learn n new items: deck**), else writing or continuing today's lesson, else practising your recent
-  mistakes; when everything is done it says so. Under it is when your next review comes. Tiles show the reviews due
+  mistakes; when everything is done it says so. A topic you are in the middle of whose next lesson is written adds
+  **Continue the topic "…": lesson n of m**. Under it is when your next review comes. Tiles show the reviews due
   now and the new items to learn of **All due cards** (click one to start that session), your day streak, your level
   (click it to open the **Level** tab), and the lessons and SRS changes of today. Below are the decks to study (up to
   three, each with **Learn new items** and **Review**), today's and your last lesson, your mistakes to practise and your three newest free chats, each
@@ -173,6 +176,28 @@ can't be moved.
   correction is not in its answer, your message gets a red mark instead, click it to read the correction. You may also
   write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
+- **Topics** - a few lessons about one subject you choose, gone through as one sequence. In **New topic** say what it
+  should be about (**What should the topic be about?**: ordering in a restaurant, the past tense, talking about your
+  family) and how many **Lessons** (1 to 5, 3 by default), then **Plan the topic**: the model (the one for writing
+  lessons) plans the lessons, a title and a goal for each that builds on the ones before, and writes the first one; a
+  window shows it and **Stop Generation** cancels it. Each lesson is a lesson as the **Lessons** tab writes it (new
+  grammar points and words, reviews, the exercises), about its part of the plan, and is split into two or three
+  sections. The topic then opens in a window that takes you through it step by step: read a section, then do its
+  exercises (the questions about what the section teaches; your answers are saved as you go), then the next section.
+  The exercises of the last section finish the lesson: your answers are judged as in a lesson and your SRS levels move
+  (a window shows the judging when the model has to judge what you wrote). **Previous** and **Next** go back to read
+  what you have done; the window opens where you left. **Plan of the topic** lists the lessons and their goals, with
+  a check mark at those you finished.
+
+  The next lesson is written for you overnight once the lessons before it are finished: from the hour of the profile's
+  settings (3 at night by default) and for a few hours after, once a night, with the model for writing lessons. So
+  only one lesson waits for you at a time, and the model is used at night. Until then the topic says the lesson is not
+  written yet; **Write it now** writes it at once. When writing it fails the window says why; it is tried again the next
+  night. Below **New topic** are your topics, unfinished first, with how far you are (**Lesson n of m**, **not written
+  yet**, **failed**, **Finished**); click one to open it, and **Delete the topic** in its window moves it with its
+  lessons to the trash. The lessons of a topic are in the **Lessons** tab too (kind **Topic**), where you can open them
+  whole; finishing one there finishes it in the topic. A topic lesson is never today's lesson. The prompts are under
+  **Settings → Prompts** (*Topic planning prompt*, *Lesson splitting prompt*).
 - **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is
   everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
   item and way once). Then every deck with its number of cards and its two sessions. **Learn new items** takes the

@@ -6,6 +6,7 @@ import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.model.LanguageBoundEntity;
 import com.github.enerccio.lingollm.domain.model.LessonItemOutcome;
 import com.github.enerccio.lingollm.domain.model.LessonItemRef;
+import com.github.enerccio.lingollm.domain.model.LessonSection;
 import com.github.enerccio.lingollm.domain.collections.SrsLevel;
 import com.github.enerccio.llm.commons.domain.model.converter.LocalDateConverter;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
@@ -45,6 +46,8 @@ public class Lesson extends LanguageBoundEntity {
     private static final String ITEMS = "items";
     private static final String QUESTION_ITEMS = "questionItems";
     private static final String OUTCOMES = "outcomes";
+    private static final String TOPIC_PART = "topicPart";
+    private static final String SECTIONS = "sections";
 
     /** The day it is for, as the server counts days. */
     @Convert(converter = LocalDateConverter.class)
@@ -66,6 +69,12 @@ public class Lesson extends LanguageBoundEntity {
     @JoinColumn(name = "chat_id")
     @CleanupReference(Policy.OWNS)
     private FreeChat chat;
+
+    /** The topic the lesson is a part of, null for a lesson of its own; the lesson belongs to the topic. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id")
+    @CleanupReference(Policy.OWNED_BY)
+    private ComplexTopic topic;
 
     /** The learner has done the exercises. */
     @Column(nullable = false)
@@ -114,6 +123,14 @@ public class Lesson extends LanguageBoundEntity {
 
     public void setChat(FreeChat chat) {
         this.chat = chat;
+    }
+
+    public ComplexTopic getTopic() {
+        return topic;
+    }
+
+    public void setTopic(ComplexTopic topic) {
+        this.topic = topic;
     }
 
     public boolean isFinished() {
@@ -242,6 +259,59 @@ public class Lesson extends LanguageBoundEntity {
             array.add(value);
         }
         details.add(OUTCOMES, array);
+    }
+
+    /** Which lesson of its {@link #getTopic() topic} it is (from 0), null for a lesson of its own. */
+    public Integer getTopicPart() {
+        JsonElement element = details.get(TOPIC_PART);
+        return element == null || element.isJsonNull() ? null : element.getAsInt();
+    }
+
+    public void setTopicPart(Integer part) {
+        if (part == null) {
+            details.remove(TOPIC_PART);
+        } else {
+            details.addProperty(TOPIC_PART, part);
+        }
+    }
+
+    /**
+     * The parts the explanation is split into for a topic, in their order: the learner reads one and does its
+     * exercises (the questions about its items) before the next one. Empty for a lesson that is not split.
+     */
+    public List<LessonSection> getSections() {
+        List<LessonSection> sections = new ArrayList<>();
+        JsonElement element = details.get(SECTIONS);
+        if (element == null || !element.isJsonArray()) {
+            return sections;
+        }
+        for (JsonElement value : element.getAsJsonArray()) {
+            if (!value.isJsonObject()) {
+                continue;
+            }
+            JsonObject section = value.getAsJsonObject();
+            List<Integer> items = new ArrayList<>();
+            JsonElement indexes = section.get("items");
+            if (indexes != null && indexes.isJsonArray()) {
+                indexes.getAsJsonArray().forEach(index -> items.add(index.getAsInt()));
+            }
+            sections.add(new LessonSection(string(section, "title"), string(section, "text"), items));
+        }
+        return sections;
+    }
+
+    public void setSections(Collection<LessonSection> sections) {
+        JsonArray array = new JsonArray();
+        for (LessonSection section : sections) {
+            JsonObject value = new JsonObject();
+            value.addProperty("title", section.title());
+            value.addProperty("text", section.text());
+            JsonArray items = new JsonArray();
+            section.items().forEach(items::add);
+            value.add("items", items);
+            array.add(value);
+        }
+        details.add(SECTIONS, array);
     }
 
     private static String string(JsonObject object, String key) {

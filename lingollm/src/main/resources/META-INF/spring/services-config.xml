@@ -353,6 +353,15 @@
 
     <bean id="lessonGenerationService" class="com.github.enerccio.lingollm.domain.service.impl.LessonGenerationServiceImpl" />
 
+    <!-- topics: a plan of lessons written by the model, gone through section by section -->
+    <bean id="complexTopicRepository" class="com.github.enerccio.lingollm.domain.repository.impl.JpaComplexTopicRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="complexTopicService" class="com.github.enerccio.lingollm.domain.service.impl.ComplexTopicServiceImpl">
+        <property name="repository" ref="complexTopicRepository" />
+    </bean>
+    <bean id="topicGenerationService" class="com.github.enerccio.lingollm.domain.service.impl.TopicGenerationServiceImpl" />
+
     <bean id="testJudgingService" class="com.github.enerccio.lingollm.domain.service.impl.TestJudgingServiceImpl" />
     <bean id="gradeTestService" class="com.github.enerccio.lingollm.domain.service.impl.GradeTestServiceImpl" />
     <bean id="testHistoryService" class="com.github.enerccio.lingollm.domain.service.impl.TestHistoryServiceImpl" />
@@ -419,8 +428,10 @@
     <bean class="com.github.enerccio.lingollm.domain.webhook.LingoLLMWebhookEvents" />
     <bean id="webhookWorker" class="com.github.enerccio.llm.commons.domain.webhook.WebhookWorker" />
 
-    <!-- every hour the synchronization with WaniKani and Bunpro; the tests call the service themselves -->
+    <!-- every hour the synchronization with WaniKani and Bunpro, and the overnight preparation of the topics' next
+         lessons; the tests call the services themselves -->
     <beans profile="!test">
         <bean class="com.github.enerccio.lingollm.domain.service.impl.languages.OutsideSyncScheduler" />
+        <bean class="com.github.enerccio.lingollm.domain.service.impl.TopicPreparationScheduler" />
     </beans>
 </beans>

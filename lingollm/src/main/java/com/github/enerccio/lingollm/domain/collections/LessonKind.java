@@ -11,7 +11,9 @@ public enum LessonKind {
     /** New exercises for the items of an earlier lesson. */
     PRACTICE,
     /** The items the learner got wrong in recent lessons. */
-    MISTAKES;
+    MISTAKES,
+    /** A lesson of a {@code ComplexTopic}: one of the lessons the topic is made of. */
+    TOPIC;
 
     /** The key of the name of the kind on the screen. */
     public LL_L getLabel() {
@@ -20,6 +22,7 @@ public enum LessonKind {
             case EXTRA -> LL_L.ENUM_LESSON_KIND_EXTRA;
             case PRACTICE -> LL_L.ENUM_LESSON_KIND_PRACTICE;
             case MISTAKES -> LL_L.ENUM_LESSON_KIND_MISTAKES;
+            case TOPIC -> LL_L.LABEL_TOPIC;
         };
     }
 
@@ -28,6 +31,6 @@ public enum LessonKind {
      * mistakes) does not, so the items can't be pushed up by practising them out of their schedule
      */
     public boolean movesSrs() {
-        return this == DAILY || this == EXTRA;
+        return this == DAILY || this == EXTRA || this == TOPIC;
     }
 }

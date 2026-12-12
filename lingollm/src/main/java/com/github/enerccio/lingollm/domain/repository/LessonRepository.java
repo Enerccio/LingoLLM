@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.domain.repository;
 
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 
@@ -19,5 +20,10 @@ public interface LessonRepository extends LanguageBoundRepository<Lesson> {
      * @return the lessons of the language profile of the user, newest first
      */
     List<Lesson> findNewestFirst(User user, Language language) throws Exception;
+
+    /**
+     * @return the lessons of the topic (not deleted), of every owner: the caller checks the topic is the user's
+     */
+    List<Lesson> findByTopic(ComplexTopic topic) throws Exception;
 
 }

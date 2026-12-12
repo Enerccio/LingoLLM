@@ -10,7 +10,10 @@ import com.github.enerccio.lingollm.domain.model.impl.DailyStatistic;
 import com.github.enerccio.lingollm.domain.model.impl.FreeChat;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
+import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
+import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
 import com.github.enerccio.lingollm.domain.service.DashboardService;
+import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 import com.github.enerccio.lingollm.domain.service.DashboardService.ReviewForecast;
 import com.github.enerccio.lingollm.domain.service.FreeChatService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
@@ -84,6 +87,9 @@ public class TodayComponent implements LanguageUIComponent {
 
     @Autowired
     private DashboardService dashboardService;
+
+    @Autowired
+    private ComplexTopicService topicService;
 
     @Autowired
     private StudyService studyService;
@@ -196,10 +202,41 @@ public class TodayComponent implements LanguageUIComponent {
             button.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_LARGE);
             section.add(button);
         }
+        Component topic = topicStep();
+        if (topic != null) {
+            section.add(topic);
+        }
         Span next = new Span(nextReviewText());
         next.addClassName(CssStyles.TEXT_SECONDARY);
         section.add(next);
         return section;
+    }
+
+    /** The topic the learner is in the middle of, when its next lesson is written: a button that continues it. */
+    private Component topicStep() {
+        try {
+            for (ComplexTopic topic : topicService.findNewestFirst(owner.getLanguage())) {
+                if (topic.isFinished()) {
+                    continue;
+                }
+                List<TopicStep> steps = ComplexTopicService.steps(topic, topicService.findLessons(topic));
+                TopicStep step = steps.get(Math.min(topic.getStep(), steps.size() - 1));
+                if (step.kind() == TopicStep.Kind.PART || step.kind() == TopicStep.Kind.EXERCISES) {
+                    Button button = new Button(String.format(loc.getValue(LL_L.MSG_CONTINUE_TOPIC), topic.getTitle(),
+                            step.lesson() + 1, topic.getParts().size()), Solid.LAYER_GROUP.create(), event -> {
+                        TopicsComponent topics = owner.show(TopicsComponent.class);
+                        if (topics != null) {
+                            topics.open(topic);
+                        }
+                    });
+                    button.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+                    return button;
+                }
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        return null;
     }
 
     private String nextReviewText() {

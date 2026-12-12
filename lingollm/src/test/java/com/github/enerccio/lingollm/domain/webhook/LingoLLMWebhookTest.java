@@ -152,7 +152,7 @@ class LingoLLMWebhookTest extends LingoLLMTestBase {
     @Test
     void theEventsAreLingoLLMsWithTheirHours() {
         assertThat(webhookService.eventTypes()).extracting(WebhookEventType::getCode).containsExactly("study.answered",
-                "lesson.finished", "test.finished", "translation.graded", "practice.synced", "reviews.due",
+                "lesson.finished", "test.finished", "translation.graded", "practice.synced", "topic.ready", "reviews.due",
                 "streak.at_risk", "summary.weekly");
         assertThat(LingoLLMWebhookEvent.REVIEWS_DUE.getDefaultHour()).isEqualTo(9);
         assertThat(LingoLLMWebhookEvent.STREAK_AT_RISK.getDefaultHour()).isEqualTo(20);

@@ -51,6 +51,7 @@
         <class>com.github.enerccio.lingollm.domain.model.impl.Story</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Translation</class>
         <class>com.github.enerccio.lingollm.domain.model.impl.Lesson</class>
+        <class>com.github.enerccio.lingollm.domain.model.impl.ComplexTopic</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

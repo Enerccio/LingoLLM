@@ -100,6 +100,7 @@ a fresh database of the bundled migrations with your test data:
 | V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics`, `lessons`, `review_records` and `stories`, each with its `<table>_SEQ` id table and the indexes of the lookups. |
 | V2 | `V2__translations.sql` | `translations` (the exercises of the Translations tab: `topic`, `level`; the sentences and answers are extended attributes), its `translations_SEQ` and the index by user, profile and deletion. |
 | V3 | `V3__webhooks.sql` | `webhooks` and `webhook_deliveries` (the platform's webhooks, copied from its test schema `V6__webhooks.sql`: a user's addresses and the events kept and retried; see [Webhooks](webhooks.md)), their `_SEQ` tables and indexes. |
+| V4 | `V4__topics.sql` | `complex_topics` (the topics of the Topics tab: `finished`; the plan, the learner's step, the error and the day of the overnight preparation are extended attributes), its `complex_topics_SEQ` and the index by user, profile and deletion; `lessons.topic_id` (the topic a lesson of the kind `TOPIC` belongs to) and its index. |
 
 The platform ships no migrations of its own to the application: its schema is copied into LingoLLM's `V1`. When the
 platform adds a migration, copy its SQL into a new `V<n>` file of LingoLLM.
@@ -257,6 +258,8 @@ Index what the queries filter on, in the order of the `WHERE` clause, with the e
 | `words (userId, language_id, is_deleted, name)` | The stored words of a profile, by name (`WordService.withStored`, `findByNames`). |
 | `daily_statistics (userId, language_id, is_deleted, day)` | The days of a profile (`StatisticsService`). |
 | `lessons (userId, language_id, is_deleted, day)` | The lessons of a profile, today's (`LessonService`). |
+| `lessons (topic_id)` | The lessons of a topic (`ComplexTopicService.findLessons`). |
+| `complex_topics (userId, language_id, is_deleted)` | The topics of a profile (`ComplexTopicService`). |
 | `review_records (userId, language_id, is_deleted, itemType, itemId)` | The history of an item, the answers per item (`ReviewRecordService.findForItem`, `countByItem`). |
 | `review_records (userId, language_id, is_deleted, reviewed)` | The answers of a period (`ReviewRecordService.count`). |
 | `stories (userId, language_id, is_deleted)` | The stories of a profile (`StoryService`). |

@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.domain.repository.impl;
 
 import com.github.enerccio.lingollm.domain.collections.LessonKind;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.repository.LessonRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -39,6 +40,18 @@ public class JpaLessonRepository extends JpaLanguageBoundRepository<Lesson> impl
                         Lesson.class)
                 .setParameter("owner", user.getId())
                 .setParameter("language", language.getId())
+                .getResultList();
+        for (Lesson lesson : lessons) {
+            hydrate(lesson);
+        }
+        return lessons;
+    }
+
+    @Override
+    public List<Lesson> findByTopic(ComplexTopic topic) throws Exception {
+        List<Lesson> lessons = entityManager.createQuery("SELECT e FROM Lesson e WHERE e.deleted = false"
+                        + " AND e.topic.id = :topic ORDER BY e.id", Lesson.class)
+                .setParameter("topic", topic.getId())
                 .getResultList();
         for (Lesson lesson : lessons) {
             hydrate(lesson);

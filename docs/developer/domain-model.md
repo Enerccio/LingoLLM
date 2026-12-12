@@ -413,15 +413,19 @@ another. `getAnswered()` counts the answered sentences, `isGraded()` is true whe
 ### `Lesson`
 
 A `Lesson` (table `lessons`) is a lesson the model wrote: `day` (`LocalDate`, `LocalDateConverter`), `kind`
-(`LessonKind`: `DAILY`, one per day, `EXTRA`, `PRACTICE` (new exercises of an earlier lesson) or `MISTAKES`; only
-`DAILY` and `EXTRA` `movesSrs()`), `chat` (the `FreeChat` with the tutor after the lesson, null until it starts,
+(`LessonKind`: `DAILY`, one per day, `EXTRA`, `PRACTICE` (new exercises of an earlier lesson), `MISTAKES` or `TOPIC`
+(a lesson of a `ComplexTopic`); `DAILY`, `EXTRA` and `TOPIC` `movesSrs()`), `topic` (the `ComplexTopic` of a `TOPIC`
+lesson, `@CleanupReference(OWNED_BY)`), `chat` (the `FreeChat` with the tutor after the lesson, null until it starts,
 `@CleanupReference(OWNS)`), `test` (the exercises, a `Test` of the type `TestType.LESSON`,
 `@CleanupReference(OWNS)`), `finished` (columns); `title`, `explanation` (Markdown) and the injected `details` (extended
 attributes). `details` holds `items`, what the lesson is about as loose links (`LessonItemRef`: `type` `WORD` / `GLYPH`
 / `GRAMMAR`, `role` `NEW` / `REVIEW`, `script`, `name`, `reading`, `meaning`, `direction`, stored only when `REVERSE`;
 as a deck card, not a foreign key), and
 `questionItems`, for every question of the test by its ordinal the index of the item it practises, and once finished
-`outcomes` (`LessonItemOutcome`: `correct`, the SRS level `before` and `after`, in the order of the items). `LessonService`
+`outcomes` (`LessonItemOutcome`: `correct`, the SRS level `before` and `after`, in the order of the items); a lesson of a
+topic also `topicPart` (its index in the topic's plan) and `sections` (`LessonSection`: `title`, `text`, the Markdown
+of the section, and `items`, the indexes of the items it teaches; the questions about those items are its
+exercises). `LessonService`
 finds today's daily lesson (`findToday`) and the lessons newest first; `complete(lesson, judged, defaultWords)` finds
 the items (`LessonItemService.resolve`: a new word that is not stored comes from its default in `defaultWords`, a glyph
 or grammar point that is gone is `null` and has a `null` outcome), reviews every item when the kind `movesSrs()`
@@ -431,6 +435,21 @@ level, `before` equals `after`), keeps the outcomes, sets `finished` and counts 
 `findMistakes(language, limit)` goes through the finished lessons of the last `MISTAKE_DAYS` (14) days newest first: the
 newest outcome of an item (and way) decides, the wrong ones are returned as `REVIEW` refs. `finish` only finishes and counts.
 Deleting a lesson deletes its test and its chat.
+
+### `ComplexTopic`
+
+A `ComplexTopic` (table `complex_topics`) is a topic of the Topics tab: a few lessons the model planned together about
+what the learner chose. `finished` (a column: the overnight preparation reads the unfinished topics of every user) and
+extended attributes: `title`, `focus` (the learner's words), `step` (the index of the step to do next), `error` (why
+the next lesson could not be written the last time, null once one is), `prepared` (the ISO day the overnight
+preparation last tried it) and the injected `details` with `parts` (`ComplexTopic.Part`: `title` and `goal` of every
+lesson of the plan). Its lessons are `Lesson`s of the kind `TOPIC` that name it (`topic`, `topicPart`); a part without
+one is not written yet. `ComplexTopicService.steps(topic, lessons)` (static) turns them into `TopicStep`s: for every
+lesson every section (`PART`) and its exercises (`EXERCISES`, when the section has questions), a lesson not written yet
+`WAITING` with nothing after it, at the end `DONE`; a lesson that is not split is one section
+(`ComplexTopicService.sectionsOf`). `findLessons(topic)` gives the lessons in the order of the plan (null for a part not
+written), `advance(topic, step)` moves the learner on (never back; `DONE` finishes the topic) and deleting a topic
+deletes its lessons.
 
 The answers of a test are judged by `TestJudgingService` ([Services](services.md)): `TestQuestionHandler.judge(answer)`
 compares with the stored answer (`SingleChoiceHandler` and its subclasses: the index; `MultipleChoiceHandler`: the

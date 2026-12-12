@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850157539219">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850390160494">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850157539219" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850390160494" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850157539219" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850157539219" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850390160494" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850390160494" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -337,7 +337,8 @@ fails is rolled back and stops the startup.</p>
 |---|---|---|
 | V1 | `V1__initial.sql` | The initial schema: first the platform's tables (its `V1__platform.sql` and the later platform migrations: `users`, `permissions`, `settings`, `ais`, `usages`, `resources`, ...), then LingoLLM's: `languages`, `free_chats`, `free_chat_messages`, the tables of the tests, `glyphs`, `words`, `decks`, `deck_cards`, `grammar_points`, `daily_statistics`, `lessons`, `review_records` and `stories`, each with its `&lt;table&gt;_SEQ` id table and the indexes of the lookups. |
 | V2 | `V2__translations.sql` | `translations` (the exercises of the Translations tab: `topic`, `level`; the sentences and answers are extended attributes), its `translations_SEQ` and the index by user, profile and deletion. |
-| V3 | `V3__webhooks.sql` | `webhooks` and `webhook_deliveries` (the platform's webhooks, copied from its test schema `V6__webhooks.sql`: a user's addresses and the events kept and retried; see [Webhooks](webhooks.md)), their `_SEQ` tables and indexes. |">
+| V3 | `V3__webhooks.sql` | `webhooks` and `webhook_deliveries` (the platform's webhooks, copied from its test schema `V6__webhooks.sql`: a user's addresses and the events kept and retried; see [Webhooks](webhooks.md)), their `_SEQ` tables and indexes. |
+| V4 | `V4__topics.sql` | `complex_topics` (the topics of the Topics tab: `finished`; the plan, the learner's step, the error and the day of the overnight preparation are extended attributes), its `complex_topics_SEQ` and the index by user, profile and deletion; `lessons.topic_id` (the topic a lesson of the kind `TOPIC` belongs to) and its index. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -362,6 +363,11 @@ fails is rolled back and stops the startup.</p>
 <td>V3</td>
 <td><code translate="no" v-pre>V3__webhooks.sql</code></td>
 <td><code translate="no" v-pre>webhooks</code> and <code translate="no" v-pre>webhook_deliveries</code> (the platform&#x27;s webhooks, copied from its test schema <code translate="no" v-pre>V6__webhooks.sql</code>: a user&#x27;s addresses and the events kept and retried; see <a href="../webhooks/">Webhooks</a>), their <code translate="no" v-pre>_SEQ</code> tables and indexes.</td>
+</tr>
+<tr>
+<td>V4</td>
+<td><code translate="no" v-pre>V4__topics.sql</code></td>
+<td><code translate="no" v-pre>complex_topics</code> (the topics of the Topics tab: <code translate="no" v-pre>finished</code>; the plan, the learner&#x27;s step, the error and the day of the overnight preparation are extended attributes), its <code translate="no" v-pre>complex_topics_SEQ</code> and the index by user, profile and deletion; <code translate="no" v-pre>lessons.topic_id</code> (the topic a lesson of the kind <code translate="no" v-pre>TOPIC</code> belongs to) and its index.</td>
 </tr>
 </tbody>
 </table>
@@ -508,6 +514,8 @@ Hibernate only validates the schema and never creates them. Name them <code tran
 | `words (userId, language_id, is_deleted, name)` | The stored words of a profile, by name (`WordService.withStored`, `findByNames`). |
 | `daily_statistics (userId, language_id, is_deleted, day)` | The days of a profile (`StatisticsService`). |
 | `lessons (userId, language_id, is_deleted, day)` | The lessons of a profile, today's (`LessonService`). |
+| `lessons (topic_id)` | The lessons of a topic (`ComplexTopicService.findLessons`). |
+| `complex_topics (userId, language_id, is_deleted)` | The topics of a profile (`ComplexTopicService`). |
 | `review_records (userId, language_id, is_deleted, itemType, itemId)` | The history of an item, the answers per item (`ReviewRecordService.findForItem`, `countByItem`). |
 | `review_records (userId, language_id, is_deleted, reviewed)` | The answers of a period (`ReviewRecordService.count`). |
 | `stories (userId, language_id, is_deleted)` | The stories of a profile (`StoryService`). |
@@ -555,6 +563,14 @@ Hibernate only validates the schema and never creates them. Name them <code tran
 <tr>
 <td><code translate="no" v-pre>lessons (userId, language_id, is_deleted, day)</code></td>
 <td>The lessons of a profile, today&#x27;s (<code translate="no" v-pre>LessonService</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>lessons (topic_id)</code></td>
+<td>The lessons of a topic (<code translate="no" v-pre>ComplexTopicService.findLessons</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>complex_topics (userId, language_id, is_deleted)</code></td>
+<td>The topics of a profile (<code translate="no" v-pre>ComplexTopicService</code>).</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>review_records (userId, language_id, is_deleted, itemType, itemId)</code></td>

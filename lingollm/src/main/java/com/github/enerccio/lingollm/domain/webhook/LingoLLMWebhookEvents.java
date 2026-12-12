@@ -12,6 +12,7 @@ import com.github.enerccio.lingollm.domain.model.impl.DeckCard;
 import com.github.enerccio.lingollm.domain.model.impl.Glyph;
 import com.github.enerccio.lingollm.domain.model.impl.Grammar;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.model.impl.Test;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
@@ -140,6 +141,25 @@ public class LingoLLMWebhookEvents implements WebhookEventSource {
                 data.addProperty("correct", outcomes.stream().filter(o -> o != null && o.correct()).count());
                 data.addProperty("judged", outcomes.stream().filter(o -> o != null).count());
             }
+            return data;
+        });
+    }
+
+    /** The next lesson of a topic was written overnight and waits for the learner. */
+    public void topicReady(ComplexTopic topic, Lesson lesson) {
+        fire(LingoLLMWebhookEvent.TOPIC_READY, today(), () -> {
+            JsonObject data = new JsonObject();
+            data.add("profile", profile(lesson.getLanguage()));
+            JsonObject json = new JsonObject();
+            json.addProperty("id", topic.getUuid());
+            json.addProperty("title", topic.getTitle());
+            json.addProperty("lessons", topic.getParts().size());
+            data.add("topic", json);
+            JsonObject ready = new JsonObject();
+            ready.addProperty("id", lesson.getUuid());
+            ready.addProperty("title", lesson.getTitle());
+            ready.addProperty("part", lesson.getTopicPart() == null ? 1 : lesson.getTopicPart() + 1);
+            data.add("lesson", ready);
             return data;
         });
     }

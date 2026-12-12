@@ -6,6 +6,7 @@ import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
+import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.widgets.LanguageItem;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -90,6 +91,8 @@ public class LanguageSettingsDialog extends Dialog {
     Select<Repeat> repeatSelect;
     IntegerField newCardsField;
     Checkbox kanaBox;
+    Checkbox topicsOvernightBox;
+    IntegerField topicHourField;
     Checkbox onyomiBox;
 
     /**
@@ -206,6 +209,23 @@ public class LanguageSettingsDialog extends Dialog {
         onyomiHint.setVisible(onyomiBox.isVisible());
         form.add(onyomiBox, 2);
         form.add(onyomiHint, 2);
+
+        Span topics = new Span(loc.getValue(LL_L.LABEL_TOPICS));
+        topics.addClassName(CssStyles.TEXT_SEMIBOLD);
+        form.add(topics, 2);
+        topicsOvernightBox = new Checkbox(loc.getValue(LL_L.LABEL_TOPICS_OVERNIGHT),
+                !Boolean.FALSE.equals(shown.getTopicsOvernight()));
+        topicHourField = new IntegerField(loc.getValue(LL_L.LABEL_TOPIC_HOUR));
+        topicHourField.setMin(0);
+        topicHourField.setMax(23);
+        topicHourField.setStepButtonsVisible(true);
+        topicHourField.setClearButtonVisible(true);
+        topicHourField.setPlaceholder(String.valueOf(TopicGenerationService.DEFAULT_HOUR));
+        topicHourField.setHelperText(loc.getValue(LL_L.MSG_TOPIC_HOUR_HINT));
+        topicHourField.setValue(shown.getTopicHour());
+        topicHourField.setEnabled(topicsOvernightBox.getValue());
+        topicsOvernightBox.addValueChangeListener(event -> topicHourField.setEnabled(event.getValue()));
+        form.add(topicsOvernightBox, topicHourField);
         add(form);
 
         Button saveButton = new Button(loc.getValue(L.LABEL_SAVE), event -> save());
@@ -244,6 +264,10 @@ public class LanguageSettingsDialog extends Dialog {
                 // off is the default
                 target.setOnyomiHiragana(onyomiBox.getValue() ? Boolean.TRUE : null);
             }
+            // on is the default
+            target.setTopicsOvernight(topicsOvernightBox.getValue() ? null : Boolean.FALSE);
+            Integer hour = topicHourField.getValue();
+            target.setTopicHour(hour == null ? null : Math.floorMod(hour, 24));
             Language saved = languageService.save(target);
             close();
             onSaved.accept(saved);

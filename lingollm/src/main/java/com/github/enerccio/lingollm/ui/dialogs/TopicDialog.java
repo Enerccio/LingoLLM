@@ -1,0 +1,571 @@
+package com.github.enerccio.lingollm.ui.dialogs;
+
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.lingollm.domain.collections.ModelTask;
+import com.github.enerccio.lingollm.domain.model.LessonSection;
+import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
+import com.github.enerccio.lingollm.domain.model.impl.Language;
+import com.github.enerccio.lingollm.domain.model.impl.Lesson;
+import com.github.enerccio.lingollm.domain.model.impl.Test;
+import com.github.enerccio.lingollm.domain.model.impl.TestResult;
+import com.github.enerccio.lingollm.domain.model.impl.Word;
+import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
+import com.github.enerccio.lingollm.domain.service.LanguageService;
+import com.github.enerccio.lingollm.domain.service.LessonService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
+import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
+import com.github.enerccio.lingollm.domain.service.TestResultService;
+import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
+import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
+import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
+import com.github.enerccio.lingollm.ui.workspace.ModelChooser;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.server.VaadinSession;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.web.context.request.RequestAttributes;
+
+import java.util.List;
+
+/**
+ * A topic, gone through step by step ({@link ComplexTopicService#steps}): a section of a lesson to read, then its
+ * exercises in a {@link TestDialog} that shows only the questions of the section (one attempt of the lesson's
+ * exercises goes on over its sections). The last exercises of a lesson finish the attempt: the answers are judged and
+ * the lesson completed ({@link LessonService#complete}, its items reviewed). A lesson not written yet can be written at
+ * once; at the end the scores of the lessons. <i>Previous</i> goes back to read what was done; where the learner is is
+ * kept on the topic, so the dialog opens there.
+ */
+@Configurable
+public class TopicDialog extends Dialog {
+
+    private static final Logger log = LoggerFactory.getLogger(TopicDialog.class);
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private ComplexTopicService topicService;
+
+    @Autowired
+    private LessonService lessonService;
+
+    @Autowired
+    private LanguageService languageService;
+
+    @Autowired
+    private TestResultService testResultService;
+
+    @Autowired
+    private TestJudgingService judgingService;
+
+    @Autowired
+    private TestQuestionResultService answerService;
+
+    @Autowired
+    private TopicGenerationService topicGenerationService;
+
+    private ComplexTopic topic;
+    private final List<Word> defaultWords;
+    private final Runnable onChanged;
+    private List<Lesson> lessons = List.of();
+    private List<TopicStep> steps = List.of();
+    // the step shown, never after the topic's step
+    private int shown;
+
+    private final Span position = new Span();
+    private final ProgressBar progress = new ProgressBar();
+    private final Div body = new Div();
+    private final VerticalLayout plan = new VerticalLayout();
+    private Button previousButton;
+    private Button nextButton;
+
+    private CancellationToken judging;
+    private TestGenerationDialog judgingDialog;
+    private final TopicWriting writing = new TopicWriting();
+
+    /**
+     * @param defaultWords the words of the static data of the language, for the new words of the lessons
+     * @param onChanged    called when the topic changed (a step done, a lesson written, the topic deleted)
+     */
+    public TopicDialog(ComplexTopic topic, List<Word> defaultWords, Runnable onChanged) {
+        this.topic = topic;
+        this.defaultWords = defaultWords == null ? List.of() : defaultWords;
+        this.onChanged = onChanged;
+    }
+
+    public void create() throws Exception {
+        TestDialog.sizeForScreen(this);
+        setHeaderTitle(StringUtils.defaultString(topic.getTitle()));
+        setResizable(true);
+
+        progress.setMin(0);
+        progress.addClassName(CssStyles.FULL_WIDTH);
+        position.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+        body.addClassName(CssStyles.FULL_WIDTH);
+        plan.setPadding(false);
+        plan.setSpacing(false);
+        Details planPanel = new Details(loc.getValue(LL_L.LABEL_TOPIC_PLAN), plan);
+        planPanel.addClassName(CssStyles.FULL_WIDTH);
+
+        VerticalLayout content = new VerticalLayout(position, progress, planPanel, body);
+        content.setPadding(false);
+        add(content);
+
+        Button deleteButton = new Button(loc.getValue(LL_L.LABEL_DELETE_TOPIC), event -> ConfirmDialog.show(
+                String.format(loc.getValue(LL_L.MSG_CONFIRM_DELETE_TOPIC), topic.getTitle()), this::delete));
+        deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
+        Button closeButton = new Button(loc.getValue(L.LABEL_CLOSE), event -> close());
+        previousButton = new Button(loc.getValue(LL_L.LABEL_PREVIOUS), VaadinIcon.ARROW_LEFT.create(),
+                event -> show(shown - 1));
+        nextButton = new Button(loc.getValue(LL_L.LABEL_NEXT), VaadinIcon.ARROW_RIGHT.create(), event -> show(shown + 1));
+        nextButton.setIconAfterText(true);
+        getFooter().add(deleteButton, closeButton, previousButton, nextButton);
+
+        reload();
+        show(topic.getStep());
+    }
+
+    /** Reads the topic, its lessons and its steps again. */
+    private void reload() throws Exception {
+        ComplexTopic loaded = topicService.find(topic.getId());
+        if (loaded != null) {
+            topic = loaded;
+        }
+        lessons = topicService.findLessons(topic);
+        steps = ComplexTopicService.steps(topic, lessons);
+        showPlan();
+    }
+
+    private void showPlan() {
+        plan.removeAll();
+        List<ComplexTopic.Part> parts = topic.getParts();
+        for (int i = 0; i < parts.size(); i++) {
+            Lesson lesson = i < lessons.size() ? lessons.get(i) : null;
+            StringBuilder text = new StringBuilder().append(i + 1).append(". ").append(parts.get(i).title());
+            Span line = new Span();
+            if (lesson != null && lesson.isFinished()) {
+                text.append(" ✓");
+                line.addClassName(CssStyles.TEXT_SUCCESS);
+            }
+            line.setText(text.toString());
+            Span goal = new Span(parts.get(i).goal());
+            goal.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+            plan.add(line, goal);
+        }
+    }
+
+    /** Shows the step (within the steps done and the one to do). */
+    void show(int index) {
+        shown = Math.max(0, Math.min(index, Math.min(topic.getStep(), steps.size() - 1)));
+        TopicStep step = steps.get(shown);
+        progress.setMax(Math.max(1, steps.size() - 1));
+        progress.setValue(Math.min(topic.getStep(), steps.size() - 1));
+        body.removeAll();
+        boolean current = shown == topic.getStep();
+        previousButton.setEnabled(shown > 0);
+        nextButton.setVisible(!current);
+        switch (step.kind()) {
+            case PART -> showPart(step, current);
+            case EXERCISES -> showExercises(step, current);
+            case WAITING -> showWaiting(step);
+            case DONE -> showDone();
+        }
+    }
+
+    private void showPosition(TopicStep step) {
+        Lesson lesson = lessons.get(step.lesson());
+        int sections = ComplexTopicService.sectionsOf(lesson).size();
+        position.setText(String.format(loc.getValue(LL_L.MSG_TOPIC_POSITION), step.lesson() + 1,
+                topic.getParts().size(), StringUtils.defaultString(lesson.getTitle()), step.section() + 1, sections));
+    }
+
+    private void showPart(TopicStep step, boolean current) {
+        showPosition(step);
+        LessonSection section = ComplexTopicService.sectionsOf(lessons.get(step.lesson())).get(step.section());
+        Span title = new Span(StringUtils.defaultString(section.title()));
+        title.addClassName(CssStyles.SECTION_TITLE);
+        Markdown text = new Markdown(Furigana.bracketsToRuby(StringUtils.defaultString(section.text())));
+        text.addClassName(CssStyles.FULL_WIDTH);
+        body.add(title, text);
+        if (current) {
+            Button next = new Button(loc.getValue(LL_L.LABEL_CONTINUE_TEST), VaadinIcon.ARROW_RIGHT.create(),
+                    event -> advance());
+            next.setIconAfterText(true);
+            next.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            body.add(new Div(next));
+        }
+    }
+
+    private void showExercises(TopicStep step, boolean current) {
+        showPosition(step);
+        Lesson lesson = lessons.get(step.lesson());
+        List<Integer> questions = ComplexTopicService.questionsOf(lesson, step.section());
+        Span text = new Span(String.format(loc.getValue(LL_L.MSG_TOPIC_EXERCISES), questions.size()));
+        text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+        body.add(text);
+        try {
+            if (lesson.isFinished()) {
+                showScore(lesson);
+                if (current) {
+                    // finished elsewhere (the tab Lessons): nothing left to do here
+                    Button next = new Button(loc.getValue(LL_L.LABEL_CONTINUE_TEST), VaadinIcon.ARROW_RIGHT.create(),
+                            event -> advance());
+                    next.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                    body.add(new Div(next));
+                }
+                return;
+            }
+            if (!current) {
+                Span done = new Span(loc.getValue(LL_L.MSG_TOPIC_EXERCISES_DONE));
+                done.addClassName(CssStyles.TEXT_SUCCESS);
+                body.add(done);
+                return;
+            }
+            boolean last = ComplexTopicService.finishesLesson(steps, shown);
+            TestResult latest = latestResult(lesson);
+            boolean judge = last && latest != null && latest.isFinished();
+            LL_L label = judge ? LL_L.LABEL_JUDGE_ANSWERS
+                    : latest != null && !latest.isFinished() && answeredAny(latest, questions)
+                    ? LL_L.LABEL_CONTINUE_EXERCISES
+                    : LL_L.LABEL_START_EXERCISES;
+            Button start = new Button(loc.getValue(label), Solid.PEN.create(), event -> {
+                if (judge) {
+                    judge(lesson, latest);
+                } else {
+                    openExercises(lesson, step, last);
+                }
+            });
+            start.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            body.add(new Div(start));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Whether the attempt has an answer to one of the questions (of these ordinals). */
+    private boolean answeredAny(TestResult result, List<Integer> ordinals) throws Exception {
+        return answerService.findByTestResult(result).stream()
+                .anyMatch(answer -> answer.getQuestion() != null && ordinals.contains(answer.getQuestion().getOrdinal()));
+    }
+
+    private void showScore(Lesson lesson) throws Exception {
+        TestResult judged = judgedResult(lesson);
+        if (judged == null) {
+            return;
+        }
+        Span score = new Span(String.format(loc.getValue(LL_L.MSG_LESSON_SCORE), judged.getScore(), judged.getMaxScore()));
+        score.addClassName(CssStyles.TEXT_SEMIBOLD);
+        body.add(new Div(score));
+        if (StringUtils.isNotBlank(judged.getAiSummary())) {
+            Span summary = new Span(judged.getAiSummary());
+            summary.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+            body.add(new Div(summary));
+        }
+    }
+
+    private void showWaiting(TopicStep step) {
+        ComplexTopic.Part part = topic.getParts().get(step.lesson());
+        position.setText(String.format(loc.getValue(LL_L.MSG_TOPIC_POSITION_WAITING), step.lesson() + 1,
+                topic.getParts().size(), part.title()));
+        Span text = new Span(String.format(loc.getValue(LL_L.MSG_TOPIC_LESSON_NOT_WRITTEN), step.lesson() + 1,
+                part.title()));
+        text.addClassName(CssStyles.WHITE_SPACE_NORMAL);
+        body.add(new Div(text));
+        try {
+            Language profile = languageService.find(topic.getLanguage().getId());
+            Span overnight = new Span(Boolean.FALSE.equals(profile.getTopicsOvernight())
+                    ? loc.getValue(LL_L.MSG_TOPIC_OVERNIGHT_OFF)
+                    : String.format(loc.getValue(LL_L.MSG_TOPIC_WRITTEN_OVERNIGHT),
+                    profile.getTopicHour() == null ? TopicGenerationService.DEFAULT_HOUR : profile.getTopicHour()));
+            overnight.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WHITE_SPACE_NORMAL);
+            body.add(new Div(overnight));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        if (StringUtils.isNotBlank(topic.getError())) {
+            Span error = new Span(String.format(loc.getValue(LL_L.MSG_TOPIC_LESSON_FAILED), topic.getError()));
+            error.addClassNames(CssStyles.TEXT_DANGER, CssStyles.WHITE_SPACE_NORMAL);
+            body.add(new Div(error));
+        }
+        Button write = new Button(loc.getValue(LL_L.LABEL_WRITE_NOW), Solid.ROBOT.create(), event -> writeNext(step));
+        write.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        body.add(new Div(write));
+    }
+
+    private void showDone() {
+        position.setText(loc.getValue(LL_L.MSG_TOPIC_FINISHED));
+        try {
+            for (int i = 0; i < lessons.size(); i++) {
+                Lesson lesson = lessons.get(i);
+                Span title = new Span((i + 1) + ". " + StringUtils.defaultString(lesson.getTitle()));
+                title.addClassName(CssStyles.SECTION_TITLE);
+                body.add(new Div(title));
+                showScore(lesson);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The learner did the step that is shown: the next one is to be done. */
+    private void advance() {
+        try {
+            topic = topicService.advance(topic, shown + 1);
+            reload();
+            show(topic.getStep());
+            onChanged.run();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The attempts at the lesson's exercises, the newest; null when there is none. */
+    private TestResult latestResult(Lesson lesson) throws Exception {
+        Test test = lessonService.findTest(lesson);
+        if (test == null) {
+            return null;
+        }
+        List<TestResult> results = testResultService.findByTest(test);
+        return results.isEmpty() ? null : results.getLast();
+    }
+
+    /** The newest attempt with a score, null when none is judged. */
+    private TestResult judgedResult(Lesson lesson) throws Exception {
+        Test test = lessonService.findTest(lesson);
+        if (test == null) {
+            return null;
+        }
+        List<TestResult> judged = testResultService.findByTest(test).stream()
+                .filter(result -> result.getScore() != null).toList();
+        return judged.isEmpty() ? null : judged.getLast();
+    }
+
+    /**
+     * The exercises of the section, in the attempt that goes on (a new one when there is none); the last exercises of
+     * the lesson finish the attempt and have it judged.
+     */
+    private TestDialog openExercises(Lesson lesson, TopicStep step, boolean last) {
+        try {
+            Test test = lessonService.findTest(lesson);
+            if (test == null) {
+                advance();
+                return null;
+            }
+            TestResult latest = latestResult(lesson);
+            TestResult result = latest != null && !latest.isFinished() ? latest : testResultService.start(test);
+            LessonSection section = ComplexTopicService.sectionsOf(lesson).get(step.section());
+            TestDialog dialog = new TestDialog(test, result);
+            dialog.setQuestions(ComplexTopicService.questionsOf(lesson, step.section()));
+            dialog.setFinishesAttempt(last);
+            dialog.setPassage(section.title(), section.text());
+            dialog.setOnFinish(answers -> {
+                if (last) {
+                    judge(lesson, result);
+                } else {
+                    advance();
+                }
+            });
+            dialog.setOnClose(() -> show(shown));
+            dialog.create();
+            dialog.open();
+            return dialog;
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return null;
+        }
+    }
+
+    /** Has the answers judged (the model chosen first when some need it), then completes the lesson. */
+    private void judge(Lesson lesson, TestResult result) {
+        if (judging != null) {
+            return;
+        }
+        try {
+            if (judgingService.needsModel(result)) {
+                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_JUDGING_ANSWERS),
+                        LL_L.MSG_LESSON_NO_MODEL, ai -> startJudging(lesson, result, ai));
+            } else {
+                startJudging(lesson, result, null);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void startJudging(Lesson lesson, TestResult result, AI ai) {
+        UI ui = UI.getCurrent();
+        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
+        try {
+            if (ai != null) {
+                judgingDialog = new TestGenerationDialog(LL_L.LABEL_JUDGING_ANSWERS, this::stopJudging);
+                judgingDialog.create();
+                judgingDialog.setStatus(loc.getValue(LL_L.MSG_JUDGING_ANSWERS));
+                judgingDialog.open();
+            }
+            judging = new CancellationToken();
+            CancellationToken token = judgingService.judge(lesson.getLanguage(), result, ai, new JudgeCallback() {
+                @Override
+                public void onJudged(List<JudgedQuestion> judged) {
+                    access(ui, attributes, () -> {
+                        if (judging == null) {
+                            return;
+                        }
+                        stopJudging();
+                        complete(lesson, judged);
+                    });
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    access(ui, attributes, () -> {
+                        if (judging == null) {
+                            return;
+                        }
+                        stopJudging();
+                        show(shown);
+                        Notification.error(String.format(loc.getValue(LL_L.MSG_ANSWERS_NOT_JUDGED),
+                                InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
+                    });
+                }
+
+                @Override
+                public void onCancel() {
+                    access(ui, attributes, () -> {
+                        stopJudging();
+                        show(shown);
+                    });
+                }
+            });
+            if (judging != null) {
+                judging = token;
+            }
+        } catch (Exception e) {
+            stopJudging();
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private void stopJudging() {
+        CancellationToken token = judging;
+        judging = null;
+        if (judgingDialog != null) {
+            judgingDialog.close();
+            judgingDialog = null;
+            if (token != null) {
+                token.cancel();
+            }
+        }
+    }
+
+    /** The answers are judged: the lesson is finished, its items reviewed, and the learner goes on. */
+    private void complete(Lesson lesson, List<JudgedQuestion> judged) {
+        try {
+            lessonService.complete(lesson, judged, defaultWords);
+            Notification.success(loc.getValue(LL_L.MSG_LESSON_FINISHED));
+            advance();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Has the model write the lesson that is waiting. */
+    private void writeNext(TopicStep step) {
+        writing.start(String.format(loc.getValue(LL_L.MSG_WRITING_TOPIC_LESSON), step.lesson() + 1,
+                        topic.getParts().size()),
+                (ai, callback) -> topicGenerationService.writeNext(topic, ai, defaultWords, callback),
+                written -> {
+                    try {
+                        reload();
+                        show(topic.getStep());
+                        onChanged.run();
+                    } catch (Exception e) {
+                        UIUtils.internalServerError(loc, e);
+                    }
+                });
+    }
+
+    /** Deletes the topic with its lessons (to the trash). */
+    private void delete() {
+        try {
+            topicService.delete(topic, false);
+            close();
+            onChanged.run();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Runs the change in the session of the user: at once when this thread holds the session, else through access. */
+    private void access(UI ui, RequestAttributes attributes, Runnable change) {
+        VaadinSession session = ui == null ? null : ui.getSession();
+        if (session == null || session.hasLock()) {
+            change.run();
+            return;
+        }
+        try {
+            ui.access(() -> {
+                try (InRequestScope _ = new InRequestScope(attributes)) {
+                    change.run();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            });
+        } catch (UIDetachedException e) {
+            log.warn("The UI is gone, the judged answers are not shown");
+        }
+    }
+
+    /** Only for the tests: what the main button of the step shown does (continue a section, open the exercises). */
+    TestDialog continueForTest() {
+        TopicStep step = steps.get(shown);
+        if (step.kind() == TopicStep.Kind.EXERCISES) {
+            Lesson lesson = lessons.get(step.lesson());
+            return openExercises(lesson, step, ComplexTopicService.finishesLesson(steps, shown));
+        }
+        advance();
+        return null;
+    }
+
+    /** Only for the tests: the position text. */
+    String positionText() {
+        return position.getText();
+    }
+
+    /** Only for the tests: the step shown. */
+    int shownStep() {
+        return shown;
+    }
+
+    /** Only for the tests: the steps of the topic. */
+    List<TopicStep> steps() {
+        return steps;
+    }
+}
