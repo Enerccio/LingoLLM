@@ -14,7 +14,7 @@ LingoLLM/
 ├── lingollm-ios/            the iPhone app (SwiftPM package LingoKit + XcodeGen project), see The iOS app
 ├── manual/                  sources of this manual (Retype, Markdown)
 ├── docs/                    generated manual, served by GitHub Pages - don't edit by hand
-├── tools/                   check_dev_docs.py (stale developer pages)
+├── tools/                   check_dev_docs.py (stale developer pages), tutor_avatar.py (makes the tutor's Rive file)
 ├── .github/workflows/
 │   ├── desktop.yml          CI: tests, desktop builds for 5 platforms, release upload
 │   └── server.yml           CI: WAR, Docker image (ghcr.io), release upload
@@ -48,7 +48,8 @@ lingollm/
 ├── src/main/resources-release/   WAR-only resources: the release logback.xml
 ├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`, `japanese/jlpt-words.csv`)
 ├── src/main/webapp/config/       configuration.properties, persistence.xml
-├── src/main/frontend/            CSS for the Vaadin frontend
+├── src/main/frontend/            CSS and the frontend modules of components for the Vaadin frontend
+├── src/avatars/                  the source of the tutor's Rive file (not part of the WAR) and its credits
 ├── src/desktop/                  desktop launcher and launch scripts (not part of the WAR)
 └── src/test/                     tests
 ```
@@ -143,9 +144,11 @@ One interface and one JPA implementation (`impl/Jpa*Repository`) per entity, bui
 
 ## Frontend (`src/main/frontend/`)
 
-There is no hand-written frontend application - Vaadin generates it. The only source is `styles/shared-styles.css`:
-it imports the platform's `platform-styles.css` (from the platform JAR, `generated/jar-resources/`) and adds LingoLLM's
-classes (language flags, the grade and test views, furigana).
+There is no hand-written frontend application - Vaadin generates it. The sources are `styles/shared-styles.css`, which
+imports the platform's `platform-styles.css` (from the platform JAR, `generated/jar-resources/`) and adds LingoLLM's
+classes (language flags, the grade and test views, furigana), and the modules of components that need their own
+browser code: `kana-input.js` (`KanaInput`), `lingo-avatar.js` (`LingoAvatar`) with the tutor's Rive file
+`avatars/tutor.riv` (made by `tools/tutor_avatar.py` from `lingollm/src/avatars/`).
 
 Generated and ignored by Git: `src/main/frontend/generated/`, `src/main/frontend/index.html`, the development bundle
 in `src/main/bundles/`, `node_modules/`, `package.json` and the Vite configuration.

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850398180808">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850401043775">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850398180808" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850401043775" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850398180808" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850398180808" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850398180808" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850401043775" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -169,7 +169,8 @@
 <h1 id="user-interface">User interface</h1>
 <p>LingoLLM&#x27;s UI is written in Java with <a href="https://vaadin.com/docs/latest/flow">Vaadin Flow</a> 25: the component tree
 lives on the server, the browser renders it with Vaadin&#x27;s web components (Lumo theme, dark color scheme) and sends
-events back over HTTP and a push WebSocket. There is no hand-written frontend code apart from one CSS file. This page
+events back over HTTP and a push WebSocket. The hand-written frontend code is one CSS file and the frontend modules
+of a few components (kana input, the tutor). This page
 explains how the UI code is organized and the conventions to follow when you change it. The code is in <code translate="no" v-pre>ui/</code>. The
 generic parts (login, the dialogs of users, AIs and limits, the trash grid, the admin panels, <code translate="no" v-pre>HTabSheet</code>,
 <code translate="no" v-pre>ConfirmDialog</code>, <code translate="no" v-pre>Notification</code>, <code translate="no" v-pre>UIUtils</code>...) are the platform&#x27;s; see its
@@ -955,6 +956,57 @@ reversible (<code translate="no" v-pre>setInitialDirections</code> before <code 
 progress</strong>; <code translate="no" v-pre>addTo(deck, newName, directions, copies)</code> makes the deck when needed and calls <code translate="no" v-pre>DeckCardService.addItems</code>
 (<code translate="no" v-pre>addTo(deck, newName, directions)</code> adds linked cards). The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
 the SRS level is the <code translate="no" v-pre>SrsBadge</code> component (<code translate="no" v-pre>ui.components</code>, also used by <code translate="no" v-pre>GlyphCard</code>).</p>
+<h3 id="the-tutor-lingoavatar">The tutor (<code translate="no" v-pre>LingoAvatar</code>)</h3>
+<p><code translate="no" v-pre>ui.components.LingoAvatar</code> is the tutor, an animated character for the guided lesson screens: the web component
+<code translate="no" v-pre>&lt;lingo-avatar&gt;</code> (<code translate="no" v-pre>src/main/frontend/lingo-avatar.js</code>) draws the Rive file <code translate="no" v-pre>src/main/frontend/avatars/tutor.riv</code> with
+Rive&#x27;s low-level web runtime (<code translate="no" v-pre>@rive-app/canvas-advanced</code>, an <code translate="no" v-pre>@NpmPackage</code> of the class). The server only sets
+properties:</p>
+<retype-table copy-text="| Java | Property | |
+|---|---|---|
+| `setState(State)` | `state` | `IDLE` (breathing, blinking, looking around a little), `TALKING`, `THINKING` (eyes on her phone, while the model works) |
+| `react(Reaction)` | `reaction` | `CORRECT` (smile, nods), `WRONG` (worried brows, shakes her head), `CELEBRATE`; played once, as `&quot;&lt;name&gt; &lt;n&gt;&quot;` with a counter so the same reaction plays twice in a row |
+| `look(x, y)` | `lookX`, `lookY` | where she looks, -1..1 each, 0 0 at the learner |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Java</th>
+<th>Property</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>setState(State)</code></td>
+<td><code translate="no" v-pre>state</code></td>
+<td><code translate="no" v-pre>IDLE</code> (breathing, blinking, looking around a little), <code translate="no" v-pre>TALKING</code>, <code translate="no" v-pre>THINKING</code> (eyes on her phone, while the model works)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>react(Reaction)</code></td>
+<td><code translate="no" v-pre>reaction</code></td>
+<td><code translate="no" v-pre>CORRECT</code> (smile, nods), <code translate="no" v-pre>WRONG</code> (worried brows, shakes her head), <code translate="no" v-pre>CELEBRATE</code>; played once, as <code translate="no" v-pre>&quot;&lt;name&gt; &lt;n&gt;&quot;</code> with a counter so the same reaction plays twice in a row</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>look(x, y)</code></td>
+<td><code translate="no" v-pre>lookX</code>, <code translate="no" v-pre>lookY</code></td>
+<td>where she looks, -1..1 each, 0 0 at the learner</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
+<p>The file has no state machine the page uses: the script mixes the file&#x27;s animations itself every frame. <code translate="no" v-pre>idle</code> plays
+always, <code translate="no" v-pre>speeking</code> (lips and the letters she speaks) while talking and <code translate="no" v-pre>big-smile</code> in the happy reactions, each with an
+eased weight; the timelines <code translate="no" v-pre>head-LR</code>/<code translate="no" v-pre>head-TB</code>, <code translate="no" v-pre>eyebrows-LR</code>/<code translate="no" v-pre>eyebrows-TB</code> and <code translate="no" v-pre>puplis-LR</code>/<code translate="no" v-pre>puplis-TB</code> are set to a
+point as a joystick would set them (time <code translate="no" v-pre>(value + 1) / 2</code> of their one second) and eased towards the targets of the
+state, the reaction and <code translate="no" v-pre>look</code>. The page draws only while the element is on screen and with
+<code translate="no" v-pre>prefers-reduced-motion</code> she moves less.</p>
+<p><code translate="no" v-pre>tutor.riv</code> is made from the community file in <code translate="no" v-pre>lingollm/src/avatars/</code> (credits and license in its <code translate="no" v-pre>README.md</code> and on
+the manual&#x27;s Credits page) by <code translate="no" v-pre>tools/tutor_avatar.py</code>: it hides the demo&#x27;s play/pause buttons, makes the background
+transparent and points the joysticks of the head and the brows to an empty timeline, so the page owns those timelines;
+<code translate="no" v-pre>--accent '#rrggbb'</code> recolours the sweater. The script reads and writes the <code translate="no" v-pre>.riv</code> binary format itself (the field types
+of the properties are a table taken from Rive&#x27;s MIT runtime) and <code translate="no" v-pre>--dump FILE.riv</code> lists the artboards, objects and
+animations of any Rive file.</p>
 <h3 id="platform-widgets-and-dialogs">Platform widgets and dialogs</h3>
 <p>The lists, grids and dialogs that are not about learning come from the platform: <code translate="no" v-pre>BackendTableProviderBase</code> (lazy
 grids over ids), <code translate="no" v-pre>HTabSheet</code>, <code translate="no" v-pre>LanguageSelector</code> (language of the <strong>interface</strong>), <code translate="no" v-pre>TextAreaPopoverComponent</code>,
@@ -1007,7 +1059,9 @@ UI thread (it returns <code translate="no" v-pre>RequestAttributes</code>) and w
 <h3 id="browser-side-code">Browser-side code</h3>
 <p>Prefer Java components. When the browser has to do something (scroll positions, element sizes, the clipboard), use a
 static method of the platform&#x27;s <code translate="no" v-pre>ui.JavascriptLibrary</code> - UI classes don&#x27;t call <code translate="no" v-pre>executeJs</code> themselves. Extensions keep
-their own scripts.</p>
+their own scripts. A component that needs its own browser code is a web component or attribute behaviour in a
+frontend module of its class (<code translate="no" v-pre>@JsModule</code>, as <code translate="no" v-pre>KanaInput</code> with <code translate="no" v-pre>kana-input.js</code> and <code translate="no" v-pre>LingoAvatar</code> with
+<code translate="no" v-pre>lingo-avatar.js</code>) that the server drives through element properties and attributes only.</p>
 <h3 id="styles">Styles</h3>
 <p><code translate="no" v-pre>src/main/frontend/styles/shared-styles.css</code> (imported by <code translate="no" v-pre>AppShellConfig</code>) first imports the platform&#x27;s
 <code translate="no" v-pre>platform-styles.css</code> (the loading indicator, Markdown wrapping, utility classes such as <code translate="no" v-pre>.text-secondary</code>,

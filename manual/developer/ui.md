@@ -9,7 +9,8 @@ covers:
 
 LingoLLM's UI is written in Java with [Vaadin Flow](https://vaadin.com/docs/latest/flow) 25: the component tree
 lives on the server, the browser renders it with Vaadin's web components (Lumo theme, dark color scheme) and sends
-events back over HTTP and a push WebSocket. There is no hand-written frontend code apart from one CSS file. This page
+events back over HTTP and a push WebSocket. The hand-written frontend code is one CSS file and the frontend modules
+of a few components (kana input, the tutor). This page
 explains how the UI code is organized and the conventions to follow when you change it. The code is in `ui/`. The
 generic parts (login, the dialogs of users, AIs and limits, the trash grid, the admin panels, `HTabSheet`,
 `ConfirmDialog`, `Notification`, `UIUtils`...) are the platform's; see its
@@ -749,6 +750,33 @@ progress**; `addTo(deck, newName, directions, copies)` makes the deck when neede
 (`addTo(deck, newName, directions)` adds linked cards). The text of a card uses `deck-card-text`,
 the SRS level is the `SrsBadge` component (`ui.components`, also used by `GlyphCard`).
 
+### The tutor (`LingoAvatar`)
+
+`ui.components.LingoAvatar` is the tutor, an animated character for the guided lesson screens: the web component
+`<lingo-avatar>` (`src/main/frontend/lingo-avatar.js`) draws the Rive file `src/main/frontend/avatars/tutor.riv` with
+Rive's low-level web runtime (`@rive-app/canvas-advanced`, an `@NpmPackage` of the class). The server only sets
+properties:
+
+| Java | Property | |
+|---|---|---|
+| `setState(State)` | `state` | `IDLE` (breathing, blinking, looking around a little), `TALKING`, `THINKING` (eyes on her phone, while the model works) |
+| `react(Reaction)` | `reaction` | `CORRECT` (smile, nods), `WRONG` (worried brows, shakes her head), `CELEBRATE`; played once, as `"<name> <n>"` with a counter so the same reaction plays twice in a row |
+| `look(x, y)` | `lookX`, `lookY` | where she looks, -1..1 each, 0 0 at the learner |
+
+The file has no state machine the page uses: the script mixes the file's animations itself every frame. `idle` plays
+always, `speeking` (lips and the letters she speaks) while talking and `big-smile` in the happy reactions, each with an
+eased weight; the timelines `head-LR`/`head-TB`, `eyebrows-LR`/`eyebrows-TB` and `puplis-LR`/`puplis-TB` are set to a
+point as a joystick would set them (time `(value + 1) / 2` of their one second) and eased towards the targets of the
+state, the reaction and `look`. The page draws only while the element is on screen and with
+`prefers-reduced-motion` she moves less.
+
+`tutor.riv` is made from the community file in `lingollm/src/avatars/` (credits and license in its `README.md` and on
+the manual's Credits page) by `tools/tutor_avatar.py`: it hides the demo's play/pause buttons, makes the background
+transparent and points the joysticks of the head and the brows to an empty timeline, so the page owns those timelines;
+`--accent '#rrggbb'` recolours the sweater. The script reads and writes the `.riv` binary format itself (the field types
+of the properties are a table taken from Rive's MIT runtime) and `--dump FILE.riv` lists the artboards, objects and
+animations of any Rive file.
+
 ### Platform widgets and dialogs
 
 The lists, grids and dialogs that are not about learning come from the platform: `BackendTableProviderBase` (lazy
@@ -806,7 +834,9 @@ Vaadin component state may only be touched on a thread holding the session lock.
 
 Prefer Java components. When the browser has to do something (scroll positions, element sizes, the clipboard), use a
 static method of the platform's `ui.JavascriptLibrary` - UI classes don't call `executeJs` themselves. Extensions keep
-their own scripts.
+their own scripts. A component that needs its own browser code is a web component or attribute behaviour in a
+frontend module of its class (`@JsModule`, as `KanaInput` with `kana-input.js` and `LingoAvatar` with
+`lingo-avatar.js`) that the server drives through element properties and attributes only.
 
 ### Styles
 

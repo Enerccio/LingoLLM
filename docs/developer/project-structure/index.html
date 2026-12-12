@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850398180808">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850401043775">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850398180808" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850401043775" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850398180808" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850398180808" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -177,7 +177,7 @@ something. <a href="../architecture/">Architecture</a> explains how the parts wo
 ├── lingollm-ios/            the iPhone app (SwiftPM package LingoKit + XcodeGen project), see The iOS app
 ├── manual/                  sources of this manual (Retype, Markdown)
 ├── docs/                    generated manual, served by GitHub Pages - don't edit by hand
-├── tools/                   check_dev_docs.py (stale developer pages)
+├── tools/                   check_dev_docs.py (stale developer pages), tutor_avatar.py (makes the tutor's Rive file)
 ├── .github/workflows/
 │   ├── desktop.yml          CI: tests, desktop builds for 5 platforms, release upload
 │   └── server.yml           CI: WAR, Docker image (ghcr.io), release upload
@@ -236,7 +236,8 @@ repository.</p>
 ├── src/main/resources-release/   WAR-only resources: the release logback.xml
 ├── src/main/resources-raw/       on the classpath and copied into WEB-INF/classes without filtering (`japanese/joyo.csv`, `japanese/jlpt-words.csv`)
 ├── src/main/webapp/config/       configuration.properties, persistence.xml
-├── src/main/frontend/            CSS for the Vaadin frontend
+├── src/main/frontend/            CSS and the frontend modules of components for the Vaadin frontend
+├── src/avatars/                  the source of the tutor's Rive file (not part of the WAR) and its credits
 ├── src/desktop/                  desktop launcher and launch scripts (not part of the WAR)
 └── src/test/                     tests</code></pre>
 </doc-codeblock></div>
@@ -558,9 +559,11 @@ listed here (users, AIs, inference, settings, resources, trash, backups, extensi
 </div>
 </retype-table>
 <h2 id="frontend-srcmainfrontend">Frontend (<code translate="no" v-pre>src/main/frontend/</code>)</h2>
-<p>There is no hand-written frontend application - Vaadin generates it. The only source is <code translate="no" v-pre>styles/shared-styles.css</code>:
-it imports the platform&#x27;s <code translate="no" v-pre>platform-styles.css</code> (from the platform JAR, <code translate="no" v-pre>generated/jar-resources/</code>) and adds LingoLLM&#x27;s
-classes (language flags, the grade and test views, furigana).</p>
+<p>There is no hand-written frontend application - Vaadin generates it. The sources are <code translate="no" v-pre>styles/shared-styles.css</code>, which
+imports the platform&#x27;s <code translate="no" v-pre>platform-styles.css</code> (from the platform JAR, <code translate="no" v-pre>generated/jar-resources/</code>) and adds LingoLLM&#x27;s
+classes (language flags, the grade and test views, furigana), and the modules of components that need their own
+browser code: <code translate="no" v-pre>kana-input.js</code> (<code translate="no" v-pre>KanaInput</code>), <code translate="no" v-pre>lingo-avatar.js</code> (<code translate="no" v-pre>LingoAvatar</code>) with the tutor&#x27;s Rive file
+<code translate="no" v-pre>avatars/tutor.riv</code> (made by <code translate="no" v-pre>tools/tutor_avatar.py</code> from <code translate="no" v-pre>lingollm/src/avatars/</code>).</p>
 <p>Generated and ignored by Git: <code translate="no" v-pre>src/main/frontend/generated/</code>, <code translate="no" v-pre>src/main/frontend/index.html</code>, the development bundle
 in <code translate="no" v-pre>src/main/bundles/</code>, <code translate="no" v-pre>node_modules/</code>, <code translate="no" v-pre>package.json</code> and the Vite configuration.</p>
 <h2 id="desktop-app-srcdesktop">Desktop app (<code translate="no" v-pre>src/desktop/</code>)</h2>
