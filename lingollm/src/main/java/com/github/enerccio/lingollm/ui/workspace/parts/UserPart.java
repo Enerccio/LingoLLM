@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.ui.workspace.parts;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.ModelTask;
+import com.github.enerccio.lingollm.domain.collections.TopicView;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
 import com.github.enerccio.lingollm.ui.lang.LanguagePrompt;
@@ -77,6 +78,7 @@ public class UserPart implements WorkspaceComponent {
     // the model of each task, empty for the default model
     private final Map<ModelTask, ComboBox<AI>> taskModelCombos = new EnumMap<>(ModelTask.class);
     private Checkbox studyRepeatFailedCheckbox;
+    private Select<TopicView> topicViewSelect;
 
     // the user's own prompts of every language: the language shown, the fields, and what was typed per language
     private Select<Languages> promptLanguageSelect;
@@ -124,7 +126,7 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo, studyRepeatFailedCheckbox);
+        defaultsFormLayout.add(defaultModelCombo, studyRepeatFailedCheckbox, topicViewSelect);
         defaultsFormLayout.add(createTaskModels(), 2);
 
         tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), defaultsFormLayout);
@@ -342,6 +344,10 @@ public class UserPart implements WorkspaceComponent {
         defaultModelCombo.setItemLabelGenerator(AI::getName);
         defaultModelCombo.setClearButtonVisible(true);
         studyRepeatFailedCheckbox = new Checkbox(loc.getValue(LL_L.LABEL_STUDY_REPEAT_FAILED_DEFAULT));
+        topicViewSelect = new Select<>();
+        topicViewSelect.setLabel(loc.getValue(LL_L.LABEL_TOPIC_VIEW));
+        topicViewSelect.setItems(TopicView.values());
+        topicViewSelect.setItemLabelGenerator(view -> loc.getValue(view.getLabel()));
         for (ModelTask task : ModelTask.values()) {
             ComboBox<AI> combo = new ComboBox<>(loc.getValue(task.getLabel()));
             combo.setWidthFull();
@@ -409,6 +415,8 @@ public class UserPart implements WorkspaceComponent {
 
             studyRepeatFailedCheckbox.setValue(userSetting.getStudyRepeatFailed() == null
                     || userSetting.getStudyRepeatFailed());
+            topicViewSelect.setValue(userSetting.getTopicView() == null ? TopicView.BY_SCREEN
+                    : userSetting.getTopicView());
 
             editedPrompts.clear();
             for (Languages language : Languages.values()) {
@@ -516,6 +524,7 @@ public class UserPart implements WorkspaceComponent {
             taskModelCombos.forEach((task, combo) ->
                     userSetting.setTaskModel(task, combo.getValue() == null ? null : combo.getValue().getUuid()));
             userSetting.setStudyRepeatFailed(studyRepeatFailedCheckbox.getValue());
+            userSetting.setTopicView(topicViewSelect.getValue());
             keepShownPrompts();
             editedPrompts.forEach(userSetting::setLanguagePrompts);
 

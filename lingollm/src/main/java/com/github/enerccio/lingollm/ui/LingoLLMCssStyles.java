@@ -78,4 +78,26 @@ public final class LingoLLMCssStyles {
     public static final String CHAT_PENDING_IMAGES = "chat-pending-images";
     /** One of them, with its remove button. */
     public static final String CHAT_PENDING_IMAGE = "chat-pending-image";
+    /** The guided view of a topic ({@code GuidedTopicDialog}): the column of the tutor and the step. */
+    public static final String GUIDED = "guided";
+    /** Its header: closing, the progress, the classic view. */
+    public static final String GUIDED_HEADER = "guided-header";
+    /** The tutor with her speech bubble. */
+    public static final String GUIDED_TUTOR = "guided-tutor";
+    /** The tutor herself. */
+    public static final String GUIDED_AVATAR = "guided-avatar";
+    /** What the tutor says. */
+    public static final String GUIDED_BUBBLE = "guided-bubble";
+    /** What the step shows below the tutor (a question, a summary). */
+    public static final String GUIDED_STAGE = "guided-stage";
+    /** The bottom of the guided view: the feedback and the buttons. */
+    public static final String GUIDED_FOOTER = "guided-footer";
+    /** The buttons of the guided view, the main one wide. */
+    public static final String GUIDED_BUTTONS = "guided-buttons";
+    /** The feedback of a checked answer. */
+    public static final String GUIDED_FEEDBACK = "guided-feedback";
+    /** ... when the answer is right. */
+    public static final String GUIDED_FEEDBACK_RIGHT = "guided-feedback-right";
+    /** ... when it is wrong. */
+    public static final String GUIDED_FEEDBACK_WRONG = "guided-feedback-wrong";
 }

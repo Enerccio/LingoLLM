@@ -59,6 +59,11 @@ public class LingoAvatar extends Component implements HasSize, HasStyle {
         getElement().setProperty("state", this.state.name().toLowerCase(Locale.ROOT));
     }
 
+    /** Talks for the given time (a speech bubble shown), then goes on with her {@link State}. */
+    public void talk(double seconds) {
+        getElement().setProperty("talk", seconds + " " + ++reactions);
+    }
+
     /** Plays the reaction once; the same reaction twice in a row plays twice. */
     public void react(Reaction reaction) {
         getElement().setProperty("reaction", reaction.name().toLowerCase(Locale.ROOT) + " " + ++reactions);

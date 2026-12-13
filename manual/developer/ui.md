@@ -500,7 +500,10 @@ about (required), an `IntegerField` **Lessons** (1 to `ComplexTopicService.MAX_L
 topic**, which calls `TopicGenerationService.create` through `TopicWriting` and opens the topic when its first lesson is
 written (or when it is planned but the lesson failed). Below, a `Grid` of `ComplexTopicService.findNewestFirst` (title,
 lessons, status: finished, `MSG_TOPIC_STATUS_LESSON` / `_WAITING` / `_FAILED` from the step the learner is at); a click
-opens a `TopicDialog`.
+opens the topic (`open`) as `UserSetting.topicView` says (`TopicView`: `BY_SCREEN`, the default, is guided when
+`UIUtils.isPhone()`): `openGuided` (a `GuidedTopicDialog`) or `openClassic` (a `TopicDialog`), each given a callback to
+open the other (`setOnClassicView`, `setOnGuidedView`), so the learner can switch at the same place. The choice is
+**Topics open** in **Settings** (`UserPart`).
 
 `TopicWriting` (in `ui.dialogs`) is what both use to have the model write: `ModelChooser` with `ModelTask.LESSONS`,
 then a `TestGenerationDialog` titled **Writing the topic** (the status says the plan, then `MSG_WRITING_TOPIC_LESSON`;
@@ -516,9 +519,9 @@ and their goals, a check mark on finished lessons) and the step:
 - `EXERCISES`: how many questions (`questionsOf`); the current step opens a `TestDialog` of the lesson's test in the
   attempt that goes on (`TestResultService.start` when there is none) with `setQuestions` (only the section's
   ordinals), `setPassage(title, text, false)` (the section's text, folded: the question comes first) and `setFinishesAttempt(finishesLesson)`: only the last exercises of a
-  lesson finish the attempt. Finishing those judges it as `LessonDialog` does (`TestJudgingService.judge`, a model
-  chosen with `ModelTask.GRADING` when `needsModel`) and completes the lesson (`LessonService.complete`); the others
-  only advance. The button reads **Start the exercises**, **Continue the exercises** (an answer of the section is
+  lesson finish the attempt. Finishing those has `LessonJudging` judge it (`TestJudgingService.judge`, a model
+  chosen with `ModelTask.GRADING` when `needsModel`; a `TestGenerationDialog` while the model works) and complete the
+  lesson (`LessonService.complete`); the others only advance. The button reads **Start the exercises**, **Continue the exercises** (an answer of the section is
   recorded) or **Judge the answers** (the attempt is finished, not judged). A lesson finished elsewhere shows its score.
 - `REVIEW`: how many cards `ComplexTopicService.reviewCards` has (or that nothing is due, with **Continue**); the
   button opens a `StudyDialog` of a `StudySession` of them (repeating failed cards as the profile does), whose closing
@@ -539,6 +542,46 @@ and their goals, a check mark on finished lessons) and the step:
 with its lessons (to the trash). `LanguageSettingsDialog` has **Write the next lessons overnight** and **From the hour**
 under **Topics** (`Language.topicsOvernight`, null for on; `topicHour`, null for `DEFAULT_HOUR`), and **Reviews after
 a lesson** and **Sentences to translate after a lesson** (`topicReviewCards`, `topicSentences`, null for the defaults).
+
+`LessonJudging` (in `ui.dialogs`) judges a finished attempt and completes the lesson for both topic windows: `judge`
+chooses the model when `needsModel`, tells its `Listener` `judgingWithModel` (the window shows that it works and offers
+`stop`), and ends with `completed` or `ended` (stopped or failed; a failure is shown as a notification). Answers the
+server judges itself are judged at once, on the calling thread. The callbacks of the model run through `ui.access` in
+the user's request scope.
+
+`GuidedTopicDialog` is the guided view: a dialog on the whole screen (`CssStyles.PHONE_DIALOG`, 100 %) with a header
+(close, the `ProgressBar` of the topic, **Classic view**), a column (`GUIDED`) of the tutor (`LingoAvatar`) with her
+speech bubble (`GUIDED_BUBBLE`, Markdown with furigana; she talks for a time from the length of the text) and the stage
+of the step, and a footer with the feedback (`GUIDED_FEEDBACK`, `_RIGHT` / `_WRONG`) and two buttons, a big main one
+and a second one; the classes are in `shared-styles.css`. It always shows the topic's current step, from its start,
+and the progress bar moves within the step too (the share of the bubbles or questions done between
+`ComplexTopicService.progress` of the step and of the next one):
+
+- `PART`: `bubbles(title, text)` cuts the section at empty lines, a heading or a paragraph shorter than 60 characters
+  joined with the next one and the title in bold in the first; **Continue** shows the next bubble, after the last
+  it advances.
+- `EXERCISES`: the section's questions (`questionsOf`) in the attempt that goes on (one started when there is none),
+  from the first without a recorded answer; their handlers (`TestQuestionFactoryRegistry`) render one question at a
+  time with its group above it. **Check** records the answer (`TestQuestionResultService.record`, as `TestDialog`
+  does, so the classic window continues the same attempt) and disables the question, then says the verdict of
+  `TestQuestionHandler.judge`: right (the tutor's `CORRECT`), wrong with `getCorrectAnswerText` (`WRONG`), partly
+  right, or for a `null` verdict (the model judges it) that it is judged when the lesson ends, with a good answer; a
+  wrong word order of a handler that `hasOtherCorrectAnswers` is said to be checked by the model then. No answer
+  checks nothing (`MSG_GUIDED_NO_ANSWER`); **I don't know** records that. After the section's questions it advances;
+  after the last ones of the lesson (`finishesLesson`) it finishes the attempt and has `LessonJudging` judge it, the
+  tutor thinking (**Stop** while the model works). A finished lesson shows its score (the tutor celebrates from 80 %)
+  and the model's summary, then every answer of the judged attempt that the model graded (`GradedBy.LLM`, not
+  *I don't know*), in the order of the questions, a screen each: the question rendered read only with the answer
+  set, the bubble with the verdict, `describeAnswer` and `getCorrectAnswerText` (unless right), the feedback sheet
+  with the model's comment, the tutor's reaction;
+  an attempt finished but not judged offers **Judge the answers**.
+- `REVIEW`, `TRANSLATE`, `WAITING`: the tutor says what the classic window shows as text, and the main button does
+  what its button does (a `StudyDialog`, a `TranslationDialog`, `TopicWriting`).
+- `DONE`: she celebrates and the stage lists the lessons with their scores. With a report she says it in bubbles (the
+  summary, **What went well**, **What to work on**, **To repeat**, **Next**, each only when it has something); the last
+  has **Plan this topic** when `setOnPlanNext` was given (`TopicsComponent` gives both views the same callback) and
+  the next topic is set, otherwise **Close**, and **Write it again**. Without a report the main button writes it
+  (`TopicWriting` with `TopicReportService.report`).
 
 ### The Study tab
 
@@ -752,7 +795,8 @@ the SRS level is the `SrsBadge` component (`ui.components`, also used by `GlyphC
 
 ### The tutor (`LingoAvatar`)
 
-`ui.components.LingoAvatar` is the tutor, an animated character for the guided lesson screens: the web component
+`ui.components.LingoAvatar` is the tutor, an animated character of the guided view of a topic
+(`GuidedTopicDialog`): the web component
 `<lingo-avatar>` (`src/main/frontend/lingo-avatar.js`) draws the Rive file `src/main/frontend/avatars/tutor.riv` with
 Rive's low-level web runtime (`@rive-app/canvas-advanced`, an `@NpmPackage` of the class). The server only sets
 properties:
@@ -760,6 +804,7 @@ properties:
 | Java | Property | |
 |---|---|---|
 | `setState(State)` | `state` | `IDLE` (breathing, blinking, looking around a little), `TALKING`, `THINKING` (eyes on her phone, while the model works) |
+| `talk(seconds)` | `talk` | talks for that long (a speech bubble), then goes on with her state; `"<seconds> <n>"` |
 | `react(Reaction)` | `reaction` | `CORRECT` (smile, nods), `WRONG` (worried brows, shakes her head), `CELEBRATE`; played once, as `"<name> <n>"` with a counter so the same reaction plays twice in a row |
 | `look(x, y)` | `lookX`, `lookY` | where she looks, -1..1 each, 0 0 at the learner |
 

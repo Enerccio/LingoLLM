@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850401043775">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850465906237">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850401043775" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850465906237" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -400,6 +400,21 @@ night. Below <strong>New topic</strong> are your topics, unfinished first, with 
 yet</strong>, <strong>failed</strong>, <strong>Finished</strong>); click one to open it, and <strong>Delete the topic</strong> in its window moves it with its
 lessons and their translations to the trash. The lessons of a topic are in the <strong>Lessons</strong> tab too (kind
 <strong>Topic</strong>), where you can open them whole; finishing one there finishes it in the topic. A topic lesson is never today&#x27;s lesson.</p>
+<p>A topic opens in one of two ways (<strong>Settings → Topics open</strong>; by default guided on a phone, the window above on a
+wider screen). <strong>Guided</strong> fills the screen with your tutor and one step at a time, with one big button at the bottom
+and a bar of how far you are in the topic: she says a section paragraph by paragraph (<strong>Continue</strong>), then the
+exercises come one per screen. <strong>Check</strong> saves your answer and says at once whether a choice or a word order is
+right (green) or wrong (red, with the right answer), and she nods or shakes her head; <strong>I don&#x27;t know</strong> shows the
+answer. What you write yourself is judged by the model when the lesson ends, and a word order other than the
+expected one may be right too, so the model checks it then. After the last exercises of a lesson she looks at your
+answers (<strong>Stop</strong> while the model judges them) and shows your score, then goes through what you wrote, one answer a
+screen: the question as you answered it, whether it is right, partly right or wrong, the correct answer and the
+model&#x27;s comment; the review and the translation open as in the
+window. At the end of the topic she lists your lessons with their scores and goes through the report the same
+way, bubble by bubble (what went well, what to work on, what to repeat, the topic to learn next), ending with <strong>Plan
+this topic</strong> and <strong>Write it again</strong>; without a report she offers <strong>Write the report</strong>. The guided view always shows
+where you are; the <strong>list</strong> button at the top right switches to the window,
+and <strong>Guided view</strong> in the window switches back. Both keep your place and your answers.</p>
 <p>When every lesson is done the window shows the score of each and offers <strong>Write the report</strong>: the model for grading
 looks at how all the lessons went (the scores of the exercises, what you knew and got wrong, your translations and
 what was wrong in them) and writes a <strong>Report</strong>: how it went, <strong>What went well</strong>, <strong>What to work on</strong>, what <strong>To

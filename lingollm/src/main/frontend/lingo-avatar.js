@@ -6,6 +6,7 @@
 //   state     idle | talking | thinking: what she does until told otherwise
 //   reaction  "<correct|wrong|celebrate> <n>": plays the reaction once whenever the value changes (n counts up, so the
 //             same reaction can play twice in a row)
+//   talk      "<seconds> <n>": talks for that long whenever the value changes, then goes on with the state
 //   lookX, lookY  -1..1: where she looks (left/right, up/down), 0 0 at the learner
 //
 // What moves:
@@ -122,6 +123,19 @@ class LingoAvatar extends HTMLElement {
         }
     }
 
+    get talk() {
+        return this._talkValue;
+    }
+
+    set talk(value) {
+        if (value === this._talkValue) {
+            return;
+        }
+        this._talkValue = value;
+        const seconds = parseFloat(String(value || '').split(' ')[0]);
+        this._talkUntil = (this._clock || 0) + (seconds > 0 ? seconds : 0);
+    }
+
     get lookX() {
         return this._look.x;
     }
@@ -146,7 +160,7 @@ class LingoAvatar extends HTMLElement {
 
     connectedCallback() {
         // properties the server set before the element was defined hide the setters: set them again through them
-        for (const name of ['state', 'reaction', 'lookX', 'lookY']) {
+        for (const name of ['state', 'reaction', 'talk', 'lookX', 'lookY']) {
             if (Object.prototype.hasOwnProperty.call(this, name)) {
                 const value = this[name];
                 delete this[name];
@@ -220,7 +234,8 @@ class LingoAvatar extends HTMLElement {
     _targets() {
         const t = this._clock;
         const calm = this._reduced ? 0.3 : 1;
-        const mix = {idle: 1, speeking: this._state === 'talking' ? 1 : 0, 'big-smile': 0};
+        const talking = this._state === 'talking' || t < (this._talkUntil || 0);
+        const mix = {idle: 1, speeking: talking ? 1 : 0, 'big-smile': 0};
         const pose = {
             'head-LR': 0.12 * calm * wander(t, this._seed) + 0.3 * this._look.x,
             'head-TB': 0.08 * calm * wander(t * 0.8, this._seed + 5) - 0.2 * this._look.y,
@@ -235,7 +250,7 @@ class LingoAvatar extends HTMLElement {
             pose['puplis-TB'] = 0.45;
             pose['puplis-LR'] = 0.2 * calm * wander(t * 2, this._seed);
             pose['eyebrows-TB'] = -0.3;
-        } else if (this._state === 'talking') {
+        } else if (talking) {
             pose['eyebrows-TB'] = -0.25 * Math.max(0, Math.sin(t * 2.1));
         }
         if (this._reaction) {

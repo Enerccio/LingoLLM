@@ -33,6 +33,17 @@ database starts at `V1`.
   `getTopicTranslation()`, `TopicReportService`, `ComplexTopic.getReport()`, `TranslationExerciseService.write` with
   `practise` (the *Translation sentences prompt* has the variable `practise`), `TestDialog.setPassage(title, text,
   opened)`.
+- **Guided topics**: a topic can open guided, on the whole screen with an animated tutor (Rive, "Talk, Move, Breathe!"
+  by SaadHasnain after "Curious Phone Girl" by 3dfactor, CC BY 4.0; see Credits) and one step at a time: she says a
+  section paragraph by paragraph, the exercises come one per screen, and **Check** saves the answer and says at once
+  whether a choice or a word order is right (she nods or shakes her head), with the right answer; what the learner
+  writes is judged by the model when the lesson ends, as before. Then she shows the score and goes through each
+  written answer (the verdict, the correct answer, the model's comment); the review and the
+  translation open as in the window. At the end of the topic she goes through the report bubble by bubble, ending
+  with **Plan this topic**. **Settings → Topics open**: guided on a phone and the classic window otherwise
+  (the default), always guided, or always the window; each view switches to the other at the same place. Plugins:
+  `GuidedTopicDialog`, `LessonJudging` (the judging of a topic's lesson, used by `TopicDialog` too),
+  `TopicDialog.setOnGuidedView`, `GuidedTopicDialog.setOnPlanNext`, `UserSetting.getTopicView()` (`TopicView`), the component `LingoAvatar`.
 - **Webhooks** (**Settings → Webhooks**, the platform's, llm-vaadin-commons d7836ba): LingoLLM tells other programs
   what the learner does, as signed JSON to the user's addresses, tried again when the receiver does not answer. Events:
   `study.answered`, `lesson.finished`, `test.finished`, `translation.graded`, `practice.synced` (WaniKani or Bunpro),

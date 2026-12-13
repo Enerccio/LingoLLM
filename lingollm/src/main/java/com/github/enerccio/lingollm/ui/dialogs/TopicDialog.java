@@ -21,9 +21,6 @@ import com.github.enerccio.lingollm.domain.model.impl.Word;
 import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
 import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
-import com.github.enerccio.lingollm.domain.service.TestJudgingService;
-import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
-import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
 import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
 import com.github.enerccio.lingollm.domain.service.TestResultService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
@@ -34,20 +31,12 @@ import com.github.enerccio.lingollm.domain.service.dto.StudySession;
 import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 import com.github.enerccio.lingollm.loc.LL_L;
 import com.github.enerccio.lingollm.ui.lang.languages.japanese.Furigana;
-import com.github.enerccio.lingollm.ui.workspace.ModelChooser;
 import com.github.enerccio.llm.commons.CssStyles;
-import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
-import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.llm.commons.domain.model.impl.AI;
-import com.github.enerccio.llm.commons.domain.service.CancellationToken;
-import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
-import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.details.Details;
@@ -58,13 +47,9 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.markdown.Markdown;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.server.VaadinSession;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
-import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.Date;
 import java.util.List;
@@ -81,8 +66,6 @@ import java.util.Random;
 @Configurable
 public class TopicDialog extends Dialog {
 
-    private static final Logger log = LoggerFactory.getLogger(TopicDialog.class);
-
     @Autowired
     private Localization loc;
 
@@ -97,9 +80,6 @@ public class TopicDialog extends Dialog {
 
     @Autowired
     private TestResultService testResultService;
-
-    @Autowired
-    private TestJudgingService judgingService;
 
     @Autowired
     private TestQuestionResultService answerService;
@@ -134,10 +114,11 @@ public class TopicDialog extends Dialog {
     private Button previousButton;
     private Button nextButton;
 
-    private CancellationToken judging;
+    private LessonJudging judging;
     private TestGenerationDialog judgingDialog;
     private final TopicWriting writing = new TopicWriting();
     private Consumer<String> onPlanNext;
+    private Runnable onGuidedView;
 
     /**
      * @param defaultWords the words of the static data of the language, for the new words of the lessons
@@ -175,7 +156,17 @@ public class TopicDialog extends Dialog {
                 event -> show(shown - 1));
         nextButton = new Button(loc.getValue(LL_L.LABEL_NEXT), VaadinIcon.ARROW_RIGHT.create(), event -> show(shown + 1));
         nextButton.setIconAfterText(true);
-        getFooter().add(deleteButton, closeButton, previousButton, nextButton);
+        getFooter().add(deleteButton);
+        if (onGuidedView != null) {
+            Button guidedButton = new Button(loc.getValue(LL_L.LABEL_GUIDED_VIEW), Solid.CHALKBOARD_USER.create(),
+                    event -> {
+                        close();
+                        onGuidedView.run();
+                    });
+            guidedButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            getFooter().add(guidedButton);
+        }
+        getFooter().add(closeButton, previousButton, nextButton);
 
         reload();
         show(topic.getStep());
@@ -581,6 +572,14 @@ public class TopicDialog extends Dialog {
         onPlanNext.accept(focus);
     }
 
+    /**
+     * Offers <i>Guided view</i>, which closes the window and runs this (opens the topic in a
+     * {@link GuidedTopicDialog}). Call before {@link #create()}.
+     */
+    public void setOnGuidedView(Runnable onGuidedView) {
+        this.onGuidedView = onGuidedView;
+    }
+
     /** Where **Plan this topic** of the report plans the topic it suggests (the field of a new topic). */
     public void setOnPlanNext(Consumer<String> onPlanNext) {
         this.onPlanNext = onPlanNext;
@@ -657,94 +656,42 @@ public class TopicDialog extends Dialog {
 
     /** Has the answers judged (the model chosen first when some need it), then completes the lesson. */
     private void judge(Lesson lesson, TestResult result) {
-        if (judging != null) {
+        if (judging != null && judging.isRunning()) {
             return;
         }
-        try {
-            if (judgingService.needsModel(result)) {
-                new ModelChooser().choose(ModelTask.GRADING, loc.getValue(LL_L.LABEL_JUDGING_ANSWERS),
-                        LL_L.MSG_LESSON_NO_MODEL, ai -> startJudging(lesson, result, ai));
-            } else {
-                startJudging(lesson, result, null);
+        judging = new LessonJudging(lesson, defaultWords, new LessonJudging.Listener() {
+            @Override
+            public void judgingWithModel() {
+                try {
+                    judgingDialog = new TestGenerationDialog(LL_L.LABEL_JUDGING_ANSWERS, () -> judging.stop());
+                    judgingDialog.create();
+                    judgingDialog.setStatus(loc.getValue(LL_L.MSG_JUDGING_ANSWERS));
+                    judgingDialog.open();
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
             }
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
+
+            @Override
+            public void completed() {
+                closeJudgingDialog();
+                Notification.success(loc.getValue(LL_L.MSG_LESSON_FINISHED));
+                advance();
+            }
+
+            @Override
+            public void ended() {
+                closeJudgingDialog();
+                show(shown);
+            }
+        });
+        judging.judge(result);
     }
 
-    private void startJudging(Lesson lesson, TestResult result, AI ai) {
-        UI ui = UI.getCurrent();
-        RequestAttributes attributes = ThreadCopyRequestAttributes.create();
-        try {
-            if (ai != null) {
-                judgingDialog = new TestGenerationDialog(LL_L.LABEL_JUDGING_ANSWERS, this::stopJudging);
-                judgingDialog.create();
-                judgingDialog.setStatus(loc.getValue(LL_L.MSG_JUDGING_ANSWERS));
-                judgingDialog.open();
-            }
-            judging = new CancellationToken();
-            CancellationToken token = judgingService.judge(lesson.getLanguage(), result, ai, new JudgeCallback() {
-                @Override
-                public void onJudged(List<JudgedQuestion> judged) {
-                    access(ui, attributes, () -> {
-                        if (judging == null) {
-                            return;
-                        }
-                        stopJudging();
-                        complete(lesson, judged);
-                    });
-                }
-
-                @Override
-                public void onError(Throwable error) {
-                    access(ui, attributes, () -> {
-                        if (judging == null) {
-                            return;
-                        }
-                        stopJudging();
-                        show(shown);
-                        Notification.error(String.format(loc.getValue(LL_L.MSG_ANSWERS_NOT_JUDGED),
-                                InferenceErrors.messageOf(loc, error)), Notification.DURATION_INFINITE);
-                    });
-                }
-
-                @Override
-                public void onCancel() {
-                    access(ui, attributes, () -> {
-                        stopJudging();
-                        show(shown);
-                    });
-                }
-            });
-            if (judging != null) {
-                judging = token;
-            }
-        } catch (Exception e) {
-            stopJudging();
-            UIUtils.internalServerError(loc, e);
-        }
-    }
-
-    private void stopJudging() {
-        CancellationToken token = judging;
-        judging = null;
+    private void closeJudgingDialog() {
         if (judgingDialog != null) {
             judgingDialog.close();
             judgingDialog = null;
-            if (token != null) {
-                token.cancel();
-            }
-        }
-    }
-
-    /** The answers are judged: the lesson is finished, its items reviewed, and the learner goes on. */
-    private void complete(Lesson lesson, List<JudgedQuestion> judged) {
-        try {
-            lessonService.complete(lesson, judged, defaultWords);
-            Notification.success(loc.getValue(LL_L.MSG_LESSON_FINISHED));
-            advance();
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
         }
     }
 
@@ -772,26 +719,6 @@ public class TopicDialog extends Dialog {
             onChanged.run();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
-        }
-    }
-
-    /** Runs the change in the session of the user: at once when this thread holds the session, else through access. */
-    private void access(UI ui, RequestAttributes attributes, Runnable change) {
-        VaadinSession session = ui == null ? null : ui.getSession();
-        if (session == null || session.hasLock()) {
-            change.run();
-            return;
-        }
-        try {
-            ui.access(() -> {
-                try (InRequestScope _ = new InRequestScope(attributes)) {
-                    change.run();
-                } catch (Exception e) {
-                    UIUtils.internalServerError(loc, e);
-                }
-            });
-        } catch (UIDetachedException e) {
-            log.warn("The UI is gone, the judged answers are not shown");
         }
     }
 

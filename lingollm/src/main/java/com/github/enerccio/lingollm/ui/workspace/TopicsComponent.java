@@ -1,16 +1,20 @@
 package com.github.enerccio.lingollm.ui.workspace;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.lingollm.domain.collections.TopicView;
 import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
+import com.github.enerccio.lingollm.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
 import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
 import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
 import com.github.enerccio.lingollm.domain.service.dto.TopicStep;
 import com.github.enerccio.lingollm.loc.LL_L;
+import com.github.enerccio.lingollm.ui.dialogs.GuidedTopicDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TopicDialog;
 import com.github.enerccio.lingollm.ui.dialogs.TopicWriting;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -35,7 +39,7 @@ import java.util.Map;
 /**
  * The tab Topics of a language profile: a new topic (what it is about and how many lessons; the model plans it and
  * writes its first lesson while a modal dialog shows it) and the topics of the profile, unfinished first, with how far
- * the learner is. A topic opens in a {@link TopicDialog}.
+ * the learner is. A topic opens guided ({@link GuidedTopicDialog}) or in a {@link TopicDialog}, as the settings say.
  */
 @Configurable
 public class TopicsComponent implements LanguageUIComponent {
@@ -51,6 +55,9 @@ public class TopicsComponent implements LanguageUIComponent {
 
     @Autowired
     private TopicGenerationService topicGenerationService;
+
+    @Autowired
+    private SettingService settingService;
 
     private final LanguageUIBase owner;
 
@@ -178,23 +185,64 @@ public class TopicsComponent implements LanguageUIComponent {
                 });
     }
 
+    /** Opens the topic as the settings say: guided ({@link GuidedTopicDialog}) or in the classic {@link TopicDialog}. */
     void open(ComplexTopic topic) {
+        try {
+            TopicView view = settingService.getOrCreate(UserSetting.class).getTopicView();
+            if ((view == null ? TopicView.BY_SCREEN : view).isGuided(UIUtils.isPhone())) {
+                openGuided(topic);
+            } else {
+                openClassic(topic);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The topic in the classic window; <i>Guided view</i> there switches to the guided one. */
+    TopicDialog openClassic(ComplexTopic topic) {
         try {
             ComplexTopic loaded = topicService.find(topic.getId());
             if (loaded == null) {
                 refresh();
-                return;
+                return null;
             }
             TopicDialog dialog = new TopicDialog(loaded, owner.getDefaultWords(), this::refresh);
-            dialog.setOnPlanNext(focus -> {
-                focusField.setValue(focus);
-                focusField.focus();
-            });
+            dialog.setOnPlanNext(this::planNext);
+            dialog.setOnGuidedView(() -> openGuided(loaded));
             dialog.create();
             dialog.open();
+            return dialog;
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
+            return null;
         }
+    }
+
+    /** The topic guided one step at a time; <i>Classic view</i> there switches to the classic window. */
+    GuidedTopicDialog openGuided(ComplexTopic topic) {
+        try {
+            ComplexTopic loaded = topicService.find(topic.getId());
+            if (loaded == null) {
+                refresh();
+                return null;
+            }
+            GuidedTopicDialog dialog = new GuidedTopicDialog(loaded, owner.getDefaultWords(), this::refresh);
+            dialog.setOnClassicView(() -> openClassic(loaded));
+            dialog.setOnPlanNext(this::planNext);
+            dialog.create();
+            dialog.open();
+            return dialog;
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return null;
+        }
+    }
+
+    /** Puts the topic a report suggests into the field of a new topic, to be planned. */
+    private void planNext(String focus) {
+        focusField.setValue(focus);
+        focusField.focus();
     }
 
     /** Only for the tests: the field of what a new topic is about. */

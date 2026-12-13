@@ -2,6 +2,7 @@ package com.github.enerccio.lingollm.domain.model.impl.settings;
 
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.collections.ModelTask;
+import com.github.enerccio.lingollm.domain.collections.TopicView;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.TaskModels;
 import com.github.enerccio.lingollm.ui.lang.LanguageDefaults;
@@ -47,6 +48,11 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Boolean studyRepeatFailed;
 
+    /** How a topic opens; {@code null} is {@link TopicView#BY_SCREEN}. */
+    @ExtendedAttribute
+    @Transient
+    private TopicView topicView;
+
     /**
      * The uuids of the models of the tasks that have their own ({@link ModelTask#getKey()} to the uuid of an
      * {@code AI}), which win over the default model but not over the models of a profile ({@code ModelChooser}).
@@ -73,6 +79,14 @@ public class UserSetting extends BaseUserSetting {
 
     public void setStudyRepeatFailed(Boolean studyRepeatFailed) {
         this.studyRepeatFailed = studyRepeatFailed;
+    }
+
+    public TopicView getTopicView() {
+        return topicView;
+    }
+
+    public void setTopicView(TopicView topicView) {
+        this.topicView = topicView;
     }
 
     /**

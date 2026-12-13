@@ -203,6 +203,22 @@ can't be moved.
   lessons and their translations to the trash. The lessons of a topic are in the **Lessons** tab too (kind
   **Topic**), where you can open them whole; finishing one there finishes it in the topic. A topic lesson is never today's lesson.
 
+  A topic opens in one of two ways (**Settings → Topics open**; by default guided on a phone, the window above on a
+  wider screen). **Guided** fills the screen with your tutor and one step at a time, with one big button at the bottom
+  and a bar of how far you are in the topic: she says a section paragraph by paragraph (**Continue**), then the
+  exercises come one per screen. **Check** saves your answer and says at once whether a choice or a word order is
+  right (green) or wrong (red, with the right answer), and she nods or shakes her head; **I don't know** shows the
+  answer. What you write yourself is judged by the model when the lesson ends, and a word order other than the
+  expected one may be right too, so the model checks it then. After the last exercises of a lesson she looks at your
+  answers (**Stop** while the model judges them) and shows your score, then goes through what you wrote, one answer a
+  screen: the question as you answered it, whether it is right, partly right or wrong, the correct answer and the
+  model's comment; the review and the translation open as in the
+  window. At the end of the topic she lists your lessons with their scores and goes through the report the same
+  way, bubble by bubble (what went well, what to work on, what to repeat, the topic to learn next), ending with **Plan
+  this topic** and **Write it again**; without a report she offers **Write the report**. The guided view always shows
+  where you are; the **list** button at the top right switches to the window,
+  and **Guided view** in the window switches back. Both keep your place and your answers.
+
   When every lesson is done the window shows the score of each and offers **Write the report**: the model for grading
   looks at how all the lessons went (the scores of the exercises, what you knew and got wrong, your translations and
   what was wrong in them) and writes a **Report**: how it went, **What went well**, **What to work on**, what **To

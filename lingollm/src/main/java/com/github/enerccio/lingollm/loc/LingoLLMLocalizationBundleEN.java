@@ -288,6 +288,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_WRITE_REPORT_AGAIN, "Write it again");
         setValue(LL_L.LABEL_WRITING_REPORT, "Writing the report");
         setValue(LL_L.LABEL_PROMPT_REPORT_TOPIC, "Topic report prompt");
+        setValue(LL_L.LABEL_TOPIC_VIEW, "Topics open");
+        setValue(LL_L.LABEL_GUIDED_VIEW, "Guided view");
+        setValue(LL_L.LABEL_CLASSIC_VIEW, "Classic view");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -395,6 +398,9 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.ENUM_WEBHOOK_EVENT_STREAK_AT_RISK, "Day streak at risk");
         setValue(LL_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Summary of the week");
         setValue(LL_L.ENUM_WEBHOOK_EVENT_TOPIC_READY, "Next lesson of a topic ready");
+        setValue(LL_L.ENUM_TOPIC_VIEW_BY_SCREEN, "Guided on a phone, the classic window otherwise");
+        setValue(LL_L.ENUM_TOPIC_VIEW_GUIDED, "Guided, one step at a time");
+        setValue(LL_L.ENUM_TOPIC_VIEW_CLASSIC, "The classic window");
 
         // --- ERROR ---
         setValue(LL_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -631,5 +637,14 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_WRITING_REPORT, "Writing the report of the topic");
         setValue(LL_L.MSG_PROMPT_VARS_REPORT_TOPIC, "Variables: language, level, levelDescription, title, focus, lessons (number, title, goal, score, maxScore, known, mistakes, translation: score, maxScore, summary, wrong: sentence, answer, correction), topics, problems.");
         setValue(LL_L.MSG_CONFIRM_SECTION_UNANSWERED, "%s questions are not answered (they count as wrong). Go on anyway?");
+        setValue(LL_L.MSG_GUIDED_WRONG, "Not quite. The answer: %s");
+        setValue(LL_L.MSG_GUIDED_PARTIAL, "Partly right. The answer: %s");
+        setValue(LL_L.MSG_GUIDED_OTHER_ORDER, "Not the order I expected: %s. Yours may be right too: the model checks it when the lesson ends.");
+        setValue(LL_L.MSG_GUIDED_JUDGED_LATER, "Saved. The model judges what you wrote when the lesson ends.");
+        setValue(LL_L.MSG_GUIDED_GOOD_ANSWER, "A good answer: %s");
+        setValue(LL_L.MSG_GUIDED_NO_ANSWER, "Answer first, or tap \"I don't know\".");
+        setValue(LL_L.MSG_GUIDED_JUDGING, "Let me look at your answers...");
+        setValue(LL_L.MSG_GUIDED_NOT_JUDGED, "Your answers are not judged yet.");
+        setValue(LL_L.MSG_GUIDED_WRITTEN_ANSWERS, "Let's look at what you wrote: %s answers.");
     }
 }

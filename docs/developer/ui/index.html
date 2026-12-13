@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850401043775">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850465906237">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850401043775" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850465906237" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850401043775" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850401043775" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850465906237" defer></script>
     <script id="mermaid-js" data-cfasync="false" src="../../resources/js/mermaid.js?v=4.6.0" defer></script>
 </head>
 <body>
@@ -715,7 +715,10 @@ about (required), an <code translate="no" v-pre>IntegerField</code> <strong>Less
 topic</strong>, which calls <code translate="no" v-pre>TopicGenerationService.create</code> through <code translate="no" v-pre>TopicWriting</code> and opens the topic when its first lesson is
 written (or when it is planned but the lesson failed). Below, a <code translate="no" v-pre>Grid</code> of <code translate="no" v-pre>ComplexTopicService.findNewestFirst</code> (title,
 lessons, status: finished, <code translate="no" v-pre>MSG_TOPIC_STATUS_LESSON</code> / <code translate="no" v-pre>_WAITING</code> / <code translate="no" v-pre>_FAILED</code> from the step the learner is at); a click
-opens a <code translate="no" v-pre>TopicDialog</code>.</p>
+opens the topic (<code translate="no" v-pre>open</code>) as <code translate="no" v-pre>UserSetting.topicView</code> says (<code translate="no" v-pre>TopicView</code>: <code translate="no" v-pre>BY_SCREEN</code>, the default, is guided when
+<code translate="no" v-pre>UIUtils.isPhone()</code>): <code translate="no" v-pre>openGuided</code> (a <code translate="no" v-pre>GuidedTopicDialog</code>) or <code translate="no" v-pre>openClassic</code> (a <code translate="no" v-pre>TopicDialog</code>), each given a callback to
+open the other (<code translate="no" v-pre>setOnClassicView</code>, <code translate="no" v-pre>setOnGuidedView</code>), so the learner can switch at the same place. The choice is
+<strong>Topics open</strong> in <strong>Settings</strong> (<code translate="no" v-pre>UserPart</code>).</p>
 <p><code translate="no" v-pre>TopicWriting</code> (in <code translate="no" v-pre>ui.dialogs</code>) is what both use to have the model write: <code translate="no" v-pre>ModelChooser</code> with <code translate="no" v-pre>ModelTask.LESSONS</code>,
 then a <code translate="no" v-pre>TestGenerationDialog</code> titled <strong>Writing the topic</strong> (the status says the plan, then <code translate="no" v-pre>MSG_WRITING_TOPIC_LESSON</code>;
 the progress of the exercises; <strong>Stop Generation</strong> cancels), the callbacks run through <code translate="no" v-pre>ui.access</code>, a failure is a
@@ -732,9 +735,9 @@ and their goals, a check mark on finished lessons) and the step:</p>
 <p><code translate="no" v-pre>EXERCISES</code>: how many questions (<code translate="no" v-pre>questionsOf</code>); the current step opens a <code translate="no" v-pre>TestDialog</code> of the lesson&#x27;s test in the
 attempt that goes on (<code translate="no" v-pre>TestResultService.start</code> when there is none) with <code translate="no" v-pre>setQuestions</code> (only the section&#x27;s
 ordinals), <code translate="no" v-pre>setPassage(title, text, false)</code> (the section&#x27;s text, folded: the question comes first) and <code translate="no" v-pre>setFinishesAttempt(finishesLesson)</code>: only the last exercises of a
-lesson finish the attempt. Finishing those judges it as <code translate="no" v-pre>LessonDialog</code> does (<code translate="no" v-pre>TestJudgingService.judge</code>, a model
-chosen with <code translate="no" v-pre>ModelTask.GRADING</code> when <code translate="no" v-pre>needsModel</code>) and completes the lesson (<code translate="no" v-pre>LessonService.complete</code>); the others
-only advance. The button reads <strong>Start the exercises</strong>, <strong>Continue the exercises</strong> (an answer of the section is
+lesson finish the attempt. Finishing those has <code translate="no" v-pre>LessonJudging</code> judge it (<code translate="no" v-pre>TestJudgingService.judge</code>, a model
+chosen with <code translate="no" v-pre>ModelTask.GRADING</code> when <code translate="no" v-pre>needsModel</code>; a <code translate="no" v-pre>TestGenerationDialog</code> while the model works) and complete the
+lesson (<code translate="no" v-pre>LessonService.complete</code>); the others only advance. The button reads <strong>Start the exercises</strong>, <strong>Continue the exercises</strong> (an answer of the section is
 recorded) or <strong>Judge the answers</strong> (the attempt is finished, not judged). A lesson finished elsewhere shows its score.</p>
 </li>
 <li>
@@ -764,6 +767,53 @@ lesson with the score of its newest judged attempt and the model&#x27;s summary.
 with its lessons (to the trash). <code translate="no" v-pre>LanguageSettingsDialog</code> has <strong>Write the next lessons overnight</strong> and <strong>From the hour</strong>
 under <strong>Topics</strong> (<code translate="no" v-pre>Language.topicsOvernight</code>, null for on; <code translate="no" v-pre>topicHour</code>, null for <code translate="no" v-pre>DEFAULT_HOUR</code>), and <strong>Reviews after
 a lesson</strong> and <strong>Sentences to translate after a lesson</strong> (<code translate="no" v-pre>topicReviewCards</code>, <code translate="no" v-pre>topicSentences</code>, null for the defaults).</p>
+<p><code translate="no" v-pre>LessonJudging</code> (in <code translate="no" v-pre>ui.dialogs</code>) judges a finished attempt and completes the lesson for both topic windows: <code translate="no" v-pre>judge</code>
+chooses the model when <code translate="no" v-pre>needsModel</code>, tells its <code translate="no" v-pre>Listener</code> <code translate="no" v-pre>judgingWithModel</code> (the window shows that it works and offers
+<code translate="no" v-pre>stop</code>), and ends with <code translate="no" v-pre>completed</code> or <code translate="no" v-pre>ended</code> (stopped or failed; a failure is shown as a notification). Answers the
+server judges itself are judged at once, on the calling thread. The callbacks of the model run through <code translate="no" v-pre>ui.access</code> in
+the user&#x27;s request scope.</p>
+<p><code translate="no" v-pre>GuidedTopicDialog</code> is the guided view: a dialog on the whole screen (<code translate="no" v-pre>CssStyles.PHONE_DIALOG</code>, 100 %) with a header
+(close, the <code translate="no" v-pre>ProgressBar</code> of the topic, <strong>Classic view</strong>), a column (<code translate="no" v-pre>GUIDED</code>) of the tutor (<code translate="no" v-pre>LingoAvatar</code>) with her
+speech bubble (<code translate="no" v-pre>GUIDED_BUBBLE</code>, Markdown with furigana; she talks for a time from the length of the text) and the stage
+of the step, and a footer with the feedback (<code translate="no" v-pre>GUIDED_FEEDBACK</code>, <code translate="no" v-pre>_RIGHT</code> / <code translate="no" v-pre>_WRONG</code>) and two buttons, a big main one
+and a second one; the classes are in <code translate="no" v-pre>shared-styles.css</code>. It always shows the topic&#x27;s current step, from its start,
+and the progress bar moves within the step too (the share of the bubbles or questions done between
+<code translate="no" v-pre>ComplexTopicService.progress</code> of the step and of the next one):</p>
+<ul>
+<li>
+<p><code translate="no" v-pre>PART</code>: <code translate="no" v-pre>bubbles(title, text)</code> cuts the section at empty lines, a heading or a paragraph shorter than 60 characters
+joined with the next one and the title in bold in the first; <strong>Continue</strong> shows the next bubble, after the last
+it advances.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>EXERCISES</code>: the section&#x27;s questions (<code translate="no" v-pre>questionsOf</code>) in the attempt that goes on (one started when there is none),
+from the first without a recorded answer; their handlers (<code translate="no" v-pre>TestQuestionFactoryRegistry</code>) render one question at a
+time with its group above it. <strong>Check</strong> records the answer (<code translate="no" v-pre>TestQuestionResultService.record</code>, as <code translate="no" v-pre>TestDialog</code>
+does, so the classic window continues the same attempt) and disables the question, then says the verdict of
+<code translate="no" v-pre>TestQuestionHandler.judge</code>: right (the tutor&#x27;s <code translate="no" v-pre>CORRECT</code>), wrong with <code translate="no" v-pre>getCorrectAnswerText</code> (<code translate="no" v-pre>WRONG</code>), partly
+right, or for a <code translate="no" v-pre>null</code> verdict (the model judges it) that it is judged when the lesson ends, with a good answer; a
+wrong word order of a handler that <code translate="no" v-pre>hasOtherCorrectAnswers</code> is said to be checked by the model then. No answer
+checks nothing (<code translate="no" v-pre>MSG_GUIDED_NO_ANSWER</code>); <strong>I don&#x27;t know</strong> records that. After the section&#x27;s questions it advances;
+after the last ones of the lesson (<code translate="no" v-pre>finishesLesson</code>) it finishes the attempt and has <code translate="no" v-pre>LessonJudging</code> judge it, the
+tutor thinking (<strong>Stop</strong> while the model works). A finished lesson shows its score (the tutor celebrates from 80 %)
+and the model&#x27;s summary, then every answer of the judged attempt that the model graded (<code translate="no" v-pre>GradedBy.LLM</code>, not
+<em>I don&#x27;t know</em>), in the order of the questions, a screen each: the question rendered read only with the answer
+set, the bubble with the verdict, <code translate="no" v-pre>describeAnswer</code> and <code translate="no" v-pre>getCorrectAnswerText</code> (unless right), the feedback sheet
+with the model&#x27;s comment, the tutor&#x27;s reaction;
+an attempt finished but not judged offers <strong>Judge the answers</strong>.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>REVIEW</code>, <code translate="no" v-pre>TRANSLATE</code>, <code translate="no" v-pre>WAITING</code>: the tutor says what the classic window shows as text, and the main button does
+what its button does (a <code translate="no" v-pre>StudyDialog</code>, a <code translate="no" v-pre>TranslationDialog</code>, <code translate="no" v-pre>TopicWriting</code>).</p>
+</li>
+<li>
+<p><code translate="no" v-pre>DONE</code>: she celebrates and the stage lists the lessons with their scores. With a report she says it in bubbles (the
+summary, <strong>What went well</strong>, <strong>What to work on</strong>, <strong>To repeat</strong>, <strong>Next</strong>, each only when it has something); the last
+has <strong>Plan this topic</strong> when <code translate="no" v-pre>setOnPlanNext</code> was given (<code translate="no" v-pre>TopicsComponent</code> gives both views the same callback) and
+the next topic is set, otherwise <strong>Close</strong>, and <strong>Write it again</strong>. Without a report the main button writes it
+(<code translate="no" v-pre>TopicWriting</code> with <code translate="no" v-pre>TopicReportService.report</code>).</p>
+</li>
+</ul>
 <h3 id="the-study-tab">The Study tab</h3>
 <p><code translate="no" v-pre>StudyComponent</code> has an <code translate="no" v-pre>IntegerField</code> <strong>New cards per session</strong> (<code translate="no" v-pre>Language.studyNewCards</code>, saved at once; empty for
 <code translate="no" v-pre>StudyService.DEFAULT_NEW_CARDS</code>), then a grid whose first row is <strong>All due cards</strong>, a <code translate="no" v-pre>Batch</code> over a <code translate="no" v-pre>Deck</code> that is not
@@ -957,13 +1007,15 @@ progress</strong>; <code translate="no" v-pre>addTo(deck, newName, directions, c
 (<code translate="no" v-pre>addTo(deck, newName, directions)</code> adds linked cards). The text of a card uses <code translate="no" v-pre>deck-card-text</code>,
 the SRS level is the <code translate="no" v-pre>SrsBadge</code> component (<code translate="no" v-pre>ui.components</code>, also used by <code translate="no" v-pre>GlyphCard</code>).</p>
 <h3 id="the-tutor-lingoavatar">The tutor (<code translate="no" v-pre>LingoAvatar</code>)</h3>
-<p><code translate="no" v-pre>ui.components.LingoAvatar</code> is the tutor, an animated character for the guided lesson screens: the web component
+<p><code translate="no" v-pre>ui.components.LingoAvatar</code> is the tutor, an animated character of the guided view of a topic
+(<code translate="no" v-pre>GuidedTopicDialog</code>): the web component
 <code translate="no" v-pre>&lt;lingo-avatar&gt;</code> (<code translate="no" v-pre>src/main/frontend/lingo-avatar.js</code>) draws the Rive file <code translate="no" v-pre>src/main/frontend/avatars/tutor.riv</code> with
 Rive&#x27;s low-level web runtime (<code translate="no" v-pre>@rive-app/canvas-advanced</code>, an <code translate="no" v-pre>@NpmPackage</code> of the class). The server only sets
 properties:</p>
 <retype-table copy-text="| Java | Property | |
 |---|---|---|
 | `setState(State)` | `state` | `IDLE` (breathing, blinking, looking around a little), `TALKING`, `THINKING` (eyes on her phone, while the model works) |
+| `talk(seconds)` | `talk` | talks for that long (a speech bubble), then goes on with her state; `&quot;&lt;seconds&gt; &lt;n&gt;&quot;` |
 | `react(Reaction)` | `reaction` | `CORRECT` (smile, nods), `WRONG` (worried brows, shakes her head), `CELEBRATE`; played once, as `&quot;&lt;name&gt; &lt;n&gt;&quot;` with a counter so the same reaction plays twice in a row |
 | `look(x, y)` | `lookX`, `lookY` | where she looks, -1..1 each, 0 0 at the learner |">
 <div class="table-wrapper scrollbar overflow-hidden">
@@ -980,6 +1032,11 @@ properties:</p>
 <td><code translate="no" v-pre>setState(State)</code></td>
 <td><code translate="no" v-pre>state</code></td>
 <td><code translate="no" v-pre>IDLE</code> (breathing, blinking, looking around a little), <code translate="no" v-pre>TALKING</code>, <code translate="no" v-pre>THINKING</code> (eyes on her phone, while the model works)</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>talk(seconds)</code></td>
+<td><code translate="no" v-pre>talk</code></td>
+<td>talks for that long (a speech bubble), then goes on with her state; <code translate="no" v-pre>&quot;&lt;seconds&gt; &lt;n&gt;&quot;</code></td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>react(Reaction)</code></td>

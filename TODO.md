@@ -69,16 +69,16 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       later: WaniKani's radicals, and the practice in the Today tab.
 - [x] Shift-click selects a range in those lists (from the last checked item to the clicked one), for the mass
       **Add to deck** (also the cards of a deck, which can be removed together).
-- [ ] Guided lessons (Duolingo-like) with the tutor (`LingoAvatar`, done): one full-screen view of a topic lesson, one
-      step at a time with a progress bar: the section's text as her short speech bubbles, then its exercises one per
-      screen, the reviews and the sentences to translate, judging (she thinks) and the results (she celebrates).
-      Choices and word order checked at once (she reacts), written answers judged one by one in the background
-      (`TestJudgingService` per answer, an API call for the phone); the place in the lesson as an extended attribute
-      of the attempt. A user setting *Lesson view: Guided / Classic* (guided by default in the phone layout and the
-      iPhone app) and *Open in classic view*. Later the other kinds of lessons, the same flow in SwiftUI (Rive's iOS
-      runtime, the same `tutor.riv`; her behaviour is in `lingo-avatar.js`, so either the iOS app copies it or it moves
-      into a state machine of the file), her voice with the TTS (lip movement from the loudness of the audio, the
-      `Mouth-TB` timeline) and an accent colour per profile.
+- [x] Guided topics (Duolingo-like) with the tutor (`LingoAvatar`): `GuidedTopicDialog`, the topic's step on the whole
+      screen, the section in her bubbles, the exercises one per screen with the verdict at once for choices and word
+      order, judging after the last ones, the score; **Settings → Topics open** (guided on a phone by default), a
+      button in each view to switch to the other.
+- [ ] Guided topics, next: written answers judged one by one in the background while the learner goes on
+      (`TestJudgingService` per answer, so the verdict comes before the end of the lesson; an API call for the phone);
+      the other kinds of lessons (today's, extra, practice) in the same view; the same flow in the iPhone app (SwiftUI,
+      Rive's iOS runtime, the same `tutor.riv`; her behaviour is in `lingo-avatar.js`, so either the iOS app copies it
+      or it moves into a state machine of the file); her voice with the TTS (lip movement from the loudness of the
+      audio, the `Mouth-TB` timeline); an accent colour per profile; try it with real learners and tune her reactions.
 
 ## Platform
 

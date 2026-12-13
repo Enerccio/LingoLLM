@@ -483,3 +483,108 @@ vaadin-upload.chat-upload vaadin-upload-file-list {
     align-items: flex-start;
     gap: var(--lumo-space-xs);
 }
+
+/* the guided view of a topic (GuidedTopicDialog): a column of the tutor, the step, the feedback and a big button */
+.guided-header {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.guided {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.guided-tutor {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lumo-space-s);
+}
+
+.guided-avatar {
+    flex: none;
+    /* smaller on a phone, so her bubble has room */
+    width: clamp(76px, 22vw, 170px);
+}
+
+.guided-bubble {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin-top: var(--lumo-space-m);
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-l);
+    background: var(--lumo-contrast-5pct);
+    border: 1px solid var(--lumo-contrast-10pct);
+    overflow-wrap: anywhere;
+}
+
+/* headings of a section in the bubble: no bigger than a title, words not broken */
+.guided-bubble h1,
+.guided-bubble h2,
+.guided-bubble h3 {
+    font-size: var(--lumo-font-size-l);
+    line-height: var(--lumo-line-height-s);
+    margin: var(--lumo-space-s) 0;
+    overflow-wrap: normal;
+}
+
+/* the tail of the bubble, towards the tutor */
+.guided-bubble::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: var(--lumo-space-l);
+    border-width: 8px 8px 8px 0;
+    border-style: solid;
+    border-color: transparent var(--lumo-contrast-10pct) transparent transparent;
+}
+
+.guided-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.guided-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.guided-buttons {
+    display: flex;
+    gap: var(--lumo-space-s);
+    align-items: center;
+}
+
+.guided-buttons vaadin-button[theme~="primary"] {
+    flex: 1;
+}
+
+.guided-feedback {
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-contrast-5pct);
+}
+
+.guided-feedback-right {
+    background: var(--lumo-success-color-10pct);
+    color: var(--lumo-success-text-color);
+}
+
+.guided-feedback-wrong {
+    background: var(--lumo-error-color-10pct);
+    color: var(--lumo-error-text-color);
+}
