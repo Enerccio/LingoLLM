@@ -229,7 +229,7 @@ struct ResultsView: View {
                         Spacer()
                         Verdict(value: question.result?.verdict)
                     }
-                    if let passage = question.passage { RubyText(passage, font: .callout).foregroundStyle(.secondary) }
+                    if let passage = question.passage { RubyText(passage, font: .callout, color: .secondary) }
                     if let yours = question.result?.yours {
                         Text("Your answer: " + yours).font(.callout)
                     } else if question.dontKnow {
@@ -338,7 +338,7 @@ struct QuestionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if let instructions = group?.instructions { RubyText(instructions, font: .callout).foregroundStyle(.secondary) }
+            if let instructions = group?.instructions { RubyText(instructions, font: .callout, color: .secondary) }
             if let text = group?.text { passage(text) }
             if let instructions = question.instructions { RubyText(instructions, font: .headline) }
             if let passage = question.passage { self.passage(passage) }
@@ -433,7 +433,7 @@ struct ChoiceRow: View {
                 Image(systemName: selected ? (multiple ? "checkmark.square.fill" : "largecircle.fill.circle")
                       : (multiple ? "square" : "circle"))
                     .foregroundStyle(selected ? Color.accentColor : .secondary)
-                if let text { RubyText(text).foregroundStyle(.primary) }
+                if let text { RubyText(text) }
                 Spacer()
             }
             .padding(12)
@@ -479,7 +479,7 @@ struct WordOrder: View {
     private func piece(_ index: Int, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             if let text = question.segments.first(where: { $0.index == index })?.text {
-                RubyText(text)
+                RubyText(text, color: .accent)
             }
         }
         .buttonStyle(.bordered)

@@ -83,7 +83,12 @@ of a profile stay on the web.
 - `TranslationViews.swift`: a translation exercise, its sentences, the answers (saved on **Close** and before
   grading), **Grade** and the verdicts.
 - Views: `RootView` (setup, pairing, the tabs Study / Lessons / Topics / Settings), `StudyViews`, `LessonViews`, `Components`
-  (`MarkdownView` for explanations, `RubyText` with the readings in brackets, `FlowLayout` for word order).
+  (`MarkdownView` for explanations, `RubyText` for the texts of exercises, `FlowLayout` for word order).
+- Furigana: SwiftUI's `Text` draws no ruby, so a text with readings is a `FuriganaLabel`, a `UILabel` with Core Text's
+  `CTRubyAnnotation` over the kanji and lines tall enough for them. `RubyText` takes the readings from the annotations
+  of the API; `MarkdownView` finds the readings a model writes in brackets (`一杯（いっぱい）`) with
+  `LingoClient.Furigana`, a port of the server's `Furigana.bracketsToRuby`. Text without readings stays a `Text`; on a
+  Mac the readings follow the word in brackets.
 
 ## Offline
 

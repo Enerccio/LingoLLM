@@ -316,7 +316,7 @@ struct AnsweredQuestion: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let instructions = group?.instructions { RubyText(instructions, font: .callout).foregroundStyle(.secondary) }
+            if let instructions = group?.instructions { RubyText(instructions, font: .callout, color: .secondary) }
             if let text = group?.text { RubyText(text, font: .body) }
             if let instructions = question.instructions { RubyText(instructions, font: .headline) }
             if let passage = question.passage {

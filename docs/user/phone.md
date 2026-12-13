@@ -34,6 +34,8 @@ your mistakes; writing takes the model a minute or two. A lesson shows its expla
 choices, word order and written answers. **Finish** sends the answers and the model judges them; the score, the
 correct answers and how your items moved are shown when it is done. Writing and judging need the server.
 
+Japanese readings are shown as furigana over the kanji, as on the web.
+
 **Topics.** The Topics tab lists your [topics](language-profiles.md) and plans a new one (what to learn and how many
 lessons). A topic opens on the whole screen with the tutor, one step at a time, as the guided view on the web: she says
 a section bubble by bubble, the exercises come one per screen and **Check** says at once whether a choice or a word

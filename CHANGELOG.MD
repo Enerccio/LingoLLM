@@ -97,7 +97,8 @@ database starts at `V1`.
   the web) or takes an API key; studies the batches of the Study tab (grades, typed grammar with hints and kana input,
   undo, definitions) **offline**, sending the grades when the server can be reached; lists, writes, answers and
   finishes lessons; goes through **topics** one step at a time with the animated tutor (Rive's iOS runtime, the same
-  `tutor.riv`), as the guided view on the web, and plans new ones. See *Using LingoLLM on a phone*.
+  `tutor.riv`), as the guided view on the web, and plans new ones; readings show as furigana over the kanji. See
+  *Using LingoLLM on a phone*.
 - **HTTP API for topics and translations**: `GET /languages/{language}/topics` and `.../topics/{topic}` (the plan, the
   steps, where the learner is, the sections with their questions, the report), `POST .../topics` (plan one),
   `.../topics/{topic}/advance`, `GET .../topics/{topic}/review` (the cards to review after a lesson, as a study
