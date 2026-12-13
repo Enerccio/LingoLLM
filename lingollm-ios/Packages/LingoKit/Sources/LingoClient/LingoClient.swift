@@ -189,11 +189,11 @@ public actor LingoClient {
 
     // MARK: the machinery
 
-    private func profilePath(_ profile: String) -> String {
+    func profilePath(_ profile: String) -> String {
         Self.api + "/languages/" + escaped(profile)
     }
 
-    private func escaped(_ part: String) -> String {
+    func escaped(_ part: String) -> String {
         part.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/?&=#+"))) ?? part
     }
 
@@ -203,11 +203,11 @@ public actor LingoClient {
         return URL(string: base + path)!
     }
 
-    private func call<T: Decodable>(_ method: String, _ path: String) async throws -> T {
+    func call<T: Decodable>(_ method: String, _ path: String) async throws -> T {
         try await call(method, path, body: Optional<EmptyBody>.none)
     }
 
-    private func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?) async throws -> T {
+    func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?) async throws -> T {
         let used = try await authorization()
         guard used != nil else {
             throw ServerError(status: 401, code: "not_signed_in", message: "The app is not signed in to this server.")
@@ -301,4 +301,4 @@ public actor LingoClient {
     }
 }
 
-private struct EmptyBody: Encodable {}
+struct EmptyBody: Encodable {}

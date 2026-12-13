@@ -86,7 +86,16 @@ public class LessonsApi {
 
     /** What a job does. */
     enum JobType {
-        WRITE, JUDGE
+        /** A lesson being written. */
+        WRITE,
+        /** The answers of a lesson being judged. */
+        JUDGE,
+        /** A topic planned with its first lesson, or its next lesson written ({@link TopicsApi}). */
+        TOPIC,
+        /** The report of a topic written. */
+        REPORT,
+        /** The answers of a translation graded ({@link TranslationsApi}). */
+        GRADE
     }
 
     /** A lesson being written or exercises being judged. */
@@ -98,6 +107,8 @@ public class LessonsApi {
         volatile int done;
         volatile int total;
         volatile String lesson;
+        /** The topic or translation the job is about (TOPIC, REPORT, GRADE). */
+        volatile String subject;
         volatile String error;
         volatile CancellationToken token;
         volatile Instant ended;
@@ -125,6 +136,7 @@ public class LessonsApi {
             json.addProperty("done", done);
             json.addProperty("total", total);
             json.addProperty("lesson", lesson);
+            json.addProperty("subject", subject);
             json.addProperty("error", error);
             return json;
         }
@@ -347,6 +359,45 @@ public class LessonsApi {
         return job.toJson();
     }
 
+    /**
+     * Records one answer and says at once what the server can judge of it: {@code {"question": <uuid>, "answer": ...,
+     * "dontKnow": false}} into the open attempt. Answers {@code question}, {@code verdict} (CORRECT, PARTIAL, WRONG;
+     * null for an answer the model judges when the exercises are finished), {@code correct} (the correct answer as
+     * text), {@code yours} and {@code otherOrders} (a wrong word order may still be right: the model decides). The
+     * guided view of a topic checks each answer this way.
+     */
+    public JsonObject check(String profileUuid, String lessonUuid, byte[] body) throws Exception {
+        Language profile = studyApi.profile(profileUuid);
+        Lesson lesson = lesson(profile, lessonUuid);
+        Test test = lessonService.findTest(lesson);
+        if (test == null) {
+            throw new ApiException(409, "The lesson has no exercises");
+        }
+        JsonObject json = LanguageProfilesApi.parse(body);
+        String uuid = LanguageProfilesApi.string(json.get("question"), "question");
+        TestQuestion question = questionService.findByTest(test).stream()
+                .filter(each -> Objects.equals(each.getUuid(), uuid)).findFirst().orElse(null);
+        if (question == null) {
+            throw new IllegalArgumentException("No such question in the lesson");
+        }
+        boolean dontKnow = Boolean.TRUE.equals(LanguageProfilesApi.bool(json.get("dontKnow"), "dontKnow"));
+        String answer = dontKnow ? null : LanguageProfilesApi.string(json.get("answer"), "answer");
+        if (!dontKnow && StringUtils.isBlank(answer)) {
+            throw new IllegalArgumentException("answer is required unless dontKnow");
+        }
+        questionResultService.record(attempt(test, true), question, answer, dontKnow);
+        TestQuestionHandler<?> handler = handler(test, question);
+        TestVerdict verdict = dontKnow || handler == null ? TestVerdict.WRONG : handler.judge(answer);
+        JsonObject reply = new JsonObject();
+        reply.addProperty("question", question.getUuid());
+        reply.addProperty("verdict", verdict == null ? null : verdict.name());
+        reply.addProperty("correct", handler == null ? null : handler.getCorrectAnswerText());
+        reply.addProperty("yours", handler == null || answer == null ? null : handler.describeAnswer(answer));
+        reply.addProperty("otherOrders", verdict == TestVerdict.WRONG && !dontKnow && handler != null
+                && handler.hasOtherCorrectAnswers());
+        return reply;
+    }
+
     /** The job of the user, a 404 for an unknown or another user's. */
     public JsonObject job(String profileUuid, String jobId) throws Exception {
         studyApi.profile(profileUuid);
@@ -365,7 +416,7 @@ public class LessonsApi {
         return job.toJson();
     }
 
-    private Job newJob(JobType type) {
+    Job newJob(JobType type) {
         Instant old = Instant.now().minus(KEEP_JOBS);
         jobs.values().removeIf(job -> job.ended != null && job.ended.isBefore(old));
         Job job = new Job(currentUser.getId(), type);
@@ -373,7 +424,7 @@ public class LessonsApi {
         return job;
     }
 
-    private Job findJob(String id) {
+    Job findJob(String id) {
         Job job = id == null ? null : jobs.get(id);
         if (job == null || !Objects.equals(job.user, currentUser.getId())) {
             throw new ApiException(404, "No such job");
@@ -382,7 +433,7 @@ public class LessonsApi {
     }
 
     /** The model of the request (one the user can use), else the one the settings name, else the only one. */
-    private AI model(ModelTask task, String uuid) throws Exception {
+    AI model(ModelTask task, String uuid) throws Exception {
         if (uuid != null) {
             AI chosen = aiService.findAllForUser().stream().filter(ai -> uuid.equals(ai.getUuid())).findFirst()
                     .orElse(null);
@@ -399,11 +450,11 @@ public class LessonsApi {
         return ai;
     }
 
-    private static List<Word> defaultWords(Language profile) {
+    static List<Word> defaultWords(Language profile) {
         return LanguageUIBase.defaultWordsOf(profile);
     }
 
-    private Lesson lesson(Language profile, String uuid) throws Exception {
+    Lesson lesson(Language profile, String uuid) throws Exception {
         Lesson lesson = StringUtils.isBlank(uuid) ? null : lessonService.findForUser(uuid);
         if (lesson == null || lesson.isDeleted() || lesson.getLanguage() == null
                 || !Objects.equals(lesson.getLanguage().getId(), profile.getId())) {
@@ -420,6 +471,21 @@ public class LessonsApi {
             return resultService.start(test);
         }
         return latest;
+    }
+
+    /** The score of the newest judged attempt of the lesson's exercises, null when none is judged. */
+    TestResult judgedAttempt(Lesson lesson) throws Exception {
+        Test test = lessonService.findTest(lesson);
+        if (test == null) {
+            return null;
+        }
+        List<TestResult> results = resultService.findByTest(test);
+        for (int i = results.size() - 1; i >= 0; i--) {
+            if (results.get(i).isFinished() && results.get(i).getScore() != null) {
+                return results.get(i);
+            }
+        }
+        return null;
     }
 
     private JsonObject summary(Lesson lesson) {
@@ -512,6 +578,7 @@ public class LessonsApi {
                 verdict.addProperty("feedback", StringUtils.trimToNull(answer.getFeedback()));
                 verdict.addProperty("correct", handler.getCorrectAnswerText());
                 verdict.addProperty("yours", handler.describeAnswer(answer.getAnswer()));
+                verdict.addProperty("gradedBy", answer.getGradedBy() == null ? null : answer.getGradedBy().name());
                 q.add("result", verdict);
             }
             questions.add(q);

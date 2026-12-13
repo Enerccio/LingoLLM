@@ -109,7 +109,7 @@ struct PairingView: View {
     }
 }
 
-/// The tabs: Study, Lessons, Settings.
+/// The tabs: Study, Lessons, Topics, Settings.
 struct MainView: View {
     let app: AppModel
     @Environment(\.scenePhase) private var scenePhase
@@ -120,6 +120,8 @@ struct MainView: View {
                 .tabItem { Label("Study", systemImage: "rectangle.on.rectangle.angled") }
             LessonsView(app: app)
                 .tabItem { Label("Lessons", systemImage: "book") }
+            TopicsView(app: app)
+                .tabItem { Label("Topics", systemImage: "map") }
             SettingsView(app: app)
                 .tabItem { Label("Settings", systemImage: "gear") }
         }

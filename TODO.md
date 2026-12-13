@@ -10,7 +10,9 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       translate (both numbers in the profile settings).
 - [x] Topics, phase 3: a final report with the model's evaluation (what went well, what to repeat, a next topic).
 - [ ] Topics: maybe plan the suggested next topic overnight, or add the items to repeat to a deck.
-- [ ] Topics, phase 4: the HTTP API and the iOS app; prepare the daily lesson overnight as well?
+- [x] Topics, phase 4: the HTTP API (topics, steps, the instant check of an answer, translations, review, writing) and
+      the guided topics in the iPhone app with the tutor (Rive's iOS runtime).
+- [ ] Topics: prepare the daily lesson overnight as well?
 
 - [ ] Grade test: try the 60 % threshold (`GradeTestService.PASS_SHARE`) with real learners.
 - [ ] Free chat (the Free chat tab and `ChatDialog` exist, with images for multimodal models and renaming): try the
@@ -75,9 +77,8 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
       button in each view to switch to the other.
 - [ ] Guided topics, next: written answers judged one by one in the background while the learner goes on
       (`TestJudgingService` per answer, so the verdict comes before the end of the lesson; an API call for the phone);
-      the other kinds of lessons (today's, extra, practice) in the same view; the same flow in the iPhone app (SwiftUI,
-      Rive's iOS runtime, the same `tutor.riv`; her behaviour is in `lingo-avatar.js`, so either the iOS app copies it
-      or it moves into a state machine of the file); her voice with the TTS (lip movement from the loudness of the
+      the other kinds of lessons (today's, extra, practice) in the same view; her behaviour is in `lingo-avatar.js`
+      and copied in the iPhone app's `TutorMotion`: maybe move it into a state machine of the file; her voice with the TTS (lip movement from the loudness of the
       audio, the `Mouth-TB` timeline); an accent colour per profile; try it with real learners and tune her reactions.
 
 ## Platform

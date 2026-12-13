@@ -382,6 +382,16 @@ public struct QuestionResult: Codable, Hashable, Sendable {
     public var feedback: String?
     public var correct: String?
     public var yours: String?
+    /// `SERVER` (judged from the stored answer) or `LLM` (judged by the model: a written answer).
+    public var gradedBy: String?
+
+    public init(verdict: String?, feedback: String? = nil, correct: String? = nil, yours: String? = nil, gradedBy: String? = nil) {
+        self.verdict = verdict
+        self.feedback = feedback
+        self.correct = correct
+        self.yours = yours
+        self.gradedBy = gradedBy
+    }
 }
 
 /// A question of a lesson's exercises, without its correct answer.
@@ -457,9 +467,23 @@ public struct Job: Codable, Hashable, Sendable {
     public var done: Int
     public var total: Int
     public var lesson: String?
+    /// The topic or translation of a `TOPIC`, `REPORT` or `GRADE` job.
+    public var subject: String?
     public var error: String?
 
     public var isOver: Bool { state != "working" }
+
+    public init(id: String, type: String, state: String, done: Int = 0, total: Int = 0, lesson: String? = nil,
+                subject: String? = nil, error: String? = nil) {
+        self.id = id
+        self.type = type
+        self.state = state
+        self.done = done
+        self.total = total
+        self.lesson = lesson
+        self.subject = subject
+        self.error = error
+    }
 }
 
 /// One answer of an exercise for `PUT .../answers`.

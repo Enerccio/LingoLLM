@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850465906237">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850469955215">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850465906237" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850469955215" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850469955215" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850469955215" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -169,7 +169,7 @@
 phones.</p>
 <h2 id="the-iphone-app">The iPhone app</h2>
 <p>The app (<code translate="no" v-pre>lingollm-ios</code> in the repository; there is no App Store build yet, it is built with Xcode) does what is handy
-on the go: the <strong>reviews</strong> of the Study tab and the <strong>lessons</strong>. Decks, word lists, definitions, chats and the settings of
+on the go: the <strong>reviews</strong> of the Study tab, the <strong>lessons</strong> and the <strong>topics</strong>. Decks, word lists, definitions, chats and the settings of
 a profile stay on the web.</p>
 <p><strong>Connecting.</strong> The app talks to your server through its <a href="../account/#api-keys">HTTP API</a>, so the server must be
 reachable from the phone (a <a href="../getting-started/docker-server/">server</a>, not the desktop app) and an administrator must
@@ -199,7 +199,15 @@ review counts from when its grade reaches the server.</p>
 your mistakes; writing takes the model a minute or two. A lesson shows its explanation and items, then the exercises:
 choices, word order and written answers. <strong>Finish</strong> sends the answers and the model judges them; the score, the
 correct answers and how your items moved are shown when it is done. Writing and judging need the server.</p>
-<p>The profile is picked at the top of the Study and Lessons tabs or in Settings, where you also sign out.</p>
+<p><strong>Topics.</strong> The Topics tab lists your <a href="../language-profiles/">topics</a> and plans a new one (what to learn and how many
+lessons). A topic opens on the whole screen with the tutor, one step at a time, as the guided view on the web: she says
+a section bubble by bubble, the exercises come one per screen and <strong>Check</strong> says at once whether a choice or a word
+order is right (<strong>I don&#x27;t know</strong> goes on); what you write is judged by the model when the lesson ends. Then the score,
+a screen for each answer the model judged, the review of a few earlier cards and the sentences to translate
+(<strong>Translate the sentences</strong>, then <strong>Grade</strong>). A lesson not written yet can be written now, and at the end she says the
+report; <strong>Plan this topic</strong> puts its suggested topic into <strong>What to learn</strong>. Where you are is kept on the server, so a
+topic goes on where you left it, on the phone or on the web.</p>
+<p>The profile is picked at the top of the Study, Lessons and Topics tabs or in Settings, where you also sign out.</p>
 <h2 id="the-web-page-on-a-phone">The web page on a phone</h2>
 <p>LingoLLM&#x27;s web page has a layout made for phones. The phone layout is <strong>not a copy of the desktop one</strong>: it is simpler, a few things
 are missing and not every extension works in it. This page lists the differences.</p>

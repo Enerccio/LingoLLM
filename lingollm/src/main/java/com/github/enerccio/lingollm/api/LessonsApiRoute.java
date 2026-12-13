@@ -24,8 +24,9 @@ public class LessonsApiRoute implements ApiRoute {
     private static final String ONE_LESSON = LESSONS + "/{" + LESSON + "}";
     private static final String ONE_JOB = "/languages/{" + LanguageApiRoute.PARAMETER + "}/lesson-jobs/{" + JOB + "}";
 
-    private static final String A_JOB = "A job has `id`, `type` (WRITE, JUDGE), `state` (working, done, failed,"
-            + " cancelled), `done` / `total` (exercises written), `lesson` (its uuid once known) and `error`.";
+    static final String A_JOB = "A job has `id`, `type` (WRITE, JUDGE, TOPIC, REPORT, GRADE), `state` (working,"
+            + " done, failed, cancelled), `done` / `total` (exercises written), `lesson` (its uuid once known),"
+            + " `subject` (the topic or translation of a TOPIC, REPORT or GRADE job) and `error`.";
 
     /** What the call does. */
     public enum Operation {
@@ -38,7 +39,7 @@ public class LessonsApiRoute implements ApiRoute {
                         + " `reading`, `meaning`, `outcome` once finished), `exercises` (`groups` and `questions`: `uuid`,"
                         + " `group`, `kind` SINGLE / MULTIPLE / ORDER / WRITING / UNSUPPORTED, `instructions`, `passage`,"
                         + " `target`, `choices` and `segments` with their `index`, the recorded `answer` and `dontKnow`,"
-                        + " `result` once judged) and `attempt` (`finished`, `judged`, `score`, `maxScore`, `correct`,"
+                        + " `result` once judged: `verdict`, `feedback`, `correct`, `yours`, `gradedBy` SERVER / LLM) and `attempt` (`finished`, `judged`, `score`, `maxScore`, `correct`,"
                         + " `partial`, `summary`).", false, ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT)),
         WRITE(new ApiDocs.Route("POST", LESSONS, ApiScope.WRITE, TAG, "Write a lesson",
                 "`{\"kind\": \"NEXT\" | \"MISTAKES\" | \"PRACTICE\", \"source\": <lesson uuid for PRACTICE>, \"focus\": ...,"
@@ -53,6 +54,11 @@ public class LessonsApiRoute implements ApiRoute {
                 "Finishes the attempt and has it judged (written answers by the model, `{\"model\": <AI uuid>}` is"
                         + " optional); the first judged attempt finishes the lesson and reviews its items. Answers the"
                         + " job. " + A_JOB, true, ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT)),
+        CHECK(new ApiDocs.Route("POST", ONE_LESSON + "/check", ApiScope.WRITE, TAG, "Record and check one answer",
+                "`{\"question\": <uuid>, \"answer\": ..., \"dontKnow\": false}` into the open attempt; answers"
+                        + " `verdict` at once (CORRECT, PARTIAL, WRONG; null for a written answer, which the model judges"
+                        + " when the exercises are finished), `correct`, `yours` and `otherOrders` (a wrong word order"
+                        + " that may still be right).", true, ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT)),
         JOB(new ApiDocs.Route("GET", ONE_JOB, ApiScope.READ, TAG, "A job", A_JOB, false, ApiDocs.Body.NONE,
                 ApiDocs.Answer.OBJECT)),
         CANCEL(new ApiDocs.Route("DELETE", ONE_JOB, ApiScope.WRITE, TAG, "Stop a job", A_JOB, true,
@@ -104,6 +110,7 @@ public class LessonsApiRoute implements ApiRoute {
             case WRITE -> ApiResponse.json(202, api.write(profile, body));
             case ANSWER -> ApiResponse.json(200, api.answer(profile, lesson, body));
             case FINISH -> ApiResponse.json(202, api.finish(profile, lesson, body));
+            case CHECK -> ApiResponse.json(200, api.check(profile, lesson, body));
             case JOB -> ApiResponse.json(200, api.job(profile, job));
             case CANCEL -> ApiResponse.json(200, api.cancel(profile, job));
         };

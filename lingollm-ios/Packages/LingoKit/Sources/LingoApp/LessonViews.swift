@@ -332,6 +332,8 @@ struct QuestionView: View {
     let model: LessonModel
     let question: Question
     let group: ExerciseGroup?
+    /// The guided topics have a button for it instead.
+    var showsDontKnow = true
     @State private var writing = ""
 
     var body: some View {
@@ -347,10 +349,12 @@ struct QuestionView: View {
                 }
             }
             inputs
+            if showsDontKnow {
             Toggle("I don't know", isOn: Binding(
                 get: { model.answer(of: question)?.dontKnow == true },
                 set: { model.setAnswer(question, $0 ? nil : model.answer(of: question)?.answer, dontKnow: $0) }))
                 .font(.callout)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { writing = model.answer(of: question)?.answer ?? "" }

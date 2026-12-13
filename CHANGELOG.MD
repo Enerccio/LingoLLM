@@ -96,7 +96,15 @@ database starts at `V1`.
   phone. It pairs with the server through the device login (the QR code of **Pair a device**, or a code approved on
   the web) or takes an API key; studies the batches of the Study tab (grades, typed grammar with hints and kana input,
   undo, definitions) **offline**, sending the grades when the server can be reached; lists, writes, answers and
-  finishes lessons. See *Using LingoLLM on a phone*.
+  finishes lessons; goes through **topics** one step at a time with the animated tutor (Rive's iOS runtime, the same
+  `tutor.riv`), as the guided view on the web, and plans new ones. See *Using LingoLLM on a phone*.
+- **HTTP API for topics and translations**: `GET /languages/{language}/topics` and `.../topics/{topic}` (the plan, the
+  steps, where the learner is, the sections with their questions, the report), `POST .../topics` (plan one),
+  `.../topics/{topic}/advance`, `GET .../topics/{topic}/review` (the cards to review after a lesson, as a study
+  session), `POST .../topics/{topic}/write` and `.../report`; `POST .../lessons/{lesson}/check` (records one answer and
+  says its verdict at once when no model is needed); `GET .../translations/{translation}`, `PUT .../answers` and
+  `POST .../grade`. Jobs have the new types `TOPIC`, `REPORT` and `GRADE` and a `subject`; a judged answer of a lesson
+  has `gradedBy`.
 - **HTTP API for study and lessons**: `GET /languages/{language}/study` (the batches), `.../study/session` (a whole
   session with its cards), `POST .../study/answers` (grades, each with a client id: one sent twice is graded once) and
   `.../study/undo`; `GET /languages/{language}/lessons` and `.../lessons/{lesson}` (explanation, items, exercises,

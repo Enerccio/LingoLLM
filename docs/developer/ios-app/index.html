@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850465906237">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850469955215">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850465906237" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850469955215" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850469955215" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850465906237" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850465906237" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850469955215" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850469955215" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -171,7 +171,7 @@ like any other program: the server has nothing of its own for it. It follows Joi
 SwiftPM package with nearly all of the code, <code translate="no" v-pre>swift test</code> on the Mac, and a thin Xcode project around it. Swift 6
 (Xcode 16 or later), iOS 17.</p>
 <p>What it does: pairs with the server (device login or an API key), picks a profile, studies the batches of the Study
-tab offline, and reads, writes, answers and finishes lessons. Decks, word lists, definitions, chats and the settings
+tab offline, reads, writes, answers and finishes lessons, and goes through topics one step at a time with the tutor. Decks, word lists, definitions, chats and the settings
 of a profile stay on the web.</p>
 <h2 id="layout">Layout</h2>
 <retype-table copy-text="| Path | |
@@ -237,6 +237,11 @@ failed cards, undo of the last answer). The order of the cards is the server&#x2
 case, punctuation at the ends left out; the alternatives count, a near miss gets its nudge).</p>
 </li>
 <li>
+<p><code translate="no" v-pre>Topics.swift</code>: the topics, their steps and translations (<code translate="no" v-pre>TopicDetail</code>, <code translate="no" v-pre>TopicStep</code>, <code translate="no" v-pre>TranslationDetail</code>,
+<code translate="no" v-pre>CheckResult</code>) and their calls (<code translate="no" v-pre>topics</code>, <code translate="no" v-pre>topic</code>, <code translate="no" v-pre>planTopic</code>, <code translate="no" v-pre>advanceTopic</code>, <code translate="no" v-pre>topicReview</code>, <code translate="no" v-pre>writeTopicLesson</code>,
+<code translate="no" v-pre>writeTopicReport</code>, <code translate="no" v-pre>checkAnswer</code>, <code translate="no" v-pre>translation</code>, <code translate="no" v-pre>saveTranslation</code>, <code translate="no" v-pre>gradeTranslation</code>).</p>
+</li>
+<li>
 <p><code translate="no" v-pre>RomajiKana</code>: a port of <code translate="no" v-pre>RomajiKana.toKana</code> over the <code translate="no" v-pre>kanaTable</code> of the session, for the kana input of a Japanese
 profile.</p>
 </li>
@@ -262,7 +267,32 @@ set, <strong>Learn new items</strong> and <strong>Review</strong>, each with its
 until <strong>Finish</strong>, which sends them, finishes and waits for the judging).</p>
 </li>
 <li>
-<p>Views: <code translate="no" v-pre>RootView</code> (setup, pairing, the tabs Study / Lessons / Settings), <code translate="no" v-pre>StudyViews</code>, <code translate="no" v-pre>LessonViews</code>, <code translate="no" v-pre>Components</code>
+<p><code translate="no" v-pre>TopicsModel.swift</code>: the list and planning a topic (<code translate="no" v-pre>TopicsModel</code>), and <code translate="no" v-pre>GuidedTopicModel</code>, the guided view of the
+web (<code translate="no" v-pre>GuidedTopicDialog</code>) on the phone: the step the server keeps (<code translate="no" v-pre>advance</code> moves on), a section said bubble by
+bubble (<code translate="no" v-pre>bubbles</code>, as the web splits it), the exercises of a section one per screen through a <code translate="no" v-pre>LessonModel</code> (its
+<code translate="no" v-pre>QuestionView</code> without the &quot;I don&#x27;t know&quot; toggle, which is a button here); <strong>Check</strong> sends the answer with
+<code translate="no" v-pre>checkAnswer</code> and says at once whether a choice or word order is right; after the last exercises of a lesson
+<code translate="no" v-pre>LessonModel.finish</code> judges them, then the score and a screen for each answer the model judged (<code translate="no" v-pre>gradedBy</code> <code translate="no" v-pre>LLM</code>).
+The review is a <code translate="no" v-pre>StudySessionModel</code> of <code translate="no" v-pre>topicReview</code>, the translation a <code translate="no" v-pre>TranslationModel</code>; a lesson not written yet
+and the report can be written now (a job, the tutor thinks meanwhile); the report is said bubble by bubble and
+<strong>Plan this topic</strong> puts its next topic into <strong>What to learn</strong>.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>Tutor.swift</code>: the tutor. <code translate="no" v-pre>Tutor</code> (what the screens set: <code translate="no" v-pre>state</code> idle / talking / thinking, <code translate="no" v-pre>react</code> correct / wrong /
+celebrate, <code translate="no" v-pre>talk(seconds)</code>, <code translate="no" v-pre>look</code>), <code translate="no" v-pre>TutorMotion</code> (the targets of her loops and poses at a moment, a port of
+<code translate="no" v-pre>lingo-avatar.js</code>&#x27;s <code translate="no" v-pre>_targets</code>, tested without Rive) and <code translate="no" v-pre>TutorView</code>, a <code translate="no" v-pre>RiveRendererView</code> of Rive&#x27;s runtime
+(<code translate="no" v-pre>rive-ios</code>, SwiftPM, version pinned) that draws <code translate="no" v-pre>Resources/tutor.riv</code> (a copy of the web&#x27;s
+<code translate="no" v-pre>frontend/avatars/tutor.riv</code>: change both) every frame. As on the web the app plays her animations itself (the loops
+idle, speeking and big-smile; the pose timelines set to a point and eased); the iOS runtime has no mix of an
+animation, so a loop plays while its eased mix is over a half and goes back to its first frame when it stops. This
+is Rive&#x27;s legacy low-level API (deprecated in favour of state machines; the file has none).</p>
+</li>
+<li>
+<p><code translate="no" v-pre>TranslationViews.swift</code>: a translation exercise, its sentences, the answers (saved on <strong>Close</strong> and before
+grading), <strong>Grade</strong> and the verdicts.</p>
+</li>
+<li>
+<p>Views: <code translate="no" v-pre>RootView</code> (setup, pairing, the tabs Study / Lessons / Topics / Settings), <code translate="no" v-pre>StudyViews</code>, <code translate="no" v-pre>LessonViews</code>, <code translate="no" v-pre>Components</code>
 (<code translate="no" v-pre>MarkdownView</code> for explanations, <code translate="no" v-pre>RubyText</code> with the readings in brackets, <code translate="no" v-pre>FlowLayout</code> for word order).</p>
 </li>
 </ul>

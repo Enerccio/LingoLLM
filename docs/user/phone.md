@@ -6,7 +6,7 @@ phones.
 ## The iPhone app
 
 The app (`lingollm-ios` in the repository; there is no App Store build yet, it is built with Xcode) does what is handy
-on the go: the **reviews** of the Study tab and the **lessons**. Decks, word lists, definitions, chats and the settings of
+on the go: the **reviews** of the Study tab, the **lessons** and the **topics**. Decks, word lists, definitions, chats and the settings of
 a profile stay on the web.
 
 **Connecting.** The app talks to your server through its [HTTP API](account.md#api-keys), so the server must be
@@ -34,7 +34,16 @@ your mistakes; writing takes the model a minute or two. A lesson shows its expla
 choices, word order and written answers. **Finish** sends the answers and the model judges them; the score, the
 correct answers and how your items moved are shown when it is done. Writing and judging need the server.
 
-The profile is picked at the top of the Study and Lessons tabs or in Settings, where you also sign out.
+**Topics.** The Topics tab lists your [topics](language-profiles.md) and plans a new one (what to learn and how many
+lessons). A topic opens on the whole screen with the tutor, one step at a time, as the guided view on the web: she says
+a section bubble by bubble, the exercises come one per screen and **Check** says at once whether a choice or a word
+order is right (**I don't know** goes on); what you write is judged by the model when the lesson ends. Then the score,
+a screen for each answer the model judged, the review of a few earlier cards and the sentences to translate
+(**Translate the sentences**, then **Grade**). A lesson not written yet can be written now, and at the end she says the
+report; **Plan this topic** puts its suggested topic into **What to learn**. Where you are is kept on the server, so a
+topic goes on where you left it, on the phone or on the web.
+
+The profile is picked at the top of the Study, Lessons and Topics tabs or in Settings, where you also sign out.
 
 ## The web page on a phone
 

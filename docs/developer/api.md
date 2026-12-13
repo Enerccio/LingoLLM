@@ -128,8 +128,9 @@ saved as in the UI.
 | `GET /api/v1/languages/{language}/lessons/{lesson}` | READ | One lesson, with its exercises and the last attempt. |
 | `POST /api/v1/languages/{language}/lessons` | WRITE | Writes a lesson: `kind` (`NEXT`, `MISTAKES`, `PRACTICE`), `source` and `focus` (for practice), `model` (an AI's uuid; else the model of the task, else the only one). 202 with the job; 409 when there is nothing to learn or no model. |
 | `PUT /api/v1/languages/{language}/lessons/{lesson}/answers` | WRITE | Records answers: `{"answers": [{"question", "answer", "dontKnow"}]}` into the open attempt (a finished attempt starts a new one). The lesson. |
+| `POST /api/v1/languages/{language}/lessons/{lesson}/check` | WRITE | Records one answer (`{"question", "answer", "dontKnow"}`) into the open attempt and says at once what can be judged without the model: `question`, `verdict` (`CORRECT`, `PARTIAL`, `WRONG`; `null` for a written answer, which the model judges at the end), `correct` (the correct answer as text), `yours`, `otherOrders` (a word order that may be right too: the model decides). The guided topics of the phone answer with it. |
 | `POST /api/v1/languages/{language}/lessons/{lesson}/finish` | WRITE | Finishes the attempt and judges it (202 with the job); the lesson is completed when the judging ends (`LessonService.complete`). 409 without an open attempt. |
-| `GET /api/v1/languages/{language}/lesson-jobs/{job}` | READ | A job: `id`, `type` (`WRITE`, `JUDGE`), `state` (`working`, `done`, `failed`, `cancelled`), `done`, `total`, `lesson`, `error`. |
+| `GET /api/v1/languages/{language}/lesson-jobs/{job}` | READ | A job: `id`, `type` (`WRITE`, `JUDGE`; `TOPIC`, `REPORT` and `GRADE` of the topics and translations below), `state` (`working`, `done`, `failed`, `cancelled`), `done`, `total`, `lesson`, `subject` (the topic or translation of the job), `error`. |
 | `DELETE /api/v1/languages/{language}/lesson-jobs/{job}` | WRITE | Stops a job; the job. |
 
 A lesson has the fields of the list (`uuid`, `title`, `kind`, `kindLabel`, `day`, `finished`, `items`, `created`) and
@@ -138,10 +139,45 @@ judging, `outcome` with `correct`, `before`, `after`), `exercises` and `attempt`
 `maxScore`, `correct`, `partial`, `summary`). `exercises` has `groups` (`instructions`, `text`) and `questions`: `uuid`,
 `group`, `kind` (`SINGLE`, `MULTIPLE`, `ORDER`, `WRITING`, or `UNSUPPORTED` for an exercise type the API does not know),
 `instructions`, `passage`, `target`, `choices` (`index`, `text`, shuffled) or `segments` (shuffled), the recorded
-`answer` and `dontKnow`, and after judging `result` (`verdict`, `feedback`, `correct`, `yours`). An answer is the text
+`answer` and `dontKnow`, and after judging `result` (`verdict`, `feedback`, `correct`, `yours`, `gradedBy`: `SERVER` from the stored answer, `LLM` by the model). An answer is the text
 the exercise type stores: the index of a choice, the indexes joined with commas, the pieces in order, or the text written.
 The texts of an exercise are `{"text", "annotations": [{"type", "start", "end", "value"}]}` (furigana and the like, by
 UTF-16 offsets), read from the stored test data; a kanji reading question leaves out the furigana of the kanji asked.
+
+## Topics
+
+The Topics tab, as the guided view of the phone goes through a topic (`TopicsApi`). A topic is a list of **steps**
+(`ComplexTopicService.steps`): for each written lesson, per section a `PART` (its text) and, when it has questions,
+`EXERCISES`; then `REVIEW` and `TRANSLATE` when the lesson has them; `WAITING` for a lesson not written yet; `DONE` at
+the end. The client shows the step `step` and moves on with `advance`; it never goes back.
+
+| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/topics` | READ | `maxLessons` and `topics`, unfinished first: `uuid`, `title`, `focus`, `lessons`, `lesson` (the index the learner is at), `finished`, `status` (`LESSON`, `WAITING`, `FAILED`, `FINISHED`), `progress` (0 to 1), `created`. |
+| `GET /api/v1/languages/{language}/topics/{topic}` | READ | The topic (below). |
+| `POST /api/v1/languages/{language}/topics` | WRITE | Plans a topic: `focus`, `lessons` (1 to 5, 3), `model`. 202 with a `TOPIC` job whose `subject` is the topic once planned; the job ends when the first lesson is written. |
+| `POST /api/v1/languages/{language}/topics/{topic}/advance` | WRITE | `{"step": n}`, the step after the current one; a step already reached changes nothing (a reply lost and the call sent again), a step further on is a 400. The topic. |
+| `GET /api/v1/languages/{language}/topics/{topic}/review` | READ | `?lesson=` (the index of the lesson; the current step's when not given): the due cards to review after it as a study session (as `study/session`), graded with `study/answers`. |
+| `POST /api/v1/languages/{language}/topics/{topic}/write` | WRITE | Writes the next lesson now instead of overnight (`model` optional). 202 with a `TOPIC` job; 409 when no lesson is needed. |
+| `POST /api/v1/languages/{language}/topics/{topic}/report` | WRITE | Writes the report of a finished topic, again if there is one (`model` optional). 202 with a `REPORT` job; 409 for a topic not finished. |
+
+A topic has the fields of the list and `step`, `error` (why the next lesson could not be written), `overnight`, `steps`
+(`kind`, `lesson`, `section`, `finishesLesson`: the last exercises of a lesson, whose `finish` judges and completes it,
+and `progress` at the start of the step), `parts` (the plan: `title`, `goal` and, once written, `lesson` (uuid),
+`lessonTitle`, `finished`, `score`, `maxScore`, `reviews`, `translation` (uuid) and `sections` with `title`, `text`
+(Markdown) and `questions`, the uuids of the section's questions in the lesson) and `report` (`summary`, `strengths`,
+`weaknesses`, `repeat`, `nextTopic`) once written. The exercises of a step are answered with the lesson's `check` and
+judged with its `finish`.
+
+## Translations
+
+A translation exercise of the Translations tab (`TranslationsApi`); a topic's lesson names its sentences to translate.
+
+| Call | Scope | |
+|---|---|---|
+| `GET /api/v1/languages/{language}/translations/{translation}` | READ | `uuid`, `topic`, `level`, `graded`, `score`, `maxScore`, `summary`, `created` and `sentences`: `sentence`, the learner's `answer` and, once graded, `verdict`, `correction`, `explanation` and `sample` (not before, so it gives nothing away). |
+| `PUT /api/v1/languages/{language}/translations/{translation}/answers` | WRITE | `{"answers": ["...", null]}` in the order of the sentences (`null` or blank: not answered); a changed answer loses its grading. The exercise. |
+| `POST /api/v1/languages/{language}/translations/{translation}/grade` | WRITE | Has the model grade them (`model` optional): 202 with a `GRADE` job. 409 while a sentence has no answer. |
 
 ## Usage
 

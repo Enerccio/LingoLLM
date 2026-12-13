@@ -189,6 +189,12 @@ public final class LessonModel: Identifiable {
         }
     }
 
+    /// Stops the model judging the answers (the attempt stays finished, not judged).
+    public func stopJudging() async {
+        guard let client = app.client, let profile = app.profile, let job = judging else { return }
+        _ = try? await client.cancelJob(profile.uuid, job.id)
+    }
+
     /// Sends every answer, finishes the attempt and waits for the judging; then the lesson is read again with its results.
     public func finish() async {
         guard let client = app.client, let profile = app.profile, judging == nil else { return }

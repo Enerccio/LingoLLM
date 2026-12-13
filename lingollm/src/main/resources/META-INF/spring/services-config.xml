@@ -410,8 +410,21 @@
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="WRITE" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="ANSWER" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="FINISH" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="CHECK" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="JOB" /></bean>
     <bean class="com.github.enerccio.lingollm.api.LessonsApiRoute"><constructor-arg value="CANCEL" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApi" />
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="LIST" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="GET" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="CREATE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="ADVANCE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="REVIEW" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="WRITE" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TopicsApiRoute"><constructor-arg value="REPORT" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TranslationsApi" />
+    <bean class="com.github.enerccio.lingollm.api.TranslationsApiRoute"><constructor-arg value="GET" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TranslationsApiRoute"><constructor-arg value="ANSWER" /></bean>
+    <bean class="com.github.enerccio.lingollm.api.TranslationsApiRoute"><constructor-arg value="GRADE" /></bean>
 
     <!-- outgoing webhooks (the platform's): the user's addresses told about what the learner does (signed JSON), the
          deliveries kept and retried by the worker's thread; LingoLLMWebhookEvents lists LingoLLM's events and makes the
