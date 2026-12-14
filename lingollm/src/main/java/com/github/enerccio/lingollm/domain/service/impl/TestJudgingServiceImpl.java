@@ -164,7 +164,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         // explains every question and writes the impressions
         boolean grade = test.getType() == TestType.GRADE;
         List<Item> forModel = grade ? items : items.stream().filter(item -> item.verdict == null).toList();
-        Judging judging = new Judging(profile, result, ai, items, forModel, grade ? Mode.GRADE_TEST : Mode.ANSWERS,
+        Judging judging = new Judging(profile, test, result, ai, items, forModel, grade ? Mode.GRADE_TEST : Mode.ANSWERS,
                 callback);
         // the first judging of the answers finishes the test for the webhooks; judging them again does not
         judging.announce = true;
@@ -190,7 +190,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         Test test = testOf(result);
         List<Item> items = items(result, test);
         Mode mode = test.getType() == TestType.GRADE ? Mode.GRADE_TEST : Mode.REVIEW;
-        Judging judging = new Judging(profile, result, ai, items, items, mode, callback);
+        Judging judging = new Judging(profile, test, result, ai, items, items, mode, callback);
         if (items.isEmpty()) {
             judging.finish();
         } else {
@@ -281,6 +281,8 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         /** Whether the judged answers are told to the webhooks ({@code test.finished}). */
         boolean announce;
         final Language profile;
+        /** The judged test, loaded: the result's own link is a proxy whose session is gone when the judging finishes. */
+        final Test test;
         final TestResult result;
         final AI ai;
         final List<Item> items;
@@ -294,9 +296,10 @@ public class TestJudgingServiceImpl implements TestJudgingService {
         List<String> problems = List.of();
         String impressions;
 
-        Judging(Language profile, TestResult result, AI ai, List<Item> items, List<Item> forModel, Mode mode,
+        Judging(Language profile, Test test, TestResult result, AI ai, List<Item> items, List<Item> forModel, Mode mode,
                 JudgeCallback callback) {
             this.profile = profile;
+            this.test = test;
             this.result = result;
             this.ai = ai;
             this.items = items;
@@ -511,7 +514,7 @@ public class TestJudgingServiceImpl implements TestJudgingService {
             }
             TestResult saved = resultService.save(loaded);
             if (announce) {
-                webhookEvents.testFinished(profile, saved);
+                webhookEvents.testFinished(profile, test, saved);
             }
             callback.onJudged(judged);
         }

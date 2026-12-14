@@ -8,8 +8,12 @@ import com.github.enerccio.lingollm.domain.collections.StudyGrade;
 import com.github.enerccio.lingollm.domain.collections.TestType;
 import com.github.enerccio.lingollm.domain.collections.TestVerdict;
 import com.github.enerccio.lingollm.domain.model.TranslationSentence;
+import com.github.enerccio.lingollm.domain.factories.impl.PlainGroupFactory;
+import com.github.enerccio.lingollm.domain.factories.impl.SingleChoiceFactory;
 import com.github.enerccio.lingollm.domain.model.impl.Language;
 import com.github.enerccio.lingollm.domain.model.impl.Lesson;
+import com.github.enerccio.lingollm.domain.model.impl.TestQuestion;
+import com.github.enerccio.lingollm.domain.model.impl.TestQuestionGroup;
 import com.github.enerccio.lingollm.domain.model.impl.TestResult;
 import com.github.enerccio.lingollm.domain.model.impl.Translation;
 import com.github.enerccio.lingollm.domain.model.impl.Word;
@@ -17,6 +21,14 @@ import com.github.enerccio.lingollm.domain.service.LanguageService;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.StatisticsService;
 import com.github.enerccio.lingollm.domain.service.StudyService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgeCallback;
+import com.github.enerccio.lingollm.domain.service.TestJudgingService.JudgedQuestion;
+import com.github.enerccio.lingollm.domain.service.TestQuestionGroupService;
+import com.github.enerccio.lingollm.domain.service.TestQuestionResultService;
+import com.github.enerccio.lingollm.domain.service.TestQuestionService;
+import com.github.enerccio.lingollm.domain.service.TestResultService;
+import com.github.enerccio.lingollm.domain.service.TestService;
 import com.github.enerccio.lingollm.domain.service.WordService;
 import com.github.enerccio.lingollm.domain.service.dto.SrsReview;
 import com.github.enerccio.lingollm.domain.service.impl.StatisticsServiceImpl;
@@ -47,6 +59,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
@@ -82,6 +96,24 @@ class LingoLLMWebhookTest extends LingoLLMTestBase {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private TestService testService;
+
+    @Autowired
+    private TestQuestionGroupService groupService;
+
+    @Autowired
+    private TestQuestionService questionService;
+
+    @Autowired
+    private TestResultService resultService;
+
+    @Autowired
+    private TestQuestionResultService answerService;
+
+    @Autowired
+    private TestJudgingService judgingService;
 
     private HttpServer server;
     private final List<JsonObject> received = new CopyOnWriteArrayList<>();
@@ -195,6 +227,61 @@ class LingoLLMWebhookTest extends LingoLLMTestBase {
     }
 
     @Test
+    void judgingTheAnswersFinishesTheTest() throws Exception {
+        hook(LingoLLMWebhookEvent.TEST_FINISHED);
+        com.github.enerccio.lingollm.domain.model.impl.Test t = new com.github.enerccio.lingollm.domain.model.impl.Test();
+        t.setName("Exercises");
+        t.setType(TestType.LESSON);
+        t.setLanguage(profile);
+        com.github.enerccio.lingollm.domain.model.impl.Test test = testService.save(t);
+        TestQuestionGroup group = new TestQuestionGroup();
+        group.setLanguage(profile);
+        group.setParentTest(test);
+        group.setOrdinal(0);
+        group.setFactory(PlainGroupFactory.class.getName());
+        group = groupService.save(group);
+        TestQuestion question = new TestQuestion();
+        question.setLanguage(profile);
+        question.setParentTest(test);
+        question.setQuestionGroup(group);
+        question.setOrdinal(0);
+        question.setTestQuestionFactory(SingleChoiceFactory.class.getName());
+        question = questionService.save(question);
+        var handler = new SingleChoiceFactory().createHandler(test, question);
+        handler.setLlmData(JsonParser.parseString(
+                "{\"instructions\": {\"rawString\": \"Pick\"}, \"choices\": [{\"rawString\": \"a\"}, "
+                        + "{\"rawString\": \"b\"}], \"correctAnswer\": 1}").getAsJsonObject());
+        handler.save();
+        TestResult result = resultService.start(test);
+        answerService.record(result, question, "1", false);
+        result.setFinished(true);
+        result = resultService.save(result);
+
+        // judged by the server alone, outside a transaction: the result's link to its test is not loaded any more
+        CompletableFuture<List<JudgedQuestion>> judged = new CompletableFuture<>();
+        judgingService.judge(profile, result, null, new JudgeCallback() {
+            @Override
+            public void onJudged(List<JudgedQuestion> j) {
+                judged.complete(j);
+            }
+
+            @Override
+            public void onError(Throwable error) {
+                judged.completeExceptionally(error);
+            }
+        });
+        assertThat(judged.get(10, TimeUnit.SECONDS)).extracting(JudgedQuestion::verdict)
+                .containsExactly(TestVerdict.CORRECT);
+
+        List<JsonObject> finished = of(LingoLLMWebhookEvent.TEST_FINISHED);
+        assertThat(finished).hasSize(1);
+        JsonObject data = finished.getFirst().getAsJsonObject("data");
+        assertThat(data.getAsJsonObject("test").get("id").getAsString()).isEqualTo(test.getUuid());
+        assertThat(data.getAsJsonObject("test").get("name").getAsString()).isEqualTo("Exercises");
+        assertThat(data.get("score").getAsInt()).isEqualTo(2);
+    }
+
+    @Test
     void aTestATranslationAndASynchronization() throws Exception {
         hook(LingoLLMWebhookEvent.TEST_FINISHED, LingoLLMWebhookEvent.TRANSLATION_GRADED, LingoLLMWebhookEvent.PRACTICE_SYNCED);
         com.github.enerccio.lingollm.domain.model.impl.Test test = new com.github.enerccio.lingollm.domain.model.impl.Test();
@@ -208,7 +295,7 @@ class LingoLLMWebhookTest extends LingoLLMTestBase {
         result.setCorrectCount(3);
         result.setPartialCount(1);
         result.setLevel(CEFR.A2);
-        events.testFinished(profile, result);
+        events.testFinished(profile, test, result);
 
         Translation translation = new Translation();
         translation.setLanguage(profile);

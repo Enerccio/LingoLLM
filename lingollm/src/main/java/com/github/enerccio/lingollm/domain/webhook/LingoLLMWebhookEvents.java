@@ -165,11 +165,10 @@ public class LingoLLMWebhookEvents implements WebhookEventSource {
     }
 
     /** The answers of a test judged for the first time. */
-    public void testFinished(Language profile, TestResult result) {
+    public void testFinished(Language profile, Test test, TestResult result) {
         fire(LingoLLMWebhookEvent.TEST_FINISHED, today(), () -> {
             JsonObject data = new JsonObject();
             data.add("profile", profile(profile));
-            Test test = (Test) Hibernate.unproxy(result.getTest());
             JsonObject json = new JsonObject();
             json.addProperty("id", test.getUuid());
             json.addProperty("name", test.getName());
