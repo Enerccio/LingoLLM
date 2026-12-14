@@ -405,4 +405,28 @@ extension View {
         return self
         #endif
     }
+
+    /// The keyboard of the fields inside goes away when the content is scrolled, and Done above it hides it. Once per
+    /// navigation stack (the Done would come twice). For a sheet or a full screen: iOS shows no keyboard toolbar on the
+    /// root screen of a tab, which only uses `scrollDismissesKeyboard`.
+    func dismissesKeyboard() -> some View {
+        #if os(iOS)
+        return self.scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { hideKeyboard() }
+                }
+            }
+        #else
+        return self
+        #endif
+    }
+}
+
+/// Hides the keyboard, whichever field has it: before a button sends what was typed.
+@MainActor func hideKeyboard() {
+    #if os(iOS)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
 }

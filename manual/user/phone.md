@@ -47,7 +47,7 @@ lessons). A topic opens on the whole screen with the tutor, one step at a time, 
 a section bubble by bubble, the exercises come one per screen and **Check** says at once whether a choice or a word
 order is right (**I don't know** goes on); what you write is judged by the model when the lesson ends. Then the score,
 a screen for each answer the model judged, the review of a few earlier cards and the sentences to translate
-(**Translate the sentences**, then **Grade**). A lesson not written yet can be written now, and at the end she says the
+(**Translate the sentences**, then **Grade**; once graded the translation is done and **Close** goes on). A lesson not written yet can be written now, and at the end she says the
 report; **Plan this topic** puts its suggested topic into **What to learn**. Where you are is kept on the server, so a
 topic goes on where you left it, on the phone or on the web.
 

@@ -107,7 +107,7 @@ database starts at `V1`.
   `.../topics/{topic}/advance`, `GET .../topics/{topic}/review` (the cards to review after a lesson, as a study
   session), `POST .../topics/{topic}/write` and `.../report`; `POST .../lessons/{lesson}/check` (records one answer and
   says its verdict at once when no model is needed); `GET .../translations/{translation}`, `PUT .../answers` and
-  `POST .../grade`. Jobs have the new types `TOPIC`, `REPORT` and `GRADE` and a `subject`; a judged answer of a lesson
+  `POST .../grade` (once: graded translations refuse both with 409). Jobs have the new types `TOPIC`, `REPORT` and `GRADE` and a `subject`; a judged answer of a lesson
   has `gradedBy`.
 - **HTTP API for study and lessons**: `GET /languages/{language}/study` (the batches), `.../study/session` (a whole
   session with its cards), `POST .../study/answers` (grades, each with a client id: one sent twice is graded once) and

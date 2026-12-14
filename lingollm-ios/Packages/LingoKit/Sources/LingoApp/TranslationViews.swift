@@ -4,7 +4,8 @@ import Observation
 import SwiftUI
 
 /// A translation exercise: the sentences to translate, the learner's translations (kept on the server), grading them by
-/// the model, and once graded the verdict, correction, explanation and a sample translation of each.
+/// the model, and once graded the verdict, correction, explanation and a sample translation of each. A graded exercise
+/// is done: its translations are not changed or graded again.
 @MainActor
 @Observable
 public final class TranslationModel: Identifiable {
@@ -28,9 +29,9 @@ public final class TranslationModel: Identifiable {
         answers.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
-    /// Keeps the translations on the server.
+    /// Keeps the translations on the server (not once graded).
     public func save() async {
-        guard let client = app.client, let profile = app.profile else { return }
+        guard let client = app.client, let profile = app.profile, !translation.graded else { return }
         let given: [String?] = answers.map {
             let text = $0.trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? nil : text
@@ -45,7 +46,7 @@ public final class TranslationModel: Identifiable {
 
     /// Saves the translations and has the model grade them.
     public func grade() async {
-        guard let client = app.client, let profile = app.profile, grading == nil else { return }
+        guard let client = app.client, let profile = app.profile, grading == nil, !translation.graded else { return }
         error = nil
         await save()
         guard error == nil else { return }
@@ -93,9 +94,13 @@ struct TranslationView: View {
                 ForEach(Array(model.translation.sentences.enumerated()), id: \.offset) { index, sentence in
                     Section {
                         Text(sentence.sentence).font(.headline).textSelection(.enabled)
-                        TextField("Your translation", text: $model.answers[index], axis: .vertical)
-                            .lineLimit(2...6)
-                            .disabled(model.grading != nil)
+                        if model.translation.graded {
+                            Text(sentence.answer ?? "").textSelection(.enabled)
+                        } else {
+                            TextField("Your translation", text: $model.answers[index], axis: .vertical)
+                                .lineLimit(2...6)
+                                .disabled(model.grading != nil)
+                        }
                         if let verdict = sentence.verdict {
                             Label(GuidedTopicModel.label(verdict), systemImage: verdict == "CORRECT" ? "checkmark.circle.fill"
                                   : verdict == "PARTIAL" ? "circle.lefthalf.filled" : "xmark.circle.fill")
@@ -112,11 +117,13 @@ struct TranslationView: View {
                     Note(text: error, color: .red)
                 }
             }
+            .dismissesKeyboard()
             .navigationTitle(model.translation.topic ?? "Translation")
             .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") {
+                        hideKeyboard()
                         Task {
                             await model.save()
                             dismiss()
@@ -132,11 +139,19 @@ struct TranslationView: View {
                             Spacer()
                             Button("Stop", role: .destructive) { Task { await model.stopGrading() } }
                         }
+                    } else if model.translation.graded {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text("Close").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
                     } else {
                         Button {
+                            hideKeyboard()
                             Task { await model.grade() }
                         } label: {
-                            Text(model.translation.graded ? "Grade again" : "Grade").frame(maxWidth: .infinity)
+                            Text("Grade").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(!model.answeredAll)

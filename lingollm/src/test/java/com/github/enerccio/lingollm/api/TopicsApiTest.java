@@ -205,6 +205,12 @@ class TopicsApiTest extends LingoLLMTestBase {
         assertThat(exercise.get("summary").getAsString()).isEqualTo("Well done.");
         assertThat(exercise.getAsJsonArray("sentences").get(0).getAsJsonObject().get("sample").getAsString())
                 .isNotBlank();
+        // graded is done: the answers and their grading stay
+        assertThat(call("PUT", translations + "/answers", "{\"answers\": [\"Anders.\", \"Anders.\"]}").status())
+                .isEqualTo(409);
+        assertThat(call("POST", translations + "/grade", null).status()).isEqualTo(409);
+        assertThat(ok("GET", translations, null).getAsJsonArray("sentences").get(1).getAsJsonObject().get("answer")
+                .getAsString()).isEqualTo("Das Haus ist groß.");
 
         // the next lesson is not written yet; the report only for a finished topic
         topic = ok("POST", one + "/advance", "{\"step\": 6}");

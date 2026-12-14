@@ -34,6 +34,7 @@ struct TopicsView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Topics")
             .toolbar {
                 ToolbarItem(placement: .principal) { ProfileMenu(app: app) }
@@ -86,6 +87,7 @@ struct PlanSection: View {
                 TextField("What to learn", text: $model.focus, axis: .vertical)
                 Stepper("Lessons: \(model.lessons)", value: $model.lessons, in: 1...max(1, list.maxLessons))
                 Button {
+                    hideKeyboard()
                     Task { await model.plan() }
                 } label: {
                     Label("New topic", systemImage: "sparkles")
@@ -160,6 +162,7 @@ struct GuidedTopicView: View {
                     .padding()
                     .animation(.easeOut(duration: 0.2), value: model.bubble)
                 }
+                .dismissesKeyboard()
                 if let feedback = model.feedback {
                     MarkdownView(feedback.text)
                         .padding(12)
@@ -256,7 +259,10 @@ struct GuidedTopicView: View {
     @ViewBuilder private var second: some View {
         switch model.phase {
         case .question:
-            Button("I don't know") { Task { await model.check(dontKnow: true) } }
+            Button("I don't know") {
+                hideKeyboard()
+                Task { await model.check(dontKnow: true) }
+            }
         case .judging:
             Button("Stop", role: .destructive) { Task { await model.stopJudging() } }
         case .writing:
@@ -275,7 +281,10 @@ struct GuidedTopicView: View {
     @ViewBuilder private var main: some View {
         switch model.phase {
         case .question:
-            Button("Check") { Task { await model.check() } }.buttonStyle(.borderedProminent)
+            Button("Check") {
+                hideKeyboard()
+                Task { await model.check() }
+            }.buttonStyle(.borderedProminent)
         case .notJudged:
             Button("Judge the answers") { Task { await model.judge() } }.buttonStyle(.borderedProminent)
         case .review where model.review?.cards.isEmpty == false:

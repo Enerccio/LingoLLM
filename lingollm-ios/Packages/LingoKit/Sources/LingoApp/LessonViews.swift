@@ -31,6 +31,7 @@ struct LessonsView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Lessons")
             .toolbar {
                 ToolbarItem(placement: .principal) { ProfileMenu(app: app) }
@@ -76,6 +77,7 @@ struct WriteSection: View {
             } else if let list = model.list {
                 TextField("What to focus on (optional)", text: $model.focus, axis: .vertical)
                 Button {
+                    hideKeyboard()
                     Task { await model.write() }
                 } label: {
                     Label(list.today == nil ? "Write today's lesson" : "Write an extra lesson", systemImage: "sparkles")
@@ -281,6 +283,7 @@ struct ExercisesView: View {
                             .padding()
                             .id(model.questions[model.index].uuid)
                     }
+                    .dismissesKeyboard()
                     if let error = model.error { Note(text: error, color: .red).padding(.horizontal) }
                     buttons.padding().background(.bar)
                 }
@@ -311,7 +314,10 @@ struct ExercisesView: View {
             Button("Back") { move(-1) }.disabled(model.index == 0)
             Spacer()
             if model.index == model.questions.count - 1 {
-                Button("Finish") { Task { await model.finish() } }
+                Button("Finish") {
+                    hideKeyboard()
+                    Task { await model.finish() }
+                }
                     .buttonStyle(.borderedProminent)
                     .disabled(!model.answeredAll)
             } else {
@@ -322,6 +328,7 @@ struct ExercisesView: View {
     }
 
     private func move(_ by: Int) {
+        hideKeyboard()
         model.index = max(0, min(model.questions.count - 1, model.index + by))
         Task { await model.save() }
     }

@@ -176,8 +176,8 @@ A translation exercise of the Translations tab (`TranslationsApi`); a topic's le
 | Call | Scope | |
 |---|---|---|
 | `GET /api/v1/languages/{language}/translations/{translation}` | READ | `uuid`, `topic`, `level`, `graded`, `score`, `maxScore`, `summary`, `created` and `sentences`: `sentence`, the learner's `answer` and, once graded, `verdict`, `correction`, `explanation` and `sample` (not before, so it gives nothing away). |
-| `PUT /api/v1/languages/{language}/translations/{translation}/answers` | WRITE | `{"answers": ["...", null]}` in the order of the sentences (`null` or blank: not answered); a changed answer loses its grading. The exercise. |
-| `POST /api/v1/languages/{language}/translations/{translation}/grade` | WRITE | Has the model grade them (`model` optional): 202 with a `GRADE` job. 409 while a sentence has no answer. |
+| `PUT /api/v1/languages/{language}/translations/{translation}/answers` | WRITE | `{"answers": ["...", null]}` in the order of the sentences (`null` or blank: not answered); 409 once the exercise is graded (its answers and grading stay). The exercise. |
+| `POST /api/v1/languages/{language}/translations/{translation}/grade` | WRITE | Has the model grade them (`model` optional): 202 with a `GRADE` job. 409 while a sentence has no answer or once it is graded. |
 
 ## Usage
 

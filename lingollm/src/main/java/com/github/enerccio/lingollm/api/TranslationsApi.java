@@ -56,11 +56,12 @@ public class TranslationsApi {
 
     /**
      * Keeps the translations: {@code {"answers": ["...", null, ...]}} in the order of the sentences (a missing or blank
-     * one is not answered); a changed answer loses its grading. Answers the exercise.
+     * one is not answered). A graded exercise is not changed any more (409). Answers the exercise.
      */
     public JsonObject answer(String profileUuid, String translationUuid, byte[] body) throws Exception {
         Language profile = studyApi.profile(profileUuid);
         Translation translation = translation(profile, translationUuid);
+        refuseGraded(translation);
         JsonObject json = LanguageProfilesApi.parse(body);
         JsonElement answers = json.get("answers");
         if (answers == null || !answers.isJsonArray()) {
@@ -76,10 +77,14 @@ public class TranslationsApi {
         return detail(translationService.saveAnswers(translation, texts));
     }
 
-    /** Has the model grade every answered sentence: {@code {"model": <AI uuid>}} optional. Answers the job. */
+    /**
+     * Has the model grade every answered sentence: {@code {"model": <AI uuid>}} optional. Answers the job; 409 when a
+     * sentence has no translation or the exercise is graded already.
+     */
     public JsonObject grade(String profileUuid, String translationUuid, byte[] body) throws Exception {
         Language profile = studyApi.profile(profileUuid);
         Translation translation = translation(profile, translationUuid);
+        refuseGraded(translation);
         if (translation.getAnswered() < translation.getSentences().size()) {
             throw new ApiException(409, "Every sentence needs a translation first");
         }
@@ -107,6 +112,13 @@ public class TranslationsApi {
             }
         });
         return job.toJson();
+    }
+
+    /** A graded exercise is done, as in the web: its answers and their grading stay as they are. */
+    private static void refuseGraded(Translation translation) {
+        if (translation.isGraded()) {
+            throw new ApiException(409, "The translations are graded already");
+        }
     }
 
     private Translation translation(Language profile, String uuid) throws Exception {

@@ -31,10 +31,10 @@ public class TranslationsApiRoute implements ApiRoute {
         GET(new ApiDocs.Route("GET", ONE, ApiScope.READ, TAG, "A translation exercise", A_TRANSLATION, false,
                 ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT)),
         ANSWER(new ApiDocs.Route("PUT", ONE + "/answers", ApiScope.WRITE, TAG, "Keep the translations",
-                "`{\"answers\": [\"...\", null]}` in the order of the sentences; a changed answer loses its grading. "
+                "`{\"answers\": [\"...\", null]}` in the order of the sentences; 409 once the exercise is graded. "
                         + A_TRANSLATION, true, ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT)),
         GRADE(new ApiDocs.Route("POST", ONE + "/grade", ApiScope.WRITE, TAG, "Grade the translations",
-                "Every sentence translated; `{\"model\": <AI uuid>}` optional. 409 while a sentence has no answer."
+                "Every sentence translated; `{\"model\": <AI uuid>}` optional. 409 while a sentence has no answer or once it is graded."
                         + " Answers 202 with the job. " + LessonsApiRoute.A_JOB, true, ApiDocs.Body.NONE,
                 ApiDocs.Answer.OBJECT));
 

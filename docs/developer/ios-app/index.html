@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850567408545">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850598018309">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850567408545" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850598018309" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850567408545" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850598018309" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850567408545" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850567408545" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850598018309" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850598018309" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -289,7 +289,13 @@ is Rive&#x27;s legacy low-level API (deprecated in favour of state machines; the
 </li>
 <li>
 <p><code translate="no" v-pre>TranslationViews.swift</code>: a translation exercise, its sentences, the answers (saved on <strong>Close</strong> and before
-grading), <strong>Grade</strong> and the verdicts.</p>
+grading), <strong>Grade</strong> and the verdicts. A graded exercise is done (the server refuses changes with 409): the answers are
+text and <strong>Close</strong> replaces <strong>Grade</strong>.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>Components.swift</code> also has <code translate="no" v-pre>dismissesKeyboard()</code> (the keyboard goes when the content scrolls, <strong>Done</strong> above it hides
+it; once per navigation stack, in sheets and full screens: a tab&#x27;s root screen shows no keyboard toolbar, the Lessons
+and Topics lists only dismiss it on scroll) and <code translate="no" v-pre>hideKeyboard()</code>, which the buttons that send what was typed call first.</p>
 </li>
 <li>
 <p>Views: <code translate="no" v-pre>RootView</code> (setup, pairing, the tabs Study / Lessons / Topics / Settings), <code translate="no" v-pre>StudyViews</code>, <code translate="no" v-pre>LessonViews</code>, <code translate="no" v-pre>Components</code>

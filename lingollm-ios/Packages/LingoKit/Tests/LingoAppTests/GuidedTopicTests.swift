@@ -88,6 +88,21 @@ final class GuidedTopicTests: XCTestCase {
         return app
     }
 
+    func testAGradedTranslationIsNotChangedOrGradedAgain() async throws {
+        let server = TopicServer()
+        let graded = TranslationDetail(uuid: "x1", graded: true, score: 2, maxScore: 4, summary: "Mind the verbs.",
+                                       sentences: [TranslationSentence(sentence: "It rains.", answer: "Es regen.",
+                                                                       verdict: "PARTIAL", correction: "Es regnet.")])
+        let model = TranslationModel(app: await app(server), translation: graded, interval: .milliseconds(1))
+        let before = server.sent.count
+        model.answers = ["Es regnet."]
+        await model.save()
+        await model.grade()
+        XCTAssertEqual(server.sent.count, before)
+        XCTAssertNil(model.grading)
+        XCTAssertEqual(model.translation.sentences[0].answer, "Es regen.")
+    }
+
     func testATopicIsGoneThroughStepByStep() async throws {
         let server = TopicServer()
         let model = GuidedTopicModel(app: await app(server), topic: "t1", interval: .milliseconds(1))

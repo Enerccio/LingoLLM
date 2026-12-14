@@ -74,7 +74,11 @@ of a profile stay on the web.
   animation, so a loop plays while its eased mix is over a half and goes back to its first frame when it stops. This
   is Rive's legacy low-level API (deprecated in favour of state machines; the file has none).
 - `TranslationViews.swift`: a translation exercise, its sentences, the answers (saved on **Close** and before
-  grading), **Grade** and the verdicts.
+  grading), **Grade** and the verdicts. A graded exercise is done (the server refuses changes with 409): the answers are
+  text and **Close** replaces **Grade**.
+- `Components.swift` also has `dismissesKeyboard()` (the keyboard goes when the content scrolls, **Done** above it hides
+  it; once per navigation stack, in sheets and full screens: a tab's root screen shows no keyboard toolbar, the Lessons
+  and Topics lists only dismiss it on scroll) and `hideKeyboard()`, which the buttons that send what was typed call first.
 - Views: `RootView` (setup, pairing, the tabs Study / Lessons / Topics / Settings), `StudyViews`, `LessonViews`, `Components`
   (`MarkdownView` for explanations, `RubyText` for the texts of exercises, `FlowLayout` for word order).
 - Furigana: SwiftUI's `Text` draws no ruby, so a text with readings is a `FuriganaLabel`, a `UILabel` with Core Text's
