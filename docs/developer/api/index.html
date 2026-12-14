@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850479725150">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850567408545">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850479725150" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850567408545" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850479725150" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850567408545" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850479725150" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850479725150" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850567408545" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850567408545" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -579,7 +579,7 @@ the end. The client shows the step <code translate="no" v-pre>step</code> and mo
 |---|---|---|
 | `GET /api/v1/languages/{language}/topics` | READ | `maxLessons` and `topics`, unfinished first: `uuid`, `title`, `focus`, `lessons`, `lesson` (the index the learner is at), `finished`, `status` (`LESSON`, `WAITING`, `FAILED`, `FINISHED`), `progress` (0 to 1), `created`. |
 | `GET /api/v1/languages/{language}/topics/{topic}` | READ | The topic (below). |
-| `POST /api/v1/languages/{language}/topics` | WRITE | Plans a topic: `focus`, `lessons` (1 to 5, 3), `model`. 202 with a `TOPIC` job whose `subject` is the topic once planned; the job ends when the first lesson is written. |
+| `POST /api/v1/languages/{language}/topics` | WRITE | Plans a topic: `focus`, `lessons` (1 to `maxLessons`, 100; 3), `model`. 202 with a `TOPIC` job whose `subject` is the topic once planned; while a long plan is written in batches its `done` / `total` count the lessons planned, then the exercises of the first lesson; the job ends when the first lesson is written. |
 | `POST /api/v1/languages/{language}/topics/{topic}/advance` | WRITE | `{&quot;step&quot;: n}`, the step after the current one; a step already reached changes nothing (a reply lost and the call sent again), a step further on is a 400. The topic. |
 | `GET /api/v1/languages/{language}/topics/{topic}/review` | READ | `?lesson=` (the index of the lesson; the current step's when not given): the due cards to review after it as a study session (as `study/session`), graded with `study/answers`. |
 | `POST /api/v1/languages/{language}/topics/{topic}/write` | WRITE | Writes the next lesson now instead of overnight (`model` optional). 202 with a `TOPIC` job; 409 when no lesson is needed. |
@@ -607,7 +607,7 @@ the end. The client shows the step <code translate="no" v-pre>step</code> and mo
 <tr>
 <td><code translate="no" v-pre>POST /api/v1/languages/{language}/topics</code></td>
 <td>WRITE</td>
-<td>Plans a topic: <code translate="no" v-pre>focus</code>, <code translate="no" v-pre>lessons</code> (1 to 5, 3), <code translate="no" v-pre>model</code>. 202 with a <code translate="no" v-pre>TOPIC</code> job whose <code translate="no" v-pre>subject</code> is the topic once planned; the job ends when the first lesson is written.</td>
+<td>Plans a topic: <code translate="no" v-pre>focus</code>, <code translate="no" v-pre>lessons</code> (1 to <code translate="no" v-pre>maxLessons</code>, 100; 3), <code translate="no" v-pre>model</code>. 202 with a <code translate="no" v-pre>TOPIC</code> job whose <code translate="no" v-pre>subject</code> is the topic once planned; while a long plan is written in batches its <code translate="no" v-pre>done</code> / <code translate="no" v-pre>total</code> count the lessons planned, then the exercises of the first lesson; the job ends when the first lesson is written.</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>POST /api/v1/languages/{language}/topics/{topic}/advance</code></td>

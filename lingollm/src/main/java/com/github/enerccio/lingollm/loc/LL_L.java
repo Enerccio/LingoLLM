@@ -283,6 +283,7 @@ public enum LL_L implements LocalizationKey {
     LABEL_TOPIC_VIEW,
     LABEL_GUIDED_VIEW,
     LABEL_CLASSIC_VIEW,
+    LABEL_PROMPT_REVISE_TOPIC,
 
     // --- ENUM ---
     ENUM_DOMAIN_MESSAGE,
@@ -636,6 +637,8 @@ public enum LL_L implements LocalizationKey {
     MSG_GUIDED_JUDGING,
     MSG_GUIDED_NOT_JUDGED,
     MSG_GUIDED_WRITTEN_ANSWERS,
+    MSG_PROMPT_VARS_REVISE_TOPIC,
+    MSG_PLANNING_TOPIC_PROGRESS,
 
     ;
 }

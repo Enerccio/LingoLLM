@@ -167,7 +167,7 @@ the end. The client shows the step `step` and moves on with `advance`; it never 
 |---|---|---|
 | `GET /api/v1/languages/{language}/topics` | READ | `maxLessons` and `topics`, unfinished first: `uuid`, `title`, `focus`, `lessons`, `lesson` (the index the learner is at), `finished`, `status` (`LESSON`, `WAITING`, `FAILED`, `FINISHED`), `progress` (0 to 1), `created`. |
 | `GET /api/v1/languages/{language}/topics/{topic}` | READ | The topic (below). |
-| `POST /api/v1/languages/{language}/topics` | WRITE | Plans a topic: `focus`, `lessons` (1 to 5, 3), `model`. 202 with a `TOPIC` job whose `subject` is the topic once planned; the job ends when the first lesson is written. |
+| `POST /api/v1/languages/{language}/topics` | WRITE | Plans a topic: `focus`, `lessons` (1 to `maxLessons`, 100; 3), `model`. 202 with a `TOPIC` job whose `subject` is the topic once planned; while a long plan is written in batches its `done` / `total` count the lessons planned, then the exercises of the first lesson; the job ends when the first lesson is written. |
 | `POST /api/v1/languages/{language}/topics/{topic}/advance` | WRITE | `{"step": n}`, the step after the current one; a step already reached changes nothing (a reply lost and the call sent again), a step further on is a 400. The topic. |
 | `GET /api/v1/languages/{language}/topics/{topic}/review` | READ | `?lesson=` (the index of the lesson; the current step's when not given): the due cards to review after it as a study session (as `study/session`), graded with `study/answers`. |
 | `POST /api/v1/languages/{language}/topics/{topic}/write` | WRITE | Writes the next lesson now instead of overnight (`model` optional). 202 with a `TOPIC` job; 409 when no lesson is needed. |

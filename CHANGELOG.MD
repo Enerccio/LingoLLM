@@ -13,8 +13,11 @@ database starts at `V1`.
 
 ### Added
 
-- **Topics** (a new tab after **Lessons**): say what you want to learn about and how many lessons (1 to 5), and the
-  model plans them as one course (a title and a goal for each, prompt *Topic planning prompt*) and writes the first.
+- **Topics** (a new tab after **Lessons**): say what you want to learn about and how many lessons (1 to 100), and the
+  model plans them as one course (a title and a goal for each, prompt *Topic planning prompt*; a long course in batches
+  of 10 lessons, each continuing the lessons planned before it) and writes the first. Before each later lesson is
+  written the model revises the next 3 planned lessons from how the learner did in the last finished ones (prompt
+  *Topic revision prompt*; the plan stays when that fails).
   Every lesson of a topic is a lesson of the new kind `TOPIC` (it moves SRS levels; it is never today's lesson), split
   into two or three sections (prompt *Lesson splitting prompt*); the topic window takes the learner through them in
   order, a section's text, then its exercises (the questions about what it teaches, one attempt over the whole lesson),
@@ -30,7 +33,7 @@ database starts at `V1`.
   written overnight). Migration `V4__topics.sql` (table `complex_topics`, column `lessons.topic_id`). Plugins:
   `ComplexTopic`, `ComplexTopicService`, `TopicGenerationService`, `LessonKind.TOPIC`, `Lesson.getSections()` /
   `getTopic()` / `getTopicPart()`; `TestDialog.setQuestions` and `setFinishesAttempt`, `Lesson.getTopicReviews()` /
-  `getTopicTranslation()`, `TopicReportService`, `ComplexTopic.getReport()`, `TranslationExerciseService.write` with
+  `getTopicTranslation()`, `TopicReportService` (`lessonResults`), `ComplexTopic.getReport()`, `TopicCallback.onPlanProgress`, `TranslationExerciseService.write` with
   `practise` (the *Translation sentences prompt* has the variable `practise`), `TestDialog.setPassage(title, text,
   opened)`.
 - **Guided topics**: a topic can open guided, on the whole screen with an animated tutor (Rive, "Talk, Move, Breathe!"

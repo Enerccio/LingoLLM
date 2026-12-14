@@ -20,8 +20,8 @@ import java.util.Set;
  */
 public interface ComplexTopicService extends LanguageBoundService<ComplexTopic, ComplexTopicRepository> {
 
-    /** The most lessons a topic has. */
-    int MAX_LESSONS = 5;
+    /** The most lessons a topic has (a long one is planned in batches, {@code TopicGenerationService.PLAN_BATCH}). */
+    int MAX_LESSONS = 100;
 
     /** @return the topics of the current user in the profile, unfinished first, then the newest first */
     List<ComplexTopic> findNewestFirst(Language language) throws Exception;

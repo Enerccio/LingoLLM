@@ -39,10 +39,18 @@ public interface TopicGenerationService {
     int MAX_SENTENCES = 5;
     /** How long the overnight preparation waits for one lesson. */
     long PREPARE_TIMEOUT_MINUTES = 30;
+    /** How many lessons of the plan one request plans: a longer topic is planned in batches, each after the last. */
+    int PLAN_BATCH = 10;
+    /** How many planned lessons the model revises from the learner's results before the next lesson is written. */
+    int REVISE_AHEAD = 3;
+    /** How many of the last finished lessons the revision reads the results of. */
+    int REVISE_RESULTS = 5;
 
     /**
-     * Starts writing a topic: the plan, then the first lesson. The call returns at once (the first request is sent from
-     * the calling thread); the callback gets the topic when the plan is saved ({@link TopicCallback#onPlanned}) and
+     * Starts writing a topic: the plan, then the first lesson. The plan is asked for {@link #PLAN_BATCH} lessons at a
+     * time, each batch continuing the lessons planned before it ({@link TopicCallback#onPlanProgress}). The call returns
+     * at once (the first request is sent from the calling thread); the callback gets the topic when the plan is saved
+     * ({@link TopicCallback#onPlanned}) and
      * again with its first lesson ({@link TopicCallback#onTopic}). A failure of the first lesson leaves the planned topic
      * with the error ({@link ComplexTopic#getError()}).
      *
@@ -56,6 +64,9 @@ public interface TopicGenerationService {
 
     /**
      * Starts writing the first lesson of the topic that is not written yet, as {@link #create} writes the first one.
+     * When lessons of the topic are finished, the model first revises the next {@link #REVISE_AHEAD} planned lessons
+     * (from this one on) with the results of the last {@link #REVISE_RESULTS} finished ones (prompt
+     * {@code LanguageService.getReviseTopicPrompt}); the plan stays as it is when the revision fails.
      *
      * @throws IllegalStateException when every lesson is written
      */
@@ -107,6 +118,10 @@ public interface TopicGenerationService {
     }
 
     interface TopicCallback {
+
+        /** {@code planned} of the {@code total} lessons of a new topic are planned, the next batch is asked for. */
+        default void onPlanProgress(int planned, int total) throws Exception {
+        }
 
         /** The plan is written and the topic saved, its first lesson is being written. */
         default void onPlanned(ComplexTopic topic) throws Exception {

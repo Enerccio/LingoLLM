@@ -384,12 +384,17 @@ public class LanguageDefaults {
             """;
 
     /**
-     * The plan of a topic: the title of the topic and a title and a goal for each of its lessons. Variables:
+     * The plan of a topic, asked for in batches of at most {@code TopicGenerationService.PLAN_BATCH} lessons: the title
+     * of the topic (with the first batch) and a title and a goal for each lesson of the batch. Variables:
      * {@code language}, {@code level} and {@code levelDescription} (the CEFR level of the learner), {@code focus} (what
-     * the learner wants the topic to be about), {@code count} (how many lessons), {@code knownGrammar} (the grammar
-     * points of the profile, separated by commas, may be empty), {@code topics} (the titles of the learner's earlier
-     * topics), {@code notes} (as for the create lesson prompt) and {@code problems}. The answer is
-     * {@code {"title": ..., "lessons": [{"title": ..., "goal": ...}]}}.
+     * the learner wants the topic to be about), {@code total} (how many lessons the topic has), {@code count} (how many
+     * lessons this batch plans), {@code from} and {@code to} (the numbers of its first and last lesson), {@code batch}
+     * (whether the topic is planned in more than one batch), {@code more} (whether lessons after this batch are planned
+     * later), {@code planned} (the lessons planned by the batches before: {@code number}, {@code title}, {@code goal};
+     * empty in the first batch), {@code courseTitle} (the title of the topic, after the first batch),
+     * {@code knownGrammar} (the grammar points of the profile, separated by commas, may be empty), {@code topics} (the
+     * titles of the learner's earlier topics), {@code notes} (as for the create lesson prompt) and {@code problems}. The
+     * answer is {@code {"title": ..., "lessons": [{"title": ..., "goal": ...}]}}, without the title after the first batch.
      */
     private static final String PLAN_TOPIC_PROMPT = """
             You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
@@ -397,9 +402,9 @@ public class LanguageDefaults {
 
             {{focus}}
 
-            Plan a short course of exactly {{count}} lesson(s) about it. Every lesson builds on the ones before it, from
-            what is easiest to what is hardest, and teaches a few new grammar points and words the topic needs at the
-            learner's level; together the lessons cover the topic as well as {{count}} lesson(s) can.{{#if knownGrammar}}
+            Plan a course of exactly {{total}} lesson(s) about it. Every lesson builds on the ones before it, from what
+            is easiest to what is hardest, and teaches a few new grammar points and words the topic needs at the
+            learner's level; together the lessons cover the topic as well as {{total}} lesson(s) can.{{#if knownGrammar}}
             The learner has these grammar points already, teach them only where the topic needs them again:
             {{knownGrammar}}.{{/if}}
             {{#if topics}}
@@ -417,11 +422,87 @@ public class LanguageDefaults {
             {{/each}}
             {{/if}}
 
+            {{#if planned}}
+
+            These lessons of the course "{{courseTitle}}" are planned already:
+            {{#each planned}}
+            {{number}}. {{this.title}}: {{goal}}
+            {{/each}}
+            {{/if}}
+
             Write a JSON object with:
+            {{#unless planned}}
             - "title": a short title of the course, in English.
-            - "lessons": exactly {{count}} item(s), in the order they are taught, each with "title" (a short title of the
-              lesson, in English) and "goal" (one or two sentences in English: what the lesson teaches, the grammar
-              points and the kind of words it introduces, and how it connects to the topic).
+            {{/unless}}
+            - "lessons": exactly {{count}} item(s){{#if batch}}: lessons {{from}} to {{to}} of the {{total}}{{#if planned}},
+              continuing where the lessons planned already stop, never repeating them{{/if}}{{#if more}}; the lessons
+              after them are planned later, so leave the rest of the topic to those{{/if}}{{/if}}. In the order they are
+              taught, each with "title" (a short title of the lesson, in English) and "goal" (one or two sentences in
+              English: what the lesson teaches, the grammar points and the kind of words it introduces, and how it
+              connects to the topic).
+            {{#if problems}}
+
+            Your last answer was rejected, write it again and fix this:
+            {{#each problems}}
+            - {{this}}
+            {{/each}}
+            {{/if}}
+
+            Answer only with the JSON.
+            """;
+
+    /**
+     * The revision of the next lessons of a topic before the first of them is written: the model adjusts their titles
+     * and goals to how the learner did in the last finished lessons. Variables: {@code language}, {@code level},
+     * {@code levelDescription}, {@code courseTitle} and {@code focus} (of the topic), {@code total} (how many lessons it
+     * has), {@code lessons} (the last finished lessons and how the learner did, as for the report prompt),
+     * {@code upcoming} (the lessons to revise: {@code number}, {@code title}, {@code goal}), {@code count} (how many),
+     * {@code later} (the titles of the lessons planned after them, with {@code number}) and {@code problems}. The
+     * answer is {@code {"lessons": [{"title": ..., "goal": ...}]}}, exactly {@code count} of them.
+     */
+    private static final String REVISE_TOPIC_PROMPT = """
+            You are an experienced {{language}} teacher. A learner of {{language}} at the CEFR level {{level}}
+            ({{levelDescription}}) is going through your course "{{courseTitle}}" of {{total}} lessons about this topic:
+
+            {{focus}}
+
+            These are the last lessons the learner finished and how they did:
+            {{#each lessons}}
+
+            Lesson {{number}}: {{title}}
+            Goal: {{goal}}
+            {{#if maxScore}}Exercises: {{score}} of {{maxScore}} points.{{else}}The exercises were not judged.{{/if}}
+            {{#if known}}Knew: {{known}}.{{/if}}
+            {{#if mistakes}}Got wrong: {{mistakes}}.{{/if}}
+            {{#if translation}}
+            Translation: {{translation.score}} of {{translation.maxScore}} points. {{translation.summary}}
+            {{#each translation.wrong}}
+            - "{{sentence}}": the learner wrote "{{answer}}", better: "{{correction}}"
+            {{/each}}
+            {{/if}}
+            {{/each}}
+
+            These are the next lessons as they are planned now; none of them is written yet:
+            {{#each upcoming}}
+            {{number}}. {{this.title}}: {{goal}}
+            {{/each}}
+            {{#if later}}
+
+            The course goes on with these lessons, planned for later:
+            {{#each later}}
+            {{number}}. {{this.title}}
+            {{/each}}
+            {{/if}}
+
+            Revise the next lessons for this learner. Where they made mistakes, have the next lessons practise those
+            grammar points and words again alongside the new ones; where they did well, keep going or move a little
+            faster. Keep the course on its topic, keep each lesson about as big as planned, and do not take over what
+            the later lessons teach. When the plan already fits, keep it as it is.
+
+            Write a JSON object with "lessons": exactly {{count}} item(s), the next lessons in their order, each with
+            "title" (a short title of the lesson, in English) and "goal" (one or two sentences in English: what the
+            lesson teaches, the grammar points and the kind of words it introduces or repeats, and how it connects to the
+            topic).
             {{#if problems}}
 
             Your last answer was rejected, write it again and fix this:
@@ -808,6 +889,7 @@ public class LanguageDefaults {
     private String helpTranslationPrompt;
     private String askTranslationPrompt;
     private String planTopicPrompt;
+    private String reviseTopicPrompt;
     private String reportTopicPrompt;
     private String splitLessonPrompt;
 
@@ -871,6 +953,7 @@ public class LanguageDefaults {
                     put its reading in hiragana in brackets: 猫（ねこ）. The texts above have no readings.
                     """;
             JAPANESE.planTopicPrompt = PLAN_TOPIC_PROMPT;
+            JAPANESE.reviseTopicPrompt = REVISE_TOPIC_PROMPT;
             JAPANESE.splitLessonPrompt = SPLIT_LESSON_PROMPT;
             JAPANESE.reportTopicPrompt = REPORT_TOPIC_PROMPT;
             JAPANESE.createLessonPrompt = CREATE_LESSON_PROMPT + """
@@ -890,6 +973,7 @@ public class LanguageDefaults {
                     """;
             GERMAN.createTestPrompt = CREATE_TEST_PROMPT;
             GERMAN.planTopicPrompt = PLAN_TOPIC_PROMPT;
+            GERMAN.reviseTopicPrompt = REVISE_TOPIC_PROMPT;
             GERMAN.splitLessonPrompt = SPLIT_LESSON_PROMPT;
             GERMAN.reportTopicPrompt = REPORT_TOPIC_PROMPT;
             GERMAN.createLessonPrompt = CREATE_LESSON_PROMPT;
@@ -920,6 +1004,7 @@ public class LanguageDefaults {
 
                     """;
             CZECH.planTopicPrompt = PLAN_TOPIC_PROMPT;
+            CZECH.reviseTopicPrompt = REVISE_TOPIC_PROMPT;
             CZECH.splitLessonPrompt = SPLIT_LESSON_PROMPT;
             CZECH.reportTopicPrompt = REPORT_TOPIC_PROMPT;
             CZECH.createLessonPrompt = CREATE_LESSON_PROMPT + """
@@ -994,6 +1079,14 @@ public class LanguageDefaults {
 
     public void setPlanTopicPrompt(String planTopicPrompt) {
         this.planTopicPrompt = planTopicPrompt;
+    }
+
+    public String getReviseTopicPrompt() {
+        return reviseTopicPrompt;
+    }
+
+    public void setReviseTopicPrompt(String reviseTopicPrompt) {
+        this.reviseTopicPrompt = reviseTopicPrompt;
     }
 
     public String getReportTopicPrompt() {

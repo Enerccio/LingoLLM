@@ -23,6 +23,7 @@ import com.github.enerccio.lingollm.domain.service.LessonGenerationService;
 import com.github.enerccio.lingollm.domain.service.LessonGenerationService.LessonCallback;
 import com.github.enerccio.lingollm.domain.service.LessonService;
 import com.github.enerccio.lingollm.domain.service.TopicGenerationService;
+import com.github.enerccio.lingollm.domain.service.TopicReportService;
 import com.github.enerccio.lingollm.domain.service.TranslationExerciseService;
 import com.github.enerccio.lingollm.domain.service.TranslationExerciseService.TranslationCallback;
 import com.github.enerccio.lingollm.domain.service.TranslationService;
@@ -74,6 +75,10 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
     private static final int MAX_ERROR = 500;
     /** The longest topic of a translation exercise (its column). */
     private static final int MAX_TRANSLATION_TOPIC = 255;
+    /** How many titles of the lessons before it the focus of a lesson names (the last ones). */
+    static final int FOCUS_EARLIER_LESSONS = 10;
+    /** How many titles of the lessons after the revised ones the revision names. */
+    static final int REVISE_LATER_LESSONS = 10;
 
     @Autowired
     private ComplexTopicService topicService;
@@ -108,6 +113,9 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
     @Autowired
     private TranslationService translationService;
 
+    @Autowired
+    private TopicReportService topicReportService;
+
     @Override
     @NoTx
     public CancellationToken create(Language language, AI ai, String focus, int lessons, List<Word> defaultWords,
@@ -121,7 +129,7 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         }
         Writing writing = new Writing(profile, ai, defaultWords, callback);
         writing.focus = StringUtils.normalizeSpace(focus);
-        writing.count = Math.max(1, Math.min(ComplexTopicService.MAX_LESSONS, lessons));
+        writing.total = Math.max(1, Math.min(ComplexTopicService.MAX_LESSONS, lessons));
         writing.sendPlan();
         return writing.token;
     }
@@ -151,7 +159,7 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         Language profile = languageService.find(loaded.getLanguage().getId());
         Writing writing = new Writing(profile, ai, defaultWords, callback);
         writing.topic = loaded;
-        writing.writeLesson(part);
+        writing.reviseThenWrite(part);
         return writing.token;
     }
 
@@ -284,12 +292,17 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         return own == null ? DEFAULT_SENTENCES : Math.max(0, Math.min(MAX_SENTENCES, own));
     }
 
-    /** The schema of the plan: the title and exactly {@code count} lessons. */
-    static ObjectNode planSchema(int count) {
+    /**
+     * The schema of a batch of the plan or of the revised lessons: exactly {@code count} lessons, with the title of the
+     * topic when {@code withTitle} (the first batch of the plan).
+     */
+    static ObjectNode planSchema(int count, boolean withTitle) {
         ObjectNode schema = JSON.createObjectNode();
         schema.put("type", "object");
         ObjectNode properties = schema.putObject("properties");
-        properties.putObject("title").put("type", "string").put("minLength", 1);
+        if (withTitle) {
+            properties.putObject("title").put("type", "string").put("minLength", 1);
+        }
         ObjectNode lessons = properties.putObject("lessons");
         lessons.put("type", "array").put("minItems", count).put("maxItems", count);
         ObjectNode lesson = lessons.putObject("items");
@@ -299,9 +312,54 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         lessonProperties.putObject("goal").put("type", "string").put("minLength", 1);
         lesson.putArray("required").add("title").add("goal");
         lesson.put("additionalProperties", false);
-        schema.putArray("required").add("title").add("lessons");
+        ArrayNode required = schema.putArray("required");
+        if (withTitle) {
+            required.add("title");
+        }
+        required.add("lessons");
         schema.put("additionalProperties", false);
         return schema;
+    }
+
+    /**
+     * The lessons of a batch of the plan or of a revision: exactly {@code count}, each with a title and a goal. Problems
+     * (as JSON Pointers) go to {@code errors}.
+     */
+    static List<ComplexTopic.Part> lessons(JsonObject answer, int count, List<String> errors) {
+        List<ComplexTopic.Part> parts = new ArrayList<>();
+        JsonArray lessons = answer.has("lessons") && answer.get("lessons").isJsonArray()
+                ? answer.getAsJsonArray("lessons") : new JsonArray();
+        if (lessons.size() != count) {
+            errors.add("/lessons: write exactly " + count + " lessons");
+        }
+        for (int i = 0; i < lessons.size() && i < count; i++) {
+            JsonObject lesson = lessons.get(i).isJsonObject() ? lessons.get(i).getAsJsonObject() : new JsonObject();
+            String title = StringUtils.trimToNull(string(lesson, "title"));
+            String goal = StringUtils.trimToNull(string(lesson, "goal"));
+            if (title == null) {
+                errors.add("/lessons/" + i + "/title: must not be blank");
+            }
+            if (goal == null) {
+                errors.add("/lessons/" + i + "/goal: must not be blank");
+            }
+            parts.add(new ComplexTopic.Part(title, goal));
+        }
+        return parts;
+    }
+
+    /** The lessons of the plan as the prompts get them: {@code number} (from 1), {@code title} and {@code goal}. */
+    static List<Map<String, Object>> partValues(List<ComplexTopic.Part> parts, int from, int to, boolean goals) {
+        List<Map<String, Object>> values = new ArrayList<>();
+        for (int i = Math.max(0, from); i < Math.min(parts.size(), to); i++) {
+            Map<String, Object> value = new LinkedHashMap<>();
+            value.put("number", i + 1);
+            value.put("title", StringUtils.defaultString(parts.get(i).title()));
+            if (goals) {
+                value.put("goal", StringUtils.defaultString(parts.get(i).goal()));
+            }
+            values.add(value);
+        }
+        return values;
     }
 
     /** The schema of the split: the sections with their first block and their items. */
@@ -447,9 +505,11 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
                 .append(topic.getFocus()).append("). This lesson, \"").append(own.title()).append("\": ")
                 .append(own.goal());
         if (part > 0) {
-            focus.append(" The lessons before it taught: ");
-            for (int i = 0; i < part; i++) {
-                if (i > 0) {
+            int first = Math.max(0, part - FOCUS_EARLIER_LESSONS);
+            focus.append(first == 0 ? " The lessons before it taught: "
+                    : " The last " + (part - first) + " lessons before it taught: ");
+            for (int i = first; i < part; i++) {
+                if (i > first) {
                     focus.append("; ");
                 }
                 focus.append(parts.get(i).title());
@@ -459,7 +519,10 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         return focus.toString();
     }
 
-    /** The writing of a topic: the plan (for a new topic), then one lesson and its split. */
+    /**
+     * The writing of a topic: the plan in batches (for a new topic) or the revision of the next lessons (for a later
+     * lesson), then one lesson and its split.
+     */
     private final class Writing {
         final Language profile;
         final AI ai;
@@ -470,7 +533,16 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
         volatile CancellationToken current;
 
         String focus;
+        /** How many lessons the new topic has. */
+        int total;
+        /** How many lessons the batch of the plan or the revision asks for. */
         int count;
+        /** The title of the new topic, from the first batch of the plan. */
+        String title;
+        /** The lessons of the new topic planned by the batches so far. */
+        final List<ComplexTopic.Part> planned = new ArrayList<>();
+        /** How the learner did in the last finished lessons, for the revision. */
+        List<Map<String, Object>> results = List.of();
         ComplexTopic topic;
         int part;
         Lesson lesson;
@@ -498,7 +570,16 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
             variables.put("level", level.name());
             variables.put("levelDescription", level.getDescription());
             variables.put("focus", focus);
+            int from = planned.size();
+            count = Math.min(PLAN_BATCH, total - from);
+            variables.put("total", total);
             variables.put("count", count);
+            variables.put("from", from + 1);
+            variables.put("to", from + count);
+            variables.put("batch", total > PLAN_BATCH);
+            variables.put("more", from + count < total);
+            variables.put("planned", partValues(planned, 0, from, true));
+            variables.put("courseTitle", StringUtils.defaultString(title));
             variables.put("knownGrammar", String.join(", ",
                     grammarService.findAllForUser(profile).stream().map(Grammar::getName).toList()));
             variables.put("topics", topicService.findAllForUser(profile).stream()
@@ -510,8 +591,9 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
                 throw new IllegalStateException("There is no prompt for planning topics of " + profile.getLanguage());
             }
             String prompt = templateService.processTemplate(template, "planTopicPrompt", new PromptData(variables));
-            log.debug("Asking for the plan of a topic of {} (attempt {})", profile.getLanguage(), attempt + 1);
-            send(prompt, planSchema(count), this::planWritten);
+            log.debug("Asking for lessons {} to {} of {} of the plan of a topic of {} (attempt {})", from + 1,
+                    from + count, total, profile.getLanguage(), attempt + 1);
+            send(prompt, planSchema(count, title == null), this::planWritten);
         }
 
         private List<Map<String, Object>> plannerNotes() throws Exception {
@@ -529,32 +611,17 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
 
         void planWritten(String text, SchemaCheck check) throws Exception {
             List<String> errors = new ArrayList<>(check.valid() ? List.of() : check.errors());
-            String title = null;
-            List<ComplexTopic.Part> parts = new ArrayList<>();
+            String batchTitle = null;
+            List<ComplexTopic.Part> parts = List.of();
             if (errors.isEmpty()) {
                 JsonObject answer = JsonParser.parseString(StructuredOutputs.cleanJson(text)).getAsJsonObject();
-                title = StringUtils.trimToNull(string(answer, "title"));
                 if (title == null) {
-                    errors.add("/title: must not be blank");
-                }
-                JsonArray lessons = answer.has("lessons") && answer.get("lessons").isJsonArray()
-                        ? answer.getAsJsonArray("lessons") : new JsonArray();
-                if (lessons.size() != count) {
-                    errors.add("/lessons: write exactly " + count + " lessons");
-                }
-                for (int i = 0; i < lessons.size() && i < count; i++) {
-                    JsonObject lesson = lessons.get(i).isJsonObject() ? lessons.get(i).getAsJsonObject()
-                            : new JsonObject();
-                    String lessonTitle = StringUtils.trimToNull(string(lesson, "title"));
-                    String goal = StringUtils.trimToNull(string(lesson, "goal"));
-                    if (lessonTitle == null) {
-                        errors.add("/lessons/" + i + "/title: must not be blank");
+                    batchTitle = StringUtils.trimToNull(string(answer, "title"));
+                    if (batchTitle == null) {
+                        errors.add("/title: must not be blank");
                     }
-                    if (goal == null) {
-                        errors.add("/lessons/" + i + "/goal: must not be blank");
-                    }
-                    parts.add(new ComplexTopic.Part(lessonTitle, goal));
                 }
+                parts = lessons(answer, count, errors);
             }
             if (!errors.isEmpty()) {
                 log.warn("The plan of a topic of {} was rejected (attempt {} of {}): {}", profile.getLanguage(),
@@ -566,14 +633,120 @@ public class TopicGenerationServiceImpl implements TopicGenerationService {
                 sendPlan();
                 return;
             }
+            if (title == null) {
+                title = batchTitle;
+            }
+            planned.addAll(parts);
+            if (planned.size() < total) {
+                attempt = 0;
+                problems = List.of();
+                callback.onPlanProgress(planned.size(), total);
+                sendPlan();
+                return;
+            }
             ComplexTopic created = new ComplexTopic();
             created.setLanguage(profile);
             created.setTitle(title);
             created.setFocus(focus);
-            created.setParts(parts);
+            created.setParts(new ArrayList<>(planned));
             topic = topicService.save(created);
             callback.onPlanned(topic);
             writeLesson(0);
+        }
+
+        /**
+         * Revises the next lessons of the plan from the results of the last finished lessons, then writes the lesson of
+         * the part; without finished lessons (or a revision prompt) it writes it at once.
+         */
+        void reviseThenWrite(int part) throws Exception {
+            this.part = part;
+            List<Map<String, Object>> finished = part == 0 ? List.of() : topicReportService.lessonResults(topic, true);
+            if (finished.isEmpty() || StringUtils.isBlank(languageService.getReviseTopicPrompt(profile))) {
+                writeLesson(part);
+                return;
+            }
+            results = finished.subList(Math.max(0, finished.size() - REVISE_RESULTS), finished.size());
+            attempt = 0;
+            problems = List.of();
+            sendRevision();
+        }
+
+        void sendRevision() throws Exception {
+            List<ComplexTopic.Part> parts = topic.getParts();
+            int end = Math.min(parts.size(), part + REVISE_AHEAD);
+            count = end - part;
+            CEFR level = profile.getUserGrade() == null ? CEFR.A1 : profile.getUserGrade();
+            Map<String, Object> variables = new LinkedHashMap<>();
+            variables.put("language", StringUtils.capitalize(profile.getLanguage().name().toLowerCase()));
+            variables.put("level", level.name());
+            variables.put("levelDescription", level.getDescription());
+            variables.put("courseTitle", StringUtils.defaultString(topic.getTitle()));
+            variables.put("focus", StringUtils.defaultString(topic.getFocus()));
+            variables.put("total", parts.size());
+            variables.put("lessons", results);
+            variables.put("upcoming", partValues(parts, part, end, true));
+            variables.put("count", count);
+            variables.put("later", partValues(parts, end, end + REVISE_LATER_LESSONS, false));
+            variables.put("problems", problems);
+            String prompt = templateService.processTemplate(languageService.getReviseTopicPrompt(profile),
+                    "reviseTopicPrompt", new PromptData(variables));
+            log.debug("Asking for the revision of lessons {} to {} of the topic {} (attempt {})", part + 1, end,
+                    topic.getUuid(), attempt + 1);
+            current = inferenceServices.forAI(ai).infer(List.of(LLMChatMessage.of(LLMRole.USER, prompt)), null,
+                    planSchema(count, false), new InferenceResultCallback() {
+                        @Override
+                        public void onResult(String text, SchemaCheck check) {
+                            step(() -> revisionWritten(text, check));
+                        }
+
+                        @Override
+                        public void onCancel() {
+                            cancelled();
+                        }
+
+                        @Override
+                        public void onError(Throwable exception) {
+                            // the lesson is written as it was planned
+                            log.warn("The next lessons of the topic {} could not be revised: {}", topic.getUuid(),
+                                    exception.getMessage());
+                            step(() -> writeLesson(part));
+                        }
+                    });
+            if (token.isCancelled()) {
+                current.cancel();
+            }
+        }
+
+        void revisionWritten(String text, SchemaCheck check) throws Exception {
+            if (token.isCancelled()) {
+                cancelled();
+                return;
+            }
+            List<String> errors = new ArrayList<>(check.valid() ? List.of() : check.errors());
+            List<ComplexTopic.Part> revised = List.of();
+            if (errors.isEmpty()) {
+                JsonObject answer = JsonParser.parseString(StructuredOutputs.cleanJson(text)).getAsJsonObject();
+                revised = lessons(answer, count, errors);
+            }
+            if (!errors.isEmpty()) {
+                log.warn("The revision of the topic {} was rejected (attempt {} of {}): {}", topic.getUuid(),
+                        attempt + 1, MAX_ATTEMPTS, errors);
+                if (++attempt >= MAX_ATTEMPTS) {
+                    writeLesson(part);
+                    return;
+                }
+                problems = errors;
+                sendRevision();
+                return;
+            }
+            ComplexTopic stored = topicService.find(topic.getId());
+            List<ComplexTopic.Part> parts = new ArrayList<>(stored.getParts());
+            for (int i = 0; i < revised.size() && part + i < parts.size(); i++) {
+                parts.set(part + i, revised.get(i));
+            }
+            stored.setParts(parts);
+            topic = topicService.save(stored);
+            writeLesson(part);
         }
 
         void writeLesson(int part) throws Exception {

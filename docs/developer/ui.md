@@ -499,7 +499,9 @@ open the other (`setOnClassicView`, `setOnGuidedView`), so the learner can switc
 **Topics open** in **Settings** (`UserPart`).
 
 `TopicWriting` (in `ui.dialogs`) is what both use to have the model write: `ModelChooser` with `ModelTask.LESSONS`,
-then a `TestGenerationDialog` titled **Writing the topic** (the status says the plan, then `MSG_WRITING_TOPIC_LESSON`;
+then a `TestGenerationDialog` titled **Writing the topic** (the status says the plan, for a long plan
+`MSG_PLANNING_TOPIC_PROGRESS` and the progress of the lessons planned (`TopicCallback.onPlanProgress`), then
+`MSG_WRITING_TOPIC_LESSON`;
 the progress of the exercises; **Stop Generation** cancels), the callbacks run through `ui.access`, a failure is a
 notification.
 

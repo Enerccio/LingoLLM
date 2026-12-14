@@ -5,6 +5,9 @@ import com.github.enerccio.lingollm.domain.service.TopicGenerationService.TopicC
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * The final report of a topic: the model evaluates how the learner did in all of its lessons (the scores of the
  * exercises, the items known and got wrong, the graded translations) and keeps it as {@link ComplexTopic#getReport()}.
@@ -26,4 +29,13 @@ public interface TopicReportService {
      * @return cancels the writing
      */
     CancellationToken report(ComplexTopic topic, AI ai, TopicCallback callback) throws Exception;
+
+    /**
+     * How the learner did in the written lessons of the topic, as the report's prompt gets them (its {@code lessons}):
+     * {@code number}, {@code title}, {@code goal}, {@code score} and {@code maxScore} (when judged), {@code known},
+     * {@code mistakes} and {@code translation}.
+     *
+     * @param finishedOnly only the lessons the learner finished
+     */
+    List<Map<String, Object>> lessonResults(ComplexTopic topic, boolean finishedOnly) throws Exception;
 }

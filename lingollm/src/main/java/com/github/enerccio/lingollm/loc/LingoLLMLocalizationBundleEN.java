@@ -291,6 +291,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.LABEL_TOPIC_VIEW, "Topics open");
         setValue(LL_L.LABEL_GUIDED_VIEW, "Guided view");
         setValue(LL_L.LABEL_CLASSIC_VIEW, "Classic view");
+        setValue(LL_L.LABEL_PROMPT_REVISE_TOPIC, "Topic revision prompt");
 
         // --- ENUM ---
         setValue(LL_L.ENUM_DOMAIN_MESSAGE, "Message");
@@ -624,7 +625,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_TOPIC_FINISHED, "Topic finished");
         setValue(LL_L.MSG_CONFIRM_DELETE_TOPIC, "Delete the topic \"%s\" with its lessons?");
         setValue(LL_L.MSG_TOPIC_HOUR_HINT, "The next lesson of a topic is written from this hour (server time, 0 to 23) once the lessons before it are finished.");
-        setValue(LL_L.MSG_PROMPT_VARS_PLAN_TOPIC, "Variables: language, level, levelDescription, focus, count, knownGrammar, topics, notes, problems.");
+        setValue(LL_L.MSG_PROMPT_VARS_PLAN_TOPIC, "Variables: language, level, levelDescription, focus, total, count, from, to, batch, more, planned (number, title, goal), courseTitle, knownGrammar, topics, notes, problems.");
         setValue(LL_L.MSG_PROMPT_VARS_SPLIT_LESSON, "Variables: language, title, paragraphs (index, text), items (index, text), minSections, maxSections, problems.");
         setValue(LL_L.MSG_CONTINUE_TOPIC, "Continue the topic \"%s\": lesson %s of %s");
         setValue(LL_L.MSG_TOPIC_POSITION_AFTER, "Lesson %s of %s: %s · %s");
@@ -646,5 +647,7 @@ public class LingoLLMLocalizationBundleEN extends TextBundleBase<LL_L> {
         setValue(LL_L.MSG_GUIDED_JUDGING, "Let me look at your answers...");
         setValue(LL_L.MSG_GUIDED_NOT_JUDGED, "Your answers are not judged yet.");
         setValue(LL_L.MSG_GUIDED_WRITTEN_ANSWERS, "Let's look at what you wrote: %s answers.");
+        setValue(LL_L.MSG_PROMPT_VARS_REVISE_TOPIC, "Variables: language, level, levelDescription, courseTitle, focus, total, lessons (number, title, goal, score, maxScore, known, mistakes, translation: score, maxScore, summary, wrong: sentence, answer, correction), upcoming (number, title, goal), count, later (number, title), problems.");
+        setValue(LL_L.MSG_PLANNING_TOPIC_PROGRESS, "Planning the lessons of the topic: %s of %s planned");
     }
 }

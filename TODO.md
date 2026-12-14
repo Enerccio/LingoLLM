@@ -13,6 +13,10 @@ Planned work for LingoLLM. Ideas that need a decision first are marked with a qu
 - [x] Topics, phase 4: the HTTP API (topics, steps, the instant check of an answer, translations, review, writing) and
       the guided topics in the iPhone app with the tutor (Rive's iOS runtime).
 - [ ] Topics: prepare the daily lesson overnight as well?
+- [x] Long topics (up to 100 lessons): the plan written in batches of 10, each continuing the ones before; before a
+      later lesson is written the next 3 planned lessons are revised from the learner's last results.
+- [ ] Long topics, next: a short checkpoint report every 10 lessons (the final report reads every lesson, long for a
+      long course), and the plan grouped by tens in **Plan of the topic**.
 
 - [ ] Grade test: try the 60 % threshold (`GradeTestService.PASS_SHARE`) with real learners.
 - [ ] Free chat (the Free chat tab and `ChatDialog` exist, with images for multimodal models and renaming): try the

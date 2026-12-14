@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/LingoLLM">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850479725150">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850567408545">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,11 +38,11 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850479725150" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850567408545" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850479725150" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850567408545" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850479725150" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850567408545" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -376,11 +376,12 @@ write in English or ask for help. Its answer appears as it is written;
 <strong>Send</strong> (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.</p>
 </li>
 <li>
-<p><strong>Topics</strong> - a few lessons about one subject you choose, gone through as one sequence. In <strong>New topic</strong> say what it
+<p><strong>Topics</strong> - lessons about one subject you choose, gone through as one sequence: a short topic or a whole course. In <strong>New topic</strong> say what it
 should be about (<strong>What should the topic be about?</strong>: ordering in a restaurant, the past tense, talking about your
-family) and how many <strong>Lessons</strong> (1 to 5, 3 by default), then <strong>Plan the topic</strong>: the model (the one for writing
+family) and how many <strong>Lessons</strong> (1 to 100, 3 by default), then <strong>Plan the topic</strong>: the model (the one for writing
 lessons) plans the lessons, a title and a goal for each that builds on the ones before, and writes the first one; a
-window shows it and <strong>Stop Generation</strong> cancels it. Each lesson is a lesson as the <strong>Lessons</strong> tab writes it (new
+window shows it and <strong>Stop Generation</strong> cancels it. A long course is planned 10 lessons at a time, each batch going on
+from the lessons planned before it; the window counts the lessons planned so far. Each lesson is a lesson as the <strong>Lessons</strong> tab writes it (new
 grammar points and words, reviews, the exercises), about its part of the plan, and is split into two or three
 sections. The topic then opens in a window that takes you through it step by step: read a section, then do its
 exercises (the questions about what the section teaches; your answers are saved as you go), then the next section.
@@ -395,7 +396,10 @@ a check mark at those you finished.</p>
 <p>The next lesson is written for you overnight once the lessons before it are finished: from the hour of the profile&#x27;s
 settings (3 at night by default) and for a few hours after, once a night, with the model for writing lessons. So
 only one lesson waits for you at a time, and the model is used at night. Until then the topic says the lesson is not
-written yet; <strong>Write it now</strong> writes it at once. When writing it fails the window says why; it is tried again the next
+written yet; <strong>Write it now</strong> writes it at once. Before a lesson is written, the model looks at how you did in your
+last finished lessons (up to 5) and adjusts the next 3 lessons of the plan to it: the grammar points and words you
+got wrong come back alongside the new ones, and where you did well it keeps going or moves a little faster.
+<strong>Plan of the topic</strong> shows the plan as it is now. When writing it fails the window says why; it is tried again the next
 night. Below <strong>New topic</strong> are your topics, unfinished first, with how far you are (<strong>Lesson n of m</strong>, <strong>not written
 yet</strong>, <strong>failed</strong>, <strong>Finished</strong>); click one to open it, and <strong>Delete the topic</strong> in its window moves it with its
 lessons and their translations to the trash. The lessons of a topic are in the <strong>Lessons</strong> tab too (kind
@@ -420,7 +424,7 @@ looks at how all the lessons went (the scores of the exercises, what you knew an
 what was wrong in them) and writes a <strong>Report</strong>: how it went, <strong>What went well</strong>, <strong>What to work on</strong>, what <strong>To
 repeat</strong> and a topic to learn <strong>Next</strong>. <strong>Plan this topic</strong> closes the window and puts that topic into <strong>New topic</strong>,
 ready to plan (change it if you like); <strong>Write it again</strong> writes a new report. The prompts are under <strong>Settings →
-Prompts</strong> (<em>Topic planning prompt</em>, <em>Lesson splitting prompt</em>, <em>Topic report prompt</em>).</p>
+Prompts</strong> (<em>Topic planning prompt</em>, <em>Topic revision prompt</em>, <em>Lesson splitting prompt</em>, <em>Topic report prompt</em>).</p>
 </li>
 <li>
 <p><strong>Study</strong> - your decks as batches to study on your own, as with flash cards. The first row, <strong>All due cards</strong>, is

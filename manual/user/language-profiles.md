@@ -177,11 +177,12 @@ can't be moved.
   correction is not in its answer, your message gets a red mark instead, click it to read the correction. You may also
   write in English or ask for help. Its answer appears as it is written;
   **Send** (or Ctrl+Enter) sends yours. The chat is kept with the lesson: open it again later to go on. Below, all your lessons, newest first; click one to open it.
-- **Topics** - a few lessons about one subject you choose, gone through as one sequence. In **New topic** say what it
+- **Topics** - lessons about one subject you choose, gone through as one sequence: a short topic or a whole course. In **New topic** say what it
   should be about (**What should the topic be about?**: ordering in a restaurant, the past tense, talking about your
-  family) and how many **Lessons** (1 to 5, 3 by default), then **Plan the topic**: the model (the one for writing
+  family) and how many **Lessons** (1 to 100, 3 by default), then **Plan the topic**: the model (the one for writing
   lessons) plans the lessons, a title and a goal for each that builds on the ones before, and writes the first one; a
-  window shows it and **Stop Generation** cancels it. Each lesson is a lesson as the **Lessons** tab writes it (new
+  window shows it and **Stop Generation** cancels it. A long course is planned 10 lessons at a time, each batch going on
+  from the lessons planned before it; the window counts the lessons planned so far. Each lesson is a lesson as the **Lessons** tab writes it (new
   grammar points and words, reviews, the exercises), about its part of the plan, and is split into two or three
   sections. The topic then opens in a window that takes you through it step by step: read a section, then do its
   exercises (the questions about what the section teaches; your answers are saved as you go), then the next section.
@@ -197,7 +198,10 @@ can't be moved.
   The next lesson is written for you overnight once the lessons before it are finished: from the hour of the profile's
   settings (3 at night by default) and for a few hours after, once a night, with the model for writing lessons. So
   only one lesson waits for you at a time, and the model is used at night. Until then the topic says the lesson is not
-  written yet; **Write it now** writes it at once. When writing it fails the window says why; it is tried again the next
+  written yet; **Write it now** writes it at once. Before a lesson is written, the model looks at how you did in your
+  last finished lessons (up to 5) and adjusts the next 3 lessons of the plan to it: the grammar points and words you
+  got wrong come back alongside the new ones, and where you did well it keeps going or moves a little faster.
+  **Plan of the topic** shows the plan as it is now. When writing it fails the window says why; it is tried again the next
   night. Below **New topic** are your topics, unfinished first, with how far you are (**Lesson n of m**, **not written
   yet**, **failed**, **Finished**); click one to open it, and **Delete the topic** in its window moves it with its
   lessons and their translations to the trash. The lessons of a topic are in the **Lessons** tab too (kind
@@ -224,7 +228,7 @@ can't be moved.
   what was wrong in them) and writes a **Report**: how it went, **What went well**, **What to work on**, what **To
   repeat** and a topic to learn **Next**. **Plan this topic** closes the window and puts that topic into **New topic**,
   ready to plan (change it if you like); **Write it again** writes a new report. The prompts are under **Settings →
-  Prompts** (*Topic planning prompt*, *Lesson splitting prompt*, *Topic report prompt*).
+  Prompts** (*Topic planning prompt*, *Topic revision prompt*, *Lesson splitting prompt*, *Topic report prompt*).
 - **Study** - your decks as batches to study on your own, as with flash cards. The first row, **All due cards**, is
   everything of the profile due now in one session: what the lessons scheduled and the cards of all your decks (each
   item and way once). Then every deck with its number of cards and its two sessions. **Learn new items** takes the

@@ -99,12 +99,22 @@ public class TopicReportServiceImpl implements TopicReportService {
         variables.put("levelDescription", level.getDescription());
         variables.put("title", StringUtils.defaultString(topic.getTitle()));
         variables.put("focus", StringUtils.defaultString(topic.getFocus()));
+        variables.put("lessons", lessonResults(topic, false));
+        variables.put("topics", topicService.findAllForUser(profile).stream()
+                .filter(other -> !other.getId().equals(topic.getId()))
+                .map(ComplexTopic::getTitle).filter(StringUtils::isNotBlank).toList());
+        return variables;
+    }
+
+    @Override
+    @NoTx
+    public List<Map<String, Object>> lessonResults(ComplexTopic topic, boolean finishedOnly) throws Exception {
         List<ComplexTopic.Part> parts = topic.getParts();
         List<Lesson> lessons = topicService.findLessons(topic);
         List<Map<String, Object>> values = new ArrayList<>();
         for (int i = 0; i < lessons.size(); i++) {
             Lesson lesson = lessons.get(i);
-            if (lesson == null) {
+            if (lesson == null || (finishedOnly && !lesson.isFinished())) {
                 continue;
             }
             Map<String, Object> value = new LinkedHashMap<>();
@@ -134,11 +144,7 @@ public class TopicReportServiceImpl implements TopicReportService {
             }
             values.add(value);
         }
-        variables.put("lessons", values);
-        variables.put("topics", topicService.findAllForUser(profile).stream()
-                .filter(other -> !other.getId().equals(topic.getId()))
-                .map(ComplexTopic::getTitle).filter(StringUtils::isNotBlank).toList());
-        return variables;
+        return values;
     }
 
     private TestResult judged(Lesson lesson) throws Exception {

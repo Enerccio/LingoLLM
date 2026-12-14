@@ -87,6 +87,29 @@ public final class TopicFixture {
         llm.enqueue(MockLLMResponse.text(answer.toString()));
     }
 
+    /** A later batch of the plan of a long topic: lessons without the title of the topic. */
+    public static void enqueuePlanBatch(MockLLMScenario llm, String... lessons) {
+        llm.enqueue(MockLLMResponse.text(lessonsAnswer("Teaches ", lessons).toString()));
+    }
+
+    /** The revision of the next lessons: each with the goal "Revised: <title>." */
+    public static void enqueueRevision(MockLLMScenario llm, String... lessons) {
+        llm.enqueue(MockLLMResponse.text(lessonsAnswer("Revised: ", lessons).toString()));
+    }
+
+    private static JsonObject lessonsAnswer(String goal, String... lessons) {
+        JsonArray array = new JsonArray();
+        for (String lesson : lessons) {
+            JsonObject value = new JsonObject();
+            value.addProperty("title", lesson);
+            value.addProperty("goal", goal + lesson + ".");
+            array.add(value);
+        }
+        JsonObject answer = new JsonObject();
+        answer.add("lessons", array);
+        return answer;
+    }
+
     /**
      * The explanation of a later lesson (the model chooses nothing itself); its exercises, as many as asked for (the
      * items of a later lesson depend on what the learner did), come from the responder.
@@ -200,6 +223,11 @@ public final class TopicFixture {
     public static class Collect implements TopicCallback {
         public final CompletableFuture<ComplexTopic> topic = new CompletableFuture<>();
         public final List<String> events = new CopyOnWriteArrayList<>();
+
+        @Override
+        public void onPlanProgress(int planned, int total) {
+            events.add("planned " + planned + " of " + total);
+        }
 
         @Override
         public void onPlanned(ComplexTopic planned) {

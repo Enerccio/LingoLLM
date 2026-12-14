@@ -83,6 +83,16 @@ public class TopicWriting {
             // the callbacks wait for the session lock, which this click holds, so they come after the token is set
             writing = writer.start(ai, new TopicCallback() {
                 @Override
+                public void onPlanProgress(int done, int total) {
+                    access(ui, attributes, () -> {
+                        if (dialog != null) {
+                            dialog.setStatus(String.format(loc.getValue(LL_L.MSG_PLANNING_TOPIC_PROGRESS), done, total));
+                            dialog.setProgress(done, total);
+                        }
+                    });
+                }
+
+                @Override
                 public void onPlanned(ComplexTopic topic) {
                     access(ui, attributes, () -> {
                         planned = topic;

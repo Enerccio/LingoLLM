@@ -217,6 +217,89 @@ class TopicGenerationTest extends LingoLLMTestBase {
     }
 
     @Test
+    void aLongTopicIsPlannedInBatchesEachContinuingTheLessonsBefore() throws Exception {
+        String[] lessons = new String[23];
+        for (int i = 0; i < lessons.length; i++) {
+            lessons[i] = "Lesson " + (i + 1);
+        }
+        enqueuePlan(llm, "Rainy days", java.util.Arrays.copyOfRange(lessons, 0, 10));
+        // a batch of the wrong size is asked for again, as the first one would be
+        TopicFixture.enqueuePlanBatch(llm, "Too few");
+        TopicFixture.enqueuePlanBatch(llm, java.util.Arrays.copyOfRange(lessons, 10, 20));
+        TopicFixture.enqueuePlanBatch(llm, java.util.Arrays.copyOfRange(lessons, 20, 23));
+        enqueueLesson(llm, "Weil", "## weil\nShort.");
+        TopicFixture.Collect collect = new TopicFixture.Collect();
+        generationService.create(language, ai, "rain", 23, defaults, collect);
+        ComplexTopic topic = collect.await();
+
+        assertThat(collect.events).containsExactly("planned 10 of 23", "planned 20 of 23", "planned Rainy days");
+        assertThat(topic.getTitle()).isEqualTo("Rainy days");
+        assertThat(topic.getParts()).extracting(ComplexTopic.Part::title).containsExactly(lessons);
+        String first = llm.getCompletionRequests().get(0).getPromptText();
+        assertThat(first).contains("exactly 23 lesson(s)").contains("\"title\": a short title of the course")
+                .contains("exactly 10 item(s): lessons 1 to 10 of the 23; the lessons")
+                .contains("after them are planned later").doesNotContain("planned already").doesNotContain("{{");
+        String second = llm.getCompletionRequests().get(1).getPromptText();
+        assertThat(second).contains("These lessons of the course \"Rainy days\" are planned already:")
+                .contains("1. Lesson 1: Teaches Lesson 1.").contains("10. Lesson 10: Teaches Lesson 10.")
+                .contains("lessons 11 to 20 of the 23,").contains("never repeating them")
+                .doesNotContain("a short title of the course").doesNotContain("{{");
+        assertThat(llm.getCompletionRequests().get(2).getPromptText()).contains("rejected")
+                .contains("lessons 11 to 20 of the 23");
+        String last = llm.getCompletionRequests().get(3).getPromptText();
+        assertThat(last).contains("20. Lesson 20: Teaches Lesson 20.").contains("lessons 21 to 23 of the 23,")
+                .doesNotContain("planned later");
+        // the first lesson names its place in the long plan
+        assertThat(llm.getCompletionRequests().get(4).getPromptText()).contains("This is lesson 1 of 23");
+        assertThat(TopicGenerationServiceImpl.lessonFocus(topic, 15))
+                .contains("The last 10 lessons before it taught: Lesson 6; Lesson 7;")
+                .contains("Lesson 15.").doesNotContain("Lesson 5;");
+    }
+
+    @Test
+    void theNextLessonsAreRevisedFromTheResultsBeforeTheNextIsWritten() throws Exception {
+        ComplexTopic topic = createTopic();
+        lessonService.finish(topicService.findLessons(topic).getFirst());
+        int before = llm.getCompletionRequests().size();
+        TopicFixture.enqueueRevision(llm, "At home, with weil again", "Going out");
+        TopicFixture.enqueueLaterLesson(llm, "At home, with weil again", "## Zu Hause\nShort.");
+        TopicFixture.Collect collect = new TopicFixture.Collect();
+        generationService.writeNext(topic, ai, defaults, collect);
+        ComplexTopic written = collect.await();
+
+        String revision = llm.getCompletionRequests().get(before).getPromptText();
+        assertThat(revision).contains("your course \"Rainy days\" of 3 lessons")
+                .contains("Lesson 1: Weil and the house").contains("The exercises were not judged.")
+                .contains("2. At home: Teaches At home.").contains("3. Going out: Teaches Going out.")
+                .contains("exactly 2 item(s)").doesNotContain("planned for later").doesNotContain("{{");
+        assertThat(written.getParts()).extracting(ComplexTopic.Part::title)
+                .containsExactly("Why it rains", "At home, with weil again", "Going out");
+        assertThat(written.getParts().get(1).goal()).isEqualTo("Revised: At home, with weil again.");
+        // the lesson is written about its revised part
+        assertThat(llm.getCompletionRequests().get(before + 1).getPromptText())
+                .contains("This lesson, \"At home, with weil again\": Revised: At home, with weil again.");
+        assertThat(topicService.findLessons(written).get(1).getTitle()).isEqualTo("At home, with weil again");
+    }
+
+    @Test
+    void aRevisionRejectedThreeTimesKeepsThePlan() throws Exception {
+        ComplexTopic topic = createTopic();
+        lessonService.finish(topicService.findLessons(topic).getFirst());
+        for (int i = 0; i < TopicGenerationService.MAX_ATTEMPTS; i++) {
+            TopicFixture.enqueueRevision(llm, "Only one");
+        }
+        TopicFixture.enqueueLaterLesson(llm, "At home", "## Zu Hause\nShort.");
+        TopicFixture.Collect collect = new TopicFixture.Collect();
+        generationService.writeNext(topic, ai, defaults, collect);
+        ComplexTopic written = collect.await();
+
+        assertThat(written.getParts()).extracting(ComplexTopic.Part::title)
+                .containsExactly("Why it rains", "At home", "Going out");
+        assertThat(written.getError()).isNull();
+        assertThat(topicService.findLessons(written).get(1).getTitle()).isEqualTo("At home");
+    }
+
+    @Test
     void theNextLessonIsPreparedOvernightOnceTheLessonsBeforeItAreFinished() throws Exception {
         ComplexTopic topic = createTopic();
         LocalDateTime night = LocalDateTime.now().withHour(TopicGenerationService.DEFAULT_HOUR).withMinute(10);
@@ -231,6 +314,8 @@ class TopicGenerationTest extends LingoLLMTestBase {
         generationService.prepare(topicService.find(topic.getId()), night.withHour(1));
         assertThat(topicService.find(topic.getId()).getPrepared()).isNull();
 
+        // lesson 1 is finished: the next lessons are revised first (the model keeps them)
+        TopicFixture.enqueueRevision(llm, "At home", "Going out");
         TopicFixture.enqueueLaterLesson(llm, "At home", "## Zu Hause\nShort.");
         assertThat(generationService.prepare(topicService.find(topic.getId()), night)).isTrue();
         ComplexTopic prepared = topicService.find(topic.getId());
@@ -254,6 +339,7 @@ class TopicGenerationTest extends LingoLLMTestBase {
         assertThat(llm.getCompletionRequests()).hasSize(requests);
         assertThat(topicService.findLessons(topic).get(2)).isNull();
 
+        TopicFixture.enqueueRevision(llm, "Going out");
         TopicFixture.enqueueLaterLesson(llm, "Going out", "## Draußen\nShort.");
         generationService.prepare(topicService.find(topic.getId()), night.plusDays(1).withHour(23));
         assertThat(topicService.findLessons(topic).get(2).getTitle()).isEqualTo("Going out");

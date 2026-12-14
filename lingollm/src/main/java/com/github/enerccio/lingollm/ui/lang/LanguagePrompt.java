@@ -18,6 +18,8 @@ public enum LanguagePrompt {
             LanguageDefaults::getCreateLessonPrompt, LanguageDefaults::setCreateLessonPrompt),
     PLAN_TOPIC(LL_L.LABEL_PROMPT_PLAN_TOPIC, LL_L.MSG_PROMPT_VARS_PLAN_TOPIC,
             LanguageDefaults::getPlanTopicPrompt, LanguageDefaults::setPlanTopicPrompt),
+    REVISE_TOPIC(LL_L.LABEL_PROMPT_REVISE_TOPIC, LL_L.MSG_PROMPT_VARS_REVISE_TOPIC,
+            LanguageDefaults::getReviseTopicPrompt, LanguageDefaults::setReviseTopicPrompt),
     REPORT_TOPIC(LL_L.LABEL_PROMPT_REPORT_TOPIC, LL_L.MSG_PROMPT_VARS_REPORT_TOPIC,
             LanguageDefaults::getReportTopicPrompt, LanguageDefaults::setReportTopicPrompt),
     SPLIT_LESSON(LL_L.LABEL_PROMPT_SPLIT_LESSON, LL_L.MSG_PROMPT_VARS_SPLIT_LESSON,

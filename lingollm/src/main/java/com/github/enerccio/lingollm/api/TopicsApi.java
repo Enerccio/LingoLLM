@@ -171,8 +171,9 @@ public class TopicsApi {
     }
 
     /**
-     * Plans a topic: {@code {"focus": ..., "lessons": 1..5 (3), "model": <AI uuid>}}; the model plans it and writes the
-     * first lesson. Answers the job, whose {@code subject} is the topic once it is planned.
+     * Plans a topic: {@code {"focus": ..., "lessons": 1..MAX_LESSONS (3), "model": <AI uuid>}}; the model plans it (a
+     * long topic in batches: the job's {@code done} and {@code total} count the lessons planned) and writes the first
+     * lesson (then they count its exercises). Answers the job, whose {@code subject} is the topic once it is planned.
      */
     public JsonObject create(String profileUuid, byte[] body) throws Exception {
         Language profile = studyApi.profile(profileUuid);
@@ -232,6 +233,12 @@ public class TopicsApi {
     private TopicCallback callback(Job job) {
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         return new TopicCallback() {
+            @Override
+            public void onPlanProgress(int planned, int total) {
+                job.done = planned;
+                job.total = total;
+            }
+
             @Override
             public void onPlanned(ComplexTopic topic) {
                 job.subject = topic.getUuid();

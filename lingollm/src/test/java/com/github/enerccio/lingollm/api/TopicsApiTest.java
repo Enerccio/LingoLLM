@@ -1,5 +1,6 @@
 package com.github.enerccio.lingollm.api;
 
+import com.github.enerccio.lingollm.domain.service.ComplexTopicService;
 import com.github.enerccio.lingollm.domain.collections.CEFR;
 import com.github.enerccio.lingollm.domain.collections.Languages;
 import com.github.enerccio.lingollm.domain.model.impl.ComplexTopic;
@@ -112,7 +113,7 @@ class TopicsApiTest extends LingoLLMTestBase {
         String base = "/languages/" + profile + "/topics";
 
         JsonObject list = ok("GET", base, null);
-        assertThat(list.get("maxLessons").getAsInt()).isEqualTo(5);
+        assertThat(list.get("maxLessons").getAsInt()).isEqualTo(ComplexTopicService.MAX_LESSONS);
         JsonObject listed = list.getAsJsonArray("topics").get(0).getAsJsonObject();
         assertThat(listed.get("uuid").getAsString()).isEqualTo(created.getUuid());
         assertThat(listed.get("status").getAsString()).isEqualTo("LESSON");
