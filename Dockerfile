@@ -1,23 +1,40 @@
-# Stages: builder (the platform from the submodule llm-vaadin-commons and the WAR), extensions-build and extensions (the
-# extensions that come with LingoLLM, as JARs; see extensions/docker-compose.yml) and runtime (the image, the default
-# target, so it must stay the last stage).
+# Stages: poms (the POMs alone, for the cache of the libraries), builder (the platform from the submodule
+# llm-vaadin-commons and the WAR), extensions-build and extensions (the extensions that come with LingoLLM, as JARs; see
+# docker-compose.extensions.yml) and runtime (the image, the default target, so it must stay the last stage). The
+# submodules must be checked out (git submodule update --init).
+
+# Only the POMs of the whole tree (the parent, the platform with its protocol, the application, the extensions), in
+# their folders: the builder downloads the libraries of all of them before it copies any source, so that layer is
+# rebuilt only when a POM changes. A COPY can't keep the folders of a wildcard without BuildKit, hence a stage of its
+# own; its result is the same files as long as the POMs are the same, so the COPY --from below stays cached.
+FROM alpine:3 AS poms
+
+COPY pom.xml /build/pom.xml
+COPY llm-vaadin-commons /build/llm-vaadin-commons
+COPY llm-vaadin-commons-extensions /build/llm-vaadin-commons-extensions
+COPY lingollm /build/lingollm
+RUN find /build -mindepth 2 -type f ! -name pom.xml -delete \
+    && find /build -mindepth 1 -depth -type d -empty -delete
+
 FROM maven:3.9-eclipse-temurin-25 AS builder
 
 WORKDIR /build
 
-# the parent POM aggregates the platform (submodule llm-vaadin-commons), the application and the extensions (submodule
-# llm-vaadin-commons-extensions): Maven reads every module's POM, so all three come in; only the application and the
-# platform it needs are built. The submodules must be checked out (git submodule update --init).
-# install, not just package: the platform's JAR and the parent POMs go into the local Maven repository, where the
-# extensions stage below finds them. Then everything the later stages don't need is deleted in the same step, so it
-# never gets into the layer: the frontend tooling (node_modules, Node.js in ~/.vaadin, the npm cache), the platform's
-# target folders, lingollm/target except the WAR, and the WAR's copy in the local repository. Tens of thousands of
-# files that the classic builder would otherwise write into the layer after the build, a long pause before the next
-# step.
-COPY pom.xml .
-COPY llm-vaadin-commons ./llm-vaadin-commons
-COPY llm-vaadin-commons-extensions ./llm-vaadin-commons-extensions
-COPY lingollm/pom.xml ./lingollm/pom.xml
+# Cache dependencies: everything the reactor of the parent POM needs (the libraries and the Maven plugins of the
+# platform, the application and the extensions), its own modules left out. What go-offline can't see (what a Maven
+# plugin loads while it runs, Node.js and the npm packages of the frontend) is downloaded by the builds below.
+COPY --from=poms /build /build
+RUN mvn dependency:go-offline -B
+
+# The sources of the platform (with its protocol) and the application, then one build of the platform and the
+# application (-am: the protocol and the parent POM too). install, not just package: the platform's JAR and the parent
+# POMs go into the local Maven repository, where the extensions stage below finds them. Then everything the later
+# stages don't need is deleted in the same step, so it never gets into the layer: the frontend tooling (node_modules,
+# Node.js in ~/.vaadin, the npm cache), the platform's target folders, lingollm/target except the WAR, and the WAR's
+# copy in the local repository. Tens of thousands of files that the classic builder would otherwise write into the
+# layer after the build, a long pause before the next step.
+COPY llm-vaadin-commons/protocol/src ./llm-vaadin-commons/protocol/src
+COPY llm-vaadin-commons/src ./llm-vaadin-commons/src
 COPY lingollm/src ./lingollm/src
 COPY .git ./.git
 RUN mvn -B clean install -DskipTests -pl lingollm -am \
@@ -26,16 +43,18 @@ RUN mvn -B clean install -DskipTests -pl lingollm -am \
     && find lingollm/target -mindepth 1 -maxdepth 1 ! -name '*.war' -exec rm -rf {} + \
     && find "$HOME/.m2/repository/io/github/enerccio/lingollm" -name '*.war' -delete
 
-# The extensions that come with LingoLLM, from llm-vaadin-commons-extensions: the model providers Anthropic Claude, Google
-# Gemini and xAI Grok and the prompt history (the same as Joi's), built against the platform the builder installed.
-# LingoLLM's own extensions, once there are any, are added to the list. Not part of the image: they are loaded from the
-# extensions folder of the data folder (./data/extensions), where rebuild.sh copies them. BuildKit skips these stages for
-# the runtime image.
+# The extensions that come with LingoLLM, from llm-vaadin-commons-extensions: the model providers Anthropic Claude,
+# Google Gemini and xAI Grok and the prompt history (the same as Joi's), built against the platform the builder
+# installed, in one Maven run (not in parallel: the AspectJ weaving needs much memory, and -T saved no time in
+# Marginalia). The tests are not compiled (nothing uses a test JAR of the extensions). LingoLLM's own extensions, once
+# there are any, are added to the list. Not part of the image: they are loaded from the extensions folder of the data
+# folder (./data/extensions), where rebuild.sh copies them. BuildKit skips these stages for the runtime image.
 FROM builder AS extensions-build
 
+COPY llm-vaadin-commons-extensions ./llm-vaadin-commons-extensions
 ARG EXTENSIONS="anthropic google-genai grok prompt-history"
 RUN mkdir /jars \
-    && mvn package -B -DskipTests -pl "$(for e in $EXTENSIONS; do printf 'llm-vaadin-commons-extensions/%s,' "$e"; done | sed 's/,$//')" \
+    && mvn package -B -Dmaven.test.skip=true -pl "$(for e in $EXTENSIONS; do printf 'llm-vaadin-commons-extensions/%s,' "$e"; done | sed 's/,$//')" \
     && for e in $EXTENSIONS; do cp llm-vaadin-commons-extensions/$e/target/*.jar /jars/ || exit 1; done
 
 # The extension JARs; the command copies them into the mounted folder /output, replacing the ones from an earlier build

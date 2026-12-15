@@ -60,29 +60,37 @@ The build also needs the Git history: `git-commit-id-plugin` writes the commit i
 
 ## Docker image
 
-The `Dockerfile` in the repository root has four stages; `runtime`, the image, is the last, so it is the default
+The `Dockerfile` in the repository root has five stages; `runtime`, the image, is the last, so it is the default
 target:
 
-1. **builder** (`maven:3.9-eclipse-temurin-25`)
-   - copies the parent `pom.xml`, the submodules `llm-vaadin-commons` and `llm-vaadin-commons-extensions` (Maven
-     reads the POM of every module of the root), `lingollm/pom.xml`, `lingollm/src` and `.git` (for
-     `git-commit-id-plugin`); the submodules must be checked out in the build context;
-   - runs `mvn clean install -DskipTests -pl lingollm -am`: the platform, then the application. `install` puts the
-     platform and the parent POMs into the stage's Maven repository for the extensions; the WAR's copy there is
-     deleted. In the same `RUN` the frontend tooling (`lingollm/node_modules`, Node.js in `~/.vaadin`, the npm cache),
-     the platform's `target` folders and `lingollm/target` except the WAR are deleted, so the layer does not hold them:
-     the classic builder would otherwise spend minutes writing tens of thousands of files into it after Maven ends.
-     There is no dependency cache layer: the platform is built from the sources, so `dependency:go-offline`
-     could not resolve it.
-2. **extensions-build** (from `builder`) builds the extensions that come with LingoLLM, the `EXTENSIONS` build
-   argument: `anthropic google-genai grok prompt-history` of `llm-vaadin-commons-extensions` (the same as Joi's),
-   with `mvn package -pl llm-vaadin-commons-extensions/<name>,...` against the platform the builder installed, and
-   collects the JARs in `/jars`. LingoLLM's own extensions, once there are any, are added to it.
-3. **extensions** (`alpine:3`) holds the JARs; its command copies them into the mounted `/output` (removing the JARs
+1. **poms** (`alpine:3`) copies the parent `pom.xml`, the submodules `llm-vaadin-commons` and
+   `llm-vaadin-commons-extensions` and `lingollm`, then deletes every file but the POMs (and the empty folders): the
+   POMs of the whole tree in their folders. A `COPY` of a wildcard can't keep the folders without BuildKit, hence a
+   stage of its own. Its result is the same as long as the POMs are, so the `COPY --from=poms` below stays cached.
+2. **builder** (`maven:3.9-eclipse-temurin-25`)
+   - copies the POMs from `poms` and runs `mvn dependency:go-offline` over the reactor of the parent POM (the
+     libraries and Maven plugins of the platform, the application and the extensions; its own modules are left out).
+     This layer is rebuilt only when a POM changes, so a change of the sources downloads no libraries again. What
+     go-offline can't see (what a Maven plugin loads while it runs, Node.js and the npm packages of the frontend) is
+     downloaded by the build;
+   - copies the sources of the platform (`llm-vaadin-commons/src`, `llm-vaadin-commons/protocol/src`), `lingollm/src`
+     and `.git` (for `git-commit-id-plugin`); the submodules must be checked out in the build context;
+   - runs `mvn clean install -DskipTests -pl lingollm -am`: the protocol, the platform and the parent POM, then the
+     application. `install` puts the platform and the parent POMs into the stage's Maven repository for the
+     extensions; the WAR's copy there is deleted. In the same `RUN` the frontend tooling (`lingollm/node_modules`,
+     Node.js in `~/.vaadin`, the npm cache), the platform's `target` folders and `lingollm/target` except the WAR are
+     deleted, so the layer does not hold them: the classic builder would otherwise spend minutes writing tens of
+     thousands of files into it after Maven ends.
+3. **extensions-build** (from `builder`) copies `llm-vaadin-commons-extensions` and builds the extensions that come
+   with LingoLLM, the `EXTENSIONS` build argument: `anthropic google-genai grok prompt-history` (the same as Joi's),
+   in one Maven run, `mvn package -Dmaven.test.skip=true -pl llm-vaadin-commons-extensions/<name>,...`, against the
+   platform the builder installed (no test JAR of the extensions is used, so their tests are not compiled; no `-T`:
+   the AspectJ weaving needs much memory and parallel builds saved no time), and collects the JARs in `/jars`. LingoLLM's own extensions, once there are any, are added to it.
+4. **extensions** (`alpine:3`) holds the JARs; its command copies them into the mounted `/output` (removing the JARs
    there first). `docker-compose.extensions.yml` runs it with `./build/extensions` mounted (git-ignored). The
-   extensions are not in the image: they are loaded from `data/extensions`. BuildKit skips stages 2 and 3 for the
+   extensions are not in the image: they are loaded from `data/extensions`. BuildKit skips stages 3 and 4 for the
    image.
-4. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
+5. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
    - creates a Jetty base with the modules `server, http, ee11-deploy, ee11-websocket-jakarta, ee11-webapp,
      ee11-jsp` (the WebSocket module is required for Vaadin push);
    - deploys the WAR as `webapps/ROOT.war`, so LingoLLM is at `/`;
