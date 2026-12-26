@@ -41,7 +41,9 @@ or their session expires.
 
 The **Language** selector above the buttons switches the user interface to another language. The choice is saved in
 your account: the page reloads with the new language, and so does every other page you have open (on another device
-too), and it is used again the next time you log in. The login screen itself is always in the default language.
+too), and it is used again the next time you log in. The login screen is in the language of your browser when it
+is installed (otherwise in the default language), and until you choose a language, LingoLLM stays in that language
+after you log in.
 
 The list contains only the languages that are installed. English comes with LingoLLM; an administrator can add more
 by loading an [extension](extensions/index.md). Texts a language doesn't translate are shown in English. Dates are

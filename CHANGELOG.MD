@@ -551,6 +551,8 @@ database starts at `V1`.
 - `rebuild.sh` / `rebuild.bat` build the extensions that come with LingoLLM (Anthropic, Google Gemini, xAI Grok, prompt
   history; the stage `extensions` of the `Dockerfile`, `docker-compose.extensions.yml`) and install them into
   `data/extensions`, replacing their older versions; the old container keeps running while the image is built.
+- **The login page in the browser's language** (the first language of the browser that is installed); a user who
+  has not chosen a language keeps it after logging in. Pages served over plain HTTP copy to the clipboard too.
 - **Faster Docker builds** (`rebuild.sh`, `docker compose build`): the libraries of every module are downloaded
   (`dependency:go-offline` over the POMs alone, the stage `poms`) before any source is copied, so a change of the
   sources downloads nothing again; the extensions are built in one Maven run without compiling their tests.

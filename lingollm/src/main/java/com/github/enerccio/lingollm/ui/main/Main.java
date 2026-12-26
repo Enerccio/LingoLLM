@@ -154,7 +154,10 @@ public class Main extends LoginCheckRoute {
             sessionManager.userLoggedIn(user, VaadinSession.getCurrent());
 
             UserSetting setting = settingService.getOrCreate(UserSetting.class);
-            sessionPoint.setLanguage(loc.resolveLanguage(setting.getLanguage()));
+            // a user who never chose a language keeps the one of the browser the login page was in
+            if (StringUtils.isNotBlank(setting.getLanguage()) || sessionPoint.getLanguage() == null) {
+                sessionPoint.setLanguage(loc.resolveLanguage(setting.getLanguage()));
+            }
             ThemeSwitch.apply(setting.getThemeMode());
 
             ExtendedClientDetails details = UI.getCurrent().getPage().getExtendedClientDetails();
