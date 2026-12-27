@@ -214,7 +214,8 @@ in CI.
 ## Continuous integration
 
 Two workflows, `desktop.yml` (tests and the desktop archives) and `server.yml` (WAR, Docker image). Both run
-on pushes to `master`, on `v*` tags, on pull requests that change `lingollm/**` or the workflow, and by hand
+on pushes to `master` and `dev`, on `v*` tags, on pull requests that change `lingollm/**`, a submodule or the
+workflow, and by hand
 (*workflow_dispatch*). A newer run on the same ref cancels the running one.
 
 ### desktop.yml
@@ -234,13 +235,14 @@ flowchart LR
 
 | Job | Runs on | Does |
 |---|---|---|
-| `test` | `ubuntu-latest` | For `v*` tags, checks that the tag matches the POM version; `mvn test`; uploads `surefire-reports/` when a test fails. |
-| `desktop` | one runner per platform | `mvn -Pdesktop -DskipTests package`, a smoke test, uploads the archives (kept 14 days). |
+| `test` | `ubuntu-latest` | For `v*` tags, checks that the tag matches the POM version; `mvn test -pl lingollm -am`; uploads `surefire-reports/` when a test fails. |
+| `desktop` | one runner per platform | `mvn -Pdesktop -DskipTests -pl lingollm -am package`, a smoke test, uploads the archives (kept 14 days). |
 | `release` | `ubuntu-latest`, `v*` tags only | Downloads all archives and attaches them to the GitHub release of the tag. |
 
 All jobs use Temurin JDK 25 with the Maven cache and check out the full history (`fetch-depth: 0`) for
-`git-commit-id-plugin`, with the submodules (`submodules: true`). The builds run in the root, so they build the
-platform, the application and the extensions.
+`git-commit-id-plugin`, with the submodules (`submodules: true`). The builds run in the root: `desktop.yml` builds
+the application and what it needs (`-pl lingollm -am`: the platform and its protocol), `server.yml` builds the
+extensions too.
 
 The **smoke test** starts the native app (and on Linux and macOS also the portable `bin/lingollm`) with a temporary
 `--home`, a fixed port, `--no-browser --no-tray`, and waits up to three minutes until the start page contains
@@ -260,7 +262,7 @@ flowchart LR
 |---|---|---|
 | `build` | `ubuntu-latest` | For `v*` tags, checks the tag against the POM version; `mvn -DskipTests package` (tests run in `desktop.yml`), uploads the WAR (kept 14 days). |
 | `docker` | one native runner per platform | Builds the image from the `Dockerfile` (natively, because the Maven stage is too slow under emulation), starts a container with a root-owned bind-mounted data folder and waits for the start page, then (not for pull requests) pushes the image by digest. |
-| `publish` | `ubuntu-latest`, not for pull requests | Joins both digests into one multi-platform manifest and tags it: `edge` for `master`, `<version>`, `<major>.<minor>` and `latest` for `v*` tags. |
+| `publish` | `ubuntu-latest`, `master` and `v*` tags only | Joins both digests into one multi-platform manifest and tags it: `edge` for `master`, `<version>`, `<major>.<minor>` and `latest` for `v*` tags. |
 | `release` | `ubuntu-latest`, `v*` tags only | Attaches the WAR to the GitHub release of the tag. |
 
 The image is `ghcr.io/<owner>/lingollm` and is pushed with the workflow's `GITHUB_TOKEN`. The package is private

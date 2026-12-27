@@ -9,11 +9,13 @@ name: Desktop
 
 on:
   push:
-    branches: [master]
+    branches: [master, dev]
     tags: ['v*']
   pull_request:
     paths:
       - 'lingollm/**'
+      - 'llm-vaadin-commons'
+      - 'llm-vaadin-commons-extensions'
       - 'pom.xml'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
@@ -64,7 +66,9 @@ jobs:
           echo "Version $pom_version matches tag $GITHUB_REF_NAME"
 
       - name: Test
-        run: mvn test
+        # from the root, so that the platform (a submodule, not in Maven Central) is built too
+        working-directory: .
+        run: mvn test -pl lingollm -am
 
       - name: Upload test reports
         if: failure()
@@ -105,8 +109,9 @@ jobs:
           cache: maven
 
       - name: Build desktop distribution
-        # tests ran in the test job; quoted for PowerShell on Windows
-        run: mvn "-Pdesktop" "-DskipTests" package
+        # tests ran in the test job; from the root, so that the platform is built too; quoted for PowerShell on Windows
+        working-directory: .
+        run: mvn "-Pdesktop" "-DskipTests" "-pl" "lingollm" "-am" package
 
       - name: Smoke test
         # the native app and the portable launcher script must start the bundled server and serve LingoLLM
