@@ -551,6 +551,9 @@ database starts at `V1`.
 - `rebuild.sh` / `rebuild.bat` build the extensions that come with LingoLLM (Anthropic, Google Gemini, xAI Grok, prompt
   history; the stage `extensions` of the `Dockerfile`, `docker-compose.extensions.yml`) and install them into
   `data/extensions`, replacing their older versions; the old container keeps running while the image is built.
+- **Light theme**: a button beside the interface language selector (computer and phone) switches between the dark and
+  the light theme; the choice is saved in the account (the platform's `ThemeSwitch`; `createFooter` of
+  `DesktopWorkspace` and `PhoneWorkspace` has the local `languageRow`).
 - **The login page in the browser's language** (the first language of the browser that is installed); a user who
   has not chosen a language keeps it after logging in. Pages served over plain HTTP copy to the clipboard too.
 - **Faster Docker builds** (`rebuild.sh`, `docker compose build`): the libraries of every module are downloaded

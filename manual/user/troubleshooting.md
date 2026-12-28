@@ -140,5 +140,6 @@ a [phone layout](phone.md) when the browser window is narrower than 768 pixels. 
 extensions, so set-up and administration are easier on a larger screen.
 
 **Is there a light theme or another language?**
-Not yet: the interface is in English, with a dark theme. Other languages of the interface can be added by an
+Yes, a light theme: the button with the sun beside the **Language** selector switches to it, see
+[Theme](account.md#theme). The interface comes in English; other languages can be added by an
 [extension](extensions/index.md).

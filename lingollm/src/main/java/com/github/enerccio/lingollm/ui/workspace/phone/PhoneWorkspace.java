@@ -12,6 +12,7 @@ import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
+import com.github.enerccio.llm.commons.ui.widgets.ThemeSwitch;
 import com.github.enerccio.lingollm.ui.workspace.DesktopWorkspace;
 import com.github.enerccio.lingollm.ui.workspace.Workspace;
 import com.github.enerccio.lingollm.ui.workspace.WorkspaceComponent;
@@ -24,6 +25,8 @@ import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
@@ -159,7 +162,8 @@ public class PhoneWorkspace implements Workspace {
 
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
-            locals = {@APILocals(name = "footer", type = VerticalLayout.class)})
+            locals = {@APILocals(name = "footer", type = VerticalLayout.class),
+                    @APILocals(name = "languageRow", type = HorizontalLayout.class)})
     private Component createFooter() {
         VerticalLayout footer = new VerticalLayout();
         footer.setSpacing(true);
@@ -167,7 +171,12 @@ public class PhoneWorkspace implements Workspace {
 
         languageSelector = new LanguageSelector();
         languageSelector.setWidthFull();
-        footer.add(languageSelector);
+        HorizontalLayout languageRow = new HorizontalLayout(languageSelector, new ThemeSwitch());
+        languageRow.setWidthFull();
+        languageRow.setPadding(false);
+        languageRow.setAlignItems(FlexComponent.Alignment.END);
+        languageRow.setFlexGrow(1, languageSelector);
+        footer.add(languageRow);
 
         changePasswordButton = new Button(loc.getValue(L.LABEL_CHANGE_PASSWORD), Solid.KEY.create());
         changePasswordButton.setWidthFull();

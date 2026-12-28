@@ -827,8 +827,8 @@ animations of any Rive file.
 ### Platform widgets and dialogs
 
 The lists, grids and dialogs that are not about learning come from the platform: `BackendTableProviderBase` (lazy
-grids over ids), `HTabSheet`, `LanguageSelector` (language of the **interface**), `TextAreaPopoverComponent`,
-`ResizableTextArea`, `TrashGrid` / `PhoneTrashGrid` (the trash; free chat messages can be deleted for good through
+grids over ids), `HTabSheet`, `LanguageSelector` (language of the **interface**), `ThemeSwitch` (light or
+dark theme, beside it in the footers), `TextAreaPopoverComponent`, `ResizableTextArea`, `TrashGrid` / `PhoneTrashGrid` (the trash; free chat messages can be deleted for good through
 `ChatTrashPolicy`), `Notification`, `ConfirmDialog`, `TextInputDialog`, `ListSelectDialog`, `ErrorDialog`, `AIDialog`,
 `AILimitsDialog`, `UsageDialog`, `UserDialog`, `PermissionsDialog`, `ExtensionLogDialog`. LingoLLM's own widget is
 `LanguageItem`: `create(loc, template)` / `create(loc, profile)` is the flag with the name (and the note),

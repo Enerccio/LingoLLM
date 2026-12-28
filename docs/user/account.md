@@ -10,6 +10,7 @@ The buttons at the bottom of the workspace:
 | Button | |
 |---|---|
 | **Language** | The language of the user interface, see [Language](#language). |
+| Sun / moon | Switches between the light and the dark theme, see [Theme](#theme). |
 | **Change Password** | Changes your password, user name and full name, see below. |
 | **Logout** | Logs you out on this device. |
 | **Admin** | Only for administrators, see [Administration](administration/index.md). |
@@ -43,6 +44,12 @@ The list contains only the languages that are installed. English comes with Ling
 by loading an [extension](extensions/index.md). Texts a language doesn't translate are shown in English. Dates are
 written the way that language does. This is the language of the interface, not a language you learn (those are your
 [language profiles](language-profiles.md)).
+
+### Theme
+
+The button beside the **Language** selector switches between the dark theme (the default) and the light one: a sun
+switches to light, a moon to dark. The choice is saved in your account and used on every device the next time you
+log in.
 
 ### Logging in
 
