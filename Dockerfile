@@ -18,6 +18,9 @@ RUN find /build -mindepth 2 -type f ! -name pom.xml -delete \
 
 FROM maven:3.9-eclipse-temurin-25 AS builder
 
+# libatomic: the Node.js that Vaadin downloads for the frontend build needs it (from Node 26 on), the Maven image has none
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /build
 
 # Cache dependencies: everything the reactor of the parent POM needs (the libraries and the Maven plugins of the
